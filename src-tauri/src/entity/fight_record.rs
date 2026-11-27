@@ -81,6 +81,11 @@ pub struct FightRecord {
     /// when the meter started after the login sheet with no change since.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub player_stats: Option<crate::capture::abnormal::FightStats>,
+    /// The recording player's Genus (`capture::genus`) as last read for them,
+    /// in this session or kept from an earlier one, for deriving later.
+    /// `None` before 2.1.7 and while the meter has never seen it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub player_genus: Option<crate::capture::genus::Genus>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -558,6 +558,11 @@ pub struct DataStorage {
     death_recaps: Mutex<DeathRecaps>,
     /// Dice Roll loot as read (`capture::loot_rolls`), for plugins.
     loot_rolls: Mutex<crate::capture::loot_rolls::LootRolls>,
+    /// Your Genus (`capture::genus`) with the character it was read for, and
+    /// a number that moves on each change. The game sends it only when the
+    /// Genus window opens; the app seeds it from what it kept
+    /// (`character_sheets`), so a fight has it from the login on.
+    genus: Mutex<(u64, Option<(Option<String>, crate::capture::genus::Genus)>)>,
     /// Items gained and gathers (`capture::loot`), for plugins.
     loot: Mutex<crate::capture::loot::Loot>,
     /// Gathering skills and finished gathers, for the shared gathering stats.
@@ -969,6 +974,7 @@ impl DataStorage {
             entry: Mutex::new(Default::default()),
             death_recaps: Mutex::new(DeathRecaps::default()),
             loot_rolls: Mutex::new(Default::default()),
+            genus: Mutex::new((0, None)),
             loot: Mutex::new(Default::default()),
             gathering: Mutex::new(Default::default()),
             black_markets: Mutex::new(Default::default()),
@@ -1754,6 +1760,54 @@ impl DataStorage {
             inner.loot_identity.local_from_stats = false;
         }
         inner.local_player_id = id;
+    }
+
+    /// Genus read from the game, for the character playing now. Read before
+    /// the meter knows who that is (a meter started mid-session learns the
+    /// name later), it waits for the name: Genus comes from the playing
+    /// character's own window.
+    pub fn note_genus(&self, genus: crate::capture::genus::Genus) {
+        let name = self.inner.read().local_character_name.clone();
+        let mut held = self.genus.lock();
+        if held.1.as_ref() != Some(&(name.clone(), genus.clone())) {
+            tracing::info!("Genus: {} insights, preset {}", genus.insights.len(), genus.preset);
+            *held = (held.0 + 1, Some((name, genus)));
+        }
+    }
+
+    /// Genus kept from before (`character_sheets`), for `name`: taken only
+    /// while none was read for them since.
+    pub fn seed_genus(&self, name: &str, genus: crate::capture::genus::Genus) {
+        let mut held = self.genus.lock();
+        if held.1.as_ref().and_then(|(n, _)| n.as_deref()) != Some(name) {
+            *held = (held.0 + 1, Some((Some(name.to_string()), genus)));
+        }
+    }
+
+    /// The held Genus with whose it is, a nameless one given the name the
+    /// meter has now.
+    fn named_genus(&self) -> Option<(String, crate::capture::genus::Genus)> {
+        let now = self.inner.read().local_character_name.clone();
+        let mut held = self.genus.lock();
+        let (name, genus) = held.1.as_mut()?;
+        if name.is_none() {
+            *name = now;
+        }
+        Some((name.clone()?, genus.clone()))
+    }
+
+    /// Your Genus, when it is the playing character's.
+    pub fn own_genus(&self) -> Option<crate::capture::genus::Genus> {
+        let me = self.inner.read().local_character_name.clone()?;
+        self.named_genus().filter(|(n, _)| n.trim() == me.trim()).map(|(_, g)| g)
+    }
+
+    /// The Genus held since `seq`, with whose it is (once known): the next
+    /// `seq` with them.
+    pub fn genus_since(&self, seq: u64) -> Option<(u64, String, crate::capture::genus::Genus)> {
+        let now = self.genus.lock().0;
+        (now != seq).then_some(())?;
+        self.named_genus().map(|(n, g)| (now, n, g))
     }
 
     pub fn local_player_id(&self) -> Option<i64> {
@@ -5281,6 +5335,24 @@ mod tests {
     /// zone's entity (2026-10-09: two and a half minutes, a boss fight saved
     /// with your row a masked `#id`). The `4A 36` records about your own stats
     /// name the new entity from the first seconds.
+    #[test]
+    fn genus_read_before_the_name_is_known_goes_to_the_character_named_next() {
+        let s = DataStorage::new();
+        let genus = crate::capture::genus::parse(include_bytes!("../capture/genus_sample.bin")).unwrap();
+        s.note_genus(genus.clone());
+        assert_eq!(s.own_genus(), None, "no character yet");
+        s.set_local_character_name(Some("Naicha".into()));
+        assert_eq!(s.own_genus(), Some(genus.clone()));
+        let (_, who, _) = s.genus_since(0).unwrap();
+        assert_eq!(who, "Naicha");
+        // Another character's login: not theirs, and a kept one for them
+        // is taken.
+        s.set_local_character_name(Some("Alt".into()));
+        assert_eq!(s.own_genus(), None);
+        s.seed_genus("Alt", genus.clone());
+        assert_eq!(s.own_genus(), Some(genus));
+    }
+
     #[test]
     fn own_stats_records_follow_you_past_a_missed_self_record() {
         let s = DataStorage::new();

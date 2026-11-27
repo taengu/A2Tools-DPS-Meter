@@ -152,6 +152,14 @@
 //   await a2.storage.get("state")              the plugin's own saved data
 //   await a2.storage.set("state", value)
 //   a2.notify("Text")                          a short message in the plugin's window
+//   await a2.characterSheets()                 each character the meter has seen: [{ key, name, serverId,
+//                                              class, level, combatPower, gearScore, stats (by EStat id),
+//                                              statsAt, genus, genusAt, seenAt, code }], kept across
+//                                              restarts; code is the character code ("A2TOOLS_CHAR_V1:...")
+//                                              sites such as aion2lab.dev read. Genus comes when the
+//                                              player opens the game's Genus window (permission
+//                                              "events:stats", meter 2.1.7 on). The "characterSheets"
+//                                              event brings the same list each time one changes.
 //   await a2.bossTimers(serverId)              a server's field boss timers, as players' meters
 //                                              share them through a2tools.app (permission
 //                                              "feed:boss-timers", meter 2.0.65 on): { bosses: { <id>:
@@ -308,6 +316,8 @@
     now: () => Date.now() + clockOffset,
     notify: (text) => call("notify", [String(text)]),
     bossTimers: (server) => call("bossTimers", [Number(server)]),
+    // Meter 2.1.7 on: each character's kept sheet, with its character code.
+    characterSheets: () => call("characterSheets", []),
     // Meter 2.0.72 on: the server's Abyss siege (artifact holders, cores).
     abyssSiege: (server) => call("abyssSiege", [Number(server)]),
     followBosses: (server, bosses) => call("bossTimers.follow", [Number(server), (bosses || []).map(String)]),

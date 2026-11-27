@@ -82,6 +82,11 @@
         if (!allowed("feed:boss-timers")) throw new Error('the plugin lacks the "feed:boss-timers" permission');
         return call("plugin_boss_timers", { server: Number(server) });
       },
+      // Each character's kept sheet with its character code (meter 2.1.7).
+      characterSheets: () => {
+        if (!allowed("events:stats")) throw new Error('the plugin lacks the "events:stats" permission');
+        return call("plugin_character_sheets", {});
+      },
       // A server's Abyss siege: the artifacts' holders and the Dimensional
       // Cores (meter 2.0.72).
       abyssSiege: ([server]) => {

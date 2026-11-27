@@ -135,7 +135,7 @@ const PLUGIN_SURFACE_COMMANDS: &[&str] = &[
     // The dock's Edit layout button (crate::layout checks it is the dock's:
     // a plugin's own window is refused there).
     "dock_close", "dock_fold", "dock_hello", "layout_edit_start", "meter_shown", "open_settings_at", "open_settings_window",
-    "open_url", "plugin_abyss_siege", "plugin_boss_follow", "plugin_boss_timers", "plugin_close",
+    "open_url", "plugin_abyss_siege", "plugin_boss_follow", "plugin_boss_timers", "plugin_character_sheets", "plugin_close",
     "plugin_fps_admin", "plugin_fps_watch", "plugin_hello", "plugin_screenshot", "plugin_set_docked", "plugin_storage_get",
     "plugin_storage_set", "plugin_widget_area", "plugin_widget_close", "plugin_widget_drag",
     "plugin_widget_hello", "plugin_widget_open", "plugin_widget_place", "plugin_widget_post",
@@ -695,6 +695,7 @@ impl PluginHost {
                 let mut market_seq = 0u64;
                 let mut kda_seq = 0u64;
                 let mut stats_seq = 0u64;
+                let mut sheets_seq = 0u64;
                 loop {
                     // Woken by each queued event; the timeout lets settling
                     // events go once their wait is over.
@@ -804,6 +805,14 @@ impl PluginHost {
                                 host.queue_permitted("events:stats", "stats", crate::clock::now_ms(), stats_event(&sheet));
                             }
                         }
+                    }
+                    // Each character's kept sheet (stats, Genus), when one changes
+                    // (`character_sheets`), with its character code.
+                    if let Some((next, sheets)) = crate::character_sheets::since(sheets_seq) {
+                        sheets_seq = next;
+                        let now = crate::clock::now_ms();
+                        let list: Vec<Value> = sheets.iter().map(|s| crate::character_sheets::for_plugin(s, now)).collect();
+                        host.tell_permitted(&app, "events:stats", "characterSheets", Value::Array(list));
                     }
                     // The ping to the game server, at each reading (about every
                     // 10 s), with its jitter, to every plugin: a ping widget
@@ -2623,6 +2632,17 @@ pub async fn plugin_boss_timers(app: tauri::AppHandle, window: tauri::WebviewWin
         return Err("not a server id".into());
     }
     boss_timers(&app, server).await
+}
+
+/// Each character's sheet the meter kept (`character_sheets`): who they
+/// are, their stats and Genus, and their character code. For plugins with
+/// `events:stats`. Meter 2.1.7 on.
+#[tauri::command]
+pub fn plugin_character_sheets(app: tauri::AppHandle, window: tauri::WebviewWindow, plugin: Option<String>) -> Result<Vec<Value>, String> {
+    let id = window_plugin(&window, plugin.as_deref())?;
+    require(&app, &id, "events:stats")?;
+    let now = crate::clock::now_ms();
+    Ok(crate::character_sheets::all().iter().map(|s| crate::character_sheets::for_plugin(s, now)).collect())
 }
 
 /// A server's Abyss siege as players' meters see it (a2tools.app,

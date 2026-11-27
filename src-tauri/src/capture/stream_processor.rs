@@ -337,6 +337,10 @@ impl StreamProcessor {
         if let Some(matchup) = crate::capture::matchup::parse(packet) {
             crate::capture::matchup::note(matchup);
         }
+        // Your Genus, when its window opens (`capture::genus`).
+        if let Some(genus) = crate::capture::genus::parse(packet) {
+            self.data_storage.note_genus(genus);
+        }
         // The field bosses on a map the player opened (boss timers).
         if let Some(map) = crate::capture::boss_map::parse(packet, crate::clock::now_ms()) {
             self.data_storage.note_boss_map(map);

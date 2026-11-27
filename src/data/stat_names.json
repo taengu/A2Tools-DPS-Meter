@@ -1,0 +1,3242 @@
+{
+ "1": {
+  "key": "STR",
+  "name": "Might",
+  "percent": false,
+  "divide": 0
+ },
+ "2": {
+  "key": "DEX",
+  "name": "Dexterity",
+  "percent": false,
+  "divide": 0
+ },
+ "3": {
+  "key": "INT",
+  "name": "Intelligence",
+  "percent": false,
+  "divide": 0
+ },
+ "4": {
+  "key": "CON",
+  "name": "Constitution",
+  "percent": false,
+  "divide": 0
+ },
+ "5": {
+  "key": "AGI",
+  "name": "Precision",
+  "percent": false,
+  "divide": 0
+ },
+ "6": {
+  "key": "WIS",
+  "name": "Willpower",
+  "percent": false,
+  "divide": 0
+ },
+ "7": {
+  "key": "Justice",
+  "name": "Justice [Nezekan]",
+  "percent": false,
+  "divide": 0
+ },
+ "8": {
+  "key": "Freedom",
+  "name": "Freedom [Vaizel]",
+  "percent": false,
+  "divide": 0
+ },
+ "9": {
+  "key": "Illusion",
+  "name": "Illusion [Kaisinel]",
+  "percent": false,
+  "divide": 0
+ },
+ "10": {
+  "key": "Life",
+  "name": "Life [Yustiel]",
+  "percent": false,
+  "divide": 0
+ },
+ "11": {
+  "key": "Time",
+  "name": "Time [Siel]",
+  "percent": false,
+  "divide": 0
+ },
+ "12": {
+  "key": "Light",
+  "name": "Light [Ariel]",
+  "percent": false,
+  "divide": 0
+ },
+ "13": {
+  "key": "Destruction",
+  "name": "Destruction [Zikel]",
+  "percent": false,
+  "divide": 0
+ },
+ "14": {
+  "key": "Death",
+  "name": "Death [Triniel]",
+  "percent": false,
+  "divide": 0
+ },
+ "15": {
+  "key": "Wisdom",
+  "name": "Wisdom [Lumiel]",
+  "percent": false,
+  "divide": 0
+ },
+ "16": {
+  "key": "Destiny",
+  "name": "Destiny [Marchutan]",
+  "percent": false,
+  "divide": 0
+ },
+ "17": {
+  "key": "Space",
+  "name": "Space [Israphel]",
+  "percent": false,
+  "divide": 0
+ },
+ "18": {
+  "key": "Dark",
+  "name": "Darkness [Azphel]",
+  "percent": false,
+  "divide": 0
+ },
+ "19": {
+  "key": "FixingDamage",
+  "name": "Attack Bonus",
+  "percent": false,
+  "divide": 0
+ },
+ "20": {
+  "key": "PhysicDamage",
+  "name": "Physical Attack Bonus",
+  "percent": false,
+  "divide": 0
+ },
+ "21": {
+  "key": "MagicDamage",
+  "name": "Magic Attack Bonus",
+  "percent": false,
+  "divide": 0
+ },
+ "22": {
+  "key": "BasicAtkDamage",
+  "name": "Basic Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "23": {
+  "key": "SkillDamage",
+  "name": "Skill Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "24": {
+  "key": "PhysicSkillDamage",
+  "name": "Physical Skill Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "25": {
+  "key": "MagicSkillDamage",
+  "name": "Magic Skill Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "26": {
+  "key": "AmplifyPhysicDamage",
+  "name": "Physical Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "27": {
+  "key": "AmplifyMagicDamage",
+  "name": "Magic Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "28": {
+  "key": "AmplifyAllDamage",
+  "name": "Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "29": {
+  "key": "AmplifySkillDamage",
+  "name": "Skill Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "30": {
+  "key": "AmplifyBasicAtkDamage",
+  "name": "Basic Attack Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "31": {
+  "key": "WeaponDamage",
+  "name": "Max Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "32": {
+  "key": "AmplifyWeaponDamage",
+  "name": "Weapon Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "33": {
+  "key": "WeaponMinDamage",
+  "name": "Min Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "34": {
+  "key": "PhysicWeaponDamage",
+  "name": "Max Physical Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "35": {
+  "key": "PhysicWeaponMinDamage",
+  "name": "Min Physical Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "36": {
+  "key": "MagicWeaponDamage",
+  "name": "Max Magic Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "37": {
+  "key": "MagicWeaponMinDamage",
+  "name": "Min Magic Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "38": {
+  "key": "CriticalAddDamage",
+  "name": "Critical Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "39": {
+  "key": "CriticalPhysicAddDamage",
+  "name": "Critical Physical Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "40": {
+  "key": "CriticalMagicAddDamage",
+  "name": "Critical Magic Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "41": {
+  "key": "CriticalDamageDefense",
+  "name": "Critical Damage Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "42": {
+  "key": "CriticalPhysicDamageDefense",
+  "name": "Physical Critical Damage Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "43": {
+  "key": "CriticalMagicDamageDefense",
+  "name": "Magic Critical Damage Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "44": {
+  "key": "AmplifyCriticalDamage",
+  "name": "Critical Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "45": {
+  "key": "AmplifyPhysicCriticalDamage",
+  "name": "Physical Critical Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "46": {
+  "key": "AmplifyMagicCriticalDamage",
+  "name": "Magic Critical Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "47": {
+  "key": "DecreaseCriticalDamage",
+  "name": "Critical Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "48": {
+  "key": "DecreasePhysicCriticalDamage",
+  "name": "Physical Critical Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "49": {
+  "key": "DecreaseMagicCriticalDamage",
+  "name": "Magic Critical Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "50": {
+  "key": "BossNpcAddDamage",
+  "name": "Boss Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "51": {
+  "key": "BossNpcDefense",
+  "name": "Boss Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "52": {
+  "key": "Defense",
+  "name": "Defense Bonus",
+  "percent": false,
+  "divide": 0
+ },
+ "53": {
+  "key": "PhysicDamageDefense",
+  "name": "Physical Defense Bonus",
+  "percent": false,
+  "divide": 0
+ },
+ "54": {
+  "key": "MagicDamageDefense",
+  "name": "Magic Defense Bonus",
+  "percent": false,
+  "divide": 0
+ },
+ "55": {
+  "key": "BasicAtkDamageDefense",
+  "name": "Basic Attack Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "56": {
+  "key": "PvEAddDamage",
+  "name": "PvE Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "57": {
+  "key": "PvEDamageDefense",
+  "name": "PvE Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "58": {
+  "key": "PvPAddDamage",
+  "name": "PvP Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "59": {
+  "key": "PvPPhysicAddDamage",
+  "name": "PvP Physical Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "60": {
+  "key": "PvPMagicAddDamage",
+  "name": "PvP Magic Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "61": {
+  "key": "PvPDamageDefense",
+  "name": "PvP Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "62": {
+  "key": "PvPPhysicDamageDefense",
+  "name": "PvP Physical Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "63": {
+  "key": "PvPMagicDamageDefense",
+  "name": "PvP Magic Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "64": {
+  "key": "PvPAmplifySkillDamage",
+  "name": "PvP Skill Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "65": {
+  "key": "PvPAmplifyDamage",
+  "name": "PvP Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "66": {
+  "key": "PvPAmplifyWeaponDamage",
+  "name": "PvP Weapon Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "67": {
+  "key": "PvPAmplifyPhysicDamage",
+  "name": "PvP Physical Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "68": {
+  "key": "PvPAmplifyMagicDamage",
+  "name": "PvP Magic Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "69": {
+  "key": "SealStoneAddDamage",
+  "name": "Power Shard Damage Bonus",
+  "percent": false,
+  "divide": 0
+ },
+ "70": {
+  "key": "DecreaseDamage",
+  "name": "Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "71": {
+  "key": "DecreasePhysicDamage",
+  "name": "Physical Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "72": {
+  "key": "DecreaseMagicDamage",
+  "name": "Magic Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "73": {
+  "key": "DecreaseSkillDamage",
+  "name": "Skill Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "74": {
+  "key": "DecreaseWeaponDamage",
+  "name": "Weapon Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "75": {
+  "key": "DecreaseBasicAtkDamage",
+  "name": "Basic Attack Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "76": {
+  "key": "PvPDecreaseDamage",
+  "name": "PvP Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "77": {
+  "key": "PvPDecreaseWeaponDamage",
+  "name": "PvP Weapon Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "78": {
+  "key": "PvPDecreasePhysicDamage",
+  "name": "PvP Physical Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "79": {
+  "key": "PvPDecreaseMagicDamage",
+  "name": "PvP Magic Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "80": {
+  "key": "PvPDecreaseSkillDamage",
+  "name": "PvP Skill Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "81": {
+  "key": "SkillDefense",
+  "name": "Skill Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "82": {
+  "key": "PhysicSkillDefense",
+  "name": "Physical Skill Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "83": {
+  "key": "MagicSkillDefense",
+  "name": "Magic Skill Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "84": {
+  "key": "AmplifyPhysicSkillDamage",
+  "name": "Physical Skill Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "85": {
+  "key": "AmplifyMagicSkillDamage",
+  "name": "Magic Skill Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "86": {
+  "key": "DecreasePhysicSkillDamage",
+  "name": "Physical Skill Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "87": {
+  "key": "DecreaseMagicSkillDamage",
+  "name": "Magic Skill Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "88": {
+  "key": "IgnoreDecreaseShieldBlock",
+  "name": "Shield Block Damage Reduction Penetration",
+  "percent": true,
+  "divide": 2
+ },
+ "89": {
+  "key": "DecreaseShieldBlock",
+  "name": "Shield Block Damage Reduction Rate",
+  "percent": true,
+  "divide": 2
+ },
+ "90": {
+  "key": "IgnoreShieldBlockDefense",
+  "name": "Shield Block Defense Penetration",
+  "percent": false,
+  "divide": 0
+ },
+ "91": {
+  "key": "ShieldBlockDefense",
+  "name": "Shield Block Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "92": {
+  "key": "IgnoreDecreaseWeaponBlock",
+  "name": "Parry Reduction Penetration",
+  "percent": true,
+  "divide": 2
+ },
+ "93": {
+  "key": "DecreaseWeaponBlock",
+  "name": "Parry Damage Reduction Rate",
+  "percent": true,
+  "divide": 2
+ },
+ "94": {
+  "key": "IgnoreWeaponBlockDefense",
+  "name": "Parry Defense Penetration",
+  "percent": false,
+  "divide": 0
+ },
+ "95": {
+  "key": "WeaponBlockDefense",
+  "name": "Parry Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "96": {
+  "key": "MaxWeaponBlock",
+  "name": "Parry Damage Reduction Amount",
+  "percent": false,
+  "divide": 0
+ },
+ "97": {
+  "key": "MaxShieldBlock",
+  "name": "Shield Block Damage Reduction Amount",
+  "percent": false,
+  "divide": 0
+ },
+ "98": {
+  "key": "BackAttackDamage",
+  "name": "Back Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "99": {
+  "key": "BackAttackDefense",
+  "name": "Back Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "100": {
+  "key": "BackAttackCritical",
+  "name": "Back Attack Critical Hit",
+  "percent": false,
+  "divide": 0
+ },
+ "101": {
+  "key": "BackAttackCriticalResist",
+  "name": "Back Attack Critical Hit Resist",
+  "percent": false,
+  "divide": 0
+ },
+ "102": {
+  "key": "AmplifyBackAttack",
+  "name": "Back Attack Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "103": {
+  "key": "DecreaseBackAttack",
+  "name": "Back Attack Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "104": {
+  "key": "Accuracy",
+  "name": "Accuracy Bonus",
+  "percent": false,
+  "divide": 0
+ },
+ "105": {
+  "key": "PhysicAccuracy",
+  "name": "Physical Accuracy Bonus",
+  "percent": false,
+  "divide": 0
+ },
+ "106": {
+  "key": "MagicAccuracy",
+  "name": "Magic Chance Bonus",
+  "percent": false,
+  "divide": 0
+ },
+ "107": {
+  "key": "SkillAccuracy",
+  "name": "Skill Accuracy",
+  "percent": false,
+  "divide": 0
+ },
+ "108": {
+  "key": "PhysicSkillAccuracy",
+  "name": "Physical Skill Accuracy",
+  "percent": false,
+  "divide": 0
+ },
+ "109": {
+  "key": "MagicSkillAccuracy",
+  "name": "Magic Skill Chance",
+  "percent": false,
+  "divide": 0
+ },
+ "110": {
+  "key": "PvEAccuracy",
+  "name": "PvE Accuracy",
+  "percent": false,
+  "divide": 0
+ },
+ "111": {
+  "key": "PvEPhysicAccuracy",
+  "name": "PvE Physical Accuracy",
+  "percent": false,
+  "divide": 0
+ },
+ "112": {
+  "key": "PvEMagicAccuracy",
+  "name": "PvE Magic Chance",
+  "percent": false,
+  "divide": 0
+ },
+ "113": {
+  "key": "PvPAccuracy",
+  "name": "PvP Accuracy",
+  "percent": false,
+  "divide": 0
+ },
+ "114": {
+  "key": "PvPPhysicAccuracy",
+  "name": "PvP Physical Accuracy",
+  "percent": false,
+  "divide": 0
+ },
+ "115": {
+  "key": "PvPMagicAccuracy",
+  "name": "PvP Magic Chance",
+  "percent": false,
+  "divide": 0
+ },
+ "116": {
+  "key": "Evasion",
+  "name": "Evasion Bonus",
+  "percent": false,
+  "divide": 0
+ },
+ "117": {
+  "key": "PhysicEvasion",
+  "name": "Physical Evasion Bonus",
+  "percent": false,
+  "divide": 0
+ },
+ "118": {
+  "key": "MagicEvasion",
+  "name": "Magic Resist Bonus",
+  "percent": false,
+  "divide": 0
+ },
+ "119": {
+  "key": "SkillEvasion",
+  "name": "Skill Evasion",
+  "percent": false,
+  "divide": 0
+ },
+ "120": {
+  "key": "PhysicSkillEvasion",
+  "name": "Physical Skill Evasion",
+  "percent": false,
+  "divide": 0
+ },
+ "121": {
+  "key": "MagicSkillEvasion",
+  "name": "Magic Skill Resist",
+  "percent": false,
+  "divide": 0
+ },
+ "122": {
+  "key": "PvEEvasion",
+  "name": "PvE Evasion",
+  "percent": false,
+  "divide": 0
+ },
+ "123": {
+  "key": "PvEPhysicEvasion",
+  "name": "PvE Physical Evasion",
+  "percent": false,
+  "divide": 0
+ },
+ "124": {
+  "key": "PvEMagicEvasion",
+  "name": "PvE Magic Resist",
+  "percent": false,
+  "divide": 0
+ },
+ "125": {
+  "key": "PvPEvasion",
+  "name": "PvP Evasion",
+  "percent": false,
+  "divide": 0
+ },
+ "126": {
+  "key": "PvPPhysicEvasion",
+  "name": "PvP Physical Evasion",
+  "percent": false,
+  "divide": 0
+ },
+ "127": {
+  "key": "PvPMagicEvasion",
+  "name": "PvP Magic Resist",
+  "percent": false,
+  "divide": 0
+ },
+ "128": {
+  "key": "Critical",
+  "name": "Critical Hit",
+  "percent": false,
+  "divide": 0
+ },
+ "129": {
+  "key": "PhysicCritical",
+  "name": "Physical Critical Hit",
+  "percent": false,
+  "divide": 0
+ },
+ "130": {
+  "key": "MagicCritical",
+  "name": "Magic Critical Hit",
+  "percent": false,
+  "divide": 0
+ },
+ "131": {
+  "key": "SkillCritical",
+  "name": "Skill Critical Hit",
+  "percent": false,
+  "divide": 0
+ },
+ "132": {
+  "key": "PvPCritical",
+  "name": "PvP Critical Hit",
+  "percent": false,
+  "divide": 0
+ },
+ "133": {
+  "key": "CriticalResist",
+  "name": "Critical Hit Resist",
+  "percent": false,
+  "divide": 0
+ },
+ "134": {
+  "key": "PhysicCriticalResist",
+  "name": "Physical Critical Hit Resist",
+  "percent": false,
+  "divide": 0
+ },
+ "135": {
+  "key": "MagicCriticalResist",
+  "name": "Magic Critical Hit Resist",
+  "percent": false,
+  "divide": 0
+ },
+ "136": {
+  "key": "PvPCriticalResist",
+  "name": "PvP Critical Hit Resist",
+  "percent": false,
+  "divide": 0
+ },
+ "137": {
+  "key": "SkillCriticalResist",
+  "name": "Skill Critical Hit Resist",
+  "percent": false,
+  "divide": 0
+ },
+ "138": {
+  "key": "PhysicImmune",
+  "name": "Physical Immunity",
+  "percent": false,
+  "divide": 0
+ },
+ "139": {
+  "key": "MagicImmune",
+  "name": "Magic Immunity",
+  "percent": false,
+  "divide": 0
+ },
+ "140": {
+  "key": "PhysicIgnoreImmune",
+  "name": "Physical Penetration Immunity",
+  "percent": false,
+  "divide": 0
+ },
+ "141": {
+  "key": "MagicIgnoreImmune",
+  "name": "Magic Penetration Immunity",
+  "percent": false,
+  "divide": 0
+ },
+ "142": {
+  "key": "WeaponBlock",
+  "name": "Parry",
+  "percent": false,
+  "divide": 0
+ },
+ "143": {
+  "key": "WeaponBlockPierce",
+  "name": "Parry Penetration",
+  "percent": false,
+  "divide": 0
+ },
+ "144": {
+  "key": "ShieldBlock",
+  "name": "Shield Block",
+  "percent": false,
+  "divide": 0
+ },
+ "145": {
+  "key": "ShieldBlockPierce",
+  "name": "Shield Block Penetration",
+  "percent": false,
+  "divide": 0
+ },
+ "146": {
+  "key": "AdditionalHitRate",
+  "name": "Multi-hit Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "147": {
+  "key": "AdditionalHitResistRate",
+  "name": "Multi-hit Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "148": {
+  "key": "StunAccuracy",
+  "name": "Stun Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "149": {
+  "key": "HoldAccuracy",
+  "name": "Root Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "150": {
+  "key": "AerialAccuracy",
+  "name": "Airborne Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "151": {
+  "key": "TauntAccuracy",
+  "name": "Taunt Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "152": {
+  "key": "SilenceAccuracy",
+  "name": "Silence Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "153": {
+  "key": "StunResist",
+  "name": "Stun Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "154": {
+  "key": "HoldResist",
+  "name": "Root Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "155": {
+  "key": "AerialResist",
+  "name": "Airborne Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "156": {
+  "key": "TauntResist",
+  "name": "Taunt Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "157": {
+  "key": "SilenceResist",
+  "name": "Silence Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "158": {
+  "key": "AbnormalAccuracy",
+  "name": "Status Effect Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "159": {
+  "key": "AbnormalResistance",
+  "name": "Status Effect Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "160": {
+  "key": "AbnormalFocus",
+  "name": "Suppress Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "161": {
+  "key": "AbnormalLower",
+  "name": "Suppress Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "162": {
+  "key": "PvPAbnormalFocus",
+  "name": "PvP Suppress Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "163": {
+  "key": "PvPAbnormalLower",
+  "name": "PvP Suppress Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "164": {
+  "key": "AddDamageWater",
+  "name": "Water Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "165": {
+  "key": "AddDamageFire",
+  "name": "Fire Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "166": {
+  "key": "AddDamageWind",
+  "name": "Wind Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "167": {
+  "key": "AddDamageEarth",
+  "name": "Earth Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "170": {
+  "key": "WaterDamageDefense",
+  "name": "Water Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "171": {
+  "key": "FireDamageDefense",
+  "name": "Fire Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "172": {
+  "key": "WindDamageDefense",
+  "name": "Wind Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "173": {
+  "key": "EarthDamageDefense",
+  "name": "Earth Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "176": {
+  "key": "AmplifyWater",
+  "name": "Water Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "177": {
+  "key": "AmplifyFire",
+  "name": "Fire Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "178": {
+  "key": "AmplifyWind",
+  "name": "Wind Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "179": {
+  "key": "AmplifyEarth",
+  "name": "Earth Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "182": {
+  "key": "ResistWater",
+  "name": "Water Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "183": {
+  "key": "ResistFire",
+  "name": "Fire Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "184": {
+  "key": "ResistWind",
+  "name": "Wind Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "185": {
+  "key": "ResistEarth",
+  "name": "Earth Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "188": {
+  "key": "AmplifyAllAttribute",
+  "name": "All Element Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "189": {
+  "key": "AllAttributeResist",
+  "name": "All Element Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "190": {
+  "key": "AllAttributeDamage",
+  "name": "All Elemental Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "191": {
+  "key": "AllAttributeDefense",
+  "name": "All Elemental Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "192": {
+  "key": "AddAttackRange",
+  "name": "Range Bonus",
+  "percent": false,
+  "divide": 0
+ },
+ "193": {
+  "key": "HPMax",
+  "name": "HP",
+  "percent": false,
+  "divide": 0
+ },
+ "194": {
+  "key": "HPRegen",
+  "name": "Natural HP Regen",
+  "percent": false,
+  "divide": 0
+ },
+ "195": {
+  "key": "RestHPRegen",
+  "name": "Out-of-Combat Natural HP Regen",
+  "percent": false,
+  "divide": 0
+ },
+ "196": {
+  "key": "MaxHPRatio",
+  "name": "HP increase",
+  "percent": true,
+  "divide": 2
+ },
+ "197": {
+  "key": "MaxMPRatio",
+  "name": "MP increase",
+  "percent": true,
+  "divide": 2
+ },
+ "198": {
+  "key": "MPUseDecrease",
+  "name": "MP Cost Reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "199": {
+  "key": "MPMax",
+  "name": "MP",
+  "percent": false,
+  "divide": 0
+ },
+ "200": {
+  "key": "MPRegen",
+  "name": "Natural MP Regen",
+  "percent": false,
+  "divide": 0
+ },
+ "201": {
+  "key": "RestMPRegen",
+  "name": "Out-of-Combat Natural MP Regen",
+  "percent": false,
+  "divide": 0
+ },
+ "202": {
+  "key": "AttackSpeed",
+  "name": "Attack Speed",
+  "percent": true,
+  "divide": 2
+ },
+ "203": {
+  "key": "SkillSpeed",
+  "name": "Spell Action Speed",
+  "percent": true,
+  "divide": 2
+ },
+ "204": {
+  "key": "ChargeSpeed",
+  "name": "Charge Speed",
+  "percent": true,
+  "divide": 2
+ },
+ "205": {
+  "key": "MoveSpeed",
+  "name": "Move Speed",
+  "percent": true,
+  "divide": 2
+ },
+ "207": {
+  "key": "VehicleSpeed",
+  "name": "Mount Move Speed",
+  "percent": false,
+  "divide": 0
+ },
+ "208": {
+  "key": "GroundVehicleSpeed",
+  "name": "Mount Ground Move Speed",
+  "percent": false,
+  "divide": 0
+ },
+ "209": {
+  "key": "VehicleSprintSpeed",
+  "name": "Mount Sprint Speed",
+  "percent": false,
+  "divide": 0
+ },
+ "210": {
+  "key": "VehicleSprintCost",
+  "name": "Mount Sprint Stamina Cost Reduction Rate",
+  "percent": true,
+  "divide": 2
+ },
+ "211": {
+  "key": "FlyLimitHeight",
+  "name": "Flight Altitude",
+  "percent": false,
+  "divide": 0
+ },
+ "213": {
+  "key": "FallingSpeed",
+  "name": "Descent Speed",
+  "percent": true,
+  "divide": 2
+ },
+ "214": {
+  "key": "FlySpeed",
+  "name": "Flight Speed",
+  "percent": true,
+  "divide": 2
+ },
+ "215": {
+  "key": "CoolTimeDecrease",
+  "name": "Cooldown Reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "216": {
+  "key": "ExperienceBonus",
+  "name": "EXP Gain Increase",
+  "percent": true,
+  "divide": 2
+ },
+ "217": {
+  "key": "AdenaBonus",
+  "name": "Kina Gain Increase",
+  "percent": true,
+  "divide": 2
+ },
+ "218": {
+  "key": "HpHealRate",
+  "name": "Heal Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "219": {
+  "key": "HpHealRegen",
+  "name": "Heal Recovery",
+  "percent": false,
+  "divide": 0
+ },
+ "220": {
+  "key": "HpPotionRate",
+  "name": "HP Potion Recovery increase",
+  "percent": true,
+  "divide": 2
+ },
+ "221": {
+  "key": "HpPotionRegen",
+  "name": "HP Potion Recovery",
+  "percent": false,
+  "divide": 0
+ },
+ "222": {
+  "key": "HpHealGetReduce",
+  "name": "Incoming Heal reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "223": {
+  "key": "MpHealRate",
+  "name": "MP Heal Recovery increase",
+  "percent": true,
+  "divide": 2
+ },
+ "224": {
+  "key": "MpHealRegen",
+  "name": "MP Heal Recovery",
+  "percent": false,
+  "divide": 0
+ },
+ "225": {
+  "key": "MpPotionRate",
+  "name": "MP Potion Recovery increase",
+  "percent": true,
+  "divide": 2
+ },
+ "226": {
+  "key": "MpPotionRegen",
+  "name": "MP Potion Recovery",
+  "percent": false,
+  "divide": 0
+ },
+ "227": {
+  "key": "SpHealRate",
+  "name": "Stamina Heal Recovery increase",
+  "percent": true,
+  "divide": 2
+ },
+ "228": {
+  "key": "SpHealRegen",
+  "name": "Stamina Heal Recovery",
+  "percent": false,
+  "divide": 0
+ },
+ "229": {
+  "key": "SpPotionRate",
+  "name": "Stamina Potion Recovery increase",
+  "percent": true,
+  "divide": 2
+ },
+ "230": {
+  "key": "SpPotionRegen",
+  "name": "Stamina Potion Recovery",
+  "percent": false,
+  "divide": 0
+ },
+ "231": {
+  "key": "DpHealRate",
+  "name": "Divine Power Heal Recovery increase",
+  "percent": true,
+  "divide": 2
+ },
+ "232": {
+  "key": "DpHealRegen",
+  "name": "Divine Power Heal Recovery",
+  "percent": false,
+  "divide": 0
+ },
+ "233": {
+  "key": "DpPotionRate",
+  "name": "Divine Power Potion Recovery increase",
+  "percent": true,
+  "divide": 2
+ },
+ "234": {
+  "key": "DpPotionRegen",
+  "name": "Divine Power Potion Recovery",
+  "percent": false,
+  "divide": 0
+ },
+ "235": {
+  "key": "AmplifyHpHealGet",
+  "name": "Incoming Heal",
+  "percent": true,
+  "divide": 2
+ },
+ "236": {
+  "key": "AmplifyAggro",
+  "name": "Enmity increase",
+  "percent": true,
+  "divide": 2
+ },
+ "237": {
+  "key": "DecreaseAggro",
+  "name": "Enmity reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "238": {
+  "key": "WalkSpeed",
+  "name": "Walking Speed",
+  "percent": true,
+  "divide": 2
+ },
+ "241": {
+  "key": "SprintSpeed",
+  "name": "Sprinting Speed",
+  "percent": true,
+  "divide": 2
+ },
+ "242": {
+  "key": "SPMax",
+  "name": "Stamina",
+  "percent": false,
+  "divide": 0
+ },
+ "243": {
+  "key": "SPRegen",
+  "name": "Natural Stamina Regen",
+  "percent": false,
+  "divide": 0
+ },
+ "244": {
+  "key": "RestSPRegen",
+  "name": "Out-of-Combat Natural Stamina Regen",
+  "percent": false,
+  "divide": 0
+ },
+ "245": {
+  "key": "SPRegenRatio",
+  "name": "Natural Stamina Regen increase",
+  "percent": true,
+  "divide": 2
+ },
+ "246": {
+  "key": "SprintCost",
+  "name": "Sprint Stamina Cost Reduction Rate",
+  "percent": true,
+  "divide": 2
+ },
+ "247": {
+  "key": "FlyCost",
+  "name": "Flight Stamina Cost Reduction Rate",
+  "percent": true,
+  "divide": 2
+ },
+ "248": {
+  "key": "CastingSpeed",
+  "name": "Cast Speed",
+  "percent": true,
+  "divide": 2
+ },
+ "249": {
+  "key": "AddWeaponRange",
+  "name": "Weapon Range",
+  "percent": false,
+  "divide": 0
+ },
+ "250": {
+  "key": "FrozenAccuracy",
+  "name": "Frost Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "251": {
+  "key": "FrozenResist",
+  "name": "Frost Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "252": {
+  "key": "DPMax",
+  "name": "Divine Power",
+  "percent": false,
+  "divide": 0
+ },
+ "253": {
+  "key": "MaxDPRatio",
+  "name": "Divine Power increase",
+  "percent": true,
+  "divide": 2
+ },
+ "254": {
+  "key": "AmplifyDpGet",
+  "name": "Divine Power Gain increase",
+  "percent": true,
+  "divide": 2
+ },
+ "255": {
+  "key": "Block",
+  "name": "Block",
+  "percent": false,
+  "divide": 0
+ },
+ "256": {
+  "key": "BlockPierce",
+  "name": "Block Penetration",
+  "percent": false,
+  "divide": 0
+ },
+ "257": {
+  "key": "FlyFallSpeed",
+  "name": "Gliding Landing Stamina Cost Reduction Rate",
+  "percent": true,
+  "divide": 2
+ },
+ "258": {
+  "key": "LimitPhysicAccuracy",
+  "name": "[Amplify] Physical Accuracy",
+  "percent": false,
+  "divide": 0
+ },
+ "259": {
+  "key": "LimitMagicAccuracy",
+  "name": "[Amplify] Magic Chance",
+  "percent": false,
+  "divide": 0
+ },
+ "260": {
+  "key": "LimitPhysicEvasion",
+  "name": "[Amplify] Physical Evasion",
+  "percent": false,
+  "divide": 0
+ },
+ "261": {
+  "key": "LimitMagicEvasion",
+  "name": "[Amplify] Magic Resist",
+  "percent": false,
+  "divide": 0
+ },
+ "262": {
+  "key": "LimitPhysicCritical",
+  "name": "[Amplify] Physical Critical Hit",
+  "percent": false,
+  "divide": 0
+ },
+ "263": {
+  "key": "LimitMagicCritical",
+  "name": "[Amplify] Magic Critical Hit",
+  "percent": false,
+  "divide": 0
+ },
+ "264": {
+  "key": "LimitPhysicCriticalResist",
+  "name": "[Amplify] Physical Critical Hit Resist",
+  "percent": false,
+  "divide": 0
+ },
+ "265": {
+  "key": "LimitMagicCriticalResist",
+  "name": "[Amplify] Magic Critical Hit Resist",
+  "percent": false,
+  "divide": 0
+ },
+ "266": {
+  "key": "LimitWeaponBlock",
+  "name": "[Amplify] Parry",
+  "percent": false,
+  "divide": 0
+ },
+ "267": {
+  "key": "LimitWeaponBlockPierce",
+  "name": "[Amplify] Parry Penetration",
+  "percent": false,
+  "divide": 0
+ },
+ "268": {
+  "key": "LimitShieldBlock",
+  "name": "[Amplify] Shield Block",
+  "percent": false,
+  "divide": 0
+ },
+ "269": {
+  "key": "LimitShieldBlockPierce",
+  "name": "[Amplify] Shield Block Penetration",
+  "percent": false,
+  "divide": 0
+ },
+ "270": {
+  "key": "CastingTime",
+  "name": "Cast duration",
+  "percent": false,
+  "divide": 0
+ },
+ "271": {
+  "key": "PhysicDamageRatio",
+  "name": "Physical Attack increase",
+  "percent": true,
+  "divide": 2
+ },
+ "272": {
+  "key": "MagicDamageRatio",
+  "name": "Magic Attack increase",
+  "percent": true,
+  "divide": 2
+ },
+ "273": {
+  "key": "PhysicDefenseRatio",
+  "name": "Physical Defense increase",
+  "percent": true,
+  "divide": 2
+ },
+ "274": {
+  "key": "MagicDefenseRatio",
+  "name": "Magic Defense increase",
+  "percent": true,
+  "divide": 2
+ },
+ "275": {
+  "key": "BattleHPRegen",
+  "name": "Combat Natural HP Regen",
+  "percent": false,
+  "divide": 0
+ },
+ "276": {
+  "key": "BattleMPRegen",
+  "name": "Combat Natural MP Regen",
+  "percent": false,
+  "divide": 0
+ },
+ "277": {
+  "key": "BattleSPRegen",
+  "name": "Combat Natural Stamina Regen",
+  "percent": false,
+  "divide": 0
+ },
+ "278": {
+  "key": "FlyPhysicDamage",
+  "name": "Flight Physical Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "279": {
+  "key": "FlyPhysicDefense",
+  "name": "Flight Physical Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "280": {
+  "key": "FlyMagicDamage",
+  "name": "Flight Magic Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "281": {
+  "key": "FlyMagicDefense",
+  "name": "Flight Magic Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "282": {
+  "key": "CombatSpeed",
+  "name": "Combat Speed",
+  "percent": true,
+  "divide": 2
+ },
+ "283": {
+  "key": "SpellSpeed",
+  "name": "Spell Speed",
+  "percent": true,
+  "divide": 2
+ },
+ "284": {
+  "key": "DefensePierce",
+  "name": "Penetration",
+  "percent": false,
+  "divide": 0
+ },
+ "285": {
+  "key": "PhysicDefensePierce",
+  "name": "Physical Penetration",
+  "percent": false,
+  "divide": 0
+ },
+ "286": {
+  "key": "MagicDefensePierce",
+  "name": "Magic Penetration",
+  "percent": false,
+  "divide": 0
+ },
+ "287": {
+  "key": "DPRegen",
+  "name": "Natural Divine Power Regen",
+  "percent": false,
+  "divide": 0
+ },
+ "288": {
+  "key": "SwimmingPhysicDamage",
+  "name": "Underwater Physical Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "289": {
+  "key": "SwimmingMagicDamage",
+  "name": "Underwater Magic Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "290": {
+  "key": "SwimmingPhysicDefense",
+  "name": "Underwater Physical Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "291": {
+  "key": "SwimmingMagicDefense",
+  "name": "Underwater Magic Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "292": {
+  "key": "SwimmingSpeed",
+  "name": "Swimming Speed",
+  "percent": true,
+  "divide": 2
+ },
+ "293": {
+  "key": "SwimmingSprintSpeed",
+  "name": "Underwater Sprinting Speed",
+  "percent": true,
+  "divide": 2
+ },
+ "294": {
+  "key": "SwimmingSprintCost",
+  "name": "Sprint Stamina Cost Reduction Rate",
+  "percent": true,
+  "divide": 2
+ },
+ "295": {
+  "key": "OPMax",
+  "name": "Diving Gauge",
+  "percent": false,
+  "divide": 0
+ },
+ "296": {
+  "key": "DiveCost",
+  "name": "Diving Gauge Cost Reduction Rate",
+  "percent": true,
+  "divide": 2
+ },
+ "297": {
+  "key": "OPRegen",
+  "name": "Diving Gauge Recovery",
+  "percent": false,
+  "divide": 0
+ },
+ "298": {
+  "key": "FPMax",
+  "name": "Flight Power",
+  "percent": false,
+  "divide": 0
+ },
+ "299": {
+  "key": "FPRegen",
+  "name": "Natural Flight Power Regen",
+  "percent": false,
+  "divide": 0
+ },
+ "300": {
+  "key": "BattleFPRegen",
+  "name": "Combat Natural Flight Power Regen",
+  "percent": false,
+  "divide": 0
+ },
+ "301": {
+  "key": "RestFPRegen",
+  "name": "Out-of-Combat Natural Flight Power Regen",
+  "percent": false,
+  "divide": 0
+ },
+ "302": {
+  "key": "FPRegenRatio",
+  "name": "Natural Flight Power Regen increase",
+  "percent": true,
+  "divide": 2
+ },
+ "303": {
+  "key": "FPHealRegen",
+  "name": "Flight Power Heal Recovery",
+  "percent": false,
+  "divide": 0
+ },
+ "304": {
+  "key": "FPHealRate",
+  "name": "Flight Power Heal Recovery increase",
+  "percent": true,
+  "divide": 2
+ },
+ "305": {
+  "key": "FPPotionRegen",
+  "name": "Flight Power Potion Recovery",
+  "percent": false,
+  "divide": 0
+ },
+ "306": {
+  "key": "FPPotionRate",
+  "name": "Flight Power Potion Recovery increase",
+  "percent": true,
+  "divide": 2
+ },
+ "307": {
+  "key": "ArmorDefense",
+  "name": "Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "308": {
+  "key": "PhysicArmorDefense",
+  "name": "Physical Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "309": {
+  "key": "MagicArmorDefense",
+  "name": "Magic Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "310": {
+  "key": "PhysicArmorDefenseRatio",
+  "name": "Armor Physical Defense increase",
+  "percent": true,
+  "divide": 2
+ },
+ "311": {
+  "key": "MagicArmorDefenseRatio",
+  "name": "Armor Magic Defense increase",
+  "percent": true,
+  "divide": 2
+ },
+ "312": {
+  "key": "ArmorEvasion",
+  "name": "Evasion",
+  "percent": false,
+  "divide": 0
+ },
+ "313": {
+  "key": "PhysicArmorEvasion",
+  "name": "Physical Evasion",
+  "percent": false,
+  "divide": 0
+ },
+ "314": {
+  "key": "MagicArmorEvasion",
+  "name": "Magic Resist",
+  "percent": false,
+  "divide": 0
+ },
+ "315": {
+  "key": "PhysicArmorEvasionRatio",
+  "name": "Armor Physical Evasion increase",
+  "percent": true,
+  "divide": 2
+ },
+ "316": {
+  "key": "MagicArmorEvasionRatio",
+  "name": "Armor Magic Resist increase",
+  "percent": true,
+  "divide": 2
+ },
+ "317": {
+  "key": "WeaponFixingDamage",
+  "name": "Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "318": {
+  "key": "WeaponAccuracy",
+  "name": "Accuracy",
+  "percent": false,
+  "divide": 0
+ },
+ "319": {
+  "key": "PhysicWeaponAccuracy",
+  "name": "Physical Accuracy",
+  "percent": false,
+  "divide": 0
+ },
+ "320": {
+  "key": "MagicWeaponAccuracy",
+  "name": "Magic Chance",
+  "percent": false,
+  "divide": 0
+ },
+ "321": {
+  "key": "ShockPropertyAccuracy",
+  "name": "Impact-type Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "322": {
+  "key": "ShockPropertyResist",
+  "name": "Impact-type Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "323": {
+  "key": "ShockPropertyTimeIncrease",
+  "name": "Impact-type duration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "324": {
+  "key": "ShockPropertyTimeDecrease",
+  "name": "Impact-type duration reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "325": {
+  "key": "MentalPropertyAccuracy",
+  "name": "Mental-type Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "326": {
+  "key": "MentalPropertyResist",
+  "name": "Mental-type Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "327": {
+  "key": "MentalPropertyTimeIncrease",
+  "name": "Mental-type duration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "328": {
+  "key": "MentalPropertyTimeDecrease",
+  "name": "Mental-type duration reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "329": {
+  "key": "BodyPropertyAccuracy",
+  "name": "Ailment-type Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "330": {
+  "key": "BodyPropertyResist",
+  "name": "Ailment-type Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "331": {
+  "key": "BodyPropertyTimeIncrease",
+  "name": "Ailment-type duration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "332": {
+  "key": "BodyPropertyTimeDecrease",
+  "name": "Ailment-type duration reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "333": {
+  "key": "StunTimeIncrease",
+  "name": "Stun duration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "334": {
+  "key": "StunTimeDecrease",
+  "name": "Stun duration reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "335": {
+  "key": "HoldTimeIncrease",
+  "name": "Root duration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "336": {
+  "key": "HoldTimeDecrease",
+  "name": "Root duration reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "337": {
+  "key": "TauntTimeIncrease",
+  "name": "Taunt duration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "338": {
+  "key": "TauntTimeDecrease",
+  "name": "Taunt duration reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "339": {
+  "key": "AerialTimeIncrease",
+  "name": "Airborne duration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "340": {
+  "key": "AerialTimeDecrease",
+  "name": "Airborne duration reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "341": {
+  "key": "SilenceTimeIncrease",
+  "name": "Silence duration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "342": {
+  "key": "SilenceTimeDecrease",
+  "name": "Silence duration reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "343": {
+  "key": "FrozenTimeIncrease",
+  "name": "Frost duration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "344": {
+  "key": "FrozenTimeDecrease",
+  "name": "Frost duration reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "372": {
+  "key": "HPDrain",
+  "name": "HP Absorption",
+  "percent": true,
+  "divide": 2
+ },
+ "373": {
+  "key": "AmplifyHPBarrier",
+  "name": "Protective Shield Gain increase",
+  "percent": true,
+  "divide": 2
+ },
+ "374": {
+  "key": "ProxyMPUseDecrease",
+  "name": "Illusion MP Consumed reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "375": {
+  "key": "PhysicWeaponFixingDamage",
+  "name": "Physical Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "376": {
+  "key": "MagicWeaponFixingDamage",
+  "name": "Magic Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "377": {
+  "key": "ElementalistDespawnHPRegen",
+  "name": "Spirit Recovery",
+  "percent": true,
+  "divide": 2
+ },
+ "378": {
+  "key": "ElementalSummonLifetime",
+  "name": "Spirit duration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "379": {
+  "key": "PvEAmplifyDamage",
+  "name": "PvE Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "380": {
+  "key": "PvEDecreaseDamage",
+  "name": "PvE Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "381": {
+  "key": "KnockdownInstantAccuracy",
+  "name": "Knockdown Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "382": {
+  "key": "KnockdownInstantResist",
+  "name": "Knockdown Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "383": {
+  "key": "KnockdownInstantTimeIncrease",
+  "name": "Knockdown duration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "384": {
+  "key": "KnockdownInstantTimeDecrease",
+  "name": "Knockdown duration reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "385": {
+  "key": "CoolTimeIncrease",
+  "name": "Cooldown",
+  "percent": true,
+  "divide": 2
+ },
+ "386": {
+  "key": "MPUseIncrease",
+  "name": "MP Cost",
+  "percent": true,
+  "divide": 2
+ },
+ "393": {
+  "key": "IntellectDamage",
+  "name": "Cogni Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "394": {
+  "key": "IntellectDefense",
+  "name": "Cogni Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "395": {
+  "key": "IntellectAccuracy",
+  "name": "Cogni Accuracy",
+  "percent": false,
+  "divide": 0
+ },
+ "396": {
+  "key": "IntellectEvasion",
+  "name": "Cogni Evasion",
+  "percent": false,
+  "divide": 0
+ },
+ "397": {
+  "key": "IntellectCritical",
+  "name": "Cogni Critical Hit",
+  "percent": false,
+  "divide": 0
+ },
+ "398": {
+  "key": "IntellectCriticalResist",
+  "name": "Cogni Critical Hit Resist",
+  "percent": false,
+  "divide": 0
+ },
+ "399": {
+  "key": "IntellectBlockPierce",
+  "name": "Cogni Block Penetration",
+  "percent": false,
+  "divide": 0
+ },
+ "400": {
+  "key": "IntellectBlock",
+  "name": "Cogni Block",
+  "percent": false,
+  "divide": 0
+ },
+ "401": {
+  "key": "FeralDamage",
+  "name": "Fera Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "402": {
+  "key": "FeralDefense",
+  "name": "Fera Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "403": {
+  "key": "FeralAccuracy",
+  "name": "Fera Accuracy",
+  "percent": false,
+  "divide": 0
+ },
+ "404": {
+  "key": "FeralEvasion",
+  "name": "Fera Evasion",
+  "percent": false,
+  "divide": 0
+ },
+ "405": {
+  "key": "FeralCritical",
+  "name": "Fera Critical Hit",
+  "percent": false,
+  "divide": 0
+ },
+ "406": {
+  "key": "FeralCriticalResist",
+  "name": "Fera Critical Hit Resist",
+  "percent": false,
+  "divide": 0
+ },
+ "407": {
+  "key": "FeralBlockPierce",
+  "name": "Fera Block Penetration",
+  "percent": false,
+  "divide": 0
+ },
+ "408": {
+  "key": "FeralBlock",
+  "name": "Fera Block",
+  "percent": false,
+  "divide": 0
+ },
+ "409": {
+  "key": "NatureDamage",
+  "name": "Natura Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "410": {
+  "key": "NatureDefense",
+  "name": "Natura Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "411": {
+  "key": "NatureAccuracy",
+  "name": "Natura Accuracy",
+  "percent": false,
+  "divide": 0
+ },
+ "412": {
+  "key": "NatureEvasion",
+  "name": "Natura Evasion",
+  "percent": false,
+  "divide": 0
+ },
+ "413": {
+  "key": "NatureCritical",
+  "name": "Natura Critical Hit",
+  "percent": false,
+  "divide": 0
+ },
+ "414": {
+  "key": "NatureCriticalResist",
+  "name": "Natura Critical Hit Resist",
+  "percent": false,
+  "divide": 0
+ },
+ "415": {
+  "key": "NatureBlockPierce",
+  "name": "Natura Block Penetration",
+  "percent": false,
+  "divide": 0
+ },
+ "416": {
+  "key": "NatureBlock",
+  "name": "Natura Block",
+  "percent": false,
+  "divide": 0
+ },
+ "417": {
+  "key": "TransDamage",
+  "name": "Varian Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "418": {
+  "key": "TransDefense",
+  "name": "Varian Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "419": {
+  "key": "TransAccuracy",
+  "name": "Varian Accuracy",
+  "percent": false,
+  "divide": 0
+ },
+ "420": {
+  "key": "TransEvasion",
+  "name": "Varian Evasion",
+  "percent": false,
+  "divide": 0
+ },
+ "421": {
+  "key": "TransCritical",
+  "name": "Varian Critical Hit",
+  "percent": false,
+  "divide": 0
+ },
+ "422": {
+  "key": "TransCriticalResist",
+  "name": "Varian Critical Hit Resist",
+  "percent": false,
+  "divide": 0
+ },
+ "423": {
+  "key": "TransBlockPierce",
+  "name": "Varian Block Penetration",
+  "percent": false,
+  "divide": 0
+ },
+ "424": {
+  "key": "TransBlock",
+  "name": "Varian Block",
+  "percent": false,
+  "divide": 0
+ },
+ "425": {
+  "key": "DamageRatio",
+  "name": "Attack increase",
+  "percent": true,
+  "divide": 2
+ },
+ "426": {
+  "key": "DefenseRatio",
+  "name": "Defense increase",
+  "percent": true,
+  "divide": 2
+ },
+ "427": {
+  "key": "AccuracyRatio",
+  "name": "Accuracy increase",
+  "percent": true,
+  "divide": 2
+ },
+ "428": {
+  "key": "EvasionRatio",
+  "name": "Evasion increase",
+  "percent": true,
+  "divide": 2
+ },
+ "429": {
+  "key": "CriticalRatio",
+  "name": "Critical Hit increase",
+  "percent": true,
+  "divide": 2
+ },
+ "430": {
+  "key": "CriticalResistRatio",
+  "name": "Critical Hit Resist increase",
+  "percent": true,
+  "divide": 2
+ },
+ "431": {
+  "key": "BlockPierceRatio",
+  "name": "Block Penetration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "432": {
+  "key": "BlockRatio",
+  "name": "Block increase",
+  "percent": true,
+  "divide": 2
+ },
+ "433": {
+  "key": "CoolTimeDecreaseRatio",
+  "name": "Increases Cooldown Reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "434": {
+  "key": "CombatSpeedRatio",
+  "name": "Combat Speed increase",
+  "percent": true,
+  "divide": 2
+ },
+ "435": {
+  "key": "AmplifyAllDamageRatio",
+  "name": "Damage Boost increase",
+  "percent": true,
+  "divide": 2
+ },
+ "436": {
+  "key": "DecreaseDamageRatio",
+  "name": "Damage reduction increase",
+  "percent": true,
+  "divide": 2
+ },
+ "442": {
+  "key": "Perfect",
+  "name": "Perfect Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "443": {
+  "key": "HardHit",
+  "name": "Double Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "444": {
+  "key": "Restoration",
+  "name": "Regeneration",
+  "percent": true,
+  "divide": 2
+ },
+ "445": {
+  "key": "IronWall",
+  "name": "Endurance",
+  "percent": true,
+  "divide": 2
+ },
+ "446": {
+  "key": "PerfectResist",
+  "name": "Perfect Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "447": {
+  "key": "HardHitResist",
+  "name": "Double Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "448": {
+  "key": "IgnoreRestoration",
+  "name": "Regeneration Penetration",
+  "percent": true,
+  "divide": 2
+ },
+ "449": {
+  "key": "IgnoreIronWall",
+  "name": "Endurance Penetration",
+  "percent": true,
+  "divide": 2
+ },
+ "451": {
+  "key": "SleepAccuracy",
+  "name": "Sleep Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "452": {
+  "key": "StoneAccuracy",
+  "name": "Petrify Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "453": {
+  "key": "ParalysisAccuracy",
+  "name": "Paralyze Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "454": {
+  "key": "PoisonAccuracy",
+  "name": "Poison Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "455": {
+  "key": "BleedAccuracy",
+  "name": "Bleed Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "456": {
+  "key": "SnareAccuracy",
+  "name": "Slow Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "457": {
+  "key": "SlowAccuracy",
+  "name": "Lethargy Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "458": {
+  "key": "BlindAccuracy",
+  "name": "Blind Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "459": {
+  "key": "SleepResist",
+  "name": "Sleep Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "460": {
+  "key": "StoneResist",
+  "name": "Petrify Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "461": {
+  "key": "ParalysisResist",
+  "name": "Paralyze Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "462": {
+  "key": "PoisonResist",
+  "name": "Poison Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "463": {
+  "key": "BleedResist",
+  "name": "Bleed Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "464": {
+  "key": "SnareResist",
+  "name": "Slow Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "465": {
+  "key": "SlowResist",
+  "name": "Lethargy Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "466": {
+  "key": "BlindResist",
+  "name": "Blind Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "467": {
+  "key": "SleepTimeIncrease",
+  "name": "Sleep duration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "468": {
+  "key": "SleepTimeDecrease",
+  "name": "Sleep duration reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "469": {
+  "key": "StoneTimeIncrease",
+  "name": "Petrify duration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "470": {
+  "key": "StoneTimeDecrease",
+  "name": "Petrify duration reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "471": {
+  "key": "ParalysisTimeIncrease",
+  "name": "Paralyze duration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "472": {
+  "key": "ParalysisTimeDecrease",
+  "name": "Paralyze duration reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "473": {
+  "key": "PoisonTimeIncrease",
+  "name": "Poison duration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "474": {
+  "key": "PoisonTimeDecrease",
+  "name": "Poison duration reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "475": {
+  "key": "BleedTimeIncrease",
+  "name": "Bleed duration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "476": {
+  "key": "BleedTimeDecrease",
+  "name": "Bleed duration reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "477": {
+  "key": "SnareTimeIncrease",
+  "name": "Slow duration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "478": {
+  "key": "SnareTimeDecrease",
+  "name": "Slow duration reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "479": {
+  "key": "SlowTimeIncrease",
+  "name": "Lethargy duration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "480": {
+  "key": "SlowTimeDecrease",
+  "name": "Lethargy duration reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "481": {
+  "key": "BlindTimeIncrease",
+  "name": "Blind duration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "482": {
+  "key": "BlindTimeDecrease",
+  "name": "Blind duration reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "483": {
+  "key": "IntellectAmplifyDamage",
+  "name": "Cogni Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "484": {
+  "key": "IntellectDecreaseDamage",
+  "name": "Cogni Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "485": {
+  "key": "FeralAmplifyDamage",
+  "name": "Fera Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "486": {
+  "key": "FeralDecreaseDamage",
+  "name": "Fera Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "487": {
+  "key": "NatureAmplifyDamage",
+  "name": "Natura Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "488": {
+  "key": "NatureDecreaseDamage",
+  "name": "Natura Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "489": {
+  "key": "TransAmplifyDamage",
+  "name": "Varian Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "490": {
+  "key": "TransDecreaseDamage",
+  "name": "Varian Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "491": {
+  "key": "SwordDamageRatio",
+  "name": "Longsword Attack increase",
+  "percent": true,
+  "divide": 2
+ },
+ "492": {
+  "key": "GreatswordDamageRatio",
+  "name": "Greatsword Attack increase",
+  "percent": true,
+  "divide": 2
+ },
+ "493": {
+  "key": "DaggerDamageRatio",
+  "name": "Dagger Attack increase",
+  "percent": true,
+  "divide": 2
+ },
+ "494": {
+  "key": "BowDamageRatio",
+  "name": "Bow Attack increase",
+  "percent": true,
+  "divide": 2
+ },
+ "495": {
+  "key": "MagicbookDamageRatio",
+  "name": "Spellbook Attack increase",
+  "percent": true,
+  "divide": 2
+ },
+ "496": {
+  "key": "MaceDamageRatio",
+  "name": "Mace Attack increase",
+  "percent": true,
+  "divide": 2
+ },
+ "497": {
+  "key": "StaffDamageRatio",
+  "name": "Staff Attack increase",
+  "percent": true,
+  "divide": 2
+ },
+ "498": {
+  "key": "OrbDamageRatio",
+  "name": "Orb Attack increase",
+  "percent": true,
+  "divide": 2
+ },
+ "499": {
+  "key": "GuarderDamageRatio",
+  "name": "Guard Attack increase",
+  "percent": true,
+  "divide": 2
+ },
+ "500": {
+  "key": "HelmetDefenseRatio",
+  "name": "Helm Defense increase",
+  "percent": true,
+  "divide": 2
+ },
+ "501": {
+  "key": "TorsoDefenseRatio",
+  "name": "Top Defense increase",
+  "percent": true,
+  "divide": 2
+ },
+ "502": {
+  "key": "PantsDefenseRatio",
+  "name": "Legs Defense increase",
+  "percent": true,
+  "divide": 2
+ },
+ "503": {
+  "key": "GlovesDefenseRatio",
+  "name": "Gloves Defense increase",
+  "percent": true,
+  "divide": 2
+ },
+ "504": {
+  "key": "BootsDefenseRatio",
+  "name": "Shoes Defense increase",
+  "percent": true,
+  "divide": 2
+ },
+ "505": {
+  "key": "BeltDefenseRatio",
+  "name": "Belt Defense increase",
+  "percent": true,
+  "divide": 2
+ },
+ "506": {
+  "key": "CapeDefenseRatio",
+  "name": "Cloak Defense increase",
+  "percent": true,
+  "divide": 2
+ },
+ "507": {
+  "key": "ShoulderDefenseRatio",
+  "name": "Pauldrons Defense increase",
+  "percent": true,
+  "divide": 2
+ },
+ "508": {
+  "key": "NecklaceDamageRatio",
+  "name": "Necklace Attack increase",
+  "percent": true,
+  "divide": 2
+ },
+ "509": {
+  "key": "NecklaceDefenseRatio",
+  "name": "Necklace Defense increase",
+  "percent": true,
+  "divide": 2
+ },
+ "510": {
+  "key": "EarringDamageRatio",
+  "name": "Earrings Attack increase",
+  "percent": true,
+  "divide": 2
+ },
+ "511": {
+  "key": "EarringDefenseRatio",
+  "name": "Earrings Defense increase",
+  "percent": true,
+  "divide": 2
+ },
+ "512": {
+  "key": "RingDamageRatio",
+  "name": "Ring Attack increase",
+  "percent": true,
+  "divide": 2
+ },
+ "513": {
+  "key": "RingDefenseRatio",
+  "name": "Ring Defense increase",
+  "percent": true,
+  "divide": 2
+ },
+ "514": {
+  "key": "BraceletDamageRatio",
+  "name": "Bracelet Attack increase",
+  "percent": true,
+  "divide": 2
+ },
+ "515": {
+  "key": "BraceletDefenseRatio",
+  "name": "Bracelet Defense increase",
+  "percent": true,
+  "divide": 2
+ },
+ "516": {
+  "key": "HealCostMpRate",
+  "name": "MP Gain increase",
+  "percent": true,
+  "divide": 2
+ },
+ "517": {
+  "key": "AbyssPointBonus",
+  "name": "Abyss Point Gain increase",
+  "percent": true,
+  "divide": 2
+ },
+ "518": {
+  "key": "PureMinDamage",
+  "name": "Min Guaranteed Damage",
+  "percent": false,
+  "divide": 0
+ },
+ "519": {
+  "key": "PureMaxDamage",
+  "name": "Max Guaranteed Damage",
+  "percent": false,
+  "divide": 0
+ },
+ "520": {
+  "key": "BossNpcAmplifyDamage",
+  "name": "Boss Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "521": {
+  "key": "BossNpcDecreaseDamage",
+  "name": "Boss Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "522": {
+  "key": "ArmorDefenseRatio",
+  "name": "Armor Defense increase",
+  "percent": true,
+  "divide": 2
+ },
+ "523": {
+  "key": "ArmorEvasionRatio",
+  "name": "Armor Evasion increase",
+  "percent": true,
+  "divide": 2
+ },
+ "524": {
+  "key": "FlyDamage",
+  "name": "Flight Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "525": {
+  "key": "FlyDefense",
+  "name": "Flight Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "526": {
+  "key": "SwimmingDamage",
+  "name": "Underwater Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "527": {
+  "key": "SwimmingDefense",
+  "name": "Underwater Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "528": {
+  "key": "Immune",
+  "name": "Immune",
+  "percent": false,
+  "divide": 0
+ },
+ "529": {
+  "key": "IgnoreImmune",
+  "name": "Immunity Penetration",
+  "percent": false,
+  "divide": 0
+ },
+ "530": {
+  "key": "LimitAccuracy",
+  "name": "[Amplify] Accuracy",
+  "percent": false,
+  "divide": 0
+ },
+ "531": {
+  "key": "LimitEvasion",
+  "name": "[Amplify] Evasion",
+  "percent": false,
+  "divide": 0
+ },
+ "532": {
+  "key": "LimitCritical",
+  "name": "[Amplify] Critical Hit",
+  "percent": false,
+  "divide": 0
+ },
+ "533": {
+  "key": "LimitCriticalResist",
+  "name": "[Amplify] Critical Hit Resist",
+  "percent": false,
+  "divide": 0
+ },
+ "534": {
+  "key": "SealStoneAmplifyDamage",
+  "name": "Power Shard Damage Boost",
+  "percent": true,
+  "divide": 0
+ },
+ "535": {
+  "key": "FearAccuracy",
+  "name": "Fear Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "536": {
+  "key": "FearResist",
+  "name": "Fear Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "537": {
+  "key": "FearTimeIncrease",
+  "name": "Fear duration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "538": {
+  "key": "FearTimeDecrease",
+  "name": "Fear duration reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "539": {
+  "key": "PolymorphAccuracy",
+  "name": "Polymorph Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "540": {
+  "key": "PolymorphResist",
+  "name": "Polymorph Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "541": {
+  "key": "PolymorphTimeIncrease",
+  "name": "Polymorph duration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "542": {
+  "key": "PolymorphTimeDecrease",
+  "name": "Polymorph duration reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "543": {
+  "key": "BlockActiveAccuracy",
+  "name": "Seal Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "544": {
+  "key": "BlockActiveResist",
+  "name": "Seal Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "545": {
+  "key": "BlockActiveTimeIncrease",
+  "name": "Seal duration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "546": {
+  "key": "BlockActiveTimeDecrease",
+  "name": "Seal duration reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "547": {
+  "key": "BlockadeAccuracy",
+  "name": "Restrain Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "548": {
+  "key": "BlockadeResist",
+  "name": "Restrain Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "549": {
+  "key": "BlockadeTimeIncrease",
+  "name": "Restrain duration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "550": {
+  "key": "BlockadeTimeDecrease",
+  "name": "Restrain duration reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "552": {
+  "key": "IgnoreDefense",
+  "name": "Penetration Rate",
+  "percent": true,
+  "divide": 2
+ },
+ "555": {
+  "key": "PvPDefensePierce",
+  "name": "PvP Penetration",
+  "percent": false,
+  "divide": 0
+ },
+ "556": {
+  "key": "PvEDefensePierce",
+  "name": "PvE Penetration",
+  "percent": false,
+  "divide": 0
+ },
+ "557": {
+  "key": "PvPIgnoreDefense",
+  "name": "PvP Penetration Rate",
+  "percent": true,
+  "divide": 2
+ },
+ "558": {
+  "key": "PvEIgnoreDefense",
+  "name": "PvE Penetration Rate",
+  "percent": true,
+  "divide": 2
+ },
+ "559": {
+  "key": "SealStonePvPIgnoreDefense",
+  "name": "Power Shard PvP Penetration Rate",
+  "percent": true,
+  "divide": 2
+ },
+ "560": {
+  "key": "BindAccuracy",
+  "name": "Grab Chance",
+  "percent": true,
+  "divide": 2
+ },
+ "561": {
+  "key": "BindResist",
+  "name": "Grab Resist",
+  "percent": true,
+  "divide": 2
+ },
+ "562": {
+  "key": "BindTimeIncrease",
+  "name": "Grab duration increase",
+  "percent": true,
+  "divide": 2
+ },
+ "563": {
+  "key": "BindTimeDecrease",
+  "name": "Grab duration reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "564": {
+  "key": "AbyssAmplifyDamage",
+  "name": "Abyss PvE Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "565": {
+  "key": "AbyssDecreaseDamage",
+  "name": "Abyss PvE Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "569": {
+  "key": "PvPBlock",
+  "name": "PvP Block",
+  "percent": false,
+  "divide": 0
+ },
+ "570": {
+  "key": "PvPBlockPierce",
+  "name": "PvP Block Penetration",
+  "percent": false,
+  "divide": 0
+ },
+ "575": {
+  "key": "APMax",
+  "name": "Rage",
+  "percent": false,
+  "divide": 0
+ },
+ "576": {
+  "key": "MaxAPRatio",
+  "name": "Max Rage increase",
+  "percent": true,
+  "divide": 2
+ },
+ "577": {
+  "key": "APRegen",
+  "name": "Natural Rage Regen",
+  "percent": false,
+  "divide": 0
+ },
+ "578": {
+  "key": "BattleAPRegen",
+  "name": "Combat Natural Rage Regen",
+  "percent": false,
+  "divide": 0
+ },
+ "579": {
+  "key": "RestAPRegen",
+  "name": "Out-of-Combat Natural Rage Regen",
+  "percent": false,
+  "divide": 0
+ },
+ "580": {
+  "key": "APUseDecrease",
+  "name": "Rage Cost reduction",
+  "percent": true,
+  "divide": 2
+ },
+ "581": {
+  "key": "APHealRate",
+  "name": "Rage Heal Recovery increase",
+  "percent": true,
+  "divide": 2
+ },
+ "582": {
+  "key": "APHealRegen",
+  "name": "Rage Heal Recovery",
+  "percent": false,
+  "divide": 0
+ },
+ "583": {
+  "key": "ApPotionRate",
+  "name": "Rage Potion Recovery increase",
+  "percent": true,
+  "divide": 2
+ },
+ "584": {
+  "key": "ApPotionRegen",
+  "name": "Rage Potion Recovery",
+  "percent": false,
+  "divide": 0
+ },
+ "585": {
+  "key": "HealCostAPRate",
+  "name": "Rage Gain increase",
+  "percent": true,
+  "divide": 2
+ },
+ "586": {
+  "key": "GauntletDamageRatio",
+  "name": "Fist Attack increase",
+  "percent": true,
+  "divide": 2
+ },
+ "587": {
+  "key": "FrontAttackDamage",
+  "name": "Front Attack",
+  "percent": false,
+  "divide": 0
+ },
+ "588": {
+  "key": "FrontAttackDefense",
+  "name": "Front Defense",
+  "percent": false,
+  "divide": 0
+ },
+ "589": {
+  "key": "AmplifyFrontAttack",
+  "name": "Front Attack Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "590": {
+  "key": "DecreaseFrontAttack",
+  "name": "Front Attack Damage Tolerance",
+  "percent": true,
+  "divide": 2
+ },
+ "591": {
+  "key": "FrontAttackCritical",
+  "name": "Front Attack Critical Hit",
+  "percent": false,
+  "divide": 0
+ },
+ "592": {
+  "key": "FrontAttackCriticalResist",
+  "name": "Front Attack Critical Hit Resist",
+  "percent": false,
+  "divide": 0
+ },
+ "593": {
+  "key": "PvPAmplifyGreatswordDamage",
+  "name": "PvP Greatsword Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "594": {
+  "key": "PvPAmplifySwordDamage",
+  "name": "PvP Longsword Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "595": {
+  "key": "PvPAmplifyDaggerDamage",
+  "name": "PvP Dagger Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "596": {
+  "key": "PvPAmplifyBowDamage",
+  "name": "PvP Bow Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "597": {
+  "key": "PvPAmplifyMagicbookDamage",
+  "name": "PvP Spellbook Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "598": {
+  "key": "PvPAmplifyOrbDamage",
+  "name": "PvP Orb Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "599": {
+  "key": "PvPAmplifyMaceDamage",
+  "name": "PvP Mace Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "600": {
+  "key": "PvPAmplifyStaffDamage",
+  "name": "PvP Staff Damage Boost",
+  "percent": true,
+  "divide": 2
+ },
+ "601": {
+  "key": "PvPAmplifyGauntletDamage",
+  "name": "PvP Fist Damage Boost",
+  "percent": true,
+  "divide": 2
+ }
+}

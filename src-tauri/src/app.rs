@@ -4170,6 +4170,22 @@ pub fn run() {
                     })
                     .ok();
             }
+            // Each character's stats and Genus, kept across restarts and
+            // logins (see character_sheets): Genus comes only when its window
+            // opens, so a fight and a plugin get it from here.
+            {
+                let path = crate::character_sheets::path_in(&app_data_dir);
+                crate::character_sheets::load(&path);
+                let storage = data_storage.clone();
+                std::thread::Builder::new()
+                    .name("character-sheets".into())
+                    .spawn(move || loop {
+                        std::thread::sleep(Duration::from_secs(5));
+                        crate::character_sheets::refresh(&storage, crate::clock::now_ms());
+                        crate::character_sheets::save(&path);
+                    })
+                    .ok();
+            }
             if let Some(ref data_dir) = found_data_dir
                 && let Ok(text) = std::fs::read_to_string(data_dir.join("abnormals.json"))
             {
@@ -5002,6 +5018,7 @@ pub fn run() {
             meter_shown,
             crate::plugins::plugin_storage_get,
             crate::plugins::plugin_boss_timers,
+            crate::plugins::plugin_character_sheets,
             crate::plugins::plugin_abyss_siege,
             crate::plugins::plugin_storage_set,
             get_dps_snapshot,

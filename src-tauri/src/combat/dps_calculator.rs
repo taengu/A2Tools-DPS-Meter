@@ -1333,6 +1333,7 @@ impl DpsCalculator {
                 killed: Some(self.data_storage.get_dead_entities().contains(&target_id)),
                 max_hp_from_spawn: Some(self.data_storage.spawn_max_hp(target_id).is_some()),
                 player_stats: self.data_storage.fight_stats(target_data.first_damage_time, target_data.last_damage_time),
+                player_genus: self.data_storage.own_genus(),
             };
 
             if is_ended {
