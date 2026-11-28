@@ -1639,8 +1639,10 @@ impl DataStorage {
         let mut inner = self.inner.write();
         let Some(name) = inner.local_character_name.clone() else { return };
         let was = inner.self_combat_power.as_ref().filter(|(n, _)| n.trim() == name.trim()).map(|(_, cp)| *cp);
-        if was != Some(combat_power) {
-            tracing::info!("Combat power {combat_power} ({:+})", was.map_or(0, |w| combat_power - w));
+        match was {
+            Some(w) if w != combat_power => tracing::info!("Combat power {combat_power} ({:+})", combat_power - w),
+            None => tracing::info!("Combat power {combat_power}"),
+            _ => {}
         }
         inner.self_combat_power = Some((name, combat_power));
     }
