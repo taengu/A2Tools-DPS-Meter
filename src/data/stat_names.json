@@ -1377,19 +1377,19 @@
   "key": "SPMax",
   "name": "Stamina",
   "percent": false,
-  "divide": 0
+  "divide": 2
  },
  "243": {
   "key": "SPRegen",
   "name": "Natural Stamina Regen",
   "percent": false,
-  "divide": 0
+  "divide": 2
  },
  "244": {
   "key": "RestSPRegen",
   "name": "Out-of-Combat Natural Stamina Regen",
   "percent": false,
-  "divide": 0
+  "divide": 2
  },
  "245": {
   "key": "SPRegenRatio",
@@ -1437,7 +1437,7 @@
   "key": "DPMax",
   "name": "Divine Power",
   "percent": false,
-  "divide": 0
+  "divide": 2
  },
  "253": {
   "key": "MaxDPRatio",
@@ -1587,7 +1587,7 @@
   "key": "BattleSPRegen",
   "name": "Combat Natural Stamina Regen",
   "percent": false,
-  "divide": 0
+  "divide": 2
  },
  "278": {
   "key": "FlyPhysicDamage",
@@ -1647,7 +1647,7 @@
   "key": "DPRegen",
   "name": "Natural Divine Power Regen",
   "percent": false,
-  "divide": 0
+  "divide": 2
  },
  "288": {
   "key": "SwimmingPhysicDamage",
@@ -1695,7 +1695,7 @@
   "key": "OPMax",
   "name": "Diving Gauge",
   "percent": false,
-  "divide": 0
+  "divide": 2
  },
  "296": {
   "key": "DiveCost",
@@ -1707,31 +1707,31 @@
   "key": "OPRegen",
   "name": "Diving Gauge Recovery",
   "percent": false,
-  "divide": 0
+  "divide": 2
  },
  "298": {
   "key": "FPMax",
   "name": "Flight Power",
   "percent": false,
-  "divide": 0
+  "divide": 2
  },
  "299": {
   "key": "FPRegen",
   "name": "Natural Flight Power Regen",
   "percent": false,
-  "divide": 0
+  "divide": 2
  },
  "300": {
   "key": "BattleFPRegen",
   "name": "Combat Natural Flight Power Regen",
   "percent": false,
-  "divide": 0
+  "divide": 2
  },
  "301": {
   "key": "RestFPRegen",
   "name": "Out-of-Combat Natural Flight Power Regen",
   "percent": false,
-  "divide": 0
+  "divide": 2
  },
  "302": {
   "key": "FPRegenRatio",
@@ -1743,7 +1743,7 @@
   "key": "FPHealRegen",
   "name": "Flight Power Heal Recovery",
   "percent": false,
-  "divide": 0
+  "divide": 2
  },
  "304": {
   "key": "FPHealRate",
@@ -1755,7 +1755,7 @@
   "key": "FPPotionRegen",
   "name": "Flight Power Potion Recovery",
   "percent": false,
-  "divide": 0
+  "divide": 2
  },
  "306": {
   "key": "FPPotionRate",
@@ -2895,7 +2895,7 @@
   "key": "SealStoneAmplifyDamage",
   "name": "Power Shard Damage Boost",
   "percent": true,
-  "divide": 0
+  "divide": 2
  },
  "535": {
   "key": "FearAccuracy",

@@ -260,6 +260,12 @@ pub fn code_json(sheet: &Sheet, now_ms: i64) -> serde_json::Value {
     let server = SERVERS.servers.get(&sheet.server_id.to_string()).and_then(|n| n.get("en")).cloned();
     let mut stats = serde_json::Map::new();
     for (&id, &value) in &sheet.stats {
+        // Stats with no name in the game's text (BattleMoveSpeed 206,
+        // CombatFlySpeed 551) are not on its stat page: left out, as other
+        // meters' codes do.
+        if !STAT_NAMES.contains_key(&id) {
+            continue;
+        }
         let (name, v) = stat(id, i64::from(value));
         // Two stats the game names alike keep their key apart.
         let name = if stats.contains_key(&name) { format!("{name} ({})", STAT_NAMES.get(&id).map_or("", |s| s.key.as_str())) } else { name };
@@ -371,7 +377,7 @@ mod tests {
             level: Some(45),
             combat_power: Some(119018),
             gear_score: Some(2458),
-            stats: BTreeMap::from([(56, 74), (215, 650), (385, -190)]),
+            stats: BTreeMap::from([(56, 74), (206, 100), (215, 650), (298, 623123), (385, -190)]),
             stats_at: Some(1),
             genus: Some(g),
             genus_at: Some(2),
@@ -406,6 +412,9 @@ mod tests {
         assert_eq!(v["stats"]["PvE Attack"], serde_json::json!({ "value": 74.0, "percent": false }));
         assert_eq!(v["stats"]["Cooldown Reduction"], serde_json::json!({ "value": 6.5, "percent": true }));
         assert_eq!(v["stats"]["Cooldown"]["value"], -1.9);
+        // Flight Power comes in hundredths; a stat the game doesn't name is left out.
+        assert_eq!(v["stats"]["Flight Power"]["value"], 6231.23);
+        assert!(v["stats"].as_object().unwrap().keys().all(|k| !k.starts_with("Stat ")));
         let cogni = &v["genus"]["insights"][0];
         assert_eq!((cogni["genus"].as_str(), cogni["level"].as_u64()), (Some("Cogni"), Some(7)));
         assert_eq!(
