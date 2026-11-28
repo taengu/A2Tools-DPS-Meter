@@ -611,9 +611,9 @@ struct Inner {
     /// Healing done per (healer actor) -> (skill_code, is_hot) -> aggregate.
     heal_storage: HashMap<i32, HashMap<(i32, bool), HealSkillData>>,
     /// Spawn-time / observed-peak MAX HP per entity (denominator for the HP bar).
-    mob_hp_data: HashMap<i32, i32>,
+    mob_hp_data: HashMap<i32, i64>,
     /// Live CURRENT HP per entity, from the in-place `8D <id> 02 01 00 <u32>` feed.
-    mob_current_hp: HashMap<i32, i32>,
+    mob_current_hp: HashMap<i32, i64>,
     known_player_ids: HashSet<i32>,
     /// Ids whose nickname came from an authoritative source (a 45/44 36 player
     /// spawn or the account char-list). Lower-confidence parsers may not steal
@@ -2392,12 +2392,12 @@ impl DataStorage {
     }
 
     /// The max HP an entity's spawn record gave, if one came.
-    pub fn spawn_max_hp(&self, id: i32) -> Option<i32> {
+    pub fn spawn_max_hp(&self, id: i32) -> Option<i64> {
         let inner = self.inner.read();
         inner.spawn_hp_ids.contains(&id).then(|| inner.mob_hp_data.get(&id).copied()).flatten()
     }
 
-    pub fn append_mob_hp(&self, mid: i32, hp: i32) {
+    pub fn append_mob_hp(&self, mid: i32, hp: i64) {
         if hp > 0 {
             let mut inner = self.inner.write();
             inner.mob_hp_data.insert(mid, hp);
@@ -3429,11 +3429,11 @@ impl DataStorage {
         self.inner.read().known_player_ids.contains(&id)
     }
 
-    pub fn get_mob_hp_data(&self) -> HashMap<i32, i32> {
+    pub fn get_mob_hp_data(&self) -> HashMap<i32, i64> {
         self.inner.read().mob_hp_data.clone()
     }
 
-    pub fn get_mob_hp(&self, id: i32) -> Option<i32> {
+    pub fn get_mob_hp(&self, id: i32) -> Option<i64> {
         self.inner.read().mob_hp_data.get(&id).copied()
     }
 
@@ -3441,7 +3441,7 @@ impl DataStorage {
     /// feed). Also seeds/raises the entity's MAX HP from the observed peak, so a
     /// boss whose spawn packet was missed still gets a usable denominator (current
     /// HP never exceeds max in-game, so taking the max never overstates it).
-    pub fn set_mob_current_hp(&self, id: i32, hp: i32) {
+    pub fn set_mob_current_hp(&self, id: i32, hp: i64) {
         if hp < 0 {
             return;
         }
@@ -3514,7 +3514,7 @@ impl DataStorage {
         self.inner.read().hp_reset_dummy_ids.contains(&id)
     }
 
-    pub fn get_mob_current_hp(&self, id: i32) -> Option<i32> {
+    pub fn get_mob_current_hp(&self, id: i32) -> Option<i64> {
         self.inner.read().mob_current_hp.get(&id).copied()
     }
 

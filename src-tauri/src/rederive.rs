@@ -1086,7 +1086,7 @@ fn hide_unplaced_summons(
     record.details.skills.retain(|s| !summon.contains(&s.actor_id));
     record.details.heal_skills.retain(|s| !summon.contains(&s.actor_id));
     record.actors.retain(|a| !summon.contains(&a.actor_id));
-    record.total_damage = (record.total_damage as i64 - removed).max(0) as i32;
+    record.total_damage = (record.total_damage - removed).max(0);
     record.details.total_target_damage = (record.details.total_target_damage as i64 - removed).max(0) as _;
     // The classes in the fight, from the rows that are left.
     let mut jobs: Vec<String> = Vec::new();
@@ -1269,7 +1269,20 @@ fn when_nothing_derived(
     if !matches!(error, DeriveError::NothingDerived) {
         return Err(error);
     }
-    let (all, _, zone_changed) = replay_until(decoded, tables, decoded.0.len(), None);
+    let (whole, _, changed_at) = replay_until(decoded, tables, decoded.0.len(), None);
+    let zone_changed = changed_at.is_some();
+    // Up to the first zone change after the fight began, as the derive's own
+    // replay stops: a teleport out after the fight (a zone reset) clears the
+    // combat every check below reads, and dungeon fights named by their adds
+    // were refused as no boss fight for it (2026-11). The whole slice when
+    // that holds no damage (a reset before the boss's first hit).
+    let all = match changed_at {
+        Some(n) => {
+            let cut = replay_until(decoded, tables, n, None).0;
+            if cut.get_combat_snapshot_light().values().any(|t| t.total_damage > 0) { cut } else { whole }
+        }
+        None => whole,
+    };
     if all.current_dungeon_id() <= 0 || zone_changed {
         match derive_fight_with(decoded, tables, true, true, collect_hits) {
             Err(DeriveError::NothingDerived) => {}
@@ -1362,20 +1375,20 @@ fn claimed_boss(decoded: &Decoded, tables: &Tables, all: &DataStorage, claim: Cl
 /// The storage after the slice's first `upto` records; with `mark`, the NPC
 /// entities known just before record `mark` too; and whether the zone changed
 /// (a zone reset or the party ending) after the fight began, as the derive's
-/// own replay watches for.
+/// own replay watches for: the index of the first record that changed it.
 fn replay_until(
     decoded: &Decoded,
     tables: &Tables,
     upto: usize,
     mark: Option<usize>,
-) -> (Arc<DataStorage>, std::collections::HashSet<i32>, bool) {
+) -> (Arc<DataStorage>, std::collections::HashSet<i32>, Option<usize>) {
     let storage = Arc::new(DataStorage::new());
     let mut processor = StreamProcessor::new(storage.clone(), tables.skills.clone(), tables.npcs.clone());
     if let Some(ids) = &tables.dot_ids {
         processor.set_dot_skill_ids(ids.clone());
     }
     let mut known = std::collections::HashSet::new();
-    let mut zone_changed = false;
+    let mut zone_changed = None;
     for (n, (dt_ms, packet)) in decoded.0.iter().enumerate().take(upto) {
         if mark == Some(n) {
             known = storage.get_mob_data().into_keys().collect();
@@ -1383,8 +1396,8 @@ fn replay_until(
         processor.set_override_timestamp(Some(*dt_ms as i64));
         let before = (storage.last_zone_reset_ms(), storage.party_ended_at_ms());
         processor.consume_stream(packet);
-        if *dt_ms > 0 && (storage.last_zone_reset_ms(), storage.party_ended_at_ms()) != before {
-            zone_changed = true;
+        if *dt_ms > 0 && zone_changed.is_none() && (storage.last_zone_reset_ms(), storage.party_ended_at_ms()) != before {
+            zone_changed = Some(n);
         }
     }
     if mark == Some(upto) {

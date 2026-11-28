@@ -961,7 +961,7 @@ impl StreamProcessor {
 
         // Always store HP — the entity may not be in mob_data yet if spawn
         // packet arrived before the capture started
-        self.data_storage.append_mob_hp(actor_id, hp_max_info.value);
+        self.data_storage.append_mob_hp(actor_id, hp_max_info.value as i64);
         // A party member's HP reaching 0 is how their death shows (Details'
         // DPS chart marks it).
         self.data_storage.note_hp(actor_id, hp_info.value);
@@ -1039,8 +1039,8 @@ impl StreamProcessor {
                 // (Watcher Kaira and Argo 810 million) and sent no live HP
                 // until under 100 million, about 12% left (#70).
                 let bound = self.data_storage.spawn_max_hp(id_info.value).unwrap_or(0).max(100_000_000);
-                if cur <= bound as u32 {
-                    self.data_storage.set_mob_current_hp(id_info.value, cur as i32);
+                if cur as i64 <= bound {
+                    self.data_storage.set_mob_current_hp(id_info.value, cur as i64);
                     // The same record carries players' HP, your own included
                     // (`1b 92` has only the party's): their deaths and revives.
                     self.data_storage.note_player_hp(id_info.value, cur as i32);
@@ -1645,9 +1645,13 @@ impl StreamProcessor {
         let hp_end = std::cmp::min(packet.len().saturating_sub(2), hp_scan + 64);
         while hp_scan < hp_end {
             if packet[hp_scan] == 0x01 {
-                let current_hp = read_varint(packet, hp_scan + 1);
+                // 64-bit: KR/TW's party-scaled bosses passed 2^31 HP on
+                // 2026-11-11 (Deltras and Triton for ten, 2.18 to 2.71 billion),
+                // which a 32-bit read turned negative and skipped, leaving a
+                // stale max HP and their logs refused as more damage than health.
+                let current_hp = read_varint64(packet, hp_scan + 1);
                 if current_hp.length > 0 && current_hp.value > 0 {
-                    let max_hp = read_varint(packet, hp_scan + 1 + current_hp.length as usize);
+                    let max_hp = read_varint64(packet, hp_scan + 1 + current_hp.length as usize);
                     if max_hp.length > 0 && max_hp.value >= current_hp.value {
                         self.data_storage.append_mob_hp(real_actor_id, max_hp.value);
                         break;
@@ -2641,6 +2645,34 @@ pub fn varint_ending_at(
         fallback.get_or_insert(v.value);
     }
     fallback
+}
+
+/// A varint of up to 64 bits (`value`, and its `length` in bytes; 0 when
+/// it can't be read), for values past `read_varint`'s 32: boss HP.
+pub struct VarInt64 {
+    pub value: i64,
+    pub length: i32,
+}
+
+pub fn read_varint64(bytes: &[u8], offset: usize) -> VarInt64 {
+    let mut value: u64 = 0;
+    let mut shift = 0;
+    let mut count = 0;
+    loop {
+        let Some(&byte) = bytes.get(offset + count) else { return VarInt64 { value: 0, length: 0 } };
+        count += 1;
+        value |= u64::from(byte & 0x7F) << shift;
+        if byte & 0x80 == 0 {
+            return match i64::try_from(value) {
+                Ok(value) => VarInt64 { value, length: count as i32 },
+                Err(_) => VarInt64 { value: 0, length: 0 },
+            };
+        }
+        shift += 7;
+        if shift >= 64 {
+            return VarInt64 { value: 0, length: 0 };
+        }
+    }
 }
 
 pub fn read_varint(bytes: &[u8], offset: usize) -> VarIntResult {
@@ -5869,6 +5901,21 @@ mod tests {
         let me = storage.local_profile();
         assert_eq!(me.name.as_deref(), Some("Nully"));
         assert_eq!((me.level, me.gear_score, me.combat_power), (Some(35), Some(426), Some(27_564)));
+    }
+
+    #[test]
+    fn a_boss_hp_past_two_to_the_31_is_read_and_kept() {
+        // Triton for ten on KR/TW since 2026-11-11: 2,714,400,000 HP. Read in
+        // 32 bits it came out negative and was dropped.
+        let bytes = hex("80eaa98e0a");
+        let v = read_varint64(&bytes, 0);
+        assert_eq!((v.value, v.length), (2_714_400_000, 5));
+        assert_eq!(read_varint64(&bytes[..4], 0).length, 0);
+        let storage = Arc::new(DataStorage::new());
+        storage.append_mob_hp(25_839, 2_714_400_000);
+        storage.set_mob_current_hp(25_839, 2_500_000_000);
+        assert_eq!(storage.get_mob_hp(25_839), Some(2_714_400_000));
+        assert_eq!(storage.get_mob_current_hp(25_839), Some(2_500_000_000));
     }
 
     #[test]

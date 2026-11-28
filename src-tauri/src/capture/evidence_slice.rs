@@ -323,10 +323,15 @@ fn whereabouts_opcode(packet: &[u8]) -> Option<[u8; 2]> {
 /// to the fight's start (0, no deadline, stays 0): the slice carries no wall
 /// clock, and a run's start would tell how long the party had been in.
 /// The capture clock stands in for the server's; they agree within a second.
+///
+/// Only a record of exactly its length, as `TEXTLESS_OPCODES` takes it: a
+/// longer "00 61" is framing's misread of other bytes, and writing times into
+/// it put name-like runs ("fd2c%", "K3") where no name pass is spared, so the
+/// service refused it as not blinded (41 uploads of 2.1.x, 2026-11-19 to 28).
 fn run_times_relative(packet: &mut [u8], fight_start_ms: i64) {
     let len = super::stream_processor::read_varint(packet, 0);
     let Some(at) = usize::try_from(len.length).ok().filter(|&n| n > 0) else { return };
-    if packet.get(at..at + 2) != Some(&[0x00, 0x61][..]) || packet.len() < at + 23 {
+    if packet.get(at..at + 2) != Some(&[0x00, 0x61][..]) || packet.len() != at + 23 {
         return;
     }
     for field in [at + 7, at + 15] {
@@ -2136,6 +2141,22 @@ mod tests {
         assert_eq!(unblinded_names(&[(0, cleared)], &HashMap::new()), 0);
         // Names elsewhere are still found.
         assert_eq!(unblinded_names(&[(0, spawn_named("Grandine"))], &HashMap::new()), 1);
+    }
+
+    /// Only a run state of its exact length has its times made relative: a
+    /// longer "00 61" is other bytes framing misread, left as they came.
+    #[test]
+    fn only_a_whole_run_state_has_its_times_made_relative() {
+        let mut state = hex("1b0061430d030002a0b1c2d3e4f5000000000000000000000000");
+        state.truncate(24);
+        let before = state.clone();
+        run_times_relative(&mut state, 1_000);
+        assert_ne!(state, before);
+        let mut longer = before.clone();
+        longer.extend_from_slice(b"fd2c%K3");
+        let kept = longer.clone();
+        run_times_relative(&mut longer, 1_000);
+        assert_eq!(longer, kept);
     }
 
     /// `leaked_names` as it was: each name looked for in turn.

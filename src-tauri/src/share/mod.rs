@@ -88,7 +88,7 @@ pub struct UploadEnvelope {
     pub dungeon_id: i32,
     pub is_train: bool,
     pub total_damage: i64,
-    pub boss_max_hp: i32,
+    pub boss_max_hp: i64,
     pub participants: Vec<Participant>,
     /// Fingerprints of the damage this fight produced, used to recognise that
     /// two uploads are the same encounter. Derived from server-computed damage
@@ -984,8 +984,13 @@ impl UploadFailure {
 /// (the meter saw its dungeon id). Open-world fights, field and world bosses,
 /// stay in the player's own history: they were 3% of logs and players come
 /// for dungeon bosses (2026-10-29).
+///
+/// A field or world boss is never one, whatever dungeon the fight was filed
+/// under: one fought after leaving a dungeon sometimes kept its id, and was
+/// sent and refused, with 50 to 370 players as "more players than a raid
+/// holds" or with none of their damage as "no damage" (2026-11).
 pub fn is_instanced(record: &FightRecord) -> bool {
-    record.dungeon_id != 0
+    record.dungeon_id != 0 && !crate::capture::field_bosses::is_reported(record.mob_code)
 }
 
 #[cfg(feature = "online")]
@@ -1454,6 +1459,9 @@ mod upload_tests {
                 "a training dummy is never a log");
         let open_world = FightRecord { dungeon_id: 0, ..boss.clone() };
         assert!(!wants_auto_upload(&dir, &open_world, ended), "an open-world boss is never a log");
+        // Watcher Kaira filed under the last dungeon the player left.
+        let kaira = FightRecord { dungeon_id: 600_033, mob_code: 2_600_089, ..boss.clone() };
+        assert!(!wants_auto_upload(&dir, &kaira, ended), "a field or world boss is never a log");
         write_meta(&dir, &boss.id, &SliceMeta { uploader_actor_id: None,
                    url: Some("https://a2tools.app/logs/x".into()), visibility: None, ..Default::default() });
         assert!(!wants_auto_upload(&dir, &boss, ended), "already uploaded");

@@ -1310,7 +1310,7 @@ impl DpsCalculator {
                 target_id,
                 start_time_ms: target_data.first_damage_time,
                 duration_ms: battle_time,
-                total_damage: target_data.total_damage as i32,
+                total_damage: target_data.total_damage,
                 world_boss_observed_damage: self.world_boss_observations.get(&target_id)
                     .filter(|o| o.first_hit == target_data.first_damage_time
                         && o.last_hit == target_data.last_damage_time
@@ -1389,7 +1389,7 @@ impl DpsCalculator {
         let mut targets = Vec::new();
 
         for (&target_id, target_data) in &combat_data {
-            let mut actor_damage: HashMap<i32, i32> = HashMap::new();
+            let mut actor_damage: HashMap<i32, i64> = HashMap::new();
             let canonical = build_nickname_canonical_map_from_aggregates(
                 &target_data.actors.iter().map(|(&id, ad)| (id, ad.total_damage)).collect(),
                 &summon_data,
@@ -1402,7 +1402,7 @@ impl DpsCalculator {
                 if raw_uid <= 0 { continue; }
                 let nickname = resolve_nickname(raw_uid, &nickname_data, &summon_data);
                 let uid = *canonical.get(&nickname).unwrap_or(&raw_uid);
-                *actor_damage.entry(uid).or_insert(0) += actor_data.total_damage as i32;
+                *actor_damage.entry(uid).or_insert(0) += actor_data.total_damage;
 
                 actor_meta.entry(uid).or_insert_with(|| {
                     (resolve_nickname(uid, &nickname_data, &summon_data), String::new())
@@ -1466,7 +1466,7 @@ impl DpsCalculator {
                 max_hp: mob_hp_data.get(&target_id).copied().unwrap_or(0),
                 battle_time: (target_data.last_damage_time - target_data.first_damage_time).max(0),
                 last_damage_time: target_data.last_damage_time,
-                total_damage: target_data.total_damage as i32,
+                total_damage: target_data.total_damage,
                 actor_damage,
             });
         }
@@ -1837,7 +1837,7 @@ impl DpsCalculator {
             return (TargetDetailsResponse {
                 target_id,
                 max_hp: 0,
-                total_target_damage: target_data.total_damage as i32,
+                total_target_damage: target_data.total_damage,
                 battle_time: (target_data.last_damage_time - target_data.first_damage_time).max(0),
                 start_time: fight_start,
                 skills: skill_map.into_values().collect(),
@@ -1963,7 +1963,7 @@ impl DpsCalculator {
         (TargetDetailsResponse {
             target_id,
             max_hp: self.data_storage.get_mob_hp_data().get(&target_id).copied().unwrap_or(0),
-            total_target_damage: target_data.total_damage as i32,
+            total_target_damage: target_data.total_damage,
             battle_time,
             start_time: target_data.first_damage_time,
             skills: skill_map.into_values().collect(),
@@ -2487,7 +2487,7 @@ mod tests {
         storage.append_damage(hit(2653, 44_090, 2_100));
         let mine = first.map[&7983].amount;
         let shown_before = mine + calc.get_dps().map[&15_130].amount;
-        storage.set_mob_current_hp(44_090, 1_000_000 - 500_000 - (shown_before - mine) as i32);
+        storage.set_mob_current_hp(44_090, 1_000_000 - 500_000 - (shown_before - mine) as i64);
         storage.append_damage(hit(7983, 44_090, 3_000));
         let shown = calc.get_dps();
         let mut ids: Vec<i32> = shown.map.keys().copied().collect();

@@ -569,7 +569,8 @@ impl CaptureDispatcher {
                         crate::logging::logger::log_packet(&ordered);
                         // And keep it in memory for a while, so a boss fight can be shared
                         // without packet logging having been on. See `share::ring`.
-                        crate::share::ring::record(&ordered);
+                        // On the hits' clock, as the fight it may be cut for.
+                        crate::share::ring::record(&ordered, captured_at);
                         parsed |= assembler.process_chunk(&ordered.data, processor);
                     }
                 }

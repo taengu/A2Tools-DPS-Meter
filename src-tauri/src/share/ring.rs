@@ -33,10 +33,17 @@ struct Ring {
 static RING: Mutex<Ring> = Mutex::new(Ring { packets: VecDeque::new(), bytes: 0 });
 
 /// Remember one captured segment. Called for exactly the segments the packet
-/// logger would have been given, and stamped the same way: with the packet's
-/// capture time, as the time of dispatch falls on libpcap's 100 ms read grid.
-pub fn record(cap: &CapturedPayload) {
-    let at = cap.capture_time_ms().unwrap_or_else(crate::clock::now_ms);
+/// logger would have been given, and stamped with the time its hits were given
+/// (`hit_time`: the capture time on the meter's clock, see the dispatcher), else
+/// its capture time, as the time of dispatch falls on libpcap's 100 ms read grid.
+///
+/// A fight's start and end are on the hits' clock, and its slice is cut from
+/// here by them. Stamped with the raw capture time instead, a capture clock
+/// behind the meter's (Npcap's stops while the PC sleeps) cut the slice
+/// minutes to hours off the fight: some 1,400 uploads refused as "no boss
+/// fight" and 150 as under 5 seconds (2026-11-12 to 28).
+pub fn record(cap: &CapturedPayload, hit_time: Option<i64>) {
+    let at = hit_time.or_else(|| cap.capture_time_ms()).unwrap_or_else(crate::clock::now_ms);
     record_at(at, crate::capture::captured_payload::stream_key(cap.src_port, cap.dst_port), &cap.data);
 }
 
@@ -96,8 +103,8 @@ mod tests {
         let _turn = SERIAL.lock();
         clear();
         let at = 1_791_237_434_407;
-        record(&segment(at, &[1, 2, 3]));
-        record(&segment(at + KEEP_MS + 1, &[4, 5]));
+        record(&segment(at, &[1, 2, 3]), None);
+        record(&segment(at + KEEP_MS + 1, &[4, 5]), None);
         let held = snapshot();
         assert_eq!(held.len(), 1);
         assert_eq!(held[0].bytes, vec![4, 5]);
@@ -111,13 +118,28 @@ mod tests {
         clear();
         // Dispatched on the next 100 ms read, so the clock reads later.
         crate::clock::set_override(Some(1_791_237_434_500));
-        record(&segment(1_791_237_434_407, &[1]));
+        record(&segment(1_791_237_434_407, &[1]), None);
         // A segment with no capture time (a test, a replay) takes the clock.
-        record(&segment(0, &[2]));
+        record(&segment(0, &[2]), None);
         let held = snapshot();
         crate::clock::set_override(None);
         let stamps: Vec<i64> = held.iter().map(|p| p.captured_at_ms).collect();
         assert_eq!(stamps, vec![1_791_237_434_407, 1_791_237_434_500]);
+        clear();
+    }
+
+    #[test]
+    fn a_segment_is_kept_at_the_time_its_hits_were_given() {
+        let _turn = SERIAL.lock();
+        clear();
+        // The capture clock is 20 minutes behind the meter's: the fight's
+        // hits, and so its start and end, are on the meter's clock, and the
+        // slice is cut by them.
+        let capture = 1_791_237_434_407;
+        let hits = capture + 20 * 60_000;
+        record(&segment(capture, &[1]), Some(hits));
+        let held = snapshot();
+        assert_eq!(held.iter().map(|p| p.captured_at_ms).collect::<Vec<_>>(), vec![hits]);
         clear();
     }
 }
