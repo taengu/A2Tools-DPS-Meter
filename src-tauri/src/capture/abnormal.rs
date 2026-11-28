@@ -7,8 +7,8 @@
 //! <len> 2b 38 <entity> <flags u8> <instance> ... the same from <abnormal> on              changed
 //! <len> 2c 38 <entity> <n u8> (<kind u8> <instance> <reason u8>
 //!             [kind 7: <by entity> <skill u32> <skill effect u32>])*                      removed
-//! <len> 4a 36 <entity> <n u8> (<stat u16> <value i32>)* <8 bytes>                         stats changed
-//! <len> 49 36 <2 bytes> <n u8> (<stat u16> <value i32>)* <8 bytes>                        all stats
+//! <len> 4a 36 <entity> <n varint> (<stat u16> <value i32>)* <8 bytes>                         stats changed
+//! <len> 49 36 <2 bytes> <n varint> (<stat u16> <value i32>)* <8 bytes>                        all stats
 //! <len> 41 36 | 45 36 | 33 36 <entity> ... <n u8> (<entry>)* 07 02 | 0f ...              on at spawn
 //!   entry: <flags u8> <instance> <abnormal u32> <length i64> <end i64>
 //!          [flags & 1: <caster>] <level u8> [flags & 2: <skill u32>] [<u8>] <x f32> <y f32> <z f32>
@@ -214,8 +214,9 @@ pub fn parse(packet: &[u8]) -> Option<Record> {
                 r.bytes::<2>()?;
                 None
             };
-            let n = r.u8()?;
-            let mut values = Vec::with_capacity(n as usize);
+            // A varint: `80 01` for the 128 stats of a sheet past 127 (2026-11-28).
+            let n = usize::try_from(r.varint()?).ok().filter(|&n| n <= 1024)?;
+            let mut values = Vec::with_capacity(n);
             for _ in 0..n {
                 let stat = u16::from_le_bytes(r.bytes()?);
                 values.push((stat, i32::from_le_bytes(r.bytes()?)));
@@ -1040,6 +1041,23 @@ mod tests {
         sheet.apply(&StatEvent { ms: 0, entity: Some(1), whole_sheet: false, values: vec![(215, 300), (128, 430)] });
         sheet.apply(&StatEvent { ms: 1, entity: Some(2), whole_sheet: false, values: vec![(215, 100)] });
         assert_eq!(sheet.values.into_iter().collect::<Vec<_>>(), vec![(215, 100)]);
+    }
+
+    #[test]
+    fn a_sheet_of_more_than_127_stats_is_read() {
+        // As 2026-11-28's: `49 36 00 00 80 01`, 128 stats, the 8-byte tail.
+        let mut body = vec![0x49, 0x36, 0x00, 0x00, 0x80, 0x01];
+        for stat in 1..=128u16 {
+            body.extend(stat.to_le_bytes());
+            body.extend(i32::from(stat).to_le_bytes());
+        }
+        body.extend([0; STATS_TAIL]);
+        // The length counts itself: 782 + 2 = 784, `90 06`.
+        let mut packet = vec![0x90, 0x06];
+        packet.extend(body);
+        assert_eq!(packet.len(), 784);
+        let Some(Record::Stats { entity: None, values }) = parse(&packet) else { panic!("not read") };
+        assert_eq!((values.len(), values[127]), (128, (128, 128)));
     }
 
     #[test]
