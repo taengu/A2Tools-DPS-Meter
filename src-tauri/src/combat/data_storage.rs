@@ -563,6 +563,10 @@ pub struct DataStorage {
     /// Genus window opens; the app seeds it from what it kept
     /// (`character_sheets`), so a fight has it from the login on.
     genus: Mutex<(u64, Option<(Option<String>, crate::capture::genus::Genus)>)>,
+    /// Your skills' levels and chosen specialities (`capture::skills`), with
+    /// the character they were read for and a number that moves on each
+    /// change. The game sends both at login and on each map load.
+    skills: Mutex<(u64, Option<(Option<String>, OwnSkills)>)>,
     /// Items gained and gathers (`capture::loot`), for plugins.
     loot: Mutex<crate::capture::loot::Loot>,
     /// Gathering skills and finished gathers, for the shared gathering stats.
@@ -977,6 +981,7 @@ impl DataStorage {
             death_recaps: Mutex::new(DeathRecaps::default()),
             loot_rolls: Mutex::new(Default::default()),
             genus: Mutex::new((0, None)),
+            skills: Mutex::new((0, None)),
             loot: Mutex::new(Default::default()),
             gathering: Mutex::new(Default::default()),
             power: Mutex::new(Default::default()),
@@ -1835,6 +1840,43 @@ impl DataStorage {
             tracing::info!("Genus: {} insights, preset {}", genus.insights.len(), genus.preset);
             *held = (held.0 + 1, Some((name, genus)));
         }
+    }
+
+    /// Your skills' levels (`00 51`), for the character playing now.
+    pub fn note_skill_levels(&self, levels: Vec<crate::capture::skills::SkillLevel>) {
+        self.note_skills(|s| s.levels = levels);
+    }
+
+    /// Your skills' chosen specialities (`00 39`), for the character playing now.
+    pub fn note_specialities(&self, specialities: Vec<crate::capture::skills::Specialities>) {
+        self.note_skills(|s| s.specialities = specialities);
+    }
+
+    fn note_skills(&self, change: impl FnOnce(&mut OwnSkills)) {
+        let name = self.inner.read().local_character_name.clone();
+        let mut held = self.skills.lock();
+        let mut next = match &held.1 {
+            Some((n, s)) if *n == name || n.is_none() => s.clone(),
+            _ => OwnSkills::default(),
+        };
+        change(&mut next);
+        if held.1.as_ref().map(|(_, s)| s) != Some(&next) {
+            *held = (held.0 + 1, Some((name, next)));
+        }
+    }
+
+    /// The skills held since `seq`, with whose they are (once known): the
+    /// next `seq` with them.
+    pub fn skills_since(&self, seq: u64) -> Option<(u64, String, OwnSkills)> {
+        let now_name = self.inner.read().local_character_name.clone();
+        let mut held = self.skills.lock();
+        let at = held.0;
+        (at != seq).then_some(())?;
+        let (name, skills) = held.1.as_mut()?;
+        if name.is_none() {
+            *name = now_name;
+        }
+        Some((at, name.clone()?, skills.clone()))
     }
 
     /// Genus kept from before (`character_sheets`), for `name`: taken only
@@ -4481,6 +4523,13 @@ fn is_mob(inner: &Inner, id: i32) -> bool {
         && !inner.summon_storage.contains_key(&id)
         && !inner.known_player_ids.contains(&id)
         && !inner.nickname_storage.contains_key(&id)
+}
+
+/// Your skills as last read (`capture::skills`).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct OwnSkills {
+    pub levels: Vec<crate::capture::skills::SkillLevel>,
+    pub specialities: Vec<crate::capture::skills::Specialities>,
 }
 
 #[cfg(test)]

@@ -7,6 +7,7 @@ pub mod black_market;
 pub mod boss_map;
 pub mod matchup;
 pub mod genus;
+pub mod skills;
 pub mod rankings;
 pub mod flight_power;
 pub mod loot;

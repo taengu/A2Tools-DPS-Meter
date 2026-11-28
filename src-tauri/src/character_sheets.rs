@@ -18,6 +18,7 @@ use std::sync::Mutex;
 use serde::{Deserialize, Serialize};
 
 use crate::capture::genus::{self, Genus};
+use crate::capture::skills::{SkillLevel, Specialities};
 use crate::combat::data_storage::DataStorage;
 
 const FILE: &str = "character_sheets.json";
@@ -61,6 +62,14 @@ pub struct Sheet {
     /// the stat records include what temporary buffs add while they last.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub buffs_at_stats: Vec<u32>,
+    /// Every skill's level and the specialities chosen (`capture::skills`),
+    /// as sent at the last login or map load.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub skills: Vec<SkillLevel>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub specialities: Vec<Specialities>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skills_at: Option<i64>,
 }
 
 #[derive(Default)]
@@ -70,6 +79,7 @@ struct Store {
     dirty: bool,
     genus_seq: u64,
     stats_seq: u64,
+    skills_seq: u64,
     /// The character `seen_at` was last set for this run.
     seen: Option<String>,
 }
@@ -80,6 +90,7 @@ static STORE: Mutex<Store> = Mutex::new(Store {
     dirty: false,
     genus_seq: 0,
     stats_seq: 0,
+    skills_seq: 0,
     seen: None,
 });
 
@@ -158,6 +169,9 @@ pub fn refresh(storage: &DataStorage, now_ms: i64) {
         base_stats: BTreeMap::new(),
         base_stats_at: None,
         buffs_at_stats: Vec::new(),
+        skills: Vec::new(),
+        specialities: Vec::new(),
+        skills_at: None,
     });
     let before = sheet.clone();
     if let Some(c) = profile.class {
@@ -183,6 +197,20 @@ pub fn refresh(storage: &DataStorage, now_ms: i64) {
         if who.trim() == name && sheet.genus.as_ref() != Some(&g) {
             sheet.genus = Some(g);
             sheet.genus_at = Some(now_ms);
+        }
+    }
+    if let Some((seq, who, skills)) = storage.skills_since(s.skills_seq) {
+        s.skills_seq = seq;
+        let changed = (!skills.levels.is_empty() && sheet.skills != skills.levels)
+            || (!skills.specialities.is_empty() && sheet.specialities != skills.specialities);
+        if who.trim() == name && changed {
+            if !skills.levels.is_empty() {
+                sheet.skills = skills.levels;
+            }
+            if !skills.specialities.is_empty() {
+                sheet.specialities = skills.specialities;
+            }
+            sheet.skills_at = Some(now_ms);
         }
     }
     if let Some((seq, stats)) = storage.own_stats_since(s.stats_seq) {
@@ -250,6 +278,16 @@ static SERVERS: std::sync::LazyLock<ServerTable> = std::sync::LazyLock::new(|| {
 });
 
 const GRADES: [&str; 7] = ["None", "Common", "Rare", "Legend", "Unique", "Epic", "Mythic"];
+
+/// Skill names in English by id.
+static SKILL_NAMES: std::sync::LazyLock<BTreeMap<String, String>> = std::sync::LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../src/data/i18n/skills/en.json")).unwrap_or_default()
+});
+
+/// Speciality texts in English by id (`tools/game-data/specialities.py`).
+static SPECIALITY_TEXT: std::sync::LazyLock<BTreeMap<String, String>> = std::sync::LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../src/data/i18n/specialities/en.json")).unwrap_or_default()
+});
 
 /// Abnormal (buff) names in English by id.
 static ABNORMAL_NAMES: std::sync::LazyLock<BTreeMap<String, String>> = std::sync::LazyLock::new(|| {
@@ -342,6 +380,91 @@ fn genus_types(g: &Genus) -> Vec<serde_json::Value> {
         .collect()
 }
 
+/// Each skill of the class (actives, passives and stigmas; the base id,
+/// not its speciality forms) with its level and the specialities chosen,
+/// in slot order, by id.
+fn skills_json(sheet: &Sheet) -> Vec<serde_json::Value> {
+    let mut levels: Vec<_> = sheet
+        .skills
+        .iter()
+        .filter(|l| l.skill >= 10_000_000 && l.skill % 10_000 == 0 && SKILL_NAMES.contains_key(&l.skill.to_string()))
+        .collect();
+    levels.sort_by_key(|l| l.skill);
+    levels.dedup_by_key(|l| l.skill);
+    levels
+        .into_iter()
+        .map(|l| {
+            let chosen = sheet.specialities.iter().find(|s| s.skill == l.skill);
+            let mut picked: Vec<_> = chosen.map(|s| s.chosen.clone()).unwrap_or_default();
+            picked.sort_by_key(|&(slot, _)| slot);
+            let specialities: Vec<_> = picked
+                .iter()
+                .map(|&(slot, id)| serde_json::json!({ "slot": slot, "id": id, "text": SPECIALITY_TEXT.get(&id.to_string()) }))
+                .collect();
+            serde_json::json!({
+                "id": l.skill,
+                "name": SKILL_NAMES.get(&l.skill.to_string()),
+                "level": l.level,
+                "baseLevel": l.base_level,
+                "slots": chosen.map(|s| s.slots),
+                "specialities": specialities,
+            })
+        })
+        .collect()
+}
+
+/// Stats worked out from the sheet as the game's stat page totals them:
+/// (base + Bonus) x (1 + increase %), the regens with Natural Regen added,
+/// Cooldown less Cooldown Reduction, Attack with the mean of Min and Max
+/// Attack added. Each is given when its own stat or a part of it is on the
+/// sheet.
+fn calculated_stats(stats: &serde_json::Map<String, serde_json::Value>) -> serde_json::Map<String, serde_json::Value> {
+    let get = |n: &str| stats.get(n).and_then(|v| v["value"].as_f64());
+    let has = |ns: &[&str]| ns.iter().any(|n| !n.is_empty() && get(n).is_some());
+    let v = |n: &str| get(n).unwrap_or(0.0);
+    let mut out = serde_json::Map::new();
+    let mut put = |name: &str, value: f64, percent: bool| {
+        // Rounded past float noise only: the game's values carry 2
+        // decimals, a product of two of them 4.
+        let value = (value * 1e6).round() / 1e6;
+        out.insert(name.to_string(), serde_json::json!({ "value": value, "percent": percent }));
+    };
+    let scaled = [
+        ("Accuracy", "Accuracy Bonus", "Accuracy increase"),
+        ("Block", "", "Block increase"),
+        ("Critical Hit", "", "Critical Hit increase"),
+        ("Critical Hit Resist", "", "Critical Hit Resist increase"),
+        ("Defense", "Defense Bonus", "Defense increase"),
+        ("Evasion", "Evasion Bonus", "Evasion increase"),
+        ("HP", "", "HP increase"),
+        ("MP", "", "MP increase"),
+        ("PvP Block", "", "Block increase"),
+    ];
+    for (base, bonus, increase) in scaled {
+        if has(&[base, bonus]) {
+            put(base, (v(base) + v(bonus)) * (1.0 + v(increase) / 100.0), false);
+        }
+    }
+    for (regen, natural) in [
+        ("Combat Natural HP Regen", "Natural HP Regen"),
+        ("Combat Natural MP Regen", "Natural MP Regen"),
+        ("Out-of-Combat Natural HP Regen", "Natural HP Regen"),
+        ("Out-of-Combat Natural MP Regen", "Natural MP Regen"),
+    ] {
+        if has(&[regen, natural]) {
+            put(regen, v(regen) + v(natural), false);
+        }
+    }
+    if has(&["Cooldown", "Cooldown Reduction"]) {
+        put("Cooldown", v("Cooldown") - v("Cooldown Reduction"), true);
+    }
+    if has(&["Attack", "Attack Bonus", "Max Attack", "Min Attack"]) {
+        let base = v("Attack") + v("Attack Bonus") + (v("Max Attack") + v("Min Attack")) / 2.0;
+        put("Attack", base * (1.0 + v("Attack increase") / 100.0), false);
+    }
+    out
+}
+
 /// The server's region, as uploaded logs name it: Global's from the id's
 /// second digit; Korea and Taiwan share theirs (10xx/20xx), so the time
 /// zone tells.
@@ -368,11 +491,9 @@ pub fn code_json(sheet: &Sheet, now_ms: i64) -> serde_json::Value {
             .insights
             .iter()
             .map(|i| {
-                let lines: Vec<_> = g
-                    .active_lines(i)
-                    .iter()
-                    .map(genus_line)
-                    .collect();
+                let mut lines = g.active_lines(i);
+                lines.sort_by_key(|l| l.slot);
+                let lines: Vec<_> = lines.iter().map(genus_line).collect();
                 serde_json::json!({
                     "genus": genus::name(i.genus).unwrap_or("?"),
                     "genusId": i.genus,
@@ -392,8 +513,9 @@ pub fn code_json(sheet: &Sheet, now_ms: i64) -> serde_json::Value {
     let copied = chrono::DateTime::<chrono::Utc>::from_timestamp_millis(now_ms).map(|t| t.format("%Y-%m-%dT%H:%M:%SZ").to_string());
     serde_json::json!({
         "format": "a2tools-character",
-        // 2 adds ids, raw values, every Genus type and slot, the login sheet
-        // and the buffs in the stats; every field of 1 is kept as it was.
+        // 2 adds ids, raw values, every Genus type and slot, the login sheet,
+        // the buffs in the stats, worked-out stats and the skills; every
+        // field of 1 is kept as it was.
         "version": 2,
         "meter": env!("CARGO_PKG_VERSION"),
         "build": if matches!(region, "kr" | "tw") { region } else { "global" },
@@ -413,10 +535,18 @@ pub fn code_json(sheet: &Sheet, now_ms: i64) -> serde_json::Value {
         // The stats as the game last sent them: raw values, no calculation
         // but the game's own divisor. They include what timed buffs add
         // while those last: `buffsInStats` names the ones on at `statsAt`.
-        // A stat the game never sent is absent; a 0 it sent is a 0.
+        // The game sends only the stats the character has: one absent is 0
+        // on its stat page (a 0 it sent after a change is kept as 0).
+        "calculatedStats": calculated_stats(&stats),
         "stats": stats,
         "statsAt": sheet.stats_at,
-        "buffsInStats": buffs,
+        "buffsInStats": buffs.clone(),
+        // The timed buffs on when the stats were read (as buffsInStats).
+        "buffs": buffs,
+        // Every skill with its level (base + bonuses) and the specialities
+        // chosen; empty until a login or map load was read.
+        "skills": skills_json(sheet),
+        "skillsAt": sheet.skills_at,
         // The whole sheet as sent at the last login or character switch
         // (buffs on then included), before any change after it; null when
         // the meter wasn't running at that login.
@@ -491,6 +621,56 @@ mod tests {
             base_stats: BTreeMap::from([(56, 70), (215, 650), (298, 623123), (385, -190)]),
             base_stats_at: Some(0),
             buffs_at_stats: vec![1_000_101],
+            skills: crate::capture::skills::parse_levels(include_bytes!("capture/skill_levels_sample.bin")).unwrap(),
+            specialities: crate::capture::skills::parse_specialities(include_bytes!("capture/skill_specialities_sample.bin")).unwrap(),
+            skills_at: Some(4),
+        }
+    }
+
+    /// The rest of aion2lab.dev's review (2026-11-28): worked-out stats,
+    /// the skills with levels and specialities, the buffs, Genus by slot.
+    #[test]
+    fn a_code_gives_calculated_stats_skills_and_buffs() {
+        // A reference sheet's Defense, HP and Attack as the stat page totals them.
+        let stats = BTreeMap::from([
+            (307, 11207),
+            (52, 2260),
+            (426, 510),
+            (193, 20483),
+            (196, 4386),
+            (385, -190),
+            (215, 650),
+            (317, 2313),
+            (19, 370),
+            (31, 772),
+            (33, 575),
+            (425, 2933),
+        ]);
+        let v = unpack(&code(&Sheet { stats, ..sheet() }, 0));
+        let calc = &v["calculatedStats"];
+        assert_eq!(calc["Defense"]["value"].as_f64(), Some(14153.817));
+        assert_eq!(calc["HP"]["value"].as_f64(), Some(29466.8438));
+        assert_eq!((calc["Cooldown"]["value"].as_f64(), calc["Cooldown"]["percent"].as_bool()), (Some(-8.4), Some(true)));
+        // (2313 + 370 + (772 + 575) / 2) x 1.2933, unrounded.
+        assert_eq!(calc["Attack"]["value"].as_f64(), Some(4340.96145));
+
+        let skills = v["skills"].as_array().unwrap();
+        assert!(skills.windows(2).all(|w| w[0]["id"].as_u64() < w[1]["id"].as_u64()), "by id, once each");
+        assert!(skills.iter().all(|s| s["id"].as_u64().unwrap() % 10_000 == 0));
+        let er = skills.iter().find(|s| s["id"] == 17_010_000).unwrap();
+        assert_eq!((er["name"].as_str(), er["level"].as_u64(), er["baseLevel"].as_u64()), (Some("Earth's Retribution"), Some(13), Some(10)));
+        let picked: Vec<_> = er["specialities"].as_array().unwrap().iter().map(|p| (p["slot"].as_u64().unwrap(), p["id"].as_u64().unwrap())).collect();
+        assert_eq!(picked, [(1, 17_010_030), (2, 17_010_040)]);
+        assert!(er["specialities"][0]["text"].as_str().is_some_and(|t| !t.is_empty() && !t.contains('{')));
+        // Passives (no specialities) and stigmas (four) are listed too.
+        let veil = skills.iter().find(|s| s["id"] == 17_750_000).unwrap();
+        assert_eq!((veil["level"].as_u64(), veil["specialities"].as_array().unwrap().len()), (Some(12), 0));
+        assert_eq!(skills.iter().find(|s| s["id"] == 17_400_000).unwrap()["specialities"].as_array().unwrap().len(), 4);
+
+        assert_eq!(v["buffs"], v["buffsInStats"]);
+        for i in v["genus"]["insights"].as_array().unwrap() {
+            let slots: Vec<_> = i["lines"].as_array().unwrap().iter().map(|l| l["slot"].as_u64().unwrap()).collect();
+            assert!(slots.windows(2).all(|w| w[0] < w[1]), "slot order");
         }
     }
 

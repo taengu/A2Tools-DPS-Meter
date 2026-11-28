@@ -1,6 +1,7 @@
 //! Genus (the game's creature boards, `ECreatureType`): `00 90`, the whole
-//! of it each time the player opens the Genus window. It is not sent at
-//! login, so the meter keeps the last one per character (`character_sheets`).
+//! of it at login and on each map load (with the skill packets) and each
+//! time the player opens the Genus window; the meter keeps the last one per
+//! character (`character_sheets`).
 //!
 //! Read 2026-11-27 against the window (Cogni Insight Lv. 7, 3350 XP, six
 //! lines): after `<len varint> 00 90`,

@@ -349,6 +349,13 @@ impl StreamProcessor {
         if let Some(gs) = gear_score_update(packet) {
             self.data_storage.note_own_gear_score(gs);
         }
+        // Your skills' levels and specialities, at login and each map load.
+        if let Some(levels) = crate::capture::skills::parse_levels(packet) {
+            self.data_storage.note_skill_levels(levels);
+        }
+        if let Some(chosen) = crate::capture::skills::parse_specialities(packet) {
+            self.data_storage.note_specialities(chosen);
+        }
         // Your Genus, when its window opens (`capture::genus`).
         if let Some(genus) = crate::capture::genus::parse(packet) {
             self.data_storage.note_genus(genus);
