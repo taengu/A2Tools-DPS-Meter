@@ -1632,6 +1632,19 @@ impl DataStorage {
         self.inner.write().self_combat_power = Some((name.to_string(), combat_power));
     }
 
+    /// Your combat power as the game worked it out again (`56 36`), for the
+    /// character you are playing. Before the meter knows who that is, the
+    /// self record that names you brings it.
+    pub fn note_own_combat_power(&self, combat_power: i64) {
+        let mut inner = self.inner.write();
+        let Some(name) = inner.local_character_name.clone() else { return };
+        let was = inner.self_combat_power.as_ref().filter(|(n, _)| n.trim() == name.trim()).map(|(_, cp)| *cp);
+        if was != Some(combat_power) {
+            tracing::info!("Combat power {combat_power} ({:+})", was.map_or(0, |w| combat_power - w));
+        }
+        inner.self_combat_power = Some((name, combat_power));
+    }
+
     /// Who you are playing, as far as the game has said: name, server, class
     /// and level. Class falls back to the one your skills show, for a meter
     /// started before the self record came; level has no such fallback.
@@ -1655,8 +1668,10 @@ impl DataStorage {
         let roster = me.and_then(|n| inner.party_members.get(n));
         let gear_score =
             roster.map(|m| m.gear_score).filter(|&g| g > 0).or_else(|| stated_for(&inner.self_gear_score, me));
+        // Combat power: yours as the game last worked it out (`56 36`, on
+        // every change) comes first; the roster's when none was read.
         let combat_power =
-            roster.map(|m| m.combat_power).filter(|&c| c > 0).or_else(|| stated_for(&inner.self_combat_power, me));
+            stated_for(&inner.self_combat_power, me).or_else(|| roster.map(|m| m.combat_power).filter(|&c| c > 0));
         LocalProfile { name, server_id: server, class, level, gear_score, combat_power }
     }
 

@@ -337,6 +337,10 @@ impl StreamProcessor {
         if let Some(matchup) = crate::capture::matchup::parse(packet) {
             crate::capture::matchup::note(matchup);
         }
+        // Your combat power, each time the game works it out again.
+        if let Some(cp) = combat_power_update(packet) {
+            self.data_storage.note_own_combat_power(cp);
+        }
         // Your Genus, when its window opens (`capture::genus`).
         if let Some(genus) = crate::capture::genus::parse(packet) {
             self.data_storage.note_genus(genus);
@@ -3725,6 +3729,22 @@ fn self_combat_power(rest: &[u8]) -> Option<i64> {
     })
 }
 
+/// `<len> 56 36 <u64 combat power> <u64 highest combat power>`: yours, each
+/// time the game works it out again: at login as it builds up (90,039, then
+/// 96,147, then 111,741), and on every change (2026-11-28: a soulbind +28;
+/// a line taken off -11 and the skill put on +100, 68 ms apart). The second
+/// only goes up.
+fn combat_power_update(packet: &[u8]) -> Option<i64> {
+    let len = read_varint(packet, 0);
+    let at = usize::try_from(len.length).ok().filter(|&n| n > 0)?;
+    if packet.get(at..at + 2)? != [0x56, 0x36] || packet.len() != at + 18 {
+        return None;
+    }
+    let u64_at = |o: usize| u64::from_le_bytes(packet[o..o + 8].try_into().unwrap());
+    let (cp, highest) = (u64_at(at + 2), u64_at(at + 10));
+    ((1..100_000_000).contains(&cp) && highest >= cp && highest < 100_000_000).then_some(cp as i64)
+}
+
 fn masked_records(data: &[u8]) -> Vec<MaskedRecord> {
     let mut out = Vec::new();
     if data.len() < 9 {
@@ -5826,6 +5846,17 @@ mod tests {
         let me = storage.local_profile();
         assert_eq!(me.name.as_deref(), Some("Nully"));
         assert_eq!((me.level, me.gear_score, me.combat_power), (Some(35), Some(426), Some(27_564)));
+    }
+
+    #[test]
+    fn the_combat_power_update_is_read() {
+        // 2026-11-28: 111,758 after a soulbind line came off, highest 111,769.
+        let packet = hex("1656368eb401000000000099b4010000000000");
+        assert_eq!(combat_power_update(&packet), Some(111_758));
+        assert_eq!(combat_power_update(&packet[..18]), None);
+        let mut other = packet.clone();
+        other[2] = 0x37;
+        assert_eq!(combat_power_update(&other), None);
     }
 
     /// The end of Nullception's self record while in a legion (2026-10-14):
