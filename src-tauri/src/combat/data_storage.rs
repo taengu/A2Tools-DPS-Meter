@@ -1638,16 +1638,23 @@ impl DataStorage {
     /// Your gear score as the game sent it on a change (`1d 56`), for the
     /// character you are playing (as `note_own_combat_power`).
     pub fn note_own_gear_score(&self, gear_score: i32) {
-        let mut inner = self.inner.write();
-        let Some(name) = inner.local_character_name.clone() else { return };
-        inner.self_gear_score = Some((name, gear_score));
+        let name = {
+            let mut inner = self.inner.write();
+            let Some(name) = inner.local_character_name.clone() else { return };
+            inner.self_gear_score = Some((name.clone(), gear_score));
+            name
+        };
+        let stats_since = |from: i64| self.abnormals.lock().timeline.stat_changes_since(from);
+        let profile = self.local_profile();
+        let ctx = crate::power_changes::Context { stats_since: &stats_since, class: profile.class.map(|c| format!("{c:?}")), level: profile.level };
+        self.power.lock().gear_score(name.trim(), now_ms(), gear_score, ctx);
     }
 
     /// Your combat power as the game worked it out again (`56 36`), for the
     /// character you are playing. Before the meter knows who that is, the
     /// self record that names you brings it.
     pub fn note_own_combat_power(&self, combat_power: i64) {
-        let (name, was, gear_score) = {
+        let name = {
             let mut inner = self.inner.write();
             let Some(name) = inner.local_character_name.clone() else { return };
             let was = inner.self_combat_power.as_ref().filter(|(n, _)| n.trim() == name.trim()).map(|(_, cp)| *cp);
@@ -1657,31 +1664,13 @@ impl DataStorage {
                 _ => {}
             }
             inner.self_combat_power = Some((name.clone(), combat_power));
-            let gear_score = stated_for(&inner.self_gear_score, Some(name.trim()));
-            (name, was, gear_score)
+            name
         };
-        // The change, with the stats and gear score that moved with it.
         let now = now_ms();
-        let mut log = self.power.lock();
-        if let (Some((from, gs_before)), Some(w)) = (log.reading(name.trim(), now), was.filter(|&w| w != combat_power)) {
-            let stats = self.abnormals.lock().timeline.stat_changes_since(from);
-            // A large change no stat came with is the game loading the
-            // character again (a relog: 112,425 to 90,460), not a change.
-            if stats.is_empty() && (combat_power - w).abs() > crate::power_changes::MAX_BARE_CHANGE {
-                log.set_gear_score(gear_score);
-                return;
-            }
-            let profile = self.local_profile();
-            log.push(crate::power_changes::PowerChange {
-                at: now / 1000,
-                class: profile.class.map(|c| format!("{c:?}")),
-                level: profile.level,
-                cp: (w, combat_power),
-                gs: (gs_before, gear_score),
-                stats,
-            });
-        }
-        log.set_gear_score(gear_score);
+        let stats_since = |from: i64| self.abnormals.lock().timeline.stat_changes_since(from);
+        let profile = self.local_profile();
+        let ctx = crate::power_changes::Context { stats_since: &stats_since, class: profile.class.map(|c| format!("{c:?}")), level: profile.level };
+        self.power.lock().combat_power(name.trim(), now, combat_power, ctx);
     }
 
     /// Combat power changes waiting to be shared: how many, and the oldest's
@@ -1690,8 +1679,15 @@ impl DataStorage {
         self.power.lock().waiting()
     }
 
+    /// The changes whose item packets are all in.
     pub fn take_power_changes(&self) -> Vec<crate::power_changes::PowerChange> {
-        self.power.lock().take()
+        self.power.lock().take(now_ms())
+    }
+
+    /// An item packet (`power_changes::ITEM_OPCODES`), for the changes
+    /// around it.
+    pub fn note_power_packet(&self, packet: &[u8]) {
+        self.power.lock().packet(now_ms(), packet);
     }
 
     pub fn put_back_power_changes(&self, changes: Vec<crate::power_changes::PowerChange>) {

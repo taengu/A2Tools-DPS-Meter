@@ -341,6 +341,10 @@ impl StreamProcessor {
         if let Some(cp) = combat_power_update(packet) {
             self.data_storage.note_own_combat_power(cp);
         }
+        // Item packets, kept with the combat power changes around them.
+        if crate::power_changes::is_item_packet(packet) {
+            self.data_storage.note_power_packet(packet);
+        }
         // Your gear score, at login and each time it changes (an enhance).
         if let Some(gs) = gear_score_update(packet) {
             self.data_storage.note_own_gear_score(gs);
