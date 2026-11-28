@@ -1149,6 +1149,11 @@ fn window_plugin(window: &tauri::WebviewWindow, plugin: Option<&str>) -> Result<
     dock::plugin_of_call(window.label(), plugin, &docked)
 }
 
+/// Whether plugin `id` is installed and on (a developer copy counts).
+pub fn plugin_on(app: &tauri::AppHandle, id: &str) -> bool {
+    host(app).is_ok_and(|h| !h.on_ids(|l| l.manifest.id == id).is_empty())
+}
+
 fn host(app: &tauri::AppHandle) -> Result<Arc<PluginHost>, String> {
     app.try_state::<Arc<PluginHost>>().map(|h| Arc::clone(&h)).ok_or_else(|| "plugins are not available".into())
 }

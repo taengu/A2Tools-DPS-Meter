@@ -48,6 +48,9 @@ mod supply_report;
 #[cfg(feature = "online")]
 mod gather_report;
 #[cfg(feature = "online")]
+mod power_report;
+pub mod power_changes;
+#[cfg(feature = "online")]
 mod ranking_report;
 #[cfg(feature = "online")]
 mod party_presence;

@@ -321,8 +321,8 @@ pub struct LocalProfile {
     pub server_id: u16,
     pub class: Option<JobClass>,
     pub level: Option<u32>,
-    /// Equipment item level: your own entry in the party roster, else the last
-    /// self record's.
+    /// Equipment item level: as the game last sent it (`1d 56`, the self
+    /// record), else your own entry in the party roster.
     pub gear_score: Option<i32>,
     /// Combat power, from the same two places.
     pub combat_power: Option<i64>,
@@ -567,6 +567,8 @@ pub struct DataStorage {
     loot: Mutex<crate::capture::loot::Loot>,
     /// Gathering skills and finished gathers, for the shared gathering stats.
     gathering: Mutex<crate::capture::gathering::Tracker>,
+    /// Your combat power's changes, to share (`power_changes`).
+    power: Mutex<crate::power_changes::PowerLog>,
     /// The Black Cloud Merchant's stock as read (`capture::black_market`),
     /// for plugins.
     black_markets: Mutex<crate::capture::black_market::BlackMarkets>,
@@ -977,6 +979,7 @@ impl DataStorage {
             genus: Mutex::new((0, None)),
             loot: Mutex::new(Default::default()),
             gathering: Mutex::new(Default::default()),
+            power: Mutex::new(Default::default()),
             black_markets: Mutex::new(Default::default()),
             flight_powers: Mutex::new(Default::default()),
             kda: Mutex::new(Kda::default()),
@@ -1644,15 +1647,55 @@ impl DataStorage {
     /// character you are playing. Before the meter knows who that is, the
     /// self record that names you brings it.
     pub fn note_own_combat_power(&self, combat_power: i64) {
-        let mut inner = self.inner.write();
-        let Some(name) = inner.local_character_name.clone() else { return };
-        let was = inner.self_combat_power.as_ref().filter(|(n, _)| n.trim() == name.trim()).map(|(_, cp)| *cp);
-        match was {
-            Some(w) if w != combat_power => tracing::info!("Combat power {combat_power} ({:+})", combat_power - w),
-            None => tracing::info!("Combat power {combat_power}"),
-            _ => {}
+        let (name, was, gear_score) = {
+            let mut inner = self.inner.write();
+            let Some(name) = inner.local_character_name.clone() else { return };
+            let was = inner.self_combat_power.as_ref().filter(|(n, _)| n.trim() == name.trim()).map(|(_, cp)| *cp);
+            match was {
+                Some(w) if w != combat_power => tracing::info!("Combat power {combat_power} ({:+})", combat_power - w),
+                None => tracing::info!("Combat power {combat_power}"),
+                _ => {}
+            }
+            inner.self_combat_power = Some((name.clone(), combat_power));
+            let gear_score = stated_for(&inner.self_gear_score, Some(name.trim()));
+            (name, was, gear_score)
+        };
+        // The change, with the stats and gear score that moved with it.
+        let now = now_ms();
+        let mut log = self.power.lock();
+        if let (Some((from, gs_before)), Some(w)) = (log.reading(name.trim(), now), was.filter(|&w| w != combat_power)) {
+            let stats = self.abnormals.lock().timeline.stat_changes_since(from);
+            // A large change no stat came with is the game loading the
+            // character again (a relog: 112,425 to 90,460), not a change.
+            if stats.is_empty() && (combat_power - w).abs() > crate::power_changes::MAX_BARE_CHANGE {
+                log.set_gear_score(gear_score);
+                return;
+            }
+            let profile = self.local_profile();
+            log.push(crate::power_changes::PowerChange {
+                at: now / 1000,
+                class: profile.class.map(|c| format!("{c:?}")),
+                level: profile.level,
+                cp: (w, combat_power),
+                gs: (gs_before, gear_score),
+                stats,
+            });
         }
-        inner.self_combat_power = Some((name, combat_power));
+        log.set_gear_score(gear_score);
+    }
+
+    /// Combat power changes waiting to be shared: how many, and the oldest's
+    /// time (unix s).
+    pub fn power_changes_waiting(&self) -> Option<(usize, i64)> {
+        self.power.lock().waiting()
+    }
+
+    pub fn take_power_changes(&self) -> Vec<crate::power_changes::PowerChange> {
+        self.power.lock().take()
+    }
+
+    pub fn put_back_power_changes(&self, changes: Vec<crate::power_changes::PowerChange>) {
+        self.power.lock().put_back(changes);
     }
 
     /// Who you are playing, as far as the game has said: name, server, class

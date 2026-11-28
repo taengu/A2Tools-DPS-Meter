@@ -770,6 +770,30 @@ impl Timeline {
         sheet
     }
 
+    /// The stats the change records from `from_ms` on changed: `EStat` id,
+    /// the value before (None when not read before), and now. Only the ones
+    /// those records name, so a sheet not read whole adds nothing unchanged.
+    pub fn stat_changes_since(&self, from_ms: i64) -> Vec<(u16, Option<i32>, i32)> {
+        let named: std::collections::BTreeSet<u16> = self
+            .stats
+            .iter()
+            .filter(|s| s.ms >= from_ms && !s.whole_sheet)
+            .flat_map(|s| s.values.iter().map(|&(id, _)| id))
+            .collect();
+        if named.is_empty() {
+            return Vec::new();
+        }
+        let (before, now) = (self.stat_sheet_at(from_ms - 1), self.stat_sheet_at(i64::MAX));
+        named
+            .into_iter()
+            .filter_map(|id| {
+                let after = *now.values.get(&id)?;
+                let was = before.values.get(&id).copied();
+                (was != Some(after)).then_some((id, was, after))
+            })
+            .collect()
+    }
+
     /// Your stats from `start_ms` to `end_ms`: the sheet at the start and
     /// the records in between. None when no stat record was read yet.
     pub fn fight_stats(&self, start_ms: i64, end_ms: i64) -> Option<FightStats> {
@@ -1142,6 +1166,17 @@ mod tests {
         t.note(1_791_346_533_279, &hex("342b3888fd0213a502c5c49e09581b000000000000cefe9214a1010000fc7a0d6c47f6000242f9b6c7d97b2dc700c43d46"));
         let i = &t.all_instances()[0];
         assert_eq!((i.instance, i.caster, i.start_ms, i.server_end_ms), (293, 15740, 1_791_346_533_238, Some(1_791_346_540_238)));
+    }
+
+    #[test]
+    fn the_stats_a_change_moved_have_their_values_before_and_after() {
+        let mut t = Timeline::default();
+        t.note(1_000, &hex(STATS_ON));
+        t.note(5_000, &hex(STATS_OFF));
+        assert_eq!(t.stat_changes_since(4_800), [(65, Some(1900), 900), (76, Some(1000), 0), (379, Some(4100), 2100), (380, Some(2000), 0)]);
+        assert_eq!(t.stat_changes_since(6_000), []);
+        // Not read before the window: no value before.
+        assert_eq!(t.stat_changes_since(0)[0], (65, None, 900));
     }
 
     #[test]

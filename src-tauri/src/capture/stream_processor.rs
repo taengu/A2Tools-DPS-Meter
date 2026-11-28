@@ -3749,9 +3749,10 @@ fn combat_power_update(packet: &[u8]) -> Option<i64> {
     ((1..100_000_000).contains(&cp) && highest >= cp && highest < 100_000_000).then_some(cp as i64)
 }
 
-/// `<len> 1d 56 <u32 gear score> <u32 gear score>`: yours, the same twice,
-/// at login and on each change: +1 for each enhance from +4 to +11 on
-/// 2026-11-28 (1,693 to 1,700).
+/// `<len> 1d 56 <u32 gear score> <u32 highest gear score>`: yours, at login
+/// and on each change (as combat power's `56 36`): +1 for each enhance from
+/// +4 to +11 on 2026-11-28 (1,693 to 1,700, each a new highest); 1,656 of
+/// 1,702 with a piece off.
 fn gear_score_update(packet: &[u8]) -> Option<i32> {
     let len = read_varint(packet, 0);
     let at = usize::try_from(len.length).ok().filter(|&n| n > 0)?;
@@ -3759,8 +3760,8 @@ fn gear_score_update(packet: &[u8]) -> Option<i32> {
         return None;
     }
     let u32_at = |o: usize| u32::from_le_bytes(packet[o..o + 4].try_into().unwrap());
-    let (gs, again) = (u32_at(at + 2), u32_at(at + 6));
-    (gs == again && (1..=100_000).contains(&gs)).then_some(gs as i32)
+    let (gs, highest) = (u32_at(at + 2), u32_at(at + 6));
+    ((1..=100_000).contains(&gs) && (gs..=100_000).contains(&highest)).then_some(gs as i32)
 }
 
 fn masked_records(data: &[u8]) -> Vec<MaskedRecord> {
@@ -5868,12 +5869,12 @@ mod tests {
 
     #[test]
     fn the_gear_score_update_is_read() {
-        // 2026-11-28, after an enhance to +11: 1,700 twice.
-        let packet = hex("0b1d56a4060000a4060000");
-        assert_eq!(gear_score_update(&packet), Some(1700));
-        let mut differ = packet.clone();
-        differ[7] = 0xa5;
-        assert_eq!(gear_score_update(&differ), None);
+        // 2026-11-28 12:23:06: 1,656 with a piece off, the highest 1,702.
+        let packet = hex("0e1d5678060000a6060000");
+        assert_eq!(gear_score_update(&packet), Some(1656));
+        let mut above = packet.clone();
+        above[3] = 0xa7; // 1,703: above the highest
+        assert_eq!(gear_score_update(&above), None);
         assert_eq!(gear_score_update(&packet[..10]), None);
     }
 
