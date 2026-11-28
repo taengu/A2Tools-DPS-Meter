@@ -168,8 +168,18 @@ pub fn refresh(storage: &DataStorage, now_ms: i64) {
     if let Some((seq, stats)) = storage.own_stats_since(s.stats_seq) {
         s.stats_seq = seq;
         let mine = stats.entity.map(i64::from).is_some() && stats.entity.map(i64::from) == storage.local_player_id();
-        if mine && !stats.values.is_empty() && sheet.stats != stats.values {
-            sheet.stats = stats.values;
+        // A login sheet replaces the kept one; without it (the meter started
+        // after login) the changes read update the kept sheet, whose other
+        // stats stay as last seen.
+        let next = if stats.whole {
+            stats.values
+        } else {
+            let mut kept = sheet.stats.clone();
+            kept.extend(stats.values);
+            kept
+        };
+        if mine && !next.is_empty() && sheet.stats != next {
+            sheet.stats = next;
             sheet.stats_at = Some(now_ms);
         }
     }

@@ -414,6 +414,10 @@ pub struct StatEvent {
 pub struct StatSheet {
     pub entity: Option<i32>,
     pub values: BTreeMap<u16, i32>,
+    /// Whether a whole sheet (`49 36`, at login) is under the values; when
+    /// the meter started after login they are only the stats changed since.
+    #[serde(skip)]
+    pub whole: bool,
 }
 
 impl StatSheet {
@@ -421,7 +425,11 @@ impl StatSheet {
     /// start it anew when they are about another character (a switch).
     pub fn apply(&mut self, e: &StatEvent) {
         if e.whole_sheet {
+            // A login sheet names no character: the change records after it
+            // do (each second), and must not take it for another's and clear it.
             self.values = e.values.iter().copied().collect();
+            self.whole = true;
+            self.entity = None;
             return;
         }
         if let Some(id) = e.entity
@@ -429,6 +437,7 @@ impl StatSheet {
         {
             if self.entity.is_some() {
                 self.values.clear();
+                self.whole = false;
             }
             self.entity = Some(id);
         }
@@ -1031,6 +1040,17 @@ mod tests {
         sheet.apply(&StatEvent { ms: 0, entity: Some(1), whole_sheet: false, values: vec![(215, 300), (128, 430)] });
         sheet.apply(&StatEvent { ms: 1, entity: Some(2), whole_sheet: false, values: vec![(215, 100)] });
         assert_eq!(sheet.values.into_iter().collect::<Vec<_>>(), vec![(215, 100)]);
+    }
+
+    #[test]
+    fn the_login_sheet_after_a_switch_is_kept_with_the_changes_after_it() {
+        let mut sheet = StatSheet::default();
+        sheet.apply(&StatEvent { ms: 0, entity: Some(1), whole_sheet: false, values: vec![(215, 300)] });
+        assert!(!sheet.whole);
+        sheet.apply(&StatEvent { ms: 1, entity: None, whole_sheet: true, values: vec![(1, 21), (215, 100)] });
+        sheet.apply(&StatEvent { ms: 2, entity: Some(2), whole_sheet: false, values: vec![(56, 74)] });
+        assert_eq!(sheet.values.into_iter().collect::<Vec<_>>(), vec![(1, 21), (56, 74), (215, 100)]);
+        assert_eq!((sheet.entity, sheet.whole), (Some(2), true));
     }
 
     #[test]
