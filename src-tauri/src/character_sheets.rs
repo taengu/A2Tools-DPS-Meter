@@ -48,6 +48,19 @@ pub struct Sheet {
     pub genus_at: Option<i64>,
     /// When the character was last played (unix ms).
     pub seen_at: i64,
+    /// The game's id for the character (the login record's), when read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub character_id: Option<u64>,
+    /// The whole sheet as the game last sent it (at login or a character
+    /// switch), before the changes after it; `stats` has those too.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub base_stats: BTreeMap<u16, i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub base_stats_at: Option<i64>,
+    /// The timed abnormals on the character when `stats` were last read:
+    /// the stat records include what temporary buffs add while they last.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub buffs_at_stats: Vec<u32>,
 }
 
 #[derive(Default)]
@@ -141,6 +154,10 @@ pub fn refresh(storage: &DataStorage, now_ms: i64) {
         genus: None,
         genus_at: None,
         seen_at: now_ms,
+        character_id: None,
+        base_stats: BTreeMap::new(),
+        base_stats_at: None,
+        buffs_at_stats: Vec::new(),
     });
     let before = sheet.clone();
     if let Some(c) = profile.class {
@@ -149,6 +166,9 @@ pub fn refresh(storage: &DataStorage, now_ms: i64) {
     sheet.level = profile.level.or(sheet.level);
     sheet.combat_power = profile.combat_power.or(sheet.combat_power);
     sheet.gear_score = profile.gear_score.or(sheet.gear_score);
+    if let Some(id) = storage.local_dbid() {
+        sheet.character_id = Some(id);
+    }
     if first_seen {
         sheet.seen_at = now_ms;
         s.seen = Some(k);
@@ -171,6 +191,10 @@ pub fn refresh(storage: &DataStorage, now_ms: i64) {
         // A login sheet replaces the kept one; without it (the meter started
         // after login) the changes read update the kept sheet, whose other
         // stats stay as last seen.
+        if mine && stats.whole && !stats.values.is_empty() {
+            sheet.base_stats = stats.values.clone();
+            sheet.base_stats_at = Some(now_ms);
+        }
         let next = if stats.whole {
             stats.values
         } else {
@@ -181,6 +205,7 @@ pub fn refresh(storage: &DataStorage, now_ms: i64) {
         if mine && !next.is_empty() && sheet.stats != next {
             sheet.stats = next;
             sheet.stats_at = Some(now_ms);
+            sheet.buffs_at_stats = storage.own_timed_abnormals();
         }
     }
     if *sheet != before {
@@ -226,16 +251,95 @@ static SERVERS: std::sync::LazyLock<ServerTable> = std::sync::LazyLock::new(|| {
 
 const GRADES: [&str; 7] = ["None", "Common", "Rare", "Legend", "Unique", "Epic", "Mythic"];
 
+/// Abnormal (buff) names in English by id.
+static ABNORMAL_NAMES: std::sync::LazyLock<BTreeMap<String, String>> = std::sync::LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../src/data/i18n/abnormals/en.json")).unwrap_or_default()
+});
+
 /// A stat as the stat page shows it: its name, its value with its
 /// decimals, and whether it is a percentage. Unknown ids keep the id.
+///
+/// `raw` is the integer the game sent, untouched; `value` = raw / 10^divide
+/// (the game's own FullDivideNumber), with no other rounding.
 fn stat(id: u16, value: i64) -> (String, serde_json::Value) {
     match STAT_NAMES.get(&id) {
         Some(s) => {
             let shown = value as f64 / 10f64.powi(s.divide as i32);
-            (s.name.clone(), serde_json::json!({ "value": shown, "percent": s.percent }))
+            (s.name.clone(), serde_json::json!({
+                "value": shown, "percent": s.percent, "id": id, "key": s.key, "raw": value, "divide": s.divide,
+            }))
         }
-        None => (format!("Stat {id}"), serde_json::json!({ "value": value, "percent": false })),
+        None => (format!("Stat {id}"), serde_json::json!({ "value": value, "percent": false, "id": id, "raw": value, "divide": 0 })),
     }
+}
+
+/// A stat sheet by name (`stat`): stats the game doesn't name are left out.
+fn stat_map(stats: &BTreeMap<u16, i32>) -> serde_json::Map<String, serde_json::Value> {
+    let mut out = serde_json::Map::new();
+    for (&id, &value) in stats {
+        // Stats with no name in the game's text (BattleMoveSpeed 206,
+        // CombatFlySpeed 551) are not on its stat page: left out, as other
+        // meters' codes do.
+        if !STAT_NAMES.contains_key(&id) {
+            continue;
+        }
+        let (name, v) = stat(id, i64::from(value));
+        // Two stats the game names alike keep their key apart.
+        let name = if out.contains_key(&name) { format!("{name} ({})", STAT_NAMES.get(&id).map_or("", |s| s.key.as_str())) } else { name };
+        out.insert(name, v);
+    }
+    out
+}
+
+/// One Genus line in full: its slot (0-based, as the game numbers them),
+/// the stat by id, key and name, its raw value, grade by id and name, lock.
+fn genus_line(l: &genus::Line) -> serde_json::Value {
+    let (name, v) = stat(l.stat, l.value);
+    serde_json::json!({
+        "slot": l.slot,
+        "empty": false,
+        "stat": name,
+        "statId": l.stat,
+        "statKey": v.get("key").cloned().unwrap_or(serde_json::Value::Null),
+        "raw": l.value,
+        "value": v["value"],
+        "percent": v["percent"],
+        "divide": v["divide"],
+        "grade": GRADES.get(usize::from(l.grade)).copied().unwrap_or("None"),
+        "gradeId": l.grade,
+        "locked": l.locked,
+    })
+}
+
+/// Every Genus type the game has (`genus::NAMES`), read or not: its level,
+/// experience and each preset's slots, every slot listed and an empty one
+/// marked so (`empty: true`). A type the packet didn't carry has
+/// `present: false` and nothing else.
+fn genus_types(g: &Genus) -> Vec<serde_json::Value> {
+    genus::NAMES
+        .iter()
+        .map(|&(id, name)| match g.insights.iter().find(|i| i.genus == id) {
+            None => serde_json::json!({ "genusId": id, "genus": name, "present": false }),
+            Some(i) => {
+                let presets: Vec<_> = i
+                    .presets
+                    .iter()
+                    .map(|p| {
+                        let slots: Vec<_> = (0..p.slots)
+                            .map(|slot| match p.lines.iter().find(|l| l.slot == slot) {
+                                Some(l) => genus_line(l),
+                                None => serde_json::json!({ "slot": slot, "empty": true }),
+                            })
+                            .collect();
+                        serde_json::json!({ "id": p.id, "active": p.id == g.preset, "slotCount": p.slots, "slots": slots })
+                    })
+                    .collect();
+                serde_json::json!({
+                    "genusId": id, "genus": name, "present": true, "level": i.level, "exp": i.exp, "presets": presets,
+                })
+            }
+        })
+        .collect()
 }
 
 /// The server's region, as uploaded logs name it: Global's from the id's
@@ -258,19 +362,7 @@ fn region(server_id: u16) -> &'static str {
 pub fn code_json(sheet: &Sheet, now_ms: i64) -> serde_json::Value {
     let region = region(sheet.server_id);
     let server = SERVERS.servers.get(&sheet.server_id.to_string()).and_then(|n| n.get("en")).cloned();
-    let mut stats = serde_json::Map::new();
-    for (&id, &value) in &sheet.stats {
-        // Stats with no name in the game's text (BattleMoveSpeed 206,
-        // CombatFlySpeed 551) are not on its stat page: left out, as other
-        // meters' codes do.
-        if !STAT_NAMES.contains_key(&id) {
-            continue;
-        }
-        let (name, v) = stat(id, i64::from(value));
-        // Two stats the game names alike keep their key apart.
-        let name = if stats.contains_key(&name) { format!("{name} ({})", STAT_NAMES.get(&id).map_or("", |s| s.key.as_str())) } else { name };
-        stats.insert(name, v);
-    }
+    let stats = stat_map(&sheet.stats);
     let genus = sheet.genus.as_ref().map(|g| {
         let insights: Vec<_> = g
             .insights
@@ -279,30 +371,30 @@ pub fn code_json(sheet: &Sheet, now_ms: i64) -> serde_json::Value {
                 let lines: Vec<_> = g
                     .active_lines(i)
                     .iter()
-                    .map(|l| {
-                        let (name, v) = stat(l.stat, l.value);
-                        serde_json::json!({
-                            "stat": name,
-                            "value": v["value"],
-                            "percent": v["percent"],
-                            "grade": GRADES.get(usize::from(l.grade)).copied().unwrap_or("None"),
-                            "locked": l.locked,
-                        })
-                    })
+                    .map(genus_line)
                     .collect();
                 serde_json::json!({
                     "genus": genus::name(i.genus).unwrap_or("?"),
+                    "genusId": i.genus,
                     "level": i.level,
+                    "exp": i.exp,
                     "lines": lines,
                 })
             })
             .collect();
-        serde_json::json!({ "preset": g.preset, "insights": insights })
+        serde_json::json!({ "preset": g.preset, "insights": insights, "types": genus_types(g) })
     });
+    let buffs: Vec<_> = sheet
+        .buffs_at_stats
+        .iter()
+        .map(|&id| serde_json::json!({ "id": id, "name": ABNORMAL_NAMES.get(&id.to_string()) }))
+        .collect();
     let copied = chrono::DateTime::<chrono::Utc>::from_timestamp_millis(now_ms).map(|t| t.format("%Y-%m-%dT%H:%M:%SZ").to_string());
     serde_json::json!({
         "format": "a2tools-character",
-        "version": 1,
+        // 2 adds ids, raw values, every Genus type and slot, the login sheet
+        // and the buffs in the stats; every field of 1 is kept as it was.
+        "version": 2,
         "meter": env!("CARGO_PKG_VERSION"),
         "build": if matches!(region, "kr" | "tw") { region } else { "global" },
         "copiedAt": copied,
@@ -315,10 +407,23 @@ pub fn code_json(sheet: &Sheet, now_ms: i64) -> serde_json::Value {
             "server": server,
             "serverId": sheet.server_id,
             "region": region,
+            // The game's own id for the character (u64, as a string), when read.
+            "characterId": sheet.character_id.map(|id| id.to_string()),
         },
+        // The stats as the game last sent them: raw values, no calculation
+        // but the game's own divisor. They include what timed buffs add
+        // while those last: `buffsInStats` names the ones on at `statsAt`.
+        // A stat the game never sent is absent; a 0 it sent is a 0.
         "stats": stats,
-        "genus": genus,
         "statsAt": sheet.stats_at,
+        "buffsInStats": buffs,
+        // The whole sheet as sent at the last login or character switch
+        // (buffs on then included), before any change after it; null when
+        // the meter wasn't running at that login.
+        "baseStats": (!sheet.base_stats.is_empty()).then(|| stat_map(&sheet.base_stats)),
+        "baseStatsAt": sheet.base_stats_at,
+        // null: the Genus window hasn't been opened while the meter ran.
+        "genus": genus,
         "genusAt": sheet.genus_at,
     })
 }
@@ -382,6 +487,10 @@ mod tests {
             genus: Some(g),
             genus_at: Some(2),
             seen_at: 3,
+            character_id: Some(0x08ff_0000_0012_3456),
+            base_stats: BTreeMap::from([(56, 70), (215, 650), (298, 623123), (385, -190)]),
+            base_stats_at: Some(0),
+            buffs_at_stats: vec![1_000_101],
         }
     }
 
@@ -409,21 +518,56 @@ mod tests {
         assert_eq!(v["format"], "a2tools-character");
         assert_eq!(v["character"]["server"], "Triniel");
         assert_eq!(v["character"]["region"], "eu");
-        assert_eq!(v["stats"]["PvE Attack"], serde_json::json!({ "value": 74.0, "percent": false }));
-        assert_eq!(v["stats"]["Cooldown Reduction"], serde_json::json!({ "value": 6.5, "percent": true }));
+        // Version 1's fields are kept as they were.
+        assert_eq!((v["stats"]["PvE Attack"]["value"].as_f64(), v["stats"]["PvE Attack"]["percent"].as_bool()), (Some(74.0), Some(false)));
+        assert_eq!((v["stats"]["Cooldown Reduction"]["value"].as_f64(), v["stats"]["Cooldown Reduction"]["percent"].as_bool()), (Some(6.5), Some(true)));
         assert_eq!(v["stats"]["Cooldown"]["value"], -1.9);
         // Flight Power comes in hundredths; a stat the game doesn't name is left out.
         assert_eq!(v["stats"]["Flight Power"]["value"], 6231.23);
         assert!(v["stats"].as_object().unwrap().keys().all(|k| !k.starts_with("Stat ")));
         let cogni = &v["genus"]["insights"][0];
         assert_eq!((cogni["genus"].as_str(), cogni["level"].as_u64()), (Some("Cogni"), Some(7)));
-        assert_eq!(
-            cogni["lines"][1],
-            serde_json::json!({ "stat": "Cogni Block", "value": 12.0, "percent": false, "grade": "Common", "locked": false })
-        );
+        for (k, want) in [("stat", serde_json::json!("Cogni Block")), ("value", serde_json::json!(12.0)), ("percent", serde_json::json!(false)),
+                          ("grade", serde_json::json!("Common")), ("locked", serde_json::json!(false))] {
+            assert_eq!(cogni["lines"][1][k], want, "{k}");
+        }
         assert_eq!(cogni["lines"][0]["grade"], "Legend");
         assert_eq!(cogni["lines"][0]["locked"], true);
         assert_eq!(v["genus"]["insights"].as_array().unwrap().len(), 5);
+    }
+
+    /// What version 2 adds for sites that calculate from it (aion2lab.dev's
+    /// review, 2026-11-28): ids, raw values, every Genus type and slot, the
+    /// character's id, the login sheet and the buffs the stats include.
+    #[test]
+    fn a_code_gives_ids_raw_values_every_genus_slot_and_the_buffs_in_its_stats() {
+        let v = unpack(&code(&sheet(), 1_795_782_712_975));
+        assert_eq!(v["version"], 2);
+        assert_eq!(v["character"]["characterId"], (0x08ff_0000_0012_3456u64).to_string());
+        // Raw and unrounded: Flight Power is 623123 hundredths.
+        let fp = &v["stats"]["Flight Power"];
+        assert_eq!((fp["raw"].as_i64(), fp["divide"].as_u64(), fp["value"].as_f64()), (Some(623123), Some(2), Some(6231.23)));
+        assert_eq!((v["stats"]["PvE Attack"]["id"].as_u64(), v["stats"]["PvE Attack"]["key"].as_str()), (Some(56), Some("PvEAddDamage")));
+        // The login sheet apart from the changes since, and the buffs on.
+        assert_eq!(v["baseStats"]["PvE Attack"]["raw"], 70);
+        assert_eq!(v["buffsInStats"][0]["id"], 1_000_101);
+        // Every Genus type, the active preset's seven slots numbered from 0,
+        // the empty one marked.
+        let types = v["genus"]["types"].as_array().unwrap();
+        assert_eq!(types.iter().map(|t| t["genusId"].as_u64().unwrap()).collect::<Vec<_>>(), [2, 3, 4, 5, 6]);
+        let cogni = &types[0];
+        assert_eq!((cogni["present"].as_bool(), cogni["level"].as_u64(), cogni["exp"].as_u64()), (Some(true), Some(7), Some(3350)));
+        let active: Vec<_> = cogni["presets"].as_array().unwrap().iter().filter(|p| p["active"] == true).collect();
+        assert_eq!(active.len(), 1);
+        let slots = active[0]["slots"].as_array().unwrap();
+        assert_eq!(slots.len(), 7);
+        assert_eq!(slots.iter().map(|s| s["slot"].as_u64().unwrap()).collect::<Vec<_>>(), [0, 1, 2, 3, 4, 5, 6]);
+        assert_eq!(slots[6], serde_json::json!({ "slot": 6, "empty": true }));
+        let first = &slots[0];
+        assert_eq!((first["statId"].as_u64(), first["raw"].as_i64(), first["gradeId"].as_u64(), first["locked"].as_bool()), (Some(56), Some(12), Some(3), Some(true)));
+        // A sheet never given a Genus says so: null, not an empty one.
+        let none = unpack(&code(&Sheet { genus: None, genus_at: None, ..sheet() }, 0));
+        assert!(none["genus"].is_null());
     }
 
     #[test]

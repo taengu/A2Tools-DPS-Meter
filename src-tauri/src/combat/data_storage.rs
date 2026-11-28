@@ -2654,6 +2654,27 @@ impl DataStorage {
         self.inner.write().local_dbid = Some(dbid);
     }
 
+    /// Your character's id from the login record, when read this run.
+    pub fn local_dbid(&self) -> Option<u64> {
+        self.inner.read().local_dbid
+    }
+
+    /// The timed abnormals (buffs and debuffs) on your character now, by
+    /// abnormal id: what the stat records include while they last.
+    pub fn own_timed_abnormals(&self) -> Vec<u32> {
+        let Some(me) = self.local_player_id().and_then(|v| i32::try_from(v).ok()) else { return Vec::new() };
+        let now = now_ms();
+        let mut ids: Vec<u32> = self
+            .abnormal_instances(now, now)
+            .into_iter()
+            .filter(|i| i.entity == me && !i.endless && i.end_ms.is_none())
+            .map(|i| i.abnormal)
+            .collect();
+        ids.sort_unstable();
+        ids.dedup();
+        ids
+    }
+
     /// Drops seen (`1E 56`), kept for plugins: each with its monster's NPC
     /// code, and whose it is (yours, a party member's, someone else's).
     pub fn note_drops(&self, drops: &[crate::capture::loot::Drop]) {
