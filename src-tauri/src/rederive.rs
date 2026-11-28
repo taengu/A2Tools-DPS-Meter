@@ -1012,6 +1012,14 @@ pub fn parser_version() -> String {
     format!("{}.{}", crate::entity::fight_record::APP_VERSION, SERVICE_REVISION)
 }
 
+/// Bumped when a change to the parser or the fallbacks could derive slices
+/// refused before, with no rule number changed: the revision must change for
+/// the site's recovery to try them again. 1: 64-bit boss HP and fight
+/// totals, and the fallbacks cut before a zone reset (2026-11-28); without
+/// it the revision stayed 2.1.6.5+31f6adf0 and the recovery skipped every
+/// upload already tried under it.
+const RECOVERY_EPOCH: i64 = 1;
+
 /// What decides whether a refused slice could now derive: the parser
 /// (`parser_version`) and the rules that name a boss whose spawn is missing
 /// (`BOSS_SIGNS` and its thresholds), as "<parser>+<8 hex digits>". A
@@ -1027,6 +1035,7 @@ pub fn rules_revision() -> &'static str {
                 h = (h ^ b as u32).wrapping_mul(0x0100_0193);
             }
         };
+        eat(RECOVERY_EPOCH);
         eat(SIGN_MIN_ADDS as i64);
         eat(SIGN_MIN_FIGHT_MS);
         eat(BOSS_FIGHT_MIN_MS);
@@ -1768,6 +1777,10 @@ mod tests {
         assert_eq!(hash.len(), 8);
         assert!(hash.chars().all(|c| c.is_ascii_hexdigit()));
         assert_eq!(r, rules_revision(), "the same on every call");
+        // The fixes of 2026-11-28 changed no rule number: the epoch moved it
+        // on, so the site's recovery tries again what was refused under it.
+        assert_ne!(r, "2.1.6.5+31f6adf0");
+        println!("rules revision {r}");
     }
 
     #[test]
