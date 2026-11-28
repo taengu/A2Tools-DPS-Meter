@@ -1632,6 +1632,14 @@ impl DataStorage {
         self.inner.write().self_combat_power = Some((name.to_string(), combat_power));
     }
 
+    /// Your gear score as the game sent it on a change (`1d 56`), for the
+    /// character you are playing (as `note_own_combat_power`).
+    pub fn note_own_gear_score(&self, gear_score: i32) {
+        let mut inner = self.inner.write();
+        let Some(name) = inner.local_character_name.clone() else { return };
+        inner.self_gear_score = Some((name, gear_score));
+    }
+
     /// Your combat power as the game worked it out again (`56 36`), for the
     /// character you are playing. Before the meter knows who that is, the
     /// self record that names you brings it.
@@ -1664,14 +1672,12 @@ impl DataStorage {
         if class.is_none() {
             class = inner.local_player_id.and_then(|id| inner.actor_jobs.get(&(id as i32)).copied());
         }
-        // The roster's is the fresher while in a party (it follows gear
-        // changes); the self record's is from the last teleport.
+        // Yours as the game last sent it (`1d 56`, `56 36`: on every change)
+        // comes first; the party roster's when none was read.
         let me = name.as_deref().map(str::trim);
         let roster = me.and_then(|n| inner.party_members.get(n));
         let gear_score =
-            roster.map(|m| m.gear_score).filter(|&g| g > 0).or_else(|| stated_for(&inner.self_gear_score, me));
-        // Combat power: yours as the game last worked it out (`56 36`, on
-        // every change) comes first; the roster's when none was read.
+            stated_for(&inner.self_gear_score, me).or_else(|| roster.map(|m| m.gear_score).filter(|&g| g > 0));
         let combat_power =
             stated_for(&inner.self_combat_power, me).or_else(|| roster.map(|m| m.combat_power).filter(|&c| c > 0));
         LocalProfile { name, server_id: server, class, level, gear_score, combat_power }

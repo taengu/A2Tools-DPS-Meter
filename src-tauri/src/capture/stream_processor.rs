@@ -341,6 +341,10 @@ impl StreamProcessor {
         if let Some(cp) = combat_power_update(packet) {
             self.data_storage.note_own_combat_power(cp);
         }
+        // Your gear score, at login and each time it changes (an enhance).
+        if let Some(gs) = gear_score_update(packet) {
+            self.data_storage.note_own_gear_score(gs);
+        }
         // Your Genus, when its window opens (`capture::genus`).
         if let Some(genus) = crate::capture::genus::parse(packet) {
             self.data_storage.note_genus(genus);
@@ -3745,6 +3749,20 @@ fn combat_power_update(packet: &[u8]) -> Option<i64> {
     ((1..100_000_000).contains(&cp) && highest >= cp && highest < 100_000_000).then_some(cp as i64)
 }
 
+/// `<len> 1d 56 <u32 gear score> <u32 gear score>`: yours, the same twice,
+/// at login and on each change: +1 for each enhance from +4 to +11 on
+/// 2026-11-28 (1,693 to 1,700).
+fn gear_score_update(packet: &[u8]) -> Option<i32> {
+    let len = read_varint(packet, 0);
+    let at = usize::try_from(len.length).ok().filter(|&n| n > 0)?;
+    if packet.get(at..at + 2)? != [0x1D, 0x56] || packet.len() != at + 10 {
+        return None;
+    }
+    let u32_at = |o: usize| u32::from_le_bytes(packet[o..o + 4].try_into().unwrap());
+    let (gs, again) = (u32_at(at + 2), u32_at(at + 6));
+    (gs == again && (1..=100_000).contains(&gs)).then_some(gs as i32)
+}
+
 fn masked_records(data: &[u8]) -> Vec<MaskedRecord> {
     let mut out = Vec::new();
     if data.len() < 9 {
@@ -5846,6 +5864,17 @@ mod tests {
         let me = storage.local_profile();
         assert_eq!(me.name.as_deref(), Some("Nully"));
         assert_eq!((me.level, me.gear_score, me.combat_power), (Some(35), Some(426), Some(27_564)));
+    }
+
+    #[test]
+    fn the_gear_score_update_is_read() {
+        // 2026-11-28, after an enhance to +11: 1,700 twice.
+        let packet = hex("0b1d56a4060000a4060000");
+        assert_eq!(gear_score_update(&packet), Some(1700));
+        let mut differ = packet.clone();
+        differ[7] = 0xa5;
+        assert_eq!(gear_score_update(&differ), None);
+        assert_eq!(gear_score_update(&packet[..10]), None);
     }
 
     #[test]
