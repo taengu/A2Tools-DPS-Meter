@@ -36,9 +36,16 @@
       try { localStorage.setItem(CURSOR_KEY, JSON.stringify({ run, seq: delivered })); } catch {}
     };
 
+    // The character's items go only to plugins allowed them.
+    const ownCharacter = (c) => {
+      if (!c || typeof c !== "object" || allowed("events:inventory") || !("inventory" in c)) return c;
+      const { inventory, ...rest } = c;
+      return rest;
+    };
     const deliver = (event, data, extra = {}) => {
       if (event.startsWith("decoded:") && !allowed(`decoder:${event.slice(8)}`)) return;
       if (event === "character" && !allowed("events:character")) return;
+      if (event === "character") data = ownCharacter(data);
       if ((event === "bossMap" || event === "bossLive" || event === "abyss") && !allowed("feed:boss-timers")) return;
       if (event === "deathRecap" && !allowed("events:death-recap")) return;
       if (event === "lootRoll" && !allowed("events:loot-rolls")) return;
@@ -219,7 +226,7 @@
     // What a plugin is told as it starts, from its hello: [event, data] each.
     const startState = (hello) => {
       const out = [["language", hello.language || "en"], ["theme", hello.theme], ["compact", compact]];
-      if (hello.character && allowed("events:character")) out.push(["character", hello.character]);
+      if (hello.character && allowed("events:character")) out.push(["character", ownCharacter(hello.character)]);
       if (typeof hello.game === "boolean") out.push(["game", { running: hello.game }]);
       // Its window (or dock tab) shown or hidden (meter 2.0.77 on).
       if (typeof hello.visible === "boolean") out.push(["visible", hello.visible]);

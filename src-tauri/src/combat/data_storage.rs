@@ -809,6 +809,14 @@ struct Inner {
     /// was seen (unix ms). An Abyss passage's usage time left (ms), the times
     /// of others. Gone again as a count.
     content_times: std::collections::BTreeMap<u32, (u64, i64)>,
+    /// The time items added to each time entry (ms), by id (see
+    /// `content_entry_at`): the Abyss zones' Rift Stone hours.
+    content_added: std::collections::BTreeMap<u32, u64>,
+    /// The character's stacks in the bag and the personal warehouse, by
+    /// instance (`capture::inventory`), and whether a login's list came: the
+    /// list at each login, then each change. Odyle energy's owner.
+    inventory: std::collections::BTreeMap<u32, crate::capture::inventory::Stack>,
+    inventory_known: bool,
 
     // Local player
     local_player_id: Option<i64>,
@@ -957,6 +965,9 @@ impl DataStorage {
                 login_abyss_points: None,
                 daily_duty: None,
                 content_times: Default::default(),
+                content_added: Default::default(),
+                inventory: Default::default(),
+                inventory_known: false,
                 local_player_id: None,
                 supporters: std::sync::Arc::new(crate::supporters::Roster::default()),
                 local_character_name: None,
@@ -1332,6 +1343,7 @@ impl DataStorage {
         let known = inner.odyle_energy.is_some()
             || !inner.content_counts.is_empty()
             || !inner.content_times.is_empty()
+            || inner.inventory_known
             || inner.daily_duty.is_some()
             || !inner.shop_limits.is_empty()
             || !inner.craft_counts.is_empty()
@@ -1933,7 +1945,7 @@ impl DataStorage {
     /// The game's entry counts, without the energy or times (see
     /// `set_entry_list`).
     pub fn set_content_counts(&self, counts: crate::capture::stream_processor::ContentCounts, whole_list: bool) {
-        let entries = crate::capture::stream_processor::ContentEntries { counts, times: Vec::new() };
+        let entries = crate::capture::stream_processor::ContentEntries { counts, times: Vec::new(), added: Vec::new() };
         self.set_entry_list(entries, None, whole_list, now_ms());
     }
 
@@ -1951,7 +1963,7 @@ impl DataStorage {
         whole_list: bool,
         now: i64,
     ) {
-        let crate::capture::stream_processor::ContentEntries { counts, times } = entries;
+        let crate::capture::stream_processor::ContentEntries { counts, times, added } = entries;
         let mut inner = self.inner.write();
         own_list(&mut inner, whole_list);
         if let Some((basic, charged)) = energy.filter(|&e| inner.odyle_energy != Some(e)) {
@@ -1977,6 +1989,10 @@ impl DataStorage {
             inner.kinah_today = None;
             inner.abyss_points = None;
             inner.content_times.clear();
+            inner.content_added.clear();
+            // The new character's items come in their own list just after.
+            inner.inventory.clear();
+            inner.inventory_known = false;
             let list: Vec<String> = counts.iter().map(|(id, v)| format!("{id}={}+{}", v[0], v[1])).collect();
             tracing::debug!("Content counts: {}", list.join(" "));
         }
@@ -1996,6 +2012,36 @@ impl DataStorage {
                     inner.content_times.insert(id, (time, now));
                 }
             }
+        }
+        for (id, ms) in added {
+            if ms == 0 {
+                inner.content_added.remove(&id);
+            } else if inner.content_added.insert(id, ms) != Some(ms) {
+                tracing::info!("Content time {id}: {ms} added");
+            }
+        }
+    }
+
+    /// The character's items, a login's whole list (`whole`) or the stacks
+    /// that changed: a stack used up, or gone from the bag and the warehouse
+    /// (worn, sold), leaves.
+    pub fn set_inventory(&self, stacks: impl IntoIterator<Item = crate::capture::inventory::Stack>, whole: bool) {
+        use crate::capture::inventory::{BAG, WAREHOUSE};
+        let mut inner = self.inner.write();
+        own_list(&mut inner, false);
+        if whole {
+            inner.inventory.clear();
+            inner.inventory_known = true;
+        }
+        for s in stacks {
+            if s.count == 0 || (s.place != BAG && s.place != WAREHOUSE) {
+                inner.inventory.remove(&s.instance);
+            } else {
+                inner.inventory.insert(s.instance, s);
+            }
+        }
+        if whole {
+            tracing::info!("Items: {} stacks in the bag and warehouse", inner.inventory.len());
         }
     }
 
@@ -2024,6 +2070,8 @@ impl DataStorage {
             kinah_today: kinah_today_of(&inner, now),
             abyss_points: abyss_points_of(&inner, now),
             times: inner.content_times.clone(),
+            added: inner.content_added.clone(),
+            inventory: inner.inventory_known.then(|| inner.inventory.values().copied().collect()),
         }
     }
 
@@ -4089,6 +4137,10 @@ pub struct EntryList {
     pub abyss_points: Option<(u64, u64)>,
     /// `(time, seen at unix ms)` by id.
     pub times: std::collections::BTreeMap<u32, (u64, i64)>,
+    /// The time items added (ms) by id, where any.
+    pub added: std::collections::BTreeMap<u32, u64>,
+    /// The bag's and personal warehouse's stacks, once a login's list came.
+    pub inventory: Option<Vec<crate::capture::inventory::Stack>>,
 }
 
 /// The shop's limits at `now` (`DataStorage::shop_limits_at`).

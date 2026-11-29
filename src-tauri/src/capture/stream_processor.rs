@@ -391,6 +391,15 @@ impl StreamProcessor {
         } else if let Some(start) = crate::capture::gathering::start(packet) {
             self.data_storage.note_gather_start(start);
         }
+        // The character's bag and personal warehouse: the whole list at
+        // login, then each stack that changed.
+        if let Some(stacks) = crate::capture::inventory::list(packet) {
+            self.data_storage.set_inventory(stacks.into_values(), true);
+        } else if let Some(stacks) = crate::capture::inventory::changes(packet) {
+            if !stacks.is_empty() {
+                self.data_storage.set_inventory(stacks, false);
+            }
+        }
         // Items gained (pickups, rewards), gathers and drops, for drop rates.
         if let Some(entries) = crate::capture::loot::item_entries(packet) {
             self.data_storage.note_items(&entries);
@@ -2754,17 +2763,24 @@ pub type ContentTimes = Vec<(u32, u64)>;
 pub struct ContentEntries {
     pub counts: ContentCounts,
     pub times: ContentTimes,
+    /// A time entry's added time (ms), by id: what items put in, apart from
+    /// the basic time (`times`). 0 for one sent without it.
+    pub added: Vec<(u32, u64)>,
 }
 
-/// One entry: a count, or a time (id, u64).
+/// One entry: a count, or a time (id, basic u64, added u64).
 enum Entry {
     Count(ContentEntry),
-    Time(u32, u64),
+    Time(u32, u64, u64),
 }
 
 /// One entry of the entry counts read as the game lays it out, `<kind> <id
 /// u32 LE> <values>`: kind `00` no value (both 0), `01` a u64 (a time, not a
-/// count), `03` two u64, `04` the first value, `08` the second, `0c` both (varints). Odyle
+/// count), `02` the second u64, `03` both, `04` the first value, `08` the
+/// second, `0c` both (varints). A time's two are as the game's usage window
+/// shows them (2026-11-29, Lower Abyss: "Basic Usage Time 04:53:12/07:00:00",
+/// "Added Usage Time 00:00:00/07:00:00"): the basic time, and the time items
+/// such as a Rift Stone added (ms). Odyle
 /// energy is id 60000001 (`01 87 93 03`), Shugo Festival keys id 1. Returns
 /// the entry and where the next begins. Ids seen run from 1 to 90000006 and
 /// counts stay in the thousands, so an id of 0 or past 99999999, or a count
@@ -2780,16 +2796,17 @@ fn content_entry_at(body: &[u8], at: usize) -> Option<(Entry, usize)> {
     let value = |o: &mut usize| try_read_varint(body, o).filter(|&n| n <= 1_000_000).map(|n| n as u32);
     match kind {
         0x00 => {}
-        0x01 => {
+        0x01 | 0x02 => {
             let time = u64::from_le_bytes(body.get(o..o + 8)?.try_into().ok()?);
-            return Some((Entry::Time(id, time), o + 8));
+            let (basic, added) = if kind == 0x01 { (time, 0) } else { (0, time) };
+            return Some((Entry::Time(id, basic, added), o + 8));
         }
-        // Id 3 came as two u64 on 2026-10-29 (23768000, 3600000): its time,
-        // and a second one not read.
+        // Id 3 came as two u64 on 2026-10-29 (23768000, 3600000): its basic
+        // time, and an hour a Rift Stone added.
         0x03 => {
             let time = u64::from_le_bytes(body.get(o..o + 8)?.try_into().ok()?);
-            body.get(o + 8..o + 16)?;
-            return Some((Entry::Time(id, time), o + 16));
+            let added = u64::from_le_bytes(body.get(o + 8..o + 16)?.try_into().ok()?);
+            return Some((Entry::Time(id, time, added), o + 16));
         }
         0x04 => v[0] = value(&mut o)?,
         0x08 => v[1] = value(&mut o)?,
@@ -2806,7 +2823,10 @@ impl ContentEntries {
     fn push(&mut self, entry: Entry) {
         match entry {
             Entry::Count(count) => self.counts.push(count),
-            Entry::Time(id, time) => self.times.push((id, time)),
+            Entry::Time(id, time, added) => {
+                self.times.push((id, time));
+                self.added.push((id, added));
+            }
         }
     }
 }

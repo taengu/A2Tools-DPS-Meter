@@ -552,6 +552,26 @@ fn character(app: &tauri::AppHandle) -> Option<Value> {
             // is as the game last sent it: it counts down only while in use,
             // and the game sends the change. Theirs the same way.
             "contentTimes": Some(list.times).filter(|t| theirs && !t.is_empty()),
+            // What items (Rift Stones) added to a time entry, ms by id
+            // (meter 2.1.7 on): the "Added Usage Time" beside the basic.
+            "contentAdded": Some(list.added).filter(|a| theirs && !a.is_empty()),
+            // The bag's and personal warehouse's stacks (meter 2.1.7 on),
+            // from each login's list and each change since: `{ item, count,
+            // place: "bag" | "warehouse", expires }`, expires unix ms or
+            // null. Null until a login's list came. Only for plugins with
+            // the "events:inventory" permission (pluginFrame.js takes it
+            // out for the rest).
+            "inventory": list.inventory.filter(|_| theirs).map(|stacks| {
+                stacks
+                    .iter()
+                    .map(|st| serde_json::json!({
+                        "item": st.item,
+                        "count": st.count,
+                        "place": if st.place == crate::capture::inventory::WAREHOUSE { "warehouse" } else { "bag" },
+                        "expires": st.expires,
+                    }))
+                    .collect::<Vec<_>>()
+            }),
             "cooldownReduction": cdr,
         })
     })
@@ -1374,6 +1394,7 @@ struct PromptTexts {
     perm_window: String,
     perm_widgets: String,
     perm_character: String,
+    perm_inventory: String,
     perm_decoder: String,
     perm_fps: String,
     perm_death_recap: String,
@@ -1448,6 +1469,7 @@ fn prompt_texts(data_dir: Option<&Path>, lang: &str) -> PromptTexts {
         perm_window: perm("permWindow", "Show and hide its own window, without taking focus from the game"),
         perm_widgets: perm("permWidgets", "Show small windows of its own, which you can move anywhere and lock in place"),
         perm_character: perm("permCharacter", "See your character's name, server, class and level"),
+        perm_inventory: perm("permInventory", "See the items in your character's bag and personal warehouse"),
         perm_decoder: perm("permDecoder", "Read selected game fields (may include other players): {name}"),
         perm_fps: perm("permFps", "Show the game's frame rate (on Windows, the meter asks to run as administrator for it)"),
         perm_death_recap: perm("permDeathRecap", "After a player kills you: who they were and the damage they did to you"),
@@ -1476,6 +1498,7 @@ fn describe_permission(t: &PromptTexts, permission: &str) -> String {
         "events:black-market" => t.perm_black_market.clone(),
         "events:kda" => t.perm_kda.clone(),
         "events:stats" => t.perm_stats.clone(),
+        "events:inventory" => t.perm_inventory.clone(),
         "screenshot" => t.perm_screenshot.clone(),
         p => match p.strip_prefix("decoder:") {
             Some(name) => t.perm_decoder.replace("{name}", name),

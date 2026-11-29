@@ -150,6 +150,9 @@
       if (permission === "events:stats") {
         return t("settings.plugins.permStats", "See your character's stats, such as cooldown reduction");
       }
+      if (permission === "events:inventory") {
+        return t("settings.plugins.permInventory", "See the items in your character's bag and personal warehouse");
+      }
       if (permission.startsWith("decoder:")) {
         return t("settings.plugins.permDecoder", "Read selected game fields (may include other players): {name}", { name: permission.slice(8) });
       }

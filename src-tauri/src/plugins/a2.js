@@ -35,6 +35,14 @@
 //                                              as the game last sent it). Meter 2.0.96 on also
 //                                              cooldownReduction: the stat page's cooldown reduction in
 //                                              percent (4.3 for -4.3%), null until the game sent your stats
+//                                              Meter 2.1.7 on: contentAdded ({ "<entry id>": ms }: the
+//                                              time items such as a Rift Stone added to a time entry,
+//                                              apart from its basic time; 3, 9, 13 the Lower, Middle and
+//                                              Outer Abyss), and with the "events:inventory" permission
+//                                              inventory: the bag's and personal warehouse's stacks,
+//                                              [{ item, count, place: "bag" | "warehouse", expires }]
+//                                              (expires unix ms, or null for an item that doesn't end),
+//                                              from each login and each change since; null until a login
 //   a2.on("bossMap", ({ map, bosses }) => ...) a map the player just opened, its field bosses as
 //                                              a2.bossTimers gives them (permission
 //                                              "feed:boss-timers", meter 2.0.65 on)
