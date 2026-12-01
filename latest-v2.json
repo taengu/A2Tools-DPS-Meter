@@ -5,8 +5,8 @@
   "debUrl": "https://cdn.a2tools.app/linux/a2tools-dps-meter_2.1.9_amd64.deb",
   "rpmUrl": "https://cdn.a2tools.app/linux/a2tools-dps-meter-2.1.9-1.x86_64.rpm",
   "releaseNotesUrl": "https://github.com/taengu/A2Tools-DPS-Meter/releases/tag/v2.1.9",
-  "msiSha256": "f3eab6f24de1ba0e25d23941627fb0c939674ee0e0b47ba6b3286dff69c0c833",
-  "archSha256": "b890b4ff089483f987884f0d66f25c7913f3e11351d301170f55319d39e456da",
-  "debSha256": "0e0eda0d4ede058019e7faed09acd4cb298f0fed7bbde68bc02e8e96ee857c21",
-  "rpmSha256": "2cd29b736f17748d8cbe345ec76dcc7f0d1f141b48009421f760a98d495f0f82"
+  "msiSha256": "f25f1a83b97693b388f630dc1effd0ab7a7167891aeec5e27198b99f61ffb3ac",
+  "archSha256": "368d95b830a900c7a3adca66a948f5a18b062a3f022ca20b470e670caca9f656",
+  "debSha256": "6acc1dc81831bce3a7eed8c27cba031ecb69e85ca5e92267a0610dfd79720d81",
+  "rpmSha256": "f2bf0eb78ceffd65d5064ab77986a83a61b8957daffe45437d94788c9f2d4e6b"
 }
