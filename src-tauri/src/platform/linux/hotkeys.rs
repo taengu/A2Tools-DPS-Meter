@@ -678,6 +678,11 @@ mod tests {
         assert_eq!(trigger(0x0002 | 0x0001, 0x26).as_deref(), Some("CTRL+ALT+Up"));
         assert_eq!(trigger(0x0002 | 0x0004, 0x74).as_deref(), Some("CTRL+SHIFT+F5"));
         assert_eq!(trigger(0x0008, 0x31).as_deref(), Some("LOGO+1"));
-        assert_eq!(trigger(0x0002, 0xBA), None);
+        assert_eq!(trigger(0x0002, 0xBA).as_deref(), Some("CTRL+semicolon"));
+        assert_eq!(trigger(0x0001, 0x61).as_deref(), Some("ALT+KP_1"));
+        assert_eq!(trigger(0, 0x7C).as_deref(), Some("F13"));
+        assert_eq!(trigger(0, 0xDC).as_deref(), Some("backslash"));
+        // A key Settings won't save (Print Screen): no suggestion.
+        assert_eq!(trigger(0x0002, 0x2C), None);
     }
 }
