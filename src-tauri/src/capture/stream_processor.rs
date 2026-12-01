@@ -308,6 +308,7 @@ impl StreamProcessor {
         self.parse_party_left_packet(packet);
         self.parse_party_join_packet(packet);
         self.parse_odyle_energy_packet(packet);
+        self.parse_subscription_packet(packet);
         self.parse_daily_duty_packet(packet);
         self.parse_shop_and_craft_packet(packet);
         self.parse_kinah_and_abyss_points_packet(packet);
@@ -512,6 +513,24 @@ impl StreamProcessor {
         if entries.is_some() || whole_list {
             let now = self.override_timestamp.unwrap_or_else(crate::clock::now_ms);
             self.data_storage.set_entry_list(entries.unwrap_or_default(), energy, whole_list, now);
+        }
+    }
+
+    // ===== SUBSCRIPTIONS (3B E3) =====
+
+    /// The account's subscriptions, sent at each login: `3b e3 <count>`, then
+    /// per benefit `<benefit u8> <subscription u32> <start u64 ms> <end u64
+    /// ms>`, ended ones too. Membership (the game's Subscribe table, id 4;
+    /// 1, 3, 5-7 retired versions of it) raises the Odyle energy cap from
+    /// 560 to 840 and the Shugo keys' from 12 to 21; 8 is auto-loot only.
+    ///
+    /// Read 2026-12-01: a member's login listed eight benefits of id 4 ending
+    /// 2026-12-03 03:34:33 UTC (the game said 1d 9h left), one of id 8; a
+    /// player whose membership had ended listed the same, ended 2026-11-29,
+    /// and the game showed 240/560.
+    fn parse_subscription_packet(&self, packet: &[u8]) {
+        if let Some(ends) = membership_ends_in(packet) {
+            self.data_storage.set_membership_ends(ends);
         }
     }
 
@@ -2747,6 +2766,41 @@ fn odyle_energy_in_list(body: &[u8]) -> Option<(u32, u32)> {
             Entry::Count(entry) => odyle_energy_in(&[entry]),
             Entry::Time(..) => None,
         })
+}
+
+/// The Subscribe table's memberships: those with the Odyle energy benefits.
+const MEMBERSHIPS: [u32; 6] = [1, 3, 4, 5, 6, 7];
+
+/// The latest end (unix ms) of a membership in a `3b e3` subscription list,
+/// 0 when it holds none; None for any other packet, or one that doesn't read
+/// whole.
+fn membership_ends_in(packet: &[u8]) -> Option<i64> {
+    let length = read_varint(packet, 0);
+    if length.length <= 0 {
+        return None;
+    }
+    let at = length.length as usize;
+    if packet.get(at..at + 2)? != [0x3B, 0xE3] {
+        return None;
+    }
+    let count = read_varint(packet, at + 2);
+    if count.length <= 0 || count.value < 0 {
+        return None;
+    }
+    let records = &packet[at + 2 + count.length as usize..];
+    const RECORD: usize = 21;
+    if records.len() != count.value as usize * RECORD {
+        return None;
+    }
+    let u64_at = |r: &[u8], i: usize| u64::from_le_bytes(r[i..i + 8].try_into().unwrap());
+    Some(
+        records
+            .chunks_exact(RECORD)
+            .filter(|r| MEMBERSHIPS.contains(&u32::from_le_bytes(r[1..5].try_into().unwrap())))
+            .map(|r| u64_at(r, 13).min(i64::MAX as u64) as i64)
+            .max()
+            .unwrap_or(0),
+    )
 }
 
 /// One entry count: its id and `[first, second]` value.
@@ -5283,6 +5337,29 @@ mod tests {
         p.parse_perfect_packet(&hex("0d0c6100000987930303"));
         p.parse_perfect_packet(&hex("0f0c61000c01000000040103"));
         assert_eq!(storage.odyle_energy(), Some((0, 1995)));
+    }
+
+    /// A member's login (2026-12-01 14:30 UTC): eight benefits of the
+    /// membership (id 4) from 2026-10-03 to 2026-12-03 03:34:33 UTC, and
+    /// auto-loot (id 8), whose end isn't the membership's.
+    const SUBSCRIPTIONS: &str = "c4013be309220400000057e9d3ffa001000057d5f739a2010000230400000057e9d3ffa001000057d5f739a2010000250400000057e9d3ffa001000057d5f739a2010000260400000057e9d3ffa001000057d5f739a2010000270400000057e9d3ffa001000057d5f739a2010000280400000057e9d3ffa001000057d5f739a2010000290400000057e9d3ffa001000057d5f739a20100002a0400000057e9d3ffa001000057d5f739a20100002c08000000c7915402a1010000334b9c3ea2010000";
+
+    #[test]
+    fn membership_end_from_the_subscription_list() {
+        let (storage, mut p) = processor();
+        assert_eq!(storage.membership_ends(), None);
+        p.parse_perfect_packet(&hex(SUBSCRIPTIONS));
+        // 2026-12-03 03:34:33 UTC.
+        assert_eq!(storage.membership_ends(), Some(1_796_268_873_047));
+        // Only auto-loot: no membership.
+        let only_loot = hex("193be3012c08000000c7915402a1010000334b9c3ea2010000");
+        assert_eq!(membership_ends_in(&only_loot), Some(0));
+        p.parse_perfect_packet(&only_loot);
+        assert_eq!(storage.membership_ends(), Some(0));
+        // A list cut short reads as nothing.
+        let mut cut = hex(SUBSCRIPTIONS);
+        cut.pop();
+        assert_eq!(membership_ends_in(&cut), None);
     }
 
     #[test]

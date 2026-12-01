@@ -777,6 +777,10 @@ struct Inner {
     /// Odyle energy, (basic, charged), as the game last sent it. See
     /// `StreamProcessor::parse_odyle_energy_packet`.
     odyle_energy: Option<(u32, u32)>,
+    /// When the account's membership ends (unix ms; 0: the account's list
+    /// holds none), from the subscription list each login sends. None until
+    /// one came. See `StreamProcessor::parse_subscription_packet`.
+    membership_ends: Option<i64>,
     /// The character that energy is, for the window to remember it by
     /// across a meter restart, and the content counts and Daily Duty board
     /// with it. A login's list comes some seconds before the self record
@@ -954,6 +958,7 @@ impl DataStorage {
                 game_host: None,
                 host_server: 0,
                 odyle_energy: None,
+                membership_ends: None,
                 odyle_owner: None,
                 odyle_awaits_self_record: false,
                 content_counts: Default::default(),
@@ -2231,6 +2236,19 @@ impl DataStorage {
 
     pub fn odyle_energy(&self) -> Option<(u32, u32)> {
         self.inner.read().odyle_energy
+    }
+
+    /// The account's membership end, as the last subscription list said it.
+    pub fn set_membership_ends(&self, ends: i64) {
+        let mut inner = self.inner.write();
+        if inner.membership_ends != Some(ends) {
+            tracing::info!("Membership ends: {ends} (unix ms; 0 none)");
+            inner.membership_ends = Some(ends);
+        }
+    }
+
+    pub fn membership_ends(&self) -> Option<i64> {
+        self.inner.read().membership_ends
     }
 
     /// The game server the locked connection reads from (see `game_host`).

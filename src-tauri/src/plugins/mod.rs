@@ -573,6 +573,12 @@ fn character(app: &tauri::AppHandle) -> Option<Value> {
                     .collect::<Vec<_>>()
             }),
             "cooldownReduction": cdr,
+            // When the account's membership ends (unix ms; 0: none in the
+            // account's list), from the subscription list each login sends
+            // (meter 2.1.9 on); null until one came. The account's, so no
+            // owner check: past it the game's caps are 560 Odyle energy and
+            // 12 Shugo keys, before it 840 and 21.
+            "membershipEnds": s.data_storage.membership_ends(),
         })
     })
 }

@@ -43,6 +43,10 @@
 //                                              [{ item, count, place: "bag" | "warehouse", expires }]
 //                                              (expires unix ms, or null for an item that doesn't end),
 //                                              from each login and each change since; null until a login
+//                                              Meter 2.1.9 on: membershipEnds, when the account's
+//                                              membership ends (unix ms; 0 none; null until a login):
+//                                              before it the caps are 840 Odyle energy and 21 Shugo keys,
+//                                              after it 560 and 12
 //   a2.on("bossMap", ({ map, bosses }) => ...) a map the player just opened, its field bosses as
 //                                              a2.bossTimers gives them (permission
 //                                              "feed:boss-timers", meter 2.0.65 on)
