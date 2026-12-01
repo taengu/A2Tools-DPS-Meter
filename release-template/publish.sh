@@ -12,6 +12,20 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 V="${1:-$(python -c "import json,sys;print(json.load(open(sys.argv[1]))['version'])" "$(cygpath -w "$ROOT/src-tauri/tauri.conf.json" 2>/dev/null || echo "$ROOT/src-tauri/tauri.conf.json")")}"
 export V
 export CFAT="${CFAT:-$(cat ~/.a2tools-cfat)}"
+# GitHub (gh: the CI wait and artifact downloads, ~75 KB/s direct) and the CDN
+# checks go through the proxy; the R2 uploads stay direct. A proxy already set
+# in the environment wins; the address is kept in ~/.a2tools-proxy (A2T_PROXY
+# overrides it), none there means no proxy.
+PROXY="${A2T_PROXY:-$(cat ~/.a2tools-proxy 2>/dev/null || true)}"
+if [ -n "${HTTPS_PROXY:-}${PROXY}" ]; then
+  export HTTPS_PROXY="${HTTPS_PROXY:-$PROXY}" HTTP_PROXY="${HTTP_PROXY:-${HTTPS_PROXY:-$PROXY}}"
+  export https_proxy="${https_proxy:-$HTTPS_PROXY}" http_proxy="${http_proxy:-$HTTP_PROXY}"
+  export NO_PROXY="${NO_PROXY:+$NO_PROXY,}.r2.cloudflarestorage.com,r2.cloudflarestorage.com"
+  export no_proxy="$NO_PROXY"
+  echo "proxy $HTTPS_PROXY (R2 direct)"
+else
+  echo "no proxy (~/.a2tools-proxy is empty)"
+fi
 DIR="$ROOT/release-$V"
 mkdir -p "$DIR"
 cp "$ROOT/release-template/upload.sh" "$DIR/"
