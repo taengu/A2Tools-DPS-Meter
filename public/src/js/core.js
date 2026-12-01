@@ -5279,7 +5279,21 @@ class DpsApp {
       }
 
       const vk = event.keyCode;
-      const label = formatBinding(mods, vk);
+      // A key the meter can't bind (Print Screen, Caps Lock, a media key):
+      // say so and keep listening, rather than save a keybind that binds
+      // another key or none.
+      if (window.javaBridge?.hotkeyKeyName && !window.javaBridge.hotkeyKeyName(vk)) {
+        activeRecording.btn.querySelector(".keybindText").textContent =
+          this.i18n?.t?.("settings.keybind.unsupportedKey", "Pick another key") ?? "Pick another key";
+        setTimeout(() => {
+          if (activeRecording) {
+            activeRecording.btn.querySelector(".keybindText").textContent =
+              this.i18n?.t?.("settings.keybind.pressKeys", "Press keys...") ?? "Press keys...";
+          }
+        }, 1200);
+        return;
+      }
+      const label = window.javaBridge?._buildHotkeyLabel?.(mods, vk) || formatBinding(mods, vk);
       const { type } = activeRecording;
 
       stopRecording();

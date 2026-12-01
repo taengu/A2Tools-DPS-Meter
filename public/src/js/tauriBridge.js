@@ -795,14 +795,16 @@
       return this.getSetting("dpsMeter.pluginWindowsHotkey") || "";
     },
     setPluginWindowsHotkey(mods, vk) {
-      this.setSetting("dpsMeter.pluginWindowsHotkey", this._buildHotkeyLabel(mods, vk));
+      const label = this._buildHotkeyLabel(mods, vk);
+      if (label) this.setSetting("dpsMeter.pluginWindowsHotkey", label);
     },
     // The layout editor's (layout.rs): no default either.
     getCurrentLayoutHotKey() {
       return this.getSetting("dpsMeter.layoutHotkey") || "";
     },
     setLayoutHotkey(mods, vk) {
-      this.setSetting("dpsMeter.layoutHotkey", this._buildHotkeyLabel(mods, vk));
+      const label = this._buildHotkeyLabel(mods, vk);
+      if (label) this.setSetting("dpsMeter.layoutHotkey", label);
     },
     // Every keybind back to its default (app.rs, HOTKEY_DEFAULTS).
     // Linux: the desktop's own shortcut settings (KDE, GNOME, or the portal's).
@@ -822,7 +824,8 @@
       return invoke("get_hotkey_status").catch(() => ({}));
     },
     setLockHotkey(mods, vk) {
-      this.setSetting("dpsMeter.lockHotkey", this._buildHotkeyLabel(mods, vk));
+      const label = this._buildHotkeyLabel(mods, vk);
+      if (label) this.setSetting("dpsMeter.lockHotkey", label);
     },
     // The click-through lock (OverlayLock in app.rs). A promise: whether the
     // backend can keep the lock button clickable here.
@@ -849,29 +852,43 @@
     },
     setHotkey(mods, vk) {
       const label = this._buildHotkeyLabel(mods, vk);
-      this.setSetting("dpsMeter.hotkey", label);
+      if (label) this.setSetting("dpsMeter.hotkey", label);
     },
     setToggleWindowHotkey(mods, vk) {
       const label = this._buildHotkeyLabel(mods, vk);
-      this.setSetting("dpsMeter.toggleWindowHotkey", label);
+      if (label) this.setSetting("dpsMeter.toggleWindowHotkey", label);
     },
+    // A key's name in a saved keybind, as the backend reads it back
+    // (platform/hotkeys.rs, parse_hotkey_label), or null for a key it can't
+    // bind. Up to 2.1.7 any other key was saved as the character of its code:
+    // Num1 as "a" (bound to A) and "-" as one the backend couldn't read (the
+    // default key bound instead), while Settings showed the key pressed.
+    hotkeyKeyName(vk) {
+      if ((vk >= 0x30 && vk <= 0x39) || (vk >= 0x41 && vk <= 0x5A)) return String.fromCharCode(vk);
+      if (vk >= 0x70 && vk <= 0x87) return `F${vk - 0x6F}`;
+      if (vk >= 0x60 && vk <= 0x69) return `Num${vk - 0x60}`;
+      // No "+" in a name: it separates the keys.
+      const vkNames = {
+        0x08: "Backspace", 0x09: "Tab", 0x0D: "Enter", 0x13: "Pause", 0x1B: "Esc",
+        0x20: "Space", 0x21: "PageUp", 0x22: "PageDown", 0x23: "End",
+        0x24: "Home", 0x25: "Left", 0x26: "Up", 0x27: "Right", 0x28: "Down",
+        0x2D: "Insert", 0x2E: "Delete",
+        0x6A: "NumMul", 0x6B: "NumAdd", 0x6D: "NumSub", 0x6E: "NumDot", 0x6F: "NumDiv",
+        0x91: "ScrollLock",
+        0xBA: ";", 0xBB: "=", 0xBC: ",", 0xBD: "-", 0xBE: ".", 0xBF: "/",
+        0xC0: "`", 0xDB: "[", 0xDC: "\\", 0xDD: "]", 0xDE: "'",
+      };
+      return vkNames[vk] || null;
+    },
+    // The saved label ("Ctrl+Alt+R"), or null for a key that can't be bound.
     _buildHotkeyLabel(mods, vk) {
+      const keyName = this.hotkeyKeyName(vk);
+      if (!keyName) return null;
       const parts = [];
       if (mods & 0x02) parts.push("Ctrl");
       if (mods & 0x01) parts.push("Alt");
       if (mods & 0x04) parts.push("Shift");
       if (mods & 0x08) parts.push("Win");
-      // Map common VK codes to names
-      const vkNames = {
-        0x08: "Backspace", 0x09: "Tab", 0x0D: "Enter", 0x1B: "Esc",
-        0x20: "Space", 0x21: "PageUp", 0x22: "PageDown", 0x23: "End",
-        0x24: "Home", 0x25: "Left", 0x26: "Up", 0x27: "Right", 0x28: "Down",
-        0x2D: "Insert", 0x2E: "Delete",
-        0x70: "F1", 0x71: "F2", 0x72: "F3", 0x73: "F4", 0x74: "F5",
-        0x75: "F6", 0x76: "F7", 0x77: "F8", 0x78: "F9", 0x79: "F10",
-        0x7A: "F11", 0x7B: "F12",
-      };
-      const keyName = vkNames[vk] || String.fromCharCode(vk);
       parts.push(keyName);
       return parts.join("+");
     },

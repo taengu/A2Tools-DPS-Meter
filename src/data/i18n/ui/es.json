@@ -636,6 +636,7 @@
       "toggle": "Mostrar/ocultar ventana",
       "pressKeys": "Pulsa las teclas...",
       "tooManyKeys": "Máximo 3 teclas",
+      "unsupportedKey": "Elige otra tecla",
       "plugins": "Mostrar/ocultar ventanas de plugins",
       "layout": "Editar diseño",
       "hidePins": "Ocultar también los pines de plugins",

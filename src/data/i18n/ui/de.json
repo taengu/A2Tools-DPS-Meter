@@ -636,6 +636,7 @@
       "toggle": "Fenster ein-/ausblenden",
       "pressKeys": "Tasten drücken...",
       "tooManyKeys": "Höchstens 3 Tasten",
+      "unsupportedKey": "Bitte eine andere Taste",
       "plugins": "Plugin-Fenster ein-/ausblenden",
       "layout": "Layout bearbeiten",
       "hidePins": "Plugin-Pins auch ausblenden",

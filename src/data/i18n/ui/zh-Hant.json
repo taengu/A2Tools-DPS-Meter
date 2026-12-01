@@ -636,6 +636,7 @@
       "toggle": "顯示/隱藏視窗",
       "pressKeys": "請按下按鍵...",
       "tooManyKeys": "最多 3 個鍵",
+      "unsupportedKey": "請換一個鍵",
       "plugins": "顯示/隱藏外掛視窗",
       "layout": "編輯版面",
       "hidePins": "同時隱藏外掛圖釘",

@@ -636,6 +636,7 @@
       "toggle": "显示/隐藏窗口",
       "pressKeys": "请按下按键...",
       "tooManyKeys": "最多 3 个键",
+      "unsupportedKey": "请换一个键",
       "plugins": "显示/隐藏插件窗口",
       "layout": "编辑布局",
       "hidePins": "同时隐藏插件图钉",

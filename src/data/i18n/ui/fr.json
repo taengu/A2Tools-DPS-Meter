@@ -636,6 +636,7 @@
       "toggle": "Afficher/masquer la fenêtre",
       "pressKeys": "Appuyez sur des touches...",
       "tooManyKeys": "3 touches au maximum",
+      "unsupportedKey": "Choisissez une autre touche",
       "plugins": "Afficher/masquer les fenêtres des plugins",
       "layout": "Modifier la disposition",
       "hidePins": "Masquer aussi les épingles des plugins",

@@ -636,6 +636,7 @@
       "toggle": "ウィンドウの表示/非表示",
       "pressKeys": "キーを押してください...",
       "tooManyKeys": "キーは3つまで",
+      "unsupportedKey": "別のキーを選んでください",
       "plugins": "プラグインのウィンドウの表示/非表示",
       "layout": "レイアウト編集",
       "hidePins": "プラグインのピンも隠す",

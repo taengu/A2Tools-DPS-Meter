@@ -55,15 +55,35 @@ pub fn parse_hotkey_label(label: &str) -> Option<(u32, u32)> {
                     "F1" => 0x70, "F2" => 0x71, "F3" => 0x72, "F4" => 0x73,
                     "F5" => 0x74, "F6" => 0x75, "F7" => 0x76, "F8" => 0x77,
                     "F9" => 0x78, "F10" => 0x79, "F11" => 0x7A, "F12" => 0x7B,
-                    s if s.len() == 1 => {
-                        let ch = s.chars().next().unwrap();
-                        if ch.is_ascii_alphanumeric() {
-                            ch.to_ascii_uppercase() as u32
-                        } else {
-                            return None;
+                    "PAUSE" => 0x13,
+                    "SCROLLLOCK" => 0x91,
+                    "NUMMUL" => 0x6A,
+                    "NUMADD" => 0x6B,
+                    "NUMSUB" => 0x6D,
+                    "NUMDOT" => 0x6E,
+                    "NUMDIV" => 0x6F,
+                    s => match (s, function_or_numpad(s)) {
+                        (_, Some(code)) => code,
+                        (s, None) if s.len() == 1 => {
+                            let ch = s.as_bytes()[0];
+                            match ch {
+                                b'0'..=b'9' | b'A'..=b'Z' => ch as u32,
+                                b';' => 0xBA,
+                                b'=' => 0xBB,
+                                b',' => 0xBC,
+                                b'-' => 0xBD,
+                                b'.' => 0xBE,
+                                b'/' => 0xBF,
+                                b'`' => 0xC0,
+                                b'[' => 0xDB,
+                                b'\\' => 0xDC,
+                                b']' => 0xDD,
+                                b'\'' => 0xDE,
+                                _ => return None,
+                            }
                         }
-                    }
-                    _ => return None,
+                        _ => return None,
+                    },
                 });
             }
         }
@@ -71,6 +91,23 @@ pub fn parse_hotkey_label(label: &str) -> Option<(u32, u32)> {
 
     // A key on its own is a binding too (F9): 1 to 3 keys.
     vk.map(|k| (mods, k))
+}
+
+/// F13 to F24 and the number pad's digits (`NUM0`), from an upper-cased label
+/// part. Settings saves these names (tauriBridge.js, _buildHotkeyLabel). Up to
+/// 2.1.7 it saved a number pad key as the character of its code ("a" for
+/// Num1, which then bound A) and a punctuation key as one this could not
+/// read, which fell back to the default key while Settings showed the key
+/// pressed.
+fn function_or_numpad(s: &str) -> Option<u32> {
+    if let Some(n) = s.strip_prefix('F').and_then(|n| n.parse::<u32>().ok()) {
+        return (13..=24).contains(&n).then(|| 0x70 + n - 1);
+    }
+    let digit = s.strip_prefix("NUM")?;
+    if digit.len() != 1 {
+        return None;
+    }
+    digit.parse::<u32>().ok().map(|d| 0x60 + d)
 }
 
 #[cfg(test)]
@@ -85,5 +122,24 @@ mod tests {
         assert_eq!(parse_hotkey_label("Win+Shift+L"), Some((0x000C, 0x4C)));
         assert_eq!(parse_hotkey_label("Ctrl+Alt"), None);
         assert_eq!(parse_hotkey_label(""), None);
+    }
+
+    #[test]
+    fn number_pad_punctuation_and_more_function_keys() {
+        assert_eq!(parse_hotkey_label("Num1"), Some((0, 0x61)));
+        assert_eq!(parse_hotkey_label("Ctrl+Num0"), Some((0x0002, 0x60)));
+        assert_eq!(parse_hotkey_label("NumAdd"), Some((0, 0x6B)));
+        assert_eq!(parse_hotkey_label("NumDiv"), Some((0, 0x6F)));
+        assert_eq!(parse_hotkey_label("Alt+-"), Some((0x0001, 0xBD)));
+        assert_eq!(parse_hotkey_label("Ctrl+="), Some((0x0002, 0xBB)));
+        assert_eq!(parse_hotkey_label("`"), Some((0, 0xC0)));
+        assert_eq!(parse_hotkey_label("Shift+\\"), Some((0x0004, 0xDC)));
+        assert_eq!(parse_hotkey_label("F13"), Some((0, 0x7C)));
+        assert_eq!(parse_hotkey_label("F24"), Some((0, 0x87)));
+        assert_eq!(parse_hotkey_label("Pause"), Some((0, 0x13)));
+        assert_eq!(parse_hotkey_label("F25"), None);
+        assert_eq!(parse_hotkey_label("Num12"), None);
+        // What Settings saved for an OEM key up to 2.1.7: still refused.
+        assert_eq!(parse_hotkey_label("Ctrl+\u{c0}"), None);
     }
 }

@@ -636,6 +636,7 @@
       "toggle": "창 표시/숨기기",
       "pressKeys": "키를 누르세요...",
       "tooManyKeys": "키는 최대 3개",
+      "unsupportedKey": "다른 키를 고르세요",
       "plugins": "플러그인 창 표시/숨기기",
       "layout": "레이아웃 편집",
       "hidePins": "플러그인 핀도 숨기기",

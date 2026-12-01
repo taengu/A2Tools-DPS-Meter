@@ -644,6 +644,7 @@
       "toggle": "Show/Hide window",
       "pressKeys": "Press keys...",
       "tooManyKeys": "Up to 3 keys",
+      "unsupportedKey": "Pick another key",
       "plugins": "Show/Hide plugin windows",
       "layout": "Edit layout",
       "hidePins": "Hide plugin pins too",
