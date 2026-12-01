@@ -38,3 +38,6 @@ pub fn show_error(title: &str, message: &str) {
     tracing::error!("{title}: {message}");
     run(title, message, gtk::MessageType::Error, gtk::ButtonsType::Ok);
 }
+
+/// Windows uses the app to give its boxes an owner; nothing to keep here.
+pub fn set_app(_app: &tauri::AppHandle) {}
