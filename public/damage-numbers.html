@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Damage Numbers</title>
+    <style>
+      /* Damage Numbers (damage_numbers.rs): your hits as numbers over a
+         transparent window. The variables are set from its options
+         (damageNumbers.js). */
+      html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      body {
+        position: relative;
+        user-select: none;
+        cursor: grab;
+        font-family: var(--dn-font, "Rajdhani", "Bahnschrift", "Segoe UI", system-ui, sans-serif);
+        --dn-color: #ffffff;
+        --dn-crit: #ffd23f;
+        --dn-big: #ff7a1a;
+        --dn-edge: rgba(0, 0, 0, 0.92);
+      }
+      .dps {
+        position: absolute;
+        top: 4px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 15px;
+        font-weight: 700;
+        color: #e8eef8;
+        letter-spacing: 0.04em;
+        text-shadow: -1px 0 0 #000, 1px 0 0 #000, 0 -1px 0 #000, 0 1px 0 #000, 0 2px 4px rgba(0, 0, 0, 0.9);
+        display: none;
+      }
+      body.showDps .dps { display: block; }
+      .dps b { color: var(--dn-crit); }
+
+      /* One number: placed by its path (the outer element), popped by its
+         face (the inner one). */
+      .dn {
+        position: absolute;
+        left: 0;
+        top: 0;
+        will-change: transform, opacity;
+        pointer-events: none;
+        white-space: nowrap;
+      }
+      .dn.alignRight .face { transform-origin: 100% 50%; }
+      .face {
+        display: grid;
+        grid-template-columns: auto auto;
+        grid-template-rows: auto auto;
+        column-gap: 0.32em;
+        align-items: center;
+        transform-origin: 0 50%;
+      }
+      .dn.alignRight .face { grid-template-columns: auto auto; justify-items: end; }
+      .value {
+        grid-row: 1;
+        grid-column: 1;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: 0.01em;
+        font-variant-numeric: tabular-nums;
+        color: var(--dn-color);
+      }
+      /* The icon and the hit labels keep the base size's scale, whatever the
+         number's: a big crit's number grows, its line does not. */
+      .icon {
+        grid-row: 1;
+        grid-column: 2;
+        width: var(--dn-icon, 34px);
+        height: var(--dn-icon, 34px);
+        border-radius: 3px;
+        object-fit: cover;
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.85), 0 2px 5px rgba(0, 0, 0, 0.7);
+      }
+      .line {
+        grid-row: 2;
+        grid-column: 1 / span 2;
+        display: flex;
+        gap: 0.4em;
+        align-items: baseline;
+        font-size: var(--dn-tag, 15px);
+        font-weight: 700;
+        line-height: 1.25;
+        margin-top: 0.08em;
+        text-shadow: -1px 0 0 #000, 1px 0 0 #000, 0 -1px 0 #000, 0 1px 0 #000, 0 1px 3px rgba(0, 0, 0, 0.95);
+      }
+      .dn.alignRight .line { justify-content: flex-end; }
+      .line:empty { display: none; }
+      .name { color: #dfe6f2; }
+      .tag { color: #f2f2f2; }
+      .tag.crit { color: var(--dn-crit); }
+      .tag.perfect { color: #7fe0ff; }
+      .tag.back { color: #f2f2f2; }
+      .tag.double { color: #ffa45c; }
+      .tag.count { color: #f2f2f2; }
+      .dn.dot .face { opacity: 0.85; }
+
+      /* Outline: a hard dark edge in four directions, then a soft drop. */
+      body.outline .value {
+        filter: drop-shadow(1px 0 0 var(--dn-edge)) drop-shadow(-1px 0 0 var(--dn-edge))
+                drop-shadow(0 1px 0 var(--dn-edge)) drop-shadow(0 -1px 0 var(--dn-edge))
+                drop-shadow(0 2px 3px rgba(0, 0, 0, 0.85));
+      }
+
+      /* Classic: the game's gilded numbers. */
+      body.look-classic .value {
+        background: linear-gradient(180deg, #ffffff 0%, var(--dn-color) 55%, color-mix(in srgb, var(--dn-color) 70%, #000) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      body.look-classic .tier-crit .value {
+        background-image: linear-gradient(180deg, #fff6c8 0%, var(--dn-crit) 45%, color-mix(in srgb, var(--dn-crit) 72%, #6b3a00) 100%);
+      }
+      body.look-classic .tier-big .value {
+        background-image: linear-gradient(180deg, #ffe0b8 0%, var(--dn-big) 50%, color-mix(in srgb, var(--dn-big) 70%, #5a1400) 100%);
+      }
+
+      /* Clean: flat colour, a bar under it marks the tier. */
+      body.look-clean .value { color: var(--dn-color); }
+      body.look-clean .tier-crit .value { color: var(--dn-crit); }
+      body.look-clean .tier-big .value { color: var(--dn-big); }
+      body.look-clean .tier-crit .line, body.look-clean .tier-big .line { border-top: 2px solid currentColor; padding-top: 1px; }
+      body.look-clean .tier-crit .line { color: var(--dn-crit); }
+      body.look-clean .tier-big .line { color: var(--dn-big); }
+
+      /* Neon: a glow in the tier's colour. */
+      body.look-neon .value { color: #fff; text-shadow: 0 0 4px var(--dn-color), 0 0 10px var(--dn-color); }
+      body.look-neon .tier-crit .value { text-shadow: 0 0 4px var(--dn-crit), 0 0 12px var(--dn-crit), 0 0 22px var(--dn-crit); }
+      body.look-neon .tier-big .value { text-shadow: 0 0 5px var(--dn-big), 0 0 14px var(--dn-big), 0 0 28px var(--dn-big); }
+      body.look-neon.outline .value { filter: none; }
+
+      /* Ink: heavy slanted comic numbers, a burst behind the big ones. */
+      body.look-ink .value { color: var(--dn-color); font-style: italic; -webkit-text-stroke: 0.06em #000; paint-order: stroke fill; }
+      body.look-ink .tier-crit .value { color: var(--dn-crit); }
+      body.look-ink .tier-big .value { color: var(--dn-big); }
+      .burst {
+        position: absolute;
+        left: -0.35em;
+        top: -0.35em;
+        width: 2.2em;
+        height: 1.7em;
+        z-index: -1;
+        background: color-mix(in srgb, var(--dn-big) 55%, #fff);
+        clip-path: polygon(50% 0%, 60% 22%, 84% 8%, 76% 34%, 100% 40%, 78% 56%, 94% 80%, 66% 72%, 58% 100%, 46% 76%, 22% 94%, 26% 66%, 0% 58%, 20% 44%, 6% 18%, 34% 26%);
+        opacity: 0.85;
+      }
+      /* The flash behind a big crit (effects: full). */
+      .flash {
+        position: absolute;
+        left: 50%;
+        top: 40%;
+        width: 3.2em;
+        height: 3.2em;
+        margin: -1.6em 0 0 -1.6em;
+        border-radius: 50%;
+        background: radial-gradient(circle, color-mix(in srgb, var(--dn-big) 70%, #fff) 0%, transparent 65%);
+        z-index: -1;
+        pointer-events: none;
+      }
+      .dn { z-index: 1; }
+      .dn.tier-big { z-index: 3; }
+      .dn.tier-crit { z-index: 2; }
+
+      /* The layout being edited (layout.rs): outlined, with its name. */
+      body.layoutEditing {
+        box-sizing: border-box;
+        border: 2px dashed rgba(62, 232, 255, 0.9);
+        border-radius: 6px;
+        background: rgba(62, 232, 255, 0.08);
+      }
+      .label {
+        display: none;
+        position: absolute;
+        left: 6px;
+        bottom: 4px;
+        font: 600 12px "Segoe UI", system-ui, sans-serif;
+        color: rgba(220, 245, 255, 0.95);
+        text-shadow: 0 1px 2px #000;
+      }
+      body.layoutEditing .label { display: block; }
+    </style>
+  </head>
+  <body class="outline look-classic">
+    <div class="dps"></div>
+    <div class="label">Damage Numbers</div>
+    <script>
+      // The little of tauriBridge.js this page needs (i18n.js and
+      // skillIcons.js read through it): resources over XHR as there, and the
+      // settings damageNumbers.js loads into window.__dnSettings.
+      window.__dnSettings = {};
+      window.javaBridge = {
+        getSetting: (key) => window.__dnSettings[key] ?? null,
+        setSetting: () => {},
+        readResource(path) {
+          for (const url of [path, "/src/data" + path, "/src" + path]) {
+            try {
+              const xhr = new XMLHttpRequest();
+              xhr.open("GET", url, false);
+              xhr.send();
+              if (xhr.status === 200 && xhr.responseText) return xhr.responseText;
+            } catch {
+              // the next one
+            }
+          }
+          return null;
+        },
+      };
+    </script>
+    <script src="/src/js/i18n.js"></script>
+    <script src="/src/js/skillIcons.js"></script>
+    <script src="/src/js/damageNumbersOptions.js"></script>
+    <script src="/src/js/damageNumbersCore.js"></script>
+    <script src="/src/js/damageNumbers.js"></script>
+  </body>
+</html>

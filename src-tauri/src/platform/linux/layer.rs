@@ -117,7 +117,10 @@ pub fn position(window: &tauri::WebviewWindow) -> Option<(i32, i32)> {
 /// Windows that must not take the keyboard from the game when clicked: the
 /// overlay, the pins (plugin widgets) and the FP pin.
 fn keeps_keyboard_off(label: &str) -> bool {
-    label == "main" || label == crate::fp_pin::LABEL || crate::plugins::widgets::parse_label(label).is_some()
+    label == "main"
+        || label == crate::fp_pin::LABEL
+        || label == crate::damage_numbers::LABEL
+        || crate::plugins::widgets::parse_label(label).is_some()
 }
 
 /// Make `window` an overlay surface, where `wanted`. One already shown is

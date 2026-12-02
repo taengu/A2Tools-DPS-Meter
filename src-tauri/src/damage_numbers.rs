@@ -1,0 +1,157 @@
+//! Damage Numbers: your hits (and your summons') as numbers that pop up and
+//! drift over the game, with the skill's icon and its hit labels (Crit, Back,
+//! Perfect, Double hit, ×N). A window of its own (`damage-numbers.html`),
+//! placed where the player drags it, like the flight power pin: it never
+//! takes focus, keeps where it was left, follows the meter's lock and is one
+//! of the layout editor's pieces. Settings → Damage Numbers turns it on
+//! (`ENABLED_KEY`) and sets it up (the setting
+//! `dpsMeter.damageNumbersOptions`, JSON read by its page: damageNumbersOptions.js).
+//!
+//! While it is open, `DataStorage` keeps your hits (`want_own_hits`) and a
+//! thread hands them to its page every `SEND_EVERY` as one `damage-hits`
+//! batch; closed, nothing is kept.
+
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
+
+use tauri::{Emitter, Manager};
+
+use crate::app::AppState;
+
+pub const LABEL: &str = "damage-numbers";
+/// "true" turns it on.
+pub const ENABLED_KEY: &str = "dpsMeter.damageNumbers";
+const PLACE_KEY: &str = "dpsMeter.damageNumbersPlace";
+const WIDTH: f64 = 360.0;
+const HEIGHT: f64 = 400.0;
+/// How often its page gets the hits since the last batch: about two frames
+/// at 60 fps, so a number shows within ~33 ms of its hit.
+const SEND_EVERY: Duration = Duration::from_millis(33);
+
+fn setting(app: &tauri::AppHandle, key: &str) -> Option<String> {
+    app.try_state::<AppState>()?.settings.get(key)
+}
+
+/// The meter's lock (`fp_pin::LOCKED_KEY`), lifted while the layout is edited.
+fn locked(app: &tauri::AppHandle) -> bool {
+    setting(app, crate::fp_pin::LOCKED_KEY).as_deref() == Some("true") && !crate::layout::editing()
+}
+
+fn saved_place(app: &tauri::AppHandle) -> Option<(i32, i32)> {
+    let value = setting(app, PLACE_KEY)?;
+    let (x, y) = value.split_once(',')?;
+    Some((x.trim().parse().ok()?, y.trim().parse().ok()?))
+}
+
+/// Clicks go through to the game while the meter is locked.
+pub fn apply_lock(app: &tauri::AppHandle) {
+    if let Some(window) = app.get_webview_window(LABEL) {
+        let _ = window.set_ignore_cursor_events(locked(app));
+    }
+}
+
+/// Where it was left, kept as it moves.
+pub fn note_moved(app: &tauri::AppHandle, at: tauri::PhysicalPosition<i32>) {
+    if let Some(state) = app.try_state::<AppState>() {
+        state.settings.set(PLACE_KEY, &format!("{},{}", at.x, at.y));
+    }
+}
+
+/// Open or close it as the setting says: at start and on each change of it.
+pub fn sync(app: &tauri::AppHandle) {
+    let on = setting(app, ENABLED_KEY).as_deref() == Some("true");
+    if let Some(state) = app.try_state::<AppState>() {
+        state.data_storage.want_own_hits(on);
+    }
+    if !on {
+        if let Some(window) = app.get_webview_window(LABEL) {
+            let _ = window.close();
+        }
+        return;
+    }
+    if app.get_webview_window(LABEL).is_some() {
+        apply_lock(app);
+        return;
+    }
+    if let Err(e) = open(app) {
+        tracing::warn!("Damage Numbers: could not open its window: {e}");
+    }
+    start_sender(app);
+}
+
+fn open(app: &tauri::AppHandle) -> Result<(), String> {
+    let front = crate::platform::window::front_window();
+    let window = crate::platform::window::share_process(
+        tauri::WebviewWindowBuilder::new(app, LABEL, tauri::WebviewUrl::App("damage-numbers.html".into())),
+        crate::platform::ProcessGroup::Meter,
+    )
+    .title("A2Tools Damage Numbers")
+    .inner_size(WIDTH, HEIGHT)
+    .decorations(false)
+    .transparent(true)
+    .shadow(false)
+    .always_on_top(true)
+    .skip_taskbar(true)
+    // As the plugin widgets: resizable only where GTK would otherwise size
+    // it to the page (see plugins::widgets).
+    .resizable(cfg!(target_os = "linux"))
+    .focused(false)
+    .focusable(false)
+    .build()
+    .map_err(|e| e.to_string())?;
+    crate::platform::window::joined(&window, crate::platform::ProcessGroup::Meter);
+    // Never in front of the game.
+    crate::platform::window::never_activate(&window, front);
+    crate::platform::window::set_size(&window, tauri::LogicalSize::new(WIDTH, HEIGHT).into());
+    if let Some((x, y)) = saved_place(app) {
+        let _ = window.set_position(tauri::PhysicalPosition::new(x, y));
+    }
+    apply_lock(app);
+    Ok(())
+}
+
+/// The thread that hands the page its hits: one for the meter's life,
+/// started with the first window, idle while there is none.
+fn start_sender(app: &tauri::AppHandle) {
+    static STARTED: AtomicBool = AtomicBool::new(false);
+    if STARTED.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let app = app.clone();
+    let _ = std::thread::Builder::new().name("damage-numbers".into()).spawn(move || loop {
+        std::thread::sleep(SEND_EVERY);
+        let Some(state) = app.try_state::<AppState>() else { continue };
+        let Some(window) = app.get_webview_window(LABEL) else {
+            // Closed (its setting off, or the meter quitting): nothing is kept.
+            state.data_storage.take_own_hits();
+            std::thread::sleep(Duration::from_millis(500));
+            continue;
+        };
+        let hits = state.data_storage.take_own_hits();
+        if !hits.is_empty() {
+            let _ = window.emit_to(LABEL, "damage-hits", hits);
+        }
+    });
+}
+
+/// The page asks to be dragged (unless the meter is locked).
+#[tauri::command]
+pub fn damage_numbers_drag(app: tauri::AppHandle, window: tauri::WebviewWindow) -> Result<(), String> {
+    if window.label() == LABEL && !locked(&app) {
+        crate::platform::window::start_drag(&window);
+    }
+    Ok(())
+}
+
+/// The page asks for the size its options need (logical px), kept on screen
+/// by its top left corner.
+#[tauri::command]
+pub fn damage_numbers_fit(window: tauri::WebviewWindow, width: f64, height: f64) -> Result<(), String> {
+    if window.label() != LABEL {
+        return Ok(());
+    }
+    let width = width.clamp(160.0, 1600.0);
+    let height = height.clamp(120.0, 1400.0);
+    crate::platform::window::set_size(&window, tauri::LogicalSize::new(width, height).into());
+    Ok(())
+}

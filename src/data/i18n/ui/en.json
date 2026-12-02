@@ -869,7 +869,138 @@
     "runAsAdmin": "Run as administrator",
     "runAsAdminTitle": "A2Tools - Run as administrator",
     "runAsAdminAsk": "Showing the game's frame rate needs the meter to run as administrator.\n\nRestart the meter as administrator now? Windows will ask each time the meter starts. You can turn this off in Settings.",
-    "shareData": "Sync useful data to A2Tools"
+    "shareData": "Sync useful data to A2Tools",
+    "damageNumbers": {
+      "title": "Damage Numbers",
+      "hint": "Your hits as numbers over the game, with the skill's icon and its hit labels. Place them with the layout editor.",
+      "enabled": "Show damage numbers",
+      "preview": "Preview",
+      "place": "Place on screen",
+      "reset": "Reset options",
+      "tabs": {
+        "skills": "Skills",
+        "display": "Display",
+        "appearance": "Appearance"
+      },
+      "hidden": {
+        "hint": "Skills you've used while Damage Numbers was on. Turn one off to hide its numbers.",
+        "none": "None yet: use your skills with Damage Numbers on."
+      },
+      "merge": {
+        "label": "One number per cast",
+        "tip": "A skill's hits that land together show as one number."
+      },
+      "dot": {
+        "label": "Damage over time",
+        "tip": "Show the ticks of damage-over-time skills, smaller and fainter."
+      },
+      "style": {
+        "label": "Style",
+        "tip": "Arc: numbers fall along a curve. Column: straight down. Single: one number at a time, in place.",
+        "options": {
+          "arc": "Arc",
+          "column": "Column",
+          "single": "Single"
+        }
+      },
+      "side": {
+        "label": "Curve towards",
+        "tip": "Which way an arc bulges.",
+        "options": {
+          "right": "Right",
+          "left": "Left"
+        }
+      },
+      "distance": {
+        "label": "Distance",
+        "tip": "How far a number travels in its life."
+      },
+      "curve": {
+        "label": "Curve",
+        "tip": "How far an arc bulges out."
+      },
+      "count": {
+        "label": "Numbers at once",
+        "tip": "At most this many on screen. Hits that come faster wait their turn, the weakest dropped."
+      },
+      "duration": {
+        "label": "Show time",
+        "tip": "How long a number stays. Big crits stay a little longer."
+      },
+      "icon": {
+        "label": "Skill icon"
+      },
+      "name": {
+        "label": "Skill name"
+      },
+      "tags": {
+        "label": "Hit labels",
+        "tip": "Crit, Back, Perfect, Double hit and the hit count under each number."
+      },
+      "dps": {
+        "label": "Your DPS",
+        "tip": "Your damage per second above the numbers, since your first hit after a pause."
+      },
+      "numbers": {
+        "label": "Numbers",
+        "options": {
+          "short": "Short (12.3K)",
+          "full": "Full (12,345)"
+        }
+      },
+      "look": {
+        "label": "Look",
+        "options": {
+          "classic": "Classic",
+          "clean": "Clean",
+          "neon": "Neon",
+          "ink": "Ink"
+        }
+      },
+      "size": {
+        "label": "Size"
+      },
+      "critSize": {
+        "label": "Crit size",
+        "tip": "How much bigger a crit is than a normal hit."
+      },
+      "bigCritSize": {
+        "label": "Big crit size",
+        "tip": "How much bigger a big crit is than a normal hit."
+      },
+      "bigCritTop": {
+        "label": "Big crits: top hits",
+        "tip": "A crit among your best hits of late, by this share, is a big crit."
+      },
+      "color": {
+        "label": "Colour"
+      },
+      "critColor": {
+        "label": "Crit colour"
+      },
+      "bigCritColor": {
+        "label": "Big crit colour"
+      },
+      "outline": {
+        "label": "Outline",
+        "tip": "A dark edge, so numbers read over bright effects."
+      },
+      "effects": {
+        "label": "Effects",
+        "tip": "The pop, shake and flash as numbers appear. Off: numbers just show and fade.",
+        "options": {
+          "full": "Full",
+          "subtle": "Subtle",
+          "off": "Off"
+        }
+      },
+      "font": {
+        "label": "Font",
+        "options": {
+          "meter": "Meter"
+        }
+      }
+    }
   },
   "support": {
     "button": "Support Me",
@@ -1110,5 +1241,15 @@
   "fpTimer": {
     "tip": "Flight power: {now} / {max} ({pct}%), full in {time}",
     "tipFlying": "Flight power: {now} / {max} ({pct}%), {time} of flight left"
+  },
+  "damageNumbers": {
+    "title": "Damage Numbers",
+    "dps": "DPS",
+    "tags": {
+      "crit": "Crit",
+      "back": "Back",
+      "perfect": "Perfect",
+      "double": "Double hit"
+    }
   }
 }

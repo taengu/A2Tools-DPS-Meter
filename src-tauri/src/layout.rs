@@ -52,6 +52,7 @@ fn before() -> &'static Mutex<Vec<(String, i32, i32)>> {
 fn is_piece(label: &str) -> bool {
     label == "main"
         || label == crate::fp_pin::LABEL
+        || label == crate::damage_numbers::LABEL
         || crate::plugins::is_plugin_window(label)
         || crate::plugins::widgets::parse_label(label).is_some()
 }
@@ -82,6 +83,7 @@ fn rect_of(window: &tauri::WebviewWindow) -> Option<(i32, i32, i32, i32)> {
 fn apply_locks(app: &tauri::AppHandle) {
     crate::plugins::widgets::reapply_locks(app);
     crate::fp_pin::apply_lock(app);
+    crate::damage_numbers::apply_lock(app);
 }
 
 /// Tell every page, and every plugin, that editing began or ended.

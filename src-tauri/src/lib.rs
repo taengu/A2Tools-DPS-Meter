@@ -69,6 +69,7 @@ mod npcap_setup;
 mod app;
 #[cfg(feature = "desktop")]
 mod fp_pin;
+mod damage_numbers;
 #[cfg(feature = "desktop")]
 mod layout;
 #[cfg(feature = "desktop")]

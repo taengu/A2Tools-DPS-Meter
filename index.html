@@ -484,6 +484,7 @@
                 <button class="settingsNavItem" type="button" role="tab" id="settingsTab-account" aria-controls="settingsSection-account" aria-selected="false" tabindex="-1" data-section="account"><i data-lucide="circle-user" aria-hidden="true"></i><span data-i18n="settings.account.title">A2 Tools Account</span></button>
                 <button class="settingsNavItem" type="button" role="tab" id="settingsTab-meter" aria-controls="settingsSection-meter" aria-selected="false" tabindex="-1" data-section="meter"><i data-lucide="gauge" aria-hidden="true"></i><span data-i18n="settings.meterSettings">Meter Settings</span></button>
                 <button class="settingsNavItem" type="button" role="tab" id="settingsTab-appearance" aria-controls="settingsSection-appearance" aria-selected="false" tabindex="-1" data-section="appearance"><i data-lucide="palette" aria-hidden="true"></i><span data-i18n="settings.appearance">Appearance</span></button>
+                <button class="settingsNavItem" type="button" role="tab" id="settingsTab-damageNumbers" aria-controls="settingsSection-damageNumbers" aria-selected="false" tabindex="-1" data-section="damageNumbers"><i data-lucide="zap" aria-hidden="true"></i><span data-i18n="settings.damageNumbers.title">Damage Numbers</span></button>
                 <button class="settingsNavItem" type="button" role="tab" id="settingsTab-streaming" aria-controls="settingsSection-streaming" aria-selected="false" tabindex="-1" data-section="streaming"><i data-lucide="cast" aria-hidden="true"></i><span data-i18n="settings.streamOverlay.title">Streaming</span></button>
                 <button class="settingsNavItem" type="button" role="tab" id="settingsTab-keybinds" aria-controls="settingsSection-keybinds" aria-selected="false" tabindex="-1" data-section="keybinds"><i data-lucide="keyboard" aria-hidden="true"></i><span data-i18n="settings.keybinds">Keybinds</span></button>
                 <button class="settingsNavItem" type="button" role="tab" id="settingsTab-plugins" aria-controls="settingsSection-plugins" aria-selected="false" tabindex="-1" data-section="plugins"><i data-lucide="puzzle" aria-hidden="true"></i><span data-i18n="settings.plugins.title">Plugins</span></button>
@@ -1001,6 +1002,30 @@
                       <div class="settingsValue meterOpacityValue">80%</div>
                     </div>
                   </div>
+                </div>
+              </section>
+              <section class="settingsSection" id="settingsSection-damageNumbers" role="tabpanel" aria-labelledby="settingsTab-damageNumbers" data-section="damageNumbers" hidden>
+                <h2 class="settingsSectionTitle" data-i18n="settings.damageNumbers.title">Damage Numbers</h2>
+                <div class="settingsGroupBody dnSettings">
+                  <div class="settingsHint" data-i18n="settings.damageNumbers.hint">Your hits as numbers over the game, with the skill's icon and its hit labels. Place them with the layout editor.</div>
+                  <label class="settingsToggle">
+                    <span class="settingsToggleLabel settingsLabel" data-i18n="settings.damageNumbers.enabled">Show damage numbers</span>
+                    <span class="settingsToggleControl">
+                      <input type="checkbox" class="dnEnabledCheckbox" />
+                      <span class="settingsToggleTrack" aria-hidden="true"></span>
+                    </span>
+                  </label>
+                  <div class="dnActions">
+                    <button class="settingsActionBtn dnPreview" type="button" data-i18n="settings.damageNumbers.preview">Preview</button>
+                    <button class="settingsActionBtn dnPlace" type="button" data-i18n="settings.damageNumbers.place">Place on screen</button>
+                    <button class="settingsActionBtn dnReset" type="button" data-i18n="settings.damageNumbers.reset">Reset options</button>
+                  </div>
+                  <div class="dnTabs" role="tablist">
+                    <button class="dnTab" type="button" role="tab" data-tab="skills" data-i18n="settings.damageNumbers.tabs.skills">Skills</button>
+                    <button class="dnTab isActive" type="button" role="tab" data-tab="display" data-i18n="settings.damageNumbers.tabs.display">Display</button>
+                    <button class="dnTab" type="button" role="tab" data-tab="appearance" data-i18n="settings.damageNumbers.tabs.appearance">Appearance</button>
+                  </div>
+                  <div class="dnSettingsBody"></div>
                 </div>
               </section>
               <section class="settingsSection" id="settingsSection-streaming" role="tabpanel" aria-labelledby="settingsTab-streaming" data-section="streaming" hidden>
@@ -1829,6 +1854,8 @@
     <script src="/src/js/core.js?v=2076a"></script>
     <script src="/src/js/pluginIcons.js"></script>
     <script src="/src/js/pluginSettings.js"></script>
+    <script src="/src/js/damageNumbersOptions.js"></script>
+    <script src="/src/js/damageNumbersSettings.js"></script>
     <script src="/src/js/changelog.js"></script>
   </body>
 </html>

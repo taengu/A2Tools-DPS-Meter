@@ -869,6 +869,137 @@
         "middle": "Centro",
         "bottom": "Abajo"
       }
+    },
+    "damageNumbers": {
+      "title": "Números de daño",
+      "hint": "Tus golpes como números sobre el juego, con el icono de la habilidad y sus etiquetas de golpe. Colócalos con el editor de diseño.",
+      "enabled": "Mostrar números de daño",
+      "preview": "Vista previa",
+      "place": "Colocar en pantalla",
+      "reset": "Restablecer opciones",
+      "tabs": {
+        "skills": "Habilidades",
+        "display": "Visualización",
+        "appearance": "Apariencia"
+      },
+      "hidden": {
+        "hint": "Habilidades que usaste con los números de daño activados. Desactiva una para ocultar sus números.",
+        "none": "Ninguna aún: usa tus habilidades con los números de daño activados."
+      },
+      "merge": {
+        "label": "Un número por lanzamiento",
+        "tip": "Los golpes de una habilidad que llegan juntos se muestran como un número."
+      },
+      "dot": {
+        "label": "Daño en el tiempo",
+        "tip": "Muestra los tics de las habilidades de daño en el tiempo, más pequeños y tenues."
+      },
+      "style": {
+        "label": "Estilo",
+        "tip": "Arco: los números caen siguiendo una curva. Columna: recto hacia abajo. Único: un número cada vez, en su sitio.",
+        "options": {
+          "arc": "Arco",
+          "column": "Columna",
+          "single": "Único"
+        }
+      },
+      "side": {
+        "label": "Curva hacia",
+        "tip": "Hacia dónde se curva el arco.",
+        "options": {
+          "right": "Derecha",
+          "left": "Izquierda"
+        }
+      },
+      "distance": {
+        "label": "Distancia",
+        "tip": "Cuánto recorre un número durante su vida."
+      },
+      "curve": {
+        "label": "Curva",
+        "tip": "Cuánto se abre el arco."
+      },
+      "count": {
+        "label": "Números a la vez",
+        "tip": "Como mucho estos en pantalla. Los golpes que llegan más rápido esperan su turno y se descartan los más débiles."
+      },
+      "duration": {
+        "label": "Tiempo en pantalla",
+        "tip": "Cuánto dura un número. Los críticos grandes duran un poco más."
+      },
+      "icon": {
+        "label": "Icono de habilidad"
+      },
+      "name": {
+        "label": "Nombre de habilidad"
+      },
+      "tags": {
+        "label": "Etiquetas de golpe",
+        "tip": "Crítico, Espalda, Perfecto, Golpe doble y el número de golpes bajo cada número."
+      },
+      "dps": {
+        "label": "Tu DPS",
+        "tip": "Tu daño por segundo sobre los números, desde tu primer golpe tras una pausa."
+      },
+      "numbers": {
+        "label": "Números",
+        "options": {
+          "short": "Corto (12.3K)",
+          "full": "Completo (12.345)"
+        }
+      },
+      "look": {
+        "label": "Aspecto",
+        "options": {
+          "classic": "Clásico",
+          "clean": "Limpio",
+          "neon": "Neón",
+          "ink": "Tinta"
+        }
+      },
+      "size": {
+        "label": "Tamaño"
+      },
+      "critSize": {
+        "label": "Tamaño de crítico",
+        "tip": "Cuánto más grande es un crítico que un golpe normal."
+      },
+      "bigCritSize": {
+        "label": "Tamaño de crítico grande",
+        "tip": "Cuánto más grande es un crítico grande que un golpe normal."
+      },
+      "bigCritTop": {
+        "label": "Críticos grandes: mejores golpes",
+        "tip": "Un crítico dentro de esta parte de tus mejores golpes recientes es un crítico grande."
+      },
+      "color": {
+        "label": "Color"
+      },
+      "critColor": {
+        "label": "Color de crítico"
+      },
+      "bigCritColor": {
+        "label": "Color de crítico grande"
+      },
+      "outline": {
+        "label": "Contorno",
+        "tip": "Un borde oscuro para que los números se lean sobre efectos brillantes."
+      },
+      "effects": {
+        "label": "Efectos",
+        "tip": "El salto, la sacudida y el destello al aparecer. Desactivado: los números solo aparecen y se desvanecen.",
+        "options": {
+          "full": "Completo",
+          "subtle": "Suave",
+          "off": "Desactivado"
+        }
+      },
+      "font": {
+        "label": "Fuente",
+        "options": {
+          "meter": "Medidor"
+        }
+      }
     }
   },
   "support": {
@@ -1110,5 +1241,15 @@
   "fpTimer": {
     "tip": "Poder de vuelo: {now} / {max} ({pct} %), lleno en {time}",
     "tipFlying": "Poder de vuelo: {now} / {max} ({pct} %), quedan {time} de vuelo"
+  },
+  "damageNumbers": {
+    "title": "Números de daño",
+    "dps": "DPS",
+    "tags": {
+      "crit": "Crítico",
+      "back": "Espalda",
+      "perfect": "Perfecto",
+      "double": "Golpe doble"
+    }
   }
 }

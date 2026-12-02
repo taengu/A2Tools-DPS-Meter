@@ -869,6 +869,137 @@
         "middle": "Mitte",
         "bottom": "Unten"
       }
+    },
+    "damageNumbers": {
+      "title": "Schadenszahlen",
+      "hint": "Deine Treffer als Zahlen über dem Spiel, mit dem Symbol der Fertigkeit und ihren Treffermarken. Platziert wird mit dem Layout-Editor.",
+      "enabled": "Schadenszahlen anzeigen",
+      "preview": "Vorschau",
+      "place": "Auf dem Bildschirm platzieren",
+      "reset": "Optionen zurücksetzen",
+      "tabs": {
+        "skills": "Fertigkeiten",
+        "display": "Anzeige",
+        "appearance": "Aussehen"
+      },
+      "hidden": {
+        "hint": "Fertigkeiten, die du mit eingeschalteten Schadenszahlen benutzt hast. Schalte eine aus, um ihre Zahlen auszublenden.",
+        "none": "Noch keine: Benutze deine Fertigkeiten mit eingeschalteten Schadenszahlen."
+      },
+      "merge": {
+        "label": "Eine Zahl pro Wirken",
+        "tip": "Die gleichzeitigen Treffer einer Fertigkeit erscheinen als eine Zahl."
+      },
+      "dot": {
+        "label": "Schaden über Zeit",
+        "tip": "Zeigt die Ticks von Schaden-über-Zeit-Fertigkeiten, kleiner und blasser."
+      },
+      "style": {
+        "label": "Stil",
+        "tip": "Bogen: Zahlen fallen entlang einer Kurve. Spalte: gerade nach unten. Einzeln: eine Zahl nach der anderen, an Ort und Stelle.",
+        "options": {
+          "arc": "Bogen",
+          "column": "Spalte",
+          "single": "Einzeln"
+        }
+      },
+      "side": {
+        "label": "Bogen nach",
+        "tip": "In welche Richtung sich der Bogen wölbt.",
+        "options": {
+          "right": "Rechts",
+          "left": "Links"
+        }
+      },
+      "distance": {
+        "label": "Strecke",
+        "tip": "Wie weit eine Zahl in ihrer Zeit wandert."
+      },
+      "curve": {
+        "label": "Krümmung",
+        "tip": "Wie weit sich der Bogen nach außen wölbt."
+      },
+      "count": {
+        "label": "Zahlen gleichzeitig",
+        "tip": "Höchstens so viele auf dem Bildschirm. Schnellere Treffer warten, die schwächsten fallen weg."
+      },
+      "duration": {
+        "label": "Anzeigedauer",
+        "tip": "Wie lange eine Zahl bleibt. Große Krits bleiben etwas länger."
+      },
+      "icon": {
+        "label": "Fertigkeitssymbol"
+      },
+      "name": {
+        "label": "Fertigkeitsname"
+      },
+      "tags": {
+        "label": "Treffermarken",
+        "tip": "Krit, Rücken, Perfekt, Doppeltreffer und die Trefferzahl unter jeder Zahl."
+      },
+      "dps": {
+        "label": "Dein DPS",
+        "tip": "Dein Schaden pro Sekunde über den Zahlen, seit deinem ersten Treffer nach einer Pause."
+      },
+      "numbers": {
+        "label": "Zahlen",
+        "options": {
+          "short": "Kurz (12.3K)",
+          "full": "Voll (12.345)"
+        }
+      },
+      "look": {
+        "label": "Stil der Zahlen",
+        "options": {
+          "classic": "Klassisch",
+          "clean": "Schlicht",
+          "neon": "Neon",
+          "ink": "Comic"
+        }
+      },
+      "size": {
+        "label": "Größe"
+      },
+      "critSize": {
+        "label": "Krit-Größe",
+        "tip": "Wie viel größer ein Krit als ein normaler Treffer ist."
+      },
+      "bigCritSize": {
+        "label": "Größe großer Krits",
+        "tip": "Wie viel größer ein großer Krit als ein normaler Treffer ist."
+      },
+      "bigCritTop": {
+        "label": "Große Krits: beste Treffer",
+        "tip": "Ein Krit, der zu diesem Anteil deiner besten letzten Treffer gehört, ist ein großer Krit."
+      },
+      "color": {
+        "label": "Farbe"
+      },
+      "critColor": {
+        "label": "Krit-Farbe"
+      },
+      "bigCritColor": {
+        "label": "Farbe großer Krits"
+      },
+      "outline": {
+        "label": "Umriss",
+        "tip": "Ein dunkler Rand, damit Zahlen über hellen Effekten lesbar bleiben."
+      },
+      "effects": {
+        "label": "Effekte",
+        "tip": "Aufploppen, Wackeln und Aufblitzen beim Erscheinen. Aus: Zahlen erscheinen nur und verblassen.",
+        "options": {
+          "full": "Voll",
+          "subtle": "Dezent",
+          "off": "Aus"
+        }
+      },
+      "font": {
+        "label": "Schrift",
+        "options": {
+          "meter": "Meter"
+        }
+      }
     }
   },
   "support": {
@@ -1110,5 +1241,15 @@
   "fpTimer": {
     "tip": "Flugkraft: {now} / {max} ({pct} %), voll in {time}",
     "tipFlying": "Flugkraft: {now} / {max} ({pct} %), noch {time} Flug"
+  },
+  "damageNumbers": {
+    "title": "Schadenszahlen",
+    "dps": "DPS",
+    "tags": {
+      "crit": "Krit",
+      "back": "Rücken",
+      "perfect": "Perfekt",
+      "double": "Doppeltreffer"
+    }
   }
 }

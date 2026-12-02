@@ -1,0 +1,171 @@
+// Damage Numbers' decisions, apart from drawing (damageNumbers.js) so they
+// can be tested: which hits show, merged how, how big, and when each starts.
+(function initDamageNumbersCore(global) {
+  const opts = () => global.damageNumbersOptions;
+
+  // A batch of hits (damage_numbers.rs, ~33 ms of them) as the entries to
+  // show: hidden skills and, unless shown, damage over time left out; with
+  // "One number per cast", a skill's hits in the batch summed into one (its
+  // hit labels and hit counts together), DoT ticks apart from direct hits.
+  const entriesOf = (hits, o) => {
+    const hidden = new Set(o.hidden || []);
+    const out = [];
+    const byKey = new Map();
+    for (const h of hits || []) {
+      if (!h || !(Number(h.damage) > 0)) continue;
+      if (h.dot && !o.dot) continue;
+      const fam = opts().family(h.skill);
+      if (hidden.has(fam)) continue;
+      const entry = {
+        skill: Number(h.skill) || 0,
+        family: fam,
+        damage: Number(h.damage),
+        hits: Math.max(1, Number(h.hits) || 1),
+        crit: !!h.crit,
+        back: !!h.back,
+        perfect: !!h.perfect,
+        double: !!h.double,
+        dot: !!h.dot,
+        at: Number(h.at) || 0,
+      };
+      if (!o.merge) {
+        out.push(entry);
+        continue;
+      }
+      const key = `${fam}:${entry.dot ? "tick" : "hit"}`;
+      const into = byKey.get(key);
+      if (!into) {
+        byKey.set(key, entry);
+        out.push(entry);
+        continue;
+      }
+      into.damage += entry.damage;
+      into.hits += entry.hits;
+      into.crit ||= entry.crit;
+      into.back ||= entry.back;
+      into.perfect ||= entry.perfect;
+      into.double ||= entry.double;
+    }
+    return out;
+  };
+
+  const median = (values) => {
+    if (!values.length) return 0;
+    const s = [...values].sort((a, b) => a - b);
+    const m = s.length >> 1;
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  };
+
+  // Your last direct hits' damage, to judge each new one against: a crit in
+  // the top bigCritTop% of them is a big crit (2x the median while there are
+  // too few to rank); size follows damage against the median.
+  class Tiers {
+    constructor(keep = 60) {
+      this.keep = keep;
+      this.values = [];
+    }
+
+    note(entry) {
+      if (entry.dot) return;
+      this.values.push(entry.damage);
+      if (this.values.length > this.keep) this.values.shift();
+    }
+
+    median() {
+      return median(this.values);
+    }
+
+    // "normal", "crit" or "big", judged before the entry is noted.
+    tierOf(entry, o) {
+      if (!entry.crit || entry.dot) return "normal";
+      const v = this.values;
+      if (v.length >= 12) {
+        const sorted = [...v].sort((a, b) => b - a);
+        const at = Math.max(0, Math.ceil((sorted.length * o.bigCritTop) / 100) - 1);
+        return entry.damage >= sorted[at] ? "big" : "crit";
+      }
+      const m = median(v);
+      return m > 0 && entry.damage >= 2 * m ? "big" : "crit";
+    }
+
+    // The font size in px for an entry of `tier`.
+    sizeOf(entry, tier, o) {
+      if (tier === "big") return (o.size * o.bigCritSize) / 100;
+      const m = this.median();
+      const scale = m > 0 ? Math.min(1.3, Math.max(0.8, (entry.damage / m) ** 0.25)) : 1;
+      let size = o.size * scale;
+      if (tier === "crit") size *= o.critSize / 100;
+      if (entry.dot) size *= 0.75;
+      return size;
+    }
+  }
+
+  const RANK = { normal: 0, crit: 1, big: 2 };
+  // A waiting entry outranks another by tier, then by damage.
+  const outranks = (a, b) => (RANK[a.tier] - RANK[b.tier]) || (a.entry.damage - b.entry.damage);
+
+  // When each entry starts: at most one every duration/count seconds, so at
+  // most `count` are on screen at once. Those that must wait queue up to
+  // `waiting`: one of a skill already waiting is added to it; else the
+  // weakest waiting one makes way, if the new one outranks it.
+  class Release {
+    constructor(waiting = 3) {
+      this.waiting = waiting;
+      this.queue = [];
+      this.lastAt = -Infinity;
+    }
+
+    gap(o) {
+      return (o.duration * 1000) / o.count;
+    }
+
+    // Offer an item ({ entry, tier }); returns it when it may start now.
+    offer(item, now, o) {
+      if (!this.queue.length && now - this.lastAt >= this.gap(o)) {
+        this.lastAt = now;
+        return item;
+      }
+      const same = this.queue.find((q) => q.entry.family === item.entry.family && q.entry.dot === item.entry.dot);
+      if (same) {
+        same.entry.damage += item.entry.damage;
+        same.entry.hits += item.entry.hits;
+        same.entry.crit ||= item.entry.crit;
+        same.entry.back ||= item.entry.back;
+        same.entry.perfect ||= item.entry.perfect;
+        same.entry.double ||= item.entry.double;
+        if (RANK[item.tier] > RANK[same.tier]) same.tier = item.tier;
+        return null;
+      }
+      if (this.queue.length < this.waiting) {
+        this.queue.push(item);
+        return null;
+      }
+      let weakest = 0;
+      for (let i = 1; i < this.queue.length; i++) if (outranks(this.queue[weakest], this.queue[i]) > 0) weakest = i;
+      if (outranks(item, this.queue[weakest]) > 0) this.queue[weakest] = item;
+      return null;
+    }
+
+    // The waiting entry that may start now, if one may.
+    next(now, o) {
+      if (!this.queue.length || now - this.lastAt < this.gap(o)) return null;
+      this.lastAt = now;
+      return this.queue.shift();
+    }
+
+    clear() {
+      this.queue = [];
+    }
+  }
+
+  // Where an arc or column number is at t (0..1) of its life, from where it
+  // started: down by `distance`; an arc bulges out to `side` by `curve` and
+  // back.
+  const pathAt = (t, o) => {
+    const dir = o.side === "left" ? -1 : 1;
+    const x = o.style === "arc" ? dir * o.curve * Math.sqrt(Math.max(0, Math.sin(Math.PI * t))) : 0;
+    return { x, y: o.distance * t };
+  };
+
+  global.damageNumbersCore = { entriesOf, Tiers, Release, pathAt, median };
+})(typeof window !== "undefined" ? window : globalThis);

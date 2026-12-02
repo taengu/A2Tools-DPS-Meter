@@ -93,6 +93,29 @@ fn now_ms() -> i64 {
     crate::clock::now_ms()
 }
 
+/// One hit of yours (or your summon's), for Damage Numbers
+/// (`damage_numbers`): what its page draws.
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OwnHit {
+    /// Packet time, unix ms.
+    pub at: i64,
+    pub skill: i32,
+    /// With a multi-hit's extra hits.
+    pub damage: i64,
+    /// 1, or the hits a multi-hit landed.
+    pub hits: u32,
+    pub crit: bool,
+    pub back: bool,
+    pub perfect: bool,
+    pub double: bool,
+    pub dot: bool,
+    pub target: i32,
+}
+
+/// At most this many hits wait for Damage Numbers to take them.
+const OWN_HITS_KEPT: usize = 512;
+
 /// Open-world map ids from the game's Map table: the overworld maps and their
 /// world layers (the overworld itself, split off for quest scenes).
 static OPEN_WORLD_MAPS: std::sync::LazyLock<HashSet<i32>> = std::sync::LazyLock::new(|| {
@@ -538,6 +561,10 @@ pub struct DataStorage {
     before_reset: RwLock<Option<Arc<dyn Fn() + Send + Sync>>>,
     /// Sees every hit that counts as damage, see `set_on_hit`.
     on_hit: RwLock<Option<HitHook>>,
+    /// Your own hits and your summons' since Damage Numbers last took them
+    /// (`take_own_hits`), kept only while it is on (`want_own_hits`).
+    own_hits: Mutex<Vec<OwnHit>>,
+    own_hits_wanted: AtomicBool,
     /// Buffs, debuffs and stats as the server reports them (see
     /// `capture::abnormal`). Recorded only, nothing reads it into a fight
     /// yet. Its own lock: it is fed every packet, and nothing here needs it
@@ -1011,6 +1038,8 @@ impl DataStorage {
             combat_reset_requested: AtomicBool::new(false),
             before_reset: RwLock::new(None),
             on_hit: RwLock::new(None),
+            own_hits: Mutex::new(Vec::new()),
+            own_hits_wanted: AtomicBool::new(false),
             abnormals: Mutex::new(AbnormalLog { timeline: abnormal::Timeline::default(), pruned_ms: NEVER_MS }),
             stagger: Mutex::new(StaggerLog::default()),
             entry: Mutex::new(Default::default()),
@@ -1298,6 +1327,50 @@ impl DataStorage {
     /// lock: copy what is needed and return, never call back in here.
     pub fn set_on_hit(&self, hook: impl Fn(&ParsedDamagePacket) + Send + Sync + 'static) {
         *self.on_hit.write() = Some(Arc::new(hook));
+    }
+
+    /// Damage Numbers on or off: while off, no hit is kept for it.
+    pub fn want_own_hits(&self, on: bool) {
+        self.own_hits_wanted.store(on, Ordering::Relaxed);
+        if !on {
+            self.own_hits.lock().clear();
+        }
+    }
+
+    /// Your hits and your summons' since the last call, oldest first.
+    pub fn take_own_hits(&self) -> Vec<OwnHit> {
+        std::mem::take(&mut *self.own_hits.lock())
+    }
+
+    /// Keep `pdp` for Damage Numbers if it is yours (or your summon's,
+    /// `actor` resolved) and not on yourself.
+    fn capture_own_hit(&self, inner: &Inner, pdp: &ParsedDamagePacket, actor: i32) {
+        if !self.own_hits_wanted.load(Ordering::Relaxed) {
+            return;
+        }
+        let Some(me) = inner.local_player_id else { return };
+        if i64::from(actor) != me || i64::from(pdp.target_id()) == me || pdp.total_damage() <= 0 {
+            return;
+        }
+        let has = |s: SpecialDamage| pdp.specials().contains(&s);
+        let hit = OwnHit {
+            at: pdp.timestamp(),
+            skill: pdp.skill_code(),
+            damage: i64::from(pdp.total_damage()),
+            hits: 1 + pdp.multi_hit_count().max(0) as u32,
+            crit: has(SpecialDamage::Critical),
+            back: has(SpecialDamage::Back),
+            perfect: has(SpecialDamage::Perfect),
+            double: has(SpecialDamage::Double),
+            dot: pdp.is_dot(),
+            target: pdp.target_id(),
+        };
+        let mut hits = self.own_hits.lock();
+        // Nobody took them (the window closed in between): the newest only.
+        if hits.len() >= OWN_HITS_KEPT {
+            hits.drain(..OWN_HITS_KEPT / 2);
+        }
+        hits.push(hit);
     }
 
     fn notify_hit(&self, pdp: &ParsedDamagePacket) {
@@ -2496,6 +2569,7 @@ impl DataStorage {
                 Some(_) => {}
             }
         }
+        self.capture_own_hit(&inner, &pdp, resolved);
         if inner.training_dummy_ids.contains(&target_id) {
             let key = (target_id, actor_id);
             if pdp.is_dot() {
@@ -5284,6 +5358,29 @@ mod tests {
     /// first direct hit, for the limit. Other players' hits never count,
     /// nothing on a dummy counts after it, a boss still does, and only the
     /// refresh starts it again (after which the dummy is still known for one).
+    #[test]
+    fn damage_numbers_get_your_hits_and_your_summons_only_while_on() {
+        let s = DataStorage::new();
+        s.set_local_player_id(Some(1454));
+        s.append_summon(1454, 7001);
+        s.append_damage(hit(1454, 500, 1_000, 100, false));
+        assert!(s.take_own_hits().is_empty(), "off: nothing kept");
+        s.want_own_hits(true);
+        let mut crit = hit(1454, 500, 2_000, 250, false);
+        crit.set_specials(vec![SpecialDamage::Critical, SpecialDamage::Back]);
+        s.append_damage(crit);
+        s.append_damage(hit(7001, 500, 2_100, 40, true));
+        s.append_damage(hit(2000, 500, 2_200, 999, false));
+        let hits = s.take_own_hits();
+        assert_eq!(hits.len(), 2, "yours and your summon's, not another player's");
+        assert!(hits[0].crit && hits[0].back && !hits[0].perfect && hits[0].damage == 250);
+        assert!(hits[1].dot && hits[1].damage == 40);
+        assert!(s.take_own_hits().is_empty(), "taken");
+        s.want_own_hits(false);
+        s.append_damage(hit(1454, 500, 3_000, 100, false));
+        assert!(s.take_own_hits().is_empty());
+    }
+
     #[test]
     fn train_mode_auto_reset_starts_a_new_dummy_fight_after_a_pause() {
         let s = DataStorage::new();

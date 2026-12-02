@@ -1406,6 +1406,10 @@ fn update_settings(
         }
         if key == crate::fp_pin::LOCKED_KEY {
             crate::fp_pin::apply_lock(&app);
+            crate::damage_numbers::apply_lock(&app);
+        }
+        if key == crate::damage_numbers::ENABLED_KEY {
+            crate::damage_numbers::sync(&app);
         }
         if key == METER_ANCHOR_KEY {
             platform::window::set_main_anchor(platform::meter_anchor::Anchor::from_setting(Some(&value)));
@@ -4039,6 +4043,12 @@ pub fn run() {
             {
                 crate::fp_pin::note_moved(window.app_handle(), *at);
             }
+            // So do Damage Numbers.
+            if let tauri::WindowEvent::Moved(at) = event
+                && window.label() == crate::damage_numbers::LABEL
+            {
+                crate::damage_numbers::note_moved(window.app_handle(), *at);
+            }
             // Plugin widgets (#77) open where they were left, and close with
             // their plugin's window.
             if let tauri::WindowEvent::Moved(at) = event
@@ -4328,6 +4338,8 @@ pub fn run() {
             let capture_suspended = state.capture_suspended.clone();
 
             app.manage(state);
+            // Damage Numbers, when on, from the start.
+            crate::damage_numbers::sync(&app.handle().clone());
 
             // On KDE, a KWin rule keeps the meter above a borderless game
             // (see platform::kwin_rules). Checked at every start and put back
@@ -5042,6 +5054,8 @@ pub fn run() {
             crate::fp_pin::fp_pin_show,
             crate::fp_pin::fp_pin_drag,
             crate::fp_pin::fp_pin_shown,
+            crate::damage_numbers::damage_numbers_drag,
+            crate::damage_numbers::damage_numbers_fit,
             crate::layout::layout_edit_start,
             crate::layout::layout_edit_stop,
             crate::layout::layout_options,

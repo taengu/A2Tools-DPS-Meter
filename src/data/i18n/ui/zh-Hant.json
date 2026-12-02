@@ -869,6 +869,137 @@
         "middle": "中間",
         "bottom": "底部"
       }
+    },
+    "damageNumbers": {
+      "title": "傷害數字",
+      "hint": "把你的攻擊以數字顯示在遊戲上，附帶技能圖示和命中標籤。用版面編輯器放置位置。",
+      "enabled": "顯示傷害數字",
+      "preview": "預覽",
+      "place": "在畫面上放置",
+      "reset": "重設選項",
+      "tabs": {
+        "skills": "技能",
+        "display": "顯示",
+        "appearance": "外觀"
+      },
+      "hidden": {
+        "hint": "傷害數字開啟時你用過的技能。關閉某個技能即可隱藏它的數字。",
+        "none": "尚無：開啟傷害數字後使用技能。"
+      },
+      "merge": {
+        "label": "每次施放一個數字",
+        "tip": "同一技能同時命中的傷害合併為一個數字。"
+      },
+      "dot": {
+        "label": "持續傷害",
+        "tip": "顯示持續傷害技能的跳數，更小更淡。"
+      },
+      "style": {
+        "label": "樣式",
+        "tip": "弧線：數字沿曲線落下。直列：筆直向下。單個：一次一個數字，原地顯示。",
+        "options": {
+          "arc": "弧線",
+          "column": "直列",
+          "single": "單個"
+        }
+      },
+      "side": {
+        "label": "彎曲方向",
+        "tip": "弧線向哪邊彎曲。",
+        "options": {
+          "right": "右",
+          "left": "左"
+        }
+      },
+      "distance": {
+        "label": "距離",
+        "tip": "數字在顯示期間移動的距離。"
+      },
+      "curve": {
+        "label": "弧度",
+        "tip": "弧線向外彎曲的程度。"
+      },
+      "count": {
+        "label": "同時顯示數量",
+        "tip": "畫面上最多顯示這麼多。來得更快的命中排隊等待，最弱的會被捨棄。"
+      },
+      "duration": {
+        "label": "顯示時間",
+        "tip": "數字停留的時間。大暴擊會停留稍久。"
+      },
+      "icon": {
+        "label": "技能圖示"
+      },
+      "name": {
+        "label": "技能名稱"
+      },
+      "tags": {
+        "label": "命中標籤",
+        "tip": "在每個數字下顯示暴擊、背擊、完美、連擊和命中次數。"
+      },
+      "dps": {
+        "label": "你的DPS",
+        "tip": "在數字上方顯示你的每秒傷害，從停頓後的第一次命中開始計算。"
+      },
+      "numbers": {
+        "label": "數字",
+        "options": {
+          "short": "簡寫 (12.3K)",
+          "full": "完整 (12,345)"
+        }
+      },
+      "look": {
+        "label": "風格",
+        "options": {
+          "classic": "經典",
+          "clean": "簡潔",
+          "neon": "霓虹",
+          "ink": "漫畫"
+        }
+      },
+      "size": {
+        "label": "大小"
+      },
+      "critSize": {
+        "label": "暴擊大小",
+        "tip": "暴擊比普通命中大多少。"
+      },
+      "bigCritSize": {
+        "label": "大暴擊大小",
+        "tip": "大暴擊比普通命中大多少。"
+      },
+      "bigCritTop": {
+        "label": "大暴擊：最高命中",
+        "tip": "在你最近的命中中位於這個比例內的暴擊算作大暴擊。"
+      },
+      "color": {
+        "label": "顏色"
+      },
+      "critColor": {
+        "label": "暴擊顏色"
+      },
+      "bigCritColor": {
+        "label": "大暴擊顏色"
+      },
+      "outline": {
+        "label": "描邊",
+        "tip": "深色描邊，讓數字在明亮特效上也清楚可讀。"
+      },
+      "effects": {
+        "label": "特效",
+        "tip": "數字出現時的彈出、抖動和閃光。關閉：數字只出現並淡出。",
+        "options": {
+          "full": "完整",
+          "subtle": "輕微",
+          "off": "關閉"
+        }
+      },
+      "font": {
+        "label": "字型",
+        "options": {
+          "meter": "計量器"
+        }
+      }
     }
   },
   "support": {
@@ -1110,5 +1241,15 @@
   "fpTimer": {
     "tip": "飛行力：{now} / {max}（{pct}%），{time} 後回滿",
     "tipFlying": "飛行力：{now} / {max}（{pct}%），剩餘飛行 {time}"
+  },
+  "damageNumbers": {
+    "title": "傷害數字",
+    "dps": "DPS",
+    "tags": {
+      "crit": "暴擊",
+      "back": "背擊",
+      "perfect": "完美",
+      "double": "連擊"
+    }
   }
 }

@@ -869,6 +869,137 @@
         "middle": "Centre",
         "bottom": "Bas"
       }
+    },
+    "damageNumbers": {
+      "title": "Chiffres de dégâts",
+      "hint": "Vos coups en chiffres au-dessus du jeu, avec l’icône de la compétence et ses étiquettes de coup. Placez-les avec l’éditeur de disposition.",
+      "enabled": "Afficher les chiffres de dégâts",
+      "preview": "Aperçu",
+      "place": "Placer à l’écran",
+      "reset": "Réinitialiser les options",
+      "tabs": {
+        "skills": "Compétences",
+        "display": "Affichage",
+        "appearance": "Apparence"
+      },
+      "hidden": {
+        "hint": "Les compétences utilisées avec les chiffres de dégâts activés. Désactivez-en une pour masquer ses chiffres.",
+        "none": "Aucune pour l’instant : utilisez vos compétences avec les chiffres de dégâts activés."
+      },
+      "merge": {
+        "label": "Un chiffre par lancement",
+        "tip": "Les coups d’une compétence qui tombent ensemble s’affichent en un seul chiffre."
+      },
+      "dot": {
+        "label": "Dégâts sur la durée",
+        "tip": "Affiche les ticks des compétences de dégâts sur la durée, plus petits et plus pâles."
+      },
+      "style": {
+        "label": "Style",
+        "tip": "Arc : les chiffres tombent en courbe. Colonne : tout droit. Unique : un chiffre à la fois, sur place.",
+        "options": {
+          "arc": "Arc",
+          "column": "Colonne",
+          "single": "Unique"
+        }
+      },
+      "side": {
+        "label": "Courbe vers",
+        "tip": "De quel côté l’arc se bombe.",
+        "options": {
+          "right": "Droite",
+          "left": "Gauche"
+        }
+      },
+      "distance": {
+        "label": "Distance",
+        "tip": "La distance parcourue par un chiffre pendant sa durée."
+      },
+      "curve": {
+        "label": "Courbure",
+        "tip": "À quel point l’arc se bombe."
+      },
+      "count": {
+        "label": "Chiffres à la fois",
+        "tip": "Au plus ce nombre à l’écran. Les coups plus rapides attendent leur tour, les plus faibles sont abandonnés."
+      },
+      "duration": {
+        "label": "Durée d’affichage",
+        "tip": "Combien de temps un chiffre reste. Les gros critiques restent un peu plus."
+      },
+      "icon": {
+        "label": "Icône de compétence"
+      },
+      "name": {
+        "label": "Nom de compétence"
+      },
+      "tags": {
+        "label": "Étiquettes de coup",
+        "tip": "Critique, Dos, Parfait, Coup double et le nombre de coups sous chaque chiffre."
+      },
+      "dps": {
+        "label": "Vos DPS",
+        "tip": "Vos dégâts par seconde au-dessus des chiffres, depuis votre premier coup après une pause."
+      },
+      "numbers": {
+        "label": "Chiffres",
+        "options": {
+          "short": "Court (12.3K)",
+          "full": "Complet (12 345)"
+        }
+      },
+      "look": {
+        "label": "Aspect",
+        "options": {
+          "classic": "Classique",
+          "clean": "Épuré",
+          "neon": "Néon",
+          "ink": "BD"
+        }
+      },
+      "size": {
+        "label": "Taille"
+      },
+      "critSize": {
+        "label": "Taille des critiques",
+        "tip": "À quel point un critique est plus grand qu’un coup normal."
+      },
+      "bigCritSize": {
+        "label": "Taille des gros critiques",
+        "tip": "À quel point un gros critique est plus grand qu’un coup normal."
+      },
+      "bigCritTop": {
+        "label": "Gros critiques : meilleurs coups",
+        "tip": "Un critique parmi cette part de vos meilleurs coups récents est un gros critique."
+      },
+      "color": {
+        "label": "Couleur"
+      },
+      "critColor": {
+        "label": "Couleur des critiques"
+      },
+      "bigCritColor": {
+        "label": "Couleur des gros critiques"
+      },
+      "outline": {
+        "label": "Contour",
+        "tip": "Un bord sombre, pour lire les chiffres sur des effets lumineux."
+      },
+      "effects": {
+        "label": "Effets",
+        "tip": "Le rebond, la secousse et l’éclair à l’apparition. Désactivés : les chiffres apparaissent puis s’estompent.",
+        "options": {
+          "full": "Complets",
+          "subtle": "Discrets",
+          "off": "Désactivés"
+        }
+      },
+      "font": {
+        "label": "Police",
+        "options": {
+          "meter": "Compteur"
+        }
+      }
     }
   },
   "support": {
@@ -1110,5 +1241,15 @@
   "fpTimer": {
     "tip": "Énergie de vol : {now} / {max} ({pct} %), pleine dans {time}",
     "tipFlying": "Énergie de vol : {now} / {max} ({pct} %), {time} de vol restant"
+  },
+  "damageNumbers": {
+    "title": "Chiffres de dégâts",
+    "dps": "DPS",
+    "tags": {
+      "crit": "Critique",
+      "back": "Dos",
+      "perfect": "Parfait",
+      "double": "Coup double"
+    }
   }
 }
