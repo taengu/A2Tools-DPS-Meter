@@ -766,6 +766,7 @@ pub fn joined(window: &tauri::WebviewWindow, group: crate::platform::ProcessGrou
     let label = window.label().to_string();
     let _ = window.with_webview(move |webview| {
         let view = webview.inner();
+        watch_web_process(&label, &view);
         let mut views = GROUP_VIEWS.lock().unwrap_or_else(|p| p.into_inner());
         if !views[slot].iter().any(|v| v.0 == label) {
             views[slot].push(GroupView(label, view));
@@ -776,6 +777,52 @@ pub fn joined(window: &tauri::WebviewWindow, group: crate::platform::ProcessGrou
         if matches!(event, tauri::WindowEvent::Destroyed) {
             GROUP_VIEWS.lock().unwrap_or_else(|p| p.into_inner())[slot].retain(|v| v.0 != label);
         }
+    });
+}
+
+/// A window's page process watched (on the GTK thread). WebKit pings it and
+/// says when it stops answering: logged, and still not answering 10 s on,
+/// the process is ended. When it ends, whatever the reason, the page is
+/// loaded again, so the window comes back instead of staying frozen. A
+/// player's meter froze mid-fight while the parser ran on: its page's
+/// process hung, and WebKit's own watchdog killed it, leaving a dead window
+/// until the meter was restarted (Linux Mint, 2026-12-02). At most 3
+/// reloads per window in 5 minutes, so a page that keeps failing can't loop.
+fn watch_web_process(label: &str, view: &webkit2gtk::WebView) {
+    use gtk::glib::object::ObjectExt;
+    use webkit2gtk::WebViewExt;
+    const STUCK: std::time::Duration = std::time::Duration::from_secs(10);
+    const WINDOW: std::time::Duration = std::time::Duration::from_secs(300);
+    const MAX_RELOADS: usize = 3;
+    let reloads = std::rc::Rc::new(std::cell::RefCell::new(Vec::<std::time::Instant>::new()));
+    let name = label.to_string();
+    view.connect_web_process_terminated(move |view, reason| {
+        let mut recent = reloads.borrow_mut();
+        recent.retain(|t| t.elapsed() < WINDOW);
+        if recent.len() >= MAX_RELOADS {
+            tracing::warn!("Window {name}: its page's process ended ({reason:?}), {MAX_RELOADS} times in 5 minutes: not loaded again");
+            return;
+        }
+        recent.push(std::time::Instant::now());
+        tracing::warn!("Window {name}: its page's process ended ({reason:?}): the page is loaded again");
+        view.reload();
+    });
+    let name = label.to_string();
+    view.connect_is_web_process_responsive_notify(move |view| {
+        if view.is_web_process_responsive() {
+            tracing::info!("Window {name}: its page answers again");
+            return;
+        }
+        tracing::warn!("Window {name}: its page stopped answering");
+        let weak = view.downgrade();
+        let name = name.clone();
+        gtk::glib::timeout_add_local_once(STUCK, move || {
+            let Some(view) = weak.upgrade() else { return };
+            if !view.is_web_process_responsive() {
+                tracing::warn!("Window {name}: its page still doesn't answer after 10 s: its process is ended");
+                view.terminate_web_process();
+            }
+        });
     });
 }
 
