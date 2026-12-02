@@ -4651,12 +4651,12 @@ pub fn run() {
             let plugin_host = std::sync::Arc::new(crate::plugins::PluginHost::default());
             app.manage(std::sync::Arc::clone(&plugin_host));
             // Off the main thread: loading checks every installed plugin's
-            // files against its signed catalog (some 20 MB hashed), which on
-            // a cold disk took 7 s, and the main thread held that long froze
-            // the meter's window: Windows put up its stand-in with a title
-            // bar and buttons until it answered again (2026-12). Reloads
-            // after an install already run off it. Only the windows are
-            // opened back on the main thread.
+            // files against its signed catalog (some 20 MB hashed): 88 ms in
+            // a release build, but 7-11 s in a dev build, and the main thread
+            // held that long froze the meter's window (Windows put up its
+            // stand-in with a title bar and buttons until it answered,
+            // 2026-12). Reloads after an install already run off it. Only the
+            // windows are opened back on the main thread.
             {
                 let host = std::sync::Arc::clone(&plugin_host);
                 let handle = app.handle().clone();
