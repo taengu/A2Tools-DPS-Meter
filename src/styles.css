@@ -3226,9 +3226,17 @@ body.noDeaths .list .item .deathCount { display: none !important; }
   }
 }
 
-/* One glow on every bar (no darker edge on bright ones): its amber-orange
-   stands off gold bars and blue alike. meter.js and the OBS page still mark
-   bright bars (.onBright), unused for now. */
+/* On a bright bar (gold, yellow, pale: meter.js and the OBS page set
+   .onBright) no light glow separates gold letters from it: a dark aura
+   instead, still a glow and not a hard outline, so the gold reads. */
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .meter .item .content .name.isSupporter.onBright {
+    filter:
+      drop-shadow(0 0 0.8px rgba(30, 10, 0, 1))
+      drop-shadow(0 0 1.5px rgba(30, 10, 0, 0.95))
+      drop-shadow(0 0 4px rgba(30, 10, 0, 0.7));
+  }
+}
 
 /* Someone who has asked their OS for less motion should not get a name that
    never stops moving. Keep the gradient — it still looks gold — and stop it. */
