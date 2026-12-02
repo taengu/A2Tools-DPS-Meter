@@ -1285,7 +1285,7 @@ impl StreamProcessor {
                 {
                     tracing::info!("self record: local player '{}' -> entity {}", sanitized, id);
                 }
-                self.data_storage.note_player_server(&sanitized, server);
+                self.data_storage.note_self_record_server(&sanitized, server);
                 self.data_storage.note_self_server(server);
                 // A byte, then level (u32). Confirmed by a level-up, 28
                 // then 29 (Naicha, 2026-10-04), and against the roster's

@@ -841,6 +841,11 @@ struct Inner {
     /// Each character's home server, by name, from the records that state it:
     /// the self record and loot records. See `fight_server_id`.
     player_servers: HashMap<String, u16>,
+    /// The names in `player_servers` a self record placed: yours. A loot
+    /// record no longer moves them, since it states a moved character's old
+    /// server (#133), and the Roster then got a second row for it on that
+    /// server (MattTheHuman, Beritra for a Zikel character, 2026-12-02).
+    self_stated_servers: HashSet<String>,
     /// The server your last self record stated (0 when none, or when the
     /// last one was a tutorial character's). Outlives the local name, which
     /// is dropped while the game moves you to a new entity (`note_self_stats`)
@@ -979,6 +984,7 @@ impl DataStorage {
                 local_identity_from_game: false,
                 loot_identity: LootIdentity::default(),
                 player_servers: HashMap::new(),
+                self_stated_servers: HashSet::new(),
                 self_server: 0,
                 self_server_owner: None,
                 self_profile: None,
@@ -1577,14 +1583,31 @@ impl DataStorage {
         self.inner.read().loot_identity.local_from_scope
     }
 
-    /// `name`'s home server, as a self or loot record states it.
+    /// `name`'s home server, as a loot record states it: not for a name your
+    /// own self record placed (`note_self_record_server`).
     pub fn note_player_server(&self, name: &str, server_id: u16) {
+        if self.inner.read().self_stated_servers.contains(name) {
+            return;
+        }
+        self.put_player_server(name, server_id, false);
+    }
+
+    /// Your `name`'s server, as your own self record states it: where the
+    /// character is now, which no loot record overrides.
+    pub fn note_self_record_server(&self, name: &str, server_id: u16) {
+        self.put_player_server(name, server_id, true);
+    }
+
+    fn put_player_server(&self, name: &str, server_id: u16, from_self: bool) {
         // Only a server that exists: a misread one stuck to a player and went
         // out with their boss reports (2258 for ten days, 2026-10-27).
         if !crate::capture::servers::exists(server_id) {
             return;
         }
         let mut inner = self.inner.write();
+        if from_self && inner.self_stated_servers.len() < 1_000 {
+            inner.self_stated_servers.insert(name.to_string());
+        }
         // Bounded: one entry per character met, and a session meets hundreds.
         if inner.player_servers.len() < 10_000 || inner.player_servers.contains_key(name) {
             inner.player_servers.insert(name.to_string(), server_id);
@@ -5040,6 +5063,24 @@ mod tests {
         assert_eq!(s.fight_server_id(), 2014, "a value no server has is not taken");
         s.note_self_server(0);
         assert_eq!(s.fight_server_id(), 1014, "a tutorial character's record forgets it");
+    }
+
+    #[test]
+    fn a_loot_record_does_not_move_a_character_your_self_record_placed() {
+        // A Zikel character made on Beritra: loot records name Beritra (#133).
+        let s = DataStorage::new();
+        s.set_local_identity_from_game(4099, Some("Me".into()));
+        s.note_self_record_server("Me", 2302);
+        s.note_self_server(2302);
+        s.note_player_server("Me", 2308);
+        assert_eq!(s.player_server("Me"), 2302);
+        // Another character and back: until the self record comes again, the
+        // fallback is still where the self record put you.
+        s.set_local_identity_from_game(5000, Some("Alt".into()));
+        s.set_local_identity_from_game(4099, Some("Me".into()));
+        assert_eq!(s.own_server(), 2302);
+        s.note_player_server("Ally", 2308);
+        assert_eq!(s.player_server("Ally"), 2308, "anyone else's loot record still counts");
     }
 
     #[test]
