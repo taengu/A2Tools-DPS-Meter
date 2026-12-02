@@ -3206,12 +3206,13 @@ body.noDeaths .list .item .deathCount { display: none !important; }
        and gold bars without a heavy black halo; then a warm glow. */
     /* A real outline: a hairline of dark bronze on every side, so the gold
        stands off any bar, gold ones too; then a short lift and a faint glow. */
-    /* Neon instead of an outline: a pale gold-white rim hugging the letters,
-       a bright gold halo and a wider soft bloom. */
+    /* Neon instead of an outline, in deep amber-orange: darker and richer
+       than a gold bar, so it stands off it, and opposite blue, so it pops
+       there; a tight burnt rim, an amber halo, an orange bloom. */
     filter:
-      drop-shadow(0 0 1px rgba(255, 246, 200, 0.95))
-      drop-shadow(0 0 2.5px rgba(255, 222, 110, 0.85))
-      drop-shadow(0 0 7px rgba(255, 196, 64, 0.6));
+      drop-shadow(0 0 0.8px rgba(110, 36, 0, 1))
+      drop-shadow(0 0 2.5px rgba(220, 80, 5, 1))
+      drop-shadow(0 0 8px rgba(255, 105, 15, 0.7));
     /* Liquid gold, always moving, slowly (a2toolsGoldFlow). */
     animation: a2toolsGoldFlow 7s ease-in-out infinite alternate;
   }
@@ -3224,20 +3225,9 @@ body.noDeaths .list .item .deathCount { display: none !important; }
   }
 }
 
-/* On a bright bar (gold, yellow, pale: meter.js and the OBS page set
-   .onBright) neon gold has nothing to stand against: a thin near-black edge
-   under the same glow. */
-@supports ((background-clip: text) or (-webkit-background-clip: text)) {
-  .meter .item .content .name.isSupporter.onBright {
-    filter:
-      drop-shadow(1px 0 0 rgba(8, 5, 0, 0.85))
-      drop-shadow(-1px 0 0 rgba(8, 5, 0, 0.85))
-      drop-shadow(0 1px 0 rgba(8, 5, 0, 0.85))
-      drop-shadow(0 -1px 0 rgba(8, 5, 0, 0.85))
-      drop-shadow(0 0 2.5px rgba(255, 222, 110, 0.7))
-      drop-shadow(0 0 7px rgba(255, 196, 64, 0.5));
-  }
-}
+/* One glow on every bar (no darker edge on bright ones): its amber-orange
+   stands off gold bars and blue alike. meter.js and the OBS page still mark
+   bright bars (.onBright), unused for now. */
 
 /* Someone who has asked their OS for less motion should not get a name that
    never stops moving. Keep the gradient — it still looks gold — and stop it. */
