@@ -807,6 +807,11 @@ struct Inner {
     abyss_points: Option<(u64, u64, i64)>,
     login_kinah: Option<(u64, i64)>,
     login_abyss_points: Option<(u64, u64, i64)>,
+    /// Combat power (`56 36`) that came with a login (`LOGIN_POWER_MS` after
+    /// its Abyss Points), with when: whose it is waits for the self record,
+    /// as `login_abyss_points` does. Taken as yours after
+    /// `LOGIN_POWER_CLAIM_MS` alone.
+    login_combat_power: Option<(i64, i64)>,
     /// The Daily Duty board. See `parse_daily_duty_packet`.
     daily_duty: Option<DutyBoard>,
     /// The entry list's time entries (kind `01`) by id: the time and when it
@@ -973,6 +978,7 @@ impl DataStorage {
                 abyss_points: None,
                 login_kinah: None,
                 login_abyss_points: None,
+                login_combat_power: None,
                 daily_duty: None,
                 content_times: Default::default(),
                 content_added: Default::default(),
@@ -1351,6 +1357,18 @@ impl DataStorage {
         if let Some(points) = inner.login_abyss_points.take() {
             inner.abyss_points = Some(points);
         }
+        // The login's combat power is this character's. Their self record's
+        // own, if it states one, replaces it straight after.
+        // Only the login just before it: the self record follows within
+        // seconds (4-8 s), and an older one was the last character's.
+        if let (Some((cp, at)), Some(n)) = (inner.login_combat_power.take(), name.as_deref()) {
+            if now_ms() - at <= LOGIN_POWER_CLAIM_MS {
+                inner.self_combat_power = Some((n.to_string(), cp));
+            } else if inner.local_character_name.is_some() {
+                // Held past its wait, it was taken as the one then named.
+                inner.self_combat_power = inner.local_character_name.clone().map(|o| (o, cp));
+            }
+        }
         let known = inner.odyle_energy.is_some()
             || !inner.content_counts.is_empty()
             || !inner.content_times.is_empty()
@@ -1701,6 +1719,17 @@ impl DataStorage {
     pub fn note_own_combat_power(&self, combat_power: i64) {
         let name = {
             let mut inner = self.inner.write();
+            // A login's (right behind its Abyss Points): the character being
+            // logged into, whose self record has not come yet. Booked to the
+            // one still named, a switch gave the last character the next
+            // one's combat power (MattTheHuman: 193389 to 56141, 2026-12-01).
+            let now = now_ms();
+            if inner.login_abyss_points.is_some_and(|(_, _, at)| (0..=LOGIN_POWER_MS).contains(&(now - at))) {
+                tracing::info!("Combat power {combat_power} at login, held for the self record");
+                inner.login_combat_power = Some((combat_power, now));
+                return;
+            }
+            inner.login_combat_power = None;
             let Some(name) = inner.local_character_name.clone() else { return };
             let was = inner.self_combat_power.as_ref().filter(|(n, _)| n.trim() == name.trim()).map(|(_, cp)| *cp);
             match was {
@@ -1762,8 +1791,11 @@ impl DataStorage {
         let roster = me.and_then(|n| inner.party_members.get(n));
         let gear_score =
             stated_for(&inner.self_gear_score, me).or_else(|| roster.map(|m| m.gear_score).filter(|&g| g > 0));
-        let combat_power =
-            stated_for(&inner.self_combat_power, me).or_else(|| roster.map(|m| m.combat_power).filter(|&c| c > 0));
+        // A login's held past its wait with no self record: yours.
+        let held = inner.login_combat_power.filter(|(_, at)| now_ms() - at > LOGIN_POWER_CLAIM_MS).map(|(cp, _)| cp);
+        let combat_power = held
+            .or_else(|| stated_for(&inner.self_combat_power, me))
+            .or_else(|| roster.map(|m| m.combat_power).filter(|&c| c > 0));
         LocalProfile { name, server_id: server, class, level, gear_score, combat_power }
     }
 
@@ -4224,6 +4256,14 @@ fn bind_unnamed_self(inner: &mut Inner, entity_id: i32) {
 /// How long the Abyss Points the game sent wait for a self record before
 /// they count as the current character's.
 const ABYSS_POINTS_HOLD_MS: i64 = 3_000;
+/// How soon after a login's Abyss Points its combat power comes: the same
+/// millisecond in every login of 2026-12-01's log; a change later than this
+/// is a recalculation.
+const LOGIN_POWER_MS: i64 = 500;
+/// How long a login's combat power waits for the self record (4.2 s after it
+/// in that log, up to 8 s elsewhere) before it is taken as the character
+/// already named.
+const LOGIN_POWER_CLAIM_MS: i64 = 15_000;
 /// The daily reset, 07:00 UTC, and the weekly, Wednesday 07:00 UTC (the
 /// Daily Duty board's, the Supply Requests', the shop's weekly limits'), as
 /// offsets from the epoch (a Thursday).
@@ -5063,6 +5103,36 @@ mod tests {
         assert_eq!(s.fight_server_id(), 2014, "a value no server has is not taken");
         s.note_self_server(0);
         assert_eq!(s.fight_server_id(), 1014, "a tutorial character's record forgets it");
+    }
+
+    #[test]
+    fn a_logins_combat_power_is_the_character_logged_into() {
+        // MattTheHuman, 2026-12-01 22:13: Amadani at 193389 switches to
+        // Matthaius; the login sends Matthaius's 56141 four seconds before
+        // Matthaius's self record.
+        let s = DataStorage::new();
+        crate::clock::set_override(Some(1_000_000));
+        s.set_local_identity_from_game(13670, Some("Amadani".into()));
+        s.note_own_combat_power(193_389);
+        crate::clock::set_override(Some(2_000_000));
+        s.set_abyss_points(0, 4_500_000, 2_000_000);
+        s.note_own_combat_power(56_141);
+        assert_eq!(s.local_profile().combat_power, Some(193_389), "not Amadani's");
+        crate::clock::set_override(Some(2_004_200));
+        assert_eq!(s.local_profile().combat_power, Some(193_389), "still waiting for the self record");
+        s.set_local_identity_from_game(8148, Some("Matthaius".into()));
+        assert_eq!(s.local_profile().combat_power, Some(56_141), "Matthaius's");
+        // A recalculation later is the one playing's at once.
+        crate::clock::set_override(Some(2_100_000));
+        s.note_own_combat_power(56_200);
+        assert_eq!(s.local_profile().combat_power, Some(56_200));
+        // A login whose self record never comes: the one named, after the wait.
+        crate::clock::set_override(Some(3_000_000));
+        s.set_abyss_points(0, 4_500_000, 3_000_000);
+        s.note_own_combat_power(57_000);
+        crate::clock::set_override(Some(3_000_000 + LOGIN_POWER_CLAIM_MS + 1));
+        assert_eq!(s.local_profile().combat_power, Some(57_000));
+        crate::clock::set_override(None);
     }
 
     #[test]
