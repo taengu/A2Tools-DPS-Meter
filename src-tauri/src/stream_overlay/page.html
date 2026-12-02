@@ -270,6 +270,10 @@
     const widest = new Map();
     const widen = (m, text) => widest.set(m, Math.max(widest.get(m) || 0, String(text).length));
     const keep = new Set();
+    // Rows are moved only when out of place: taking a row out and putting it
+    // back restarts every animation in it, and doing so on every update kept
+    // supporter names' gold forever at its first frames.
+    let prevRow = null;
     rows.forEach((r, pos) => {
       const key = r.others ? "\u0000others" : `${r.you ? "\u0000you" : ""}${r.name}`;
       keep.add(key);
@@ -278,7 +282,9 @@
         v = makeRow(key);
         views.set(key, v);
       }
-      el.list.appendChild(v.row);
+      const want = prevRow ? prevRow.nextSibling : el.list.firstChild;
+      if (v.row !== want) el.list.insertBefore(v.row, want);
+      prevRow = v.row;
       v.row.style.setProperty("--row-pos", String(pos));
       v.row.classList.toggle("isUser", !!r.you);
       v.row.classList.toggle("isOthers", !!r.others);

@@ -351,6 +351,10 @@ const createMeterUI = ({
       if (mode) widest.set(mode, Math.max(widest.get(mode) || 0, String(text).length));
     };
 
+    // A reorder moves only the rows out of place (after the one above them):
+    // re-appending every row restarted each one's animations, supporter
+    // names' gold among them, on every change of order.
+    let prevRowEl = null;
     for (const [pos, { row, id }] of validRows.entries()) {
       nextVisibleIds.add(id);
 
@@ -558,10 +562,12 @@ const createMeterUI = ({
         view.lastFillRatio = ratio;
       }
 
-      // Only touch DOM order when the sorted list actually changed
-      if (needsReorder) {
-        elList.appendChild(view.rowEl);
+      // Only touch DOM order when the sorted list actually changed, and then
+      // only rows out of place.
+      if (needsReorder && prevRowEl && prevRowEl.nextSibling !== view.rowEl) {
+        elList.insertBefore(view.rowEl, prevRowEl.nextSibling);
       }
+      prevRowEl = view.rowEl;
     }
 
     for (const id of lastVisibleIds) {
