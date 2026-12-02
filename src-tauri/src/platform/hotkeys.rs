@@ -4,13 +4,23 @@
 pub use super::os::hotkeys::{run_helper, HotkeyManager, DEFAULT_ON};
 
 /// One global hotkey: its settings name (`reload`, `toggle`, `lock`,
-/// `plugins`), the key (Win32 modifier flags and virtual-key code; a key of 0
-/// leaves it out) and what it does.
+/// `plugins`, `layout`, or `plugin:<plugin id>:<hotkey id>` for one a plugin
+/// declares), the key (Win32 modifier flags and virtual-key code; a key of 0
+/// leaves it out) and what it does. `description` is what a desktop that
+/// lists the shortcuts shows for a plugin's (Linux); the meter's own have
+/// theirs there.
 pub struct Binding {
-    pub name: &'static str,
+    pub name: String,
+    pub description: Option<String>,
     pub mods: u32,
     pub vk: u32,
     pub on_fire: Box<dyn Fn() + Send>,
+}
+
+/// The settings name of a plugin's hotkey, as the status map and Settings
+/// know it.
+pub fn plugin_binding_name(plugin: &str, id: &str) -> String {
+    format!("plugin:{plugin}:{id}")
 }
 
 /// Parse a hotkey label like "Ctrl+Alt+R" or "Ctrl+Shift+F5" into (modifiers, vk_code).

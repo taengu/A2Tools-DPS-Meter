@@ -650,7 +650,9 @@
       "restoreDefaults": "恢复默认",
       "hint": "点击一个快捷键，然后按下 1 到 3 个键。按 Esc 取消。",
       "lock": "锁定/解锁悬浮窗",
-      "openDesktop": "桌面快捷键"
+      "openDesktop": "桌面快捷键",
+      "pluginsGroup": "插件",
+      "clear": "清除"
     },
     "defaultMeterMode": {
       "label": "启动时的目标模式"
@@ -851,6 +853,7 @@
       "permStats": "查看你角色的属性，例如冷却缩减",
       "permInventory": "查看角色背包和个人仓库中的物品",
       "permScreenshot": "截取自身窗口的截图，到剪贴板和你的截图文件夹",
+      "permHotkeys": "使用你在“设置 → 快捷键”中为它设置的快捷键（只会得知这些按键）",
       "testHint": "任何人都可以试用的早期版本，和其他插件一样经过签名。它们可能会变化或还不完善：发现问题请告诉我们。",
       "testTitle": "测试插件",
       "autoUpdate": "自动更新插件",

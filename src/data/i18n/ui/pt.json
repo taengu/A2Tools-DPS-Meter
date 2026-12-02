@@ -650,7 +650,9 @@
       "restoreDefaults": "Restaurar padrões",
       "hint": "Clique num atalho e pressione de 1 a 3 teclas. Esc cancela.",
       "lock": "Bloquear/desbloquear sobreposição",
-      "openDesktop": "Atalhos da área de trabalho"
+      "openDesktop": "Atalhos da área de trabalho",
+      "pluginsGroup": "Plugins",
+      "clear": "Limpar"
     },
     "defaultMeterMode": {
       "label": "Modo de alvo ao iniciar"
@@ -851,6 +853,7 @@
       "permStats": "Ver os atributos do seu personagem, como a redução de recarga",
       "permInventory": "Ver os itens da bolsa e do armazém pessoal do seu personagem",
       "permScreenshot": "Tirar capturas da própria janela, para a área de transferência e sua pasta de capturas",
+      "permHotkeys": "Usar os atalhos que você definir para ele em Configurações → Atalhos de teclado (só é avisado desses)",
       "testHint": "Versões iniciais para qualquer um experimentar, assinadas como as outras. Podem mudar ou ter arestas: conte o que encontrar.",
       "testTitle": "Plugins de teste",
       "autoUpdate": "Autoatualizar plugins",

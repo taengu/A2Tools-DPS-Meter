@@ -16,6 +16,7 @@ pub mod catalog;
 pub mod decoder;
 pub mod dock;
 pub mod fps;
+pub mod hotkeys;
 pub mod widgets;
 #[cfg(feature = "online")]
 pub mod boss_live;
@@ -249,6 +250,10 @@ pub struct Manifest {
     pub permissions: Vec<String>,
     #[serde(default, skip_serializing)]
     pub decoders: Vec<DecoderSpec>,
+    /// Global hotkeys the player can set for it (permission "hotkeys",
+    /// meter 2.1.10 on; `hotkeys`). Older meters ignore the field.
+    #[serde(default)]
+    pub hotkeys: Vec<hotkeys::HotkeySpec>,
     #[serde(default)]
     pub ui: Option<Value>,
 }
@@ -329,6 +334,8 @@ fn set_disabled(app: &tauri::AppHandle, id: &str, off: bool) {
     if let Ok(host) = host(app) {
         host.set_off(app, id, off);
     }
+    // Its hotkeys go with it, or come back.
+    crate::app::sync_plugin_hotkeys(app);
 }
 
 /// Turn a plugin on (it starts now and with every start of the meter) or off
@@ -628,6 +635,7 @@ fn load_folder(dir: &Path) -> Result<Loaded, String> {
         }
         decoders.push(decoder);
     }
+    hotkeys::check(&manifest.hotkeys, &manifest.permissions)?;
     Ok(Loaded { manifest, dir: dir.to_path_buf(), decoders, reviewed: false })
 }
 
@@ -696,6 +704,8 @@ impl PluginHost {
         *self.loaded.write().unwrap_or_else(|p| p.into_inner()) = loaded;
         *self.errors.write().unwrap_or_else(|p| p.into_inner()) = errors;
         *self.off.write().unwrap_or_else(|p| p.into_inner()) = disabled(app).into_iter().collect();
+        // An install, update or uninstall may bring or take hotkeys.
+        crate::app::sync_plugin_hotkeys(app);
 
         if !self.flusher.swap(true, Ordering::SeqCst) {
             let host = Arc::clone(self);
@@ -1410,6 +1420,7 @@ struct PromptTexts {
     perm_kda: String,
     perm_stats: String,
     perm_screenshot: String,
+    perm_hotkeys: String,
 }
 
 /// The `stats` event: your stat sheet by `EStat` id, and the cooldown
@@ -1485,6 +1496,7 @@ fn prompt_texts(data_dir: Option<&Path>, lang: &str) -> PromptTexts {
         perm_kda: perm("permKda", "Count your kills, assists and deaths against players, naming the players you kill or help kill"),
         perm_stats: perm("permStats", "See your character's stats, such as cooldown reduction"),
         perm_screenshot: perm("permScreenshot", "Take screenshots of its own window, to the clipboard and your screenshot folder"),
+        perm_hotkeys: perm("permHotkeys", "Use keybinds you set for it in Settings → Keybinds (it is told only of those)"),
     }
 }
 
@@ -1506,6 +1518,7 @@ fn describe_permission(t: &PromptTexts, permission: &str) -> String {
         "events:stats" => t.perm_stats.clone(),
         "events:inventory" => t.perm_inventory.clone(),
         "screenshot" => t.perm_screenshot.clone(),
+        "hotkeys" => t.perm_hotkeys.clone(),
         p => match p.strip_prefix("decoder:") {
             Some(name) => t.perm_decoder.replace("{name}", name),
             None => p.to_string(),

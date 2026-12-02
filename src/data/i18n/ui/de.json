@@ -650,7 +650,9 @@
       "restoreDefaults": "Standard wiederherstellen",
       "hint": "Tastenkürzel anklicken, dann 1 bis 3 Tasten drücken. Esc bricht ab.",
       "lock": "Overlay sperren/entsperren",
-      "openDesktop": "Desktop-Kurzbefehle"
+      "openDesktop": "Desktop-Kurzbefehle",
+      "pluginsGroup": "Plugins",
+      "clear": "Entfernen"
     },
     "defaultMeterMode": {
       "label": "Zielmodus beim Start"
@@ -851,6 +853,7 @@
       "permStats": "Die Werte deines Charakters sehen, etwa die Abklingzeitverringerung",
       "permInventory": "Die Gegenstände im Inventar und im persönlichen Lager deines Charakters sehen",
       "permScreenshot": "Bildschirmfotos des eigenen Fensters machen, in die Zwischenablage und deinen Screenshot-Ordner",
+      "permHotkeys": "Tastenkürzel nutzen, die du ihm unter Einstellungen → Tastenbelegung zuweist (es erfährt nur von diesen)",
       "testHint": "Frühe Versionen zum Ausprobieren für alle, signiert wie die anderen. Sie können sich noch ändern oder Ecken und Kanten haben: Sag uns, was dir auffällt.",
       "testTitle": "Test-Plugins",
       "autoUpdate": "Plugins auto-aktualisieren",

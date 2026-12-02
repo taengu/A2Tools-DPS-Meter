@@ -5123,7 +5123,75 @@ class DpsApp {
     const layoutKeyBtn = document.querySelector(".layoutKeybindBtn");
     const notSet = () => this.i18n?.t?.("settings.keybind.notSet", "Not set") ?? "Not set";
 
+    // The plugins' hotkeys (permission "hotkeys"): a row each, "<plugin>:
+    // <label>", set like the meter's own and cleared with the x beside it.
+    // Listed from the backend, so a plugin's keys show with its page closed.
+    const pluginBox = document.querySelector?.(".pluginKeybinds");
+    const pluginList = pluginBox?.querySelector?.(".pluginKeybindRows");
+    let pluginRows = []; // [{ btn, key (status name), row }]
+    const renderPluginKeybinds = (rows) => {
+      if (!pluginBox || !pluginList || !document.createElement) return;
+      const list = Array.isArray(rows) ? rows : [];
+      pluginRows = [];
+      const els = list.map((row) => {
+        const name = `${row.pluginName}: ${row.label}`;
+        const line = document.createElement("div");
+        line.className = "settingsRow settingsRowKeybind pluginKeybindRow";
+        const info = document.createElement("div");
+        info.className = "settingsInfo";
+        const label = document.createElement("div");
+        label.className = "settingsLabel";
+        label.textContent = name;
+        info.append(label);
+        const controls = document.createElement("div");
+        controls.className = "pluginKeybindControls";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "keybindBtn";
+        btn.dataset.keybind = `plugin:${row.plugin}:${row.id}`;
+        const text = document.createElement("span");
+        text.className = "keybindText";
+        btn.append(text);
+        btn.addEventListener("click", () => handleKeybindClick(btn, "plugin", { plugin: row.plugin, id: row.id }));
+        const clearText = this.i18n?.t?.("settings.keybind.clear", "Clear") ?? "Clear";
+        const clear = document.createElement("button");
+        clear.type = "button";
+        clear.className = "settingsAction keybindClearBtn";
+        clear.title = clearText;
+        clear.setAttribute("aria-label", `${clearText}: ${name}`);
+        clear.innerHTML = '<i data-lucide="x" aria-hidden="true"></i>';
+        clear.hidden = !row.key;
+        clear.addEventListener("click", () => {
+          stopRecording();
+          Promise.resolve(window.javaBridge?.setPluginHotkey?.(row.plugin, row.id, ""))
+            .then(renderPluginKeybinds)
+            .catch(() => {});
+        });
+        controls.append(btn, clear);
+        line.append(info, controls);
+        pluginRows.push({ btn, key: btn.dataset.keybind, row });
+        return line;
+      });
+      pluginList.replaceChildren(...els);
+      pluginBox.hidden = els.length === 0;
+      window.lucide?.createIcons?.({ root: pluginList });
+      this.refreshKeybindLabels?.();
+    };
+    const loadPluginKeybinds = () => {
+      Promise.resolve(window.javaBridge?.getPluginHotkeys?.())
+        .then(renderPluginKeybinds)
+        .catch(() => {});
+    };
+    loadPluginKeybinds();
+    document.addEventListener?.("settingsSectionShown", (event) => {
+      if (event?.detail === "keybinds") loadPluginKeybinds();
+    });
+
     this.refreshKeybindLabels = () => {
+      for (const { btn, row } of pluginRows) {
+        btn.querySelector(".keybindText").textContent = row.key || notSet();
+        btn.classList.toggle("isUnset", !row.key);
+      }
       const reloadLabel = window.javaBridge?.getCurrentHotKey?.() || "";
       const toggleLabel = window.javaBridge?.getCurrentToggleWindowHotKey?.() || "";
       if (reloadBtn) {
@@ -5156,12 +5224,20 @@ class DpsApp {
     let lastHotkeyStatus = {};
     this.applyHotkeyStatus = (status) => {
       lastHotkeyStatus = status && typeof status === "object" ? status : {};
-      const rows = [[reloadBtn, "reload"], [toggleBtn, "toggle"], [lockKeyBtn, "lock"], [pluginsKeyBtn, "plugins"], [layoutKeyBtn, "layout"]]
+      const meterRows = [[reloadBtn, "reload"], [toggleBtn, "toggle"], [lockKeyBtn, "lock"], [pluginsKeyBtn, "plugins"], [layoutKeyBtn, "layout"]]
         .filter(([btn]) => btn && btn.closest?.(".settingsRowKeybind")?.style?.display !== "none")
         .filter(([btn]) => !btn.classList?.contains?.("isUnset"));
+      // A plugin's key after the meter's: the meter's own wins a shared key,
+      // then the plugin listed first (the backend registers them so).
+      const plugins = pluginRows.map(({ btn, key }) => [btn, key])
+        .filter(([btn]) => !btn.classList?.contains?.("isUnset"));
+      const rows = [...meterRows, ...plugins];
       const labelOf = (btn) => (btn.querySelector?.(".keybindText")?.textContent || "").trim().toLowerCase();
       for (const [btn, key] of rows) {
-        const shared = rows.some(([other]) => other !== btn && labelOf(other) === labelOf(btn));
+        const before = meterRows.some(([b]) => b === btn)
+          ? meterRows
+          : [...meterRows, ...plugins.slice(0, plugins.findIndex(([b]) => b === btn))];
+        const shared = before.some(([other]) => other !== btn && labelOf(other) === labelOf(btn));
         const taken = lastHotkeyStatus[key] === "taken";
         const unset = !shared && lastHotkeyStatus[key] === "unset";
         // The key the desktop gave it, when that differs from ours (KDE
@@ -5230,21 +5306,21 @@ class DpsApp {
       this.refreshKeybindLabels();
     });
 
-    const startRecording = (btn, type) => {
+    const startRecording = (btn, type, extra = {}) => {
       stopRecording();
       btn.classList.add("recording");
       btn.querySelector(".keybindText").textContent =
         this.i18n?.t?.("settings.keybind.pressKeys", "Press keys...") ?? "Press keys...";
-      activeRecording = { btn, type };
+      activeRecording = { btn, type, ...extra };
     };
 
-    const handleKeybindClick = (btn, type) => {
+    const handleKeybindClick = (btn, type, extra) => {
       if (activeRecording?.btn === btn) {
         stopRecording();
         this.refreshKeybindLabels();
         return;
       }
-      startRecording(btn, type);
+      startRecording(btn, type, extra);
     };
 
     reloadBtn?.addEventListener("click", () => handleKeybindClick(reloadBtn, "reload"));
@@ -5258,6 +5334,9 @@ class DpsApp {
     document.querySelector(".keybindDefaultsBtn")?.addEventListener("click", () => {
       stopRecording();
       window.javaBridge?.restoreDefaultHotkeys?.();
+      Promise.resolve(window.javaBridge?.resetPluginHotkeys?.()).then((rows) => {
+        if (Array.isArray(rows)) renderPluginKeybinds(rows);
+      }).catch(() => {});
       this.refreshKeybindLabels();
     });
 
@@ -5323,7 +5402,7 @@ class DpsApp {
         return;
       }
       const label = window.javaBridge?._buildHotkeyLabel?.(mods, vk) || formatBinding(mods, vk);
-      const { type } = activeRecording;
+      const { type, plugin, id } = activeRecording;
 
       stopRecording();
 
@@ -5340,6 +5419,15 @@ class DpsApp {
         window.javaBridge?.setPluginWindowsHotkey?.(mods, vk);
       } else if (type === "layout") {
         window.javaBridge?.setLayoutHotkey?.(mods, vk);
+      } else if (type === "plugin") {
+        const row = pluginRows.find((r) => r.row.plugin === plugin && r.row.id === id);
+        if (row) {
+          row.row.key = label;
+          row.btn.querySelector(".keybindText").textContent = label;
+        }
+        Promise.resolve(window.javaBridge?.setPluginHotkey?.(plugin, id, label))
+          .then(renderPluginKeybinds)
+          .catch(() => loadPluginKeybinds());
       }
       this.refreshKeybindLabels();
     }, true);

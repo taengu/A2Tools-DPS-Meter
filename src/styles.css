@@ -9336,6 +9336,35 @@ html.a2-offline .historyUploadBtn {
   display: none;
 }
 
+/* Keybinds → Plugins: each plugin's hotkeys, a key and a clear button. */
+.settingsPanel .pluginKeybinds[hidden] {
+  display: none;
+}
+/* Rows divided as the group's own are. */
+.settingsPanel .pluginKeybindRows > * + * {
+  border-top: 1px solid var(--hud-hairline);
+}
+/* No key, nothing to clear: its place kept, so the keys line up. */
+.settingsPanel .keybindClearBtn[hidden] {
+  display: inline-flex;
+  visibility: hidden;
+}
+.settingsPanel .pluginKeybindControls {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.settingsPanel .keybindClearBtn {
+  justify-content: center;
+  width: var(--set-field-h);
+  padding: 0;
+}
+.settingsPanel .keybindClearBtn svg {
+  width: 14px;
+  height: 14px;
+}
+
 /* Keybinds turned off: the keys stay editable, dimmed. */
 .settingsSection.hotkeysOff .settingsRowKeybind {
   opacity: 0.5;

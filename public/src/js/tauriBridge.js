@@ -818,8 +818,22 @@
       this.setSetting("dpsMeter.pluginWindowsHotkey", "");
       this.setSetting("dpsMeter.layoutHotkey", "");
     },
+    // The plugins' hotkeys (plugins/hotkeys.rs): [{ plugin, pluginName, id,
+    // label, key ("" none), default }], of the plugins that are on.
+    getPluginHotkeys() {
+      return invoke("plugin_hotkeys").catch(() => []);
+    },
+    // A plugin hotkey's key: a label, "" none, or null for its default.
+    // Resolves to the rows again.
+    setPluginHotkey(plugin, id, key) {
+      return invoke("plugin_hotkey_set", { plugin, id, key });
+    },
+    resetPluginHotkeys() {
+      return invoke("plugin_hotkeys_reset").catch(() => []);
+    },
     // Each key's registration: { <key>: "ok" | "taken" | "unset", and on
-    // Linux "<key>.assigned": the key the desktop gave it }.
+    // Linux "<key>.assigned": the key the desktop gave it }. A plugin's key
+    // is "plugin:<plugin>:<id>".
     getHotkeyStatus() {
       return invoke("get_hotkey_status").catch(() => ({}));
     },

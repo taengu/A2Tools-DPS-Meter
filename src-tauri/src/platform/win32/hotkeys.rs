@@ -28,7 +28,7 @@ impl HotkeyManager {
     pub fn start(
         &self,
         bindings: Vec<crate::platform::hotkeys::Binding>,
-        on_status: impl Fn(&'static str, &'static str, Option<String>) + Send + 'static,
+        on_status: impl Fn(&str, &'static str, Option<String>) + Send + 'static,
     ) {
         let mut listener = self.listener.lock().unwrap_or_else(|p| p.into_inner());
         if listener.as_ref().is_some_and(|(running, _)| running.load(Ordering::SeqCst)) {
@@ -59,7 +59,7 @@ impl HotkeyManager {
                             binding.name, binding.mods, binding.vk);
                     }
                     registered[n] = ok;
-                    on_status(binding.name, if ok { "ok" } else { "taken" }, None);
+                    on_status(&binding.name, if ok { "ok" } else { "taken" }, None);
                 }
 
                 // Message loop
