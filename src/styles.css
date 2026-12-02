@@ -3206,13 +3206,14 @@ body.noDeaths .list .item .deathCount { display: none !important; }
        and gold bars without a heavy black halo; then a warm glow. */
     /* A real outline: a hairline of dark bronze on every side, so the gold
        stands off any bar, gold ones too; then a short lift and a faint glow. */
-    /* Neon instead of an outline, in deep amber-orange: darker and richer
-       than a gold bar, so it stands off it, and opposite blue, so it pops
-       there; a tight burnt rim, an amber halo, an orange bloom. */
+    /* A glow instead of an outline, dark enough to read by: a deep burnt
+       rim and a dark amber halo hugging the letters (darker than a gold bar,
+       opposite blue, so the gold stands off both), and only a faint orange
+       bloom. A bright halo swamped the letters at the meter's size. */
     filter:
-      drop-shadow(0 0 0.8px rgba(110, 36, 0, 1))
-      drop-shadow(0 0 2.5px rgba(220, 80, 5, 1))
-      drop-shadow(0 0 8px rgba(255, 105, 15, 0.7));
+      drop-shadow(0 0 0.8px rgba(60, 18, 0, 1))
+      drop-shadow(0 0 1.6px rgba(120, 40, 0, 0.9))
+      drop-shadow(0 0 5px rgba(255, 120, 30, 0.28));
     /* Liquid gold, always moving, slowly (a2toolsGoldFlow). */
     animation: a2toolsGoldFlow 7s ease-in-out infinite alternate;
   }
