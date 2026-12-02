@@ -15,7 +15,7 @@ const SETTING_CHOICES = {
   // How long hits on training dummies count after your first (app.rs
   // TRAIN_TIME_LIMIT_KEY); "0" for no limit. Only the refresh starts it again.
   trainTimeLimitMs: { allowed: ["0", "30000", "60000", "120000", "180000", "300000"], fallback: "0" },
-  trainAutoResetMs: { allowed: ["0", "10000", "20000"], fallback: "0" },
+  trainAutoResetMs: { allowed: ["0", "10000", "20000", "30000", "60000"], fallback: "0" },
   // How many fights the history keeps (history/fight_history.rs HISTORY_LIMITS).
   historyLimit: { allowed: ["500", "1000", "2000", "5000", "unlimited"], fallback: "500" },
   // The figure beside each player's name, in the meter and in Details.
@@ -4553,6 +4553,8 @@ class DpsApp {
       { value: "0", label: this.i18n?.t("settings.trainAutoReset.options.off", "Off") },
       { value: "10000", label: seconds(10) },
       { value: "20000", label: seconds(20) },
+      { value: "30000", label: seconds(30) },
+      { value: "60000", label: (this.i18n?.t("target.timedMinutes", "{n}min") ?? "{n}min").replace("{n}", "1") },
     ];
     const historyLimitOptions = [
       ...["500", "1000", "2000", "5000"].map((value) => ({ value, label: Number(value).toLocaleString() })),
