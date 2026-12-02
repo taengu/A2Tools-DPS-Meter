@@ -1084,6 +1084,26 @@
     "none": "Ainda não há notas de versão.",
     "failed": "Não foi possível carregar as notas da versão. Elas também estão no GitHub, abaixo."
   },
+  "feedback": {
+    "title": "Feedback",
+    "intro": "Encontrou um bug ou tem uma ideia? Conte ao desenvolvedor. Só é enviado o que você digitar aqui, com a versão do medidor e o seu sistema (por exemplo, Windows): sem logs, sem nomes de personagens.",
+    "message": "Mensagem",
+    "messagePlaceholder": "O que aconteceu, ou o que você gostaria de ver?",
+    "contact": "Contato (opcional)",
+    "contactPlaceholder": "E-mail ou nome no Discord",
+    "contactHint": "Usado apenas para responder a você. Deixe vazio para enviar anonimamente.",
+    "send": "Enviar",
+    "sending": "Enviando...",
+    "sent": "Enviado. Obrigado!",
+    "empty": "Escreva uma mensagem primeiro.",
+    "tooLong": "A mensagem é longa demais: no máximo {max} caracteres.",
+    "contactTooLong": "O contato é longo demais.",
+    "rateLimited": "Isso é muito feedback para uma hora. Tente de novo um pouco mais tarde.",
+    "unavailable": "Não é possível receber feedback agora. Tente de novo mais tarde.",
+    "offline": "Não foi possível acessar a2tools.app. Verifique sua conexão e tente de novo.",
+    "invalid": "a2tools.app não aceitou: {error}",
+    "failed": "Não foi possível enviar. Tente de novo mais tarde."
+  },
   "footerMenu": {
     "tip": "Escolha o que o rodapé mostra",
     "ttk": "Tempo estimado para matar",

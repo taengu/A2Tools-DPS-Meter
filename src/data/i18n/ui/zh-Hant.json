@@ -1084,6 +1084,26 @@
     "none": "尚無更新說明。",
     "failed": "無法載入更新說明。也可以在下方的 GitHub 查看。"
   },
+  "feedback": {
+    "title": "意見回饋",
+    "intro": "發現了錯誤或有好點子？告訴開發者吧。只會傳送你在這裡輸入的內容，以及計量器的版本和你的系統（例如 Windows）：不含記錄檔，不含角色名稱。",
+    "message": "內容",
+    "messagePlaceholder": "發生了什麼事，或者你希望看到什麼？",
+    "contact": "聯絡方式（選填）",
+    "contactPlaceholder": "電子郵件或 Discord 名稱",
+    "contactHint": "僅用於回覆你。留空即可匿名傳送。",
+    "send": "傳送",
+    "sending": "正在傳送...",
+    "sent": "已傳送，謝謝！",
+    "empty": "請先填寫內容。",
+    "tooLong": "內容太長：最多 {max} 個字元。",
+    "contactTooLong": "聯絡方式太長。",
+    "rateLimited": "這一小時內傳送的意見回饋太多了，請稍後再試。",
+    "unavailable": "目前無法接收意見回饋，請稍後再試。",
+    "offline": "無法連線至 a2tools.app。請檢查網路連線後再試一次。",
+    "invalid": "a2tools.app 未接受：{error}",
+    "failed": "傳送失敗，請稍後再試。"
+  },
   "footerMenu": {
     "tip": "選擇底列顯示的項目",
     "ttk": "預估擊殺時間",

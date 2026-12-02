@@ -1084,6 +1084,26 @@
     "none": "Noch keine Versionshinweise.",
     "failed": "Die Versionshinweise konnten nicht geladen werden. Sie stehen auch auf GitHub, unten."
   },
+  "feedback": {
+    "title": "Feedback",
+    "intro": "Einen Fehler gefunden oder eine Idee? Sag es dem Entwickler. Gesendet wird nur, was du hier eingibst, dazu die Version des Meters und dein System (zum Beispiel Windows): keine Logs, keine Charakternamen.",
+    "message": "Nachricht",
+    "messagePlaceholder": "Was ist passiert, oder was würdest du dir wünschen?",
+    "contact": "Kontakt (optional)",
+    "contactPlaceholder": "E-Mail oder Discord-Name",
+    "contactHint": "Nur für eine Antwort an dich. Leer lassen, um anonym zu senden.",
+    "send": "Senden",
+    "sending": "Wird gesendet...",
+    "sent": "Gesendet. Danke!",
+    "empty": "Schreib zuerst eine Nachricht.",
+    "tooLong": "Die Nachricht ist zu lang: höchstens {max} Zeichen.",
+    "contactTooLong": "Der Kontakt ist zu lang.",
+    "rateLimited": "Das ist viel Feedback für eine Stunde. Bitte versuch es etwas später noch einmal.",
+    "unavailable": "Feedback kann gerade nicht angenommen werden. Bitte versuch es später noch einmal.",
+    "offline": "a2tools.app ist nicht erreichbar. Prüfe deine Verbindung und versuch es noch einmal.",
+    "invalid": "a2tools.app hat es nicht angenommen: {error}",
+    "failed": "Konnte nicht gesendet werden. Bitte versuch es später noch einmal."
+  },
   "footerMenu": {
     "tip": "Wähle, was die Fußleiste zeigt",
     "ttk": "Geschätzte Kill-Zeit",

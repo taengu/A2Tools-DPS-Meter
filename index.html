@@ -489,6 +489,7 @@
                 <button class="settingsNavItem" type="button" role="tab" id="settingsTab-plugins" aria-controls="settingsSection-plugins" aria-selected="false" tabindex="-1" data-section="plugins"><i data-lucide="puzzle" aria-hidden="true"></i><span data-i18n="settings.plugins.title">Plugins</span></button>
                 <button class="settingsNavItem" type="button" role="tab" id="settingsTab-privacy" aria-controls="settingsSection-privacy" aria-selected="false" tabindex="-1" data-section="privacy"><i data-lucide="shield" aria-hidden="true"></i><span data-i18n="privacy.title">Privacy</span></button>
                 <button class="settingsNavItem" type="button" role="tab" id="settingsTab-advanced" aria-controls="settingsSection-advanced" aria-selected="false" tabindex="-1" data-section="advanced"><i data-lucide="sliders-horizontal" aria-hidden="true"></i><span data-i18n="settings.advanced">Advanced</span></button>
+                <button class="settingsNavItem" type="button" role="tab" id="settingsTab-feedback" aria-controls="settingsSection-feedback" aria-selected="false" tabindex="-1" data-section="feedback"><i data-lucide="message-square-text" aria-hidden="true"></i><span data-i18n="feedback.title">Feedback</span></button>
                 <button class="settingsNavItem" type="button" role="tab" id="settingsTab-changelog" aria-controls="settingsSection-changelog" aria-selected="false" tabindex="-1" data-section="changelog"><i data-lucide="sparkles" aria-hidden="true"></i><span data-i18n="changelog.title">What's new</span></button>
               </div>
               <div class="settingsVersionRow">
@@ -1236,6 +1237,22 @@
                 <div class="privacyNever" data-i18n="privacy.never">Never sent: chat, your PC's name, your character's full name. Send Logs to Dev (Advanced) sends logs only when you press it.</div>
                 <div class="privacyLinks"><button class="settingsAction privacyPolicyBtn" type="button" data-i18n="privacy.policy">Full privacy policy</button></div>
               </section>
+              <section class="settingsSection" id="settingsSection-feedback" role="tabpanel" aria-labelledby="settingsTab-feedback" data-section="feedback" hidden>
+                <h2 class="settingsSectionTitle" data-i18n="feedback.title">Feedback</h2>
+                <p class="settingsHint feedbackIntro" data-i18n="feedback.intro">Found a bug or have an idea? Tell the developer. Only what you type here is sent, with the meter's version and your system (for example Windows): no logs, no character names.</p>
+                <form class="feedbackForm" novalidate>
+                  <label class="settingsLabel feedbackLabel" for="feedbackMessage" data-i18n="feedback.message">Message</label>
+                  <textarea id="feedbackMessage" class="feedbackMessage" rows="7" spellcheck="true" placeholder="What happened, or what would you like to see?" data-i18n-placeholder="feedback.messagePlaceholder"></textarea>
+                  <div class="feedbackCount" aria-live="polite">0 / 4000</div>
+                  <label class="settingsLabel feedbackLabel" for="feedbackContact" data-i18n="feedback.contact">Contact (optional)</label>
+                  <input id="feedbackContact" class="feedbackContact" type="text" maxlength="200" spellcheck="false" autocomplete="off" placeholder="Email or Discord name" data-i18n-placeholder="feedback.contactPlaceholder" />
+                  <p class="settingsHint feedbackContactHint" data-i18n="feedback.contactHint">Only used to reply to you. Leave it empty to send anonymously.</p>
+                  <div class="feedbackActions">
+                    <button class="settingsAction feedbackSendBtn" type="submit" data-i18n="feedback.send">Send</button>
+                    <span class="feedbackStatus" role="status"></span>
+                  </div>
+                </form>
+              </section>
               <section class="settingsSection" id="settingsSection-changelog" role="tabpanel" aria-labelledby="settingsTab-changelog" data-section="changelog" hidden>
                 <h2 class="settingsSectionTitle" data-i18n="changelog.title">What's new</h2>
                 <p class="settingsHint changelogIntro" data-i18n="changelog.intro">The latest releases, newest first.</p>
@@ -1818,5 +1835,6 @@
     <script src="/src/js/pluginIcons.js"></script>
     <script src="/src/js/pluginSettings.js"></script>
     <script src="/src/js/changelog.js"></script>
+    <script src="/src/js/feedback.js"></script>
   </body>
 </html>

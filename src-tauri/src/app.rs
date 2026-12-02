@@ -968,6 +968,18 @@ async fn account_party_names(state: tauri::State<'_, AppState>, enabled: Option<
 }
 
 #[cfg(feature = "online")]
+/// Settings → Feedback: the player's message (and contact, if given) to
+/// a2tools.app, with the meter's version and system. Nothing else.
+#[tauri::command]
+async fn send_feedback(
+    state: tauri::State<'_, AppState>,
+    message: String,
+    contact: Option<String>,
+) -> Result<crate::feedback::Outcome, String> {
+    Ok(crate::feedback::send(&state.http, &message, contact.as_deref().unwrap_or("")).await)
+}
+
+#[cfg(feature = "online")]
 /// "Stop sharing" (the sharing notice, 2.0.80 on): no more uploads without an
 /// account, and the fights this PC already uploaded that way deleted from
 /// a2tools.app, in the background.
@@ -2271,6 +2283,13 @@ async fn account_begin_link() -> Result<serde_json::Value, String> {
 #[cfg(not(feature = "online"))]
 #[tauri::command]
 fn account_sign_out() {}
+
+#[cfg(not(feature = "online"))]
+#[tauri::command]
+async fn send_feedback(message: String, contact: Option<String>) -> Result<serde_json::Value, String> {
+    let _ = (message, contact);
+    Err(NOT_IN_THIS_BUILD.into())
+}
 
 #[cfg(not(feature = "online"))]
 #[tauri::command]
@@ -5047,6 +5066,7 @@ pub fn run() {
             stream_overlay_new_key,
             account_begin_link,
             account_sign_out,
+            send_feedback,
             guest_status,
             guest_claim_code,
             get_settings,

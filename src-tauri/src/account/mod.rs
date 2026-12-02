@@ -349,13 +349,17 @@ pub async fn party_names(client: &reqwest::Client, app_data_dir: &Path, set: Opt
 /// guest): by its system only. It said the PC's name, which can be a
 /// person's name, and the site doesn't need it (security audit L6).
 pub fn device_label() -> String {
-    let system = match std::env::consts::OS {
+    format!("A2Tools Meter on {}", system_name())
+}
+
+/// The system the meter runs on, as a player would name it.
+pub fn system_name() -> &'static str {
+    match std::env::consts::OS {
         "windows" => "Windows",
         "linux" => "Linux",
         "macos" => "macOS",
         other => other,
-    };
-    format!("A2Tools Meter on {system}")
+    }
 }
 
 #[cfg(test)]

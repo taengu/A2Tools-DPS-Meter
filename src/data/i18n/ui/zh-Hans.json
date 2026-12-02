@@ -1084,6 +1084,26 @@
     "none": "尚无更新说明。",
     "failed": "无法加载更新说明。也可以在下方的 GitHub 查看。"
   },
+  "feedback": {
+    "title": "反馈",
+    "intro": "发现了错误或有好点子？告诉开发者吧。只会发送你在这里输入的内容，以及计量器的版本和你的系统（例如 Windows）：不含日志，不含角色名。",
+    "message": "内容",
+    "messagePlaceholder": "发生了什么，或者你希望看到什么？",
+    "contact": "联系方式（可选）",
+    "contactPlaceholder": "邮箱或 Discord 名称",
+    "contactHint": "仅用于回复你。留空即可匿名发送。",
+    "send": "发送",
+    "sending": "正在发送...",
+    "sent": "已发送，谢谢！",
+    "empty": "请先填写内容。",
+    "tooLong": "内容太长：最多 {max} 个字符。",
+    "contactTooLong": "联系方式太长。",
+    "rateLimited": "这一小时内发送的反馈太多了，请稍后再试。",
+    "unavailable": "现在无法接收反馈，请稍后再试。",
+    "offline": "无法连接 a2tools.app。请检查网络连接后重试。",
+    "invalid": "a2tools.app 未接受：{error}",
+    "failed": "发送失败，请稍后再试。"
+  },
   "footerMenu": {
     "tip": "选择底栏显示的项目",
     "ttk": "预计击杀时间",
