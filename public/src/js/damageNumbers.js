@@ -333,10 +333,40 @@
 
   // ---- sample hits: placing it (layout editing) and Settings' Preview ------
 
-  const demoSkills = () => {
-    const families = [...seen.keys()];
-    return families.length ? families : [11010000, 11020000, 11030000, 11040000, 11050000];
+  // The sample hits' skills: your class's skills (from the skill names; the
+  // class the meter knows, else the one most of the skills seen belong to,
+  // else Cleric) with any you've used, so a preview shows a spread of icons.
+  let demoPool = null;
+  const buildDemoPool = async () => {
+    let prefix = null;
+    try {
+      prefix = await invoke?.("damage_numbers_class");
+    } catch {
+      prefix = null;
+    }
+    if (!(prefix >= 11 && prefix <= 19)) {
+      const counts = new Map();
+      for (const f of seen.keys()) {
+        const p = Math.floor(f / 1e6);
+        if (p >= 11 && p <= 19) counts.set(p, (counts.get(p) || 0) + 1);
+      }
+      prefix = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 17;
+    }
+    let names = {};
+    try {
+      names = JSON.parse(window.javaBridge.readResource("/i18n/skills/en.json") || "{}");
+    } catch {
+      names = {};
+    }
+    const pool = new Set(seen.keys());
+    for (const code of Object.keys(names)) {
+      const c = Number(code);
+      // A family (ends in 0000) of the class, one of its skills (not a passive).
+      if (c % 10000 === 0 && Math.floor(c / 1e6) === prefix && Math.floor(c / 10000) % 100 < 70) pool.add(c);
+    }
+    demoPool = pool.size ? [...pool] : [17010000, 17020000, 17030000, 17040000, 17050000, 17060000];
   };
+  const demoSkills = () => demoPool || [...seen.keys(), 17010000, 17020000, 17030000, 17040000, 17050000];
   let demoTimer = null;
   let demoCount = 0;
   const demoWanted = () => {
@@ -357,7 +387,7 @@
     const base = 4000 + Math.random() * 9000;
     take([{
       at: Date.now(),
-      skill: skills[demoCount % skills.length],
+      skill: skills[Math.floor(Math.random() * skills.length)],
       damage: Math.round(big ? base * 6 : crit ? base * 1.8 : base),
       hits: Math.random() < 0.25 ? 2 + Math.floor(Math.random() * 6) : 1,
       crit,
@@ -369,7 +399,9 @@
     demoTimer = setTimeout(demoStep, 220 + Math.random() * 260);
   };
   const maybeDemo = () => {
-    if (!demoTimer && demoWanted()) demoTimer = setTimeout(demoStep, 50);
+    if (demoTimer || !demoWanted()) return;
+    demoTimer = setTimeout(demoStep, 50);
+    if (!demoPool) buildDemoPool();
   };
   window.addEventListener("storage", (event) => {
     if (event.key === O.PREVIEW_KEY) maybeDemo();

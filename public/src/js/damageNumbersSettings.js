@@ -180,11 +180,31 @@
   ];
   let families = null; // prefix -> [family, ...]
   let skillClass = null;
+  // Skill names in the meter's language, loaded here: Settings leaves the
+  // game's dictionaries out of its own start (i18n.js, uiOnly), so
+  // i18n.getSkillName has none in this window.
+  const namesByLang = new Map();
+  const loadNames = async (lang) => {
+    if (namesByLang.has(lang)) return namesByLang.get(lang);
+    let names = {};
+    try {
+      names = await (await fetch(`./i18n/skills/${lang}.json`, { cache: "force-cache" })).json();
+    } catch {
+      names = {};
+    }
+    namesByLang.set(lang, names);
+    return names;
+  };
+  let names = { now: {}, en: {} };
+  const skillNameOf = (family) =>
+    names.now[String(family)] || names.en[String(family)] || i18n?.getSkillName?.(family, "") || `#${family}`;
   const loadFamilies = async () => {
+    const lang = i18n?.getLanguage?.() || "en";
+    names = { en: await loadNames("en"), now: lang === "en" ? {} : await loadNames(lang) };
     if (families) return families;
     families = new Map();
     try {
-      const names = await (await fetch("./i18n/skills/en.json", { cache: "force-cache" })).json();
+      const names = namesByLang.get("en");
       for (const code of Object.keys(names)) {
         if (!/^1[1-9]\d{6}$/.test(code)) continue;
         const family = Number(code) - (Number(code) % 10000);
@@ -219,7 +239,7 @@
     img.addEventListener("error", () => window.skillIcons?.handleImgError?.(img));
     window.skillIcons?.applyIconToImage?.(img, { code: family });
     const text = document.createElement("span");
-    text.textContent = i18n?.getSkillName?.(family, "") || `#${family}`;
+    text.textContent = skillNameOf(family);
     name.append(img, text);
     if (used) {
       const mark = document.createElement("span");
