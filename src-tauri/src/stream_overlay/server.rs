@@ -113,6 +113,9 @@ pub fn asset_allowed(path: &str) -> bool {
         ["vendor", "fonts", dir, "index.css"] => name_ok(dir),
         ["vendor", "fonts", dir, "files", f] => name_ok(dir) && name_ok(f) && f.ends_with(".woff2"),
         ["src", "js", f] => name_ok(f) && f.ends_with(".js"),
+        // Damage Numbers' skill icons and names, and the pages' words.
+        ["data", "skill_icons.json"] => true,
+        ["i18n", kind, f] => name_ok(kind) && name_ok(f) && f.ends_with(".json"),
         _ => false,
     }
 }
@@ -120,6 +123,7 @@ pub fn asset_allowed(path: &str) -> bool {
 fn content_type(path: &str) -> &'static str {
     match path.rsplit('.').next().unwrap_or("") {
         "css" => "text/css; charset=utf-8",
+        "json" => "application/json; charset=utf-8",
         "js" => "text/javascript; charset=utf-8",
         "woff2" => "font/woff2",
         "png" => "image/png",
@@ -741,11 +745,12 @@ pub(crate) mod tests {
     fn only_the_meters_own_files_are_served() {
         for ok in ["meter.css", "fonts/Saira.woff2", "assets/Inter-latin-Dx4kXJAl.woff2",
                    "vendor/fonts/pretendard/index.css", "vendor/fonts/pretendard/files/PretendardVariable.woff2",
-                   "src/js/fpPin.js"] {
+                   "src/js/fpPin.js", "data/skill_icons.json", "i18n/ui/en.json", "i18n/skills/ko.json"] {
             assert!(asset_allowed(ok), "{ok}");
         }
         for bad in ["../meter.css", "fonts/../../x.woff2", "fonts/.woff2", "src/js/a/b.js", "src/js/x.html",
-                    "settings.json", "vendor/fonts/../index.css", "assets/x.png", ""] {
+                    "settings.json", "vendor/fonts/../index.css", "assets/x.png", "",
+                    "data/abnormals.json", "i18n/../settings.json", "i18n/ui/en.js"] {
             assert!(!asset_allowed(bad), "{bad}");
         }
     }

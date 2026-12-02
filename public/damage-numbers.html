@@ -196,7 +196,10 @@
         getSetting: (key) => window.__dnSettings[key] ?? null,
         setSetting: () => {},
         readResource(path) {
-          for (const url of [path, "/src/data" + path, "/src" + path]) {
+          // Relative first: under OBS (stream_overlay) the page's base
+          // carries the overlay's key.
+          const relative = String(path).replace(/^\/+/, "");
+          for (const url of [relative, path, "/src/data" + path, "/src" + path]) {
             try {
               const xhr = new XMLHttpRequest();
               xhr.open("GET", url, false);
