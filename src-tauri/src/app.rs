@@ -410,6 +410,10 @@ fn auto_hide_now(app: &tauri::AppHandle) {
     let hidden = !window.is_visible().unwrap_or(true)
         || window.is_minimized().unwrap_or(false)
         || platform::window::is_hidden_in_place(&window);
+    // Hidden for an open game menu: it comes back when the menu closes.
+    if front && hidden && crate::game_menus::hiding(app) {
+        return;
+    }
     if front && hidden {
         show_meter_again(app, &window);
     } else if !front && !hidden {
@@ -4963,6 +4967,7 @@ pub fn run() {
                                 if want {
                                     platform::window::minimize_off_top(window);
                                 } else if wanted
+                                    && !crate::game_menus::hiding(&handle)
                                     && !(on("dpsMeter.autoHideMeter")
                                         && !platform::window_detector::is_aion2_foreground()
                                         && !window.is_focused().unwrap_or(false)
@@ -5015,7 +5020,7 @@ pub fn run() {
                                     // restored by Windows itself, it can be visible but
                                     // below the game: raised again then too (talyaseen,
                                     // #148). Not after a quick switch that never hid it.
-                                    if hidden || hide_delay >= 3 {
+                                    if (hidden || hide_delay >= 3) && !crate::game_menus::hiding(&handle) {
                                         show_meter_again(&handle, &window);
                                     }
                                     hide_delay = 0;

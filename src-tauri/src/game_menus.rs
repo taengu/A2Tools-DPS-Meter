@@ -84,11 +84,19 @@ fn enabled(app: &tauri::AppHandle) -> bool {
         == Some("true")
 }
 
+/// Whether the overlays are hidden for a menu now. The meter's own rules that
+/// bring it back (the game in front, auto-hide, AION2 open again) wait while
+/// this is so: on KDE hiding the windows moves the focus, and the meter came
+/// straight back 300 ms after each menu opened (CachyOS VM, 2026-12-03).
+pub fn hiding(app: &tauri::AppHandle) -> bool {
+    menu_open() && enabled(app) && !crate::layout::editing()
+}
+
 /// Hide the overlays for an open menu, or show again those it hid: on each
 /// change of `menu_open`, and when the setting changes. Never while the
 /// layout is being edited.
 pub fn apply(app: &tauri::AppHandle) {
-    let hide = menu_open() && enabled(app) && !crate::layout::editing();
+    let hide = hiding(app);
     let mut list = hidden().lock().unwrap_or_else(|p| p.into_inner());
     if hide {
         for window in crate::layout::pieces(app) {
