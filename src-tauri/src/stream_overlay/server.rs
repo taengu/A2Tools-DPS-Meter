@@ -53,9 +53,12 @@ const PAGE: &str = include_str!("page.html");
 const LAYOUT_PAGE: &str = include_str!("layout.html");
 const SHIM: &str = include_str!("shim.js");
 
-/// The meter page's and the layout page's policy: their own files only.
+/// The meter page's and the layout page's policy: their own files, and the
+/// game's own icon CDN (skillIcons.js: Damage Numbers' skill icons, fetched
+/// and shown as blob: images), which OBS refused, so no icon showed.
 const PAGE_CSP: &str = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; \
-                        img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-src 'self'; \
+                        img-src 'self' data: blob: https://a2tools.app https://assets.playnccdn.com; font-src 'self' data:; \
+                        connect-src 'self' https://a2tools.app https://assets.playnccdn.com; frame-src 'self'; \
                         base-uri 'self'; form-action 'none'";
 /// A plugin's files: its own scripts, no network, no frames (as in the app).
 const PLUGIN_CSP: &str = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; \

@@ -1,5 +1,12 @@
 (function initSkillIcons(global) {
   const BASE_URL = "https://assets.playnccdn.com/static-aion2-gamedata/resources";
+  // Our own copy of the game's icons (a2tools.app/icons/game/<name>.png, a
+  // WebP): tried first, the game's CDN after it.
+  const A2_ICONS = "https://a2tools.app/icons/game";
+  const ownCopy = (url) => {
+    const name = String(url).startsWith(BASE_URL + "/") ? String(url).slice(BASE_URL.length + 1) : "";
+    return name && !name.includes("/") ? `${A2_ICONS}/${name}` : null;
+  };
   const TRANSPARENT_PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
 
   // Lucide "swords" icon for basic attacks
@@ -163,7 +170,7 @@
     const base4 = code.slice(0, 4);
     const iconName = getSkillIconMap()[base4];
     if (iconName) {
-      return [`${BASE_URL}/${iconName}.png`, WAND_ICON];
+      return [`${A2_ICONS}/${iconName}.png`, `${BASE_URL}/${iconName}.png`, WAND_ICON];
     }
 
     // Fallback: algorithmic approach for skills not in the table
@@ -173,7 +180,8 @@
     const sub = Number(code.slice(2, 4));
     if (!Number.isFinite(sub)) return [WAND_ICON];
 
-    return [buildIconUrl(classCode, sub, false), WAND_ICON];
+    const built = buildIconUrl(classCode, sub, false);
+    return [ownCopy(built), built, WAND_ICON].filter(Boolean);
   };
 
   // In-memory blob URL cache: CDN url → blob URL (instant, no decode cost)

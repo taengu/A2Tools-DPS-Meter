@@ -55,6 +55,7 @@ pub fn apply_lock(app: &tauri::AppHandle) {
 /// Where it was left, kept as it moves.
 pub fn note_moved(app: &tauri::AppHandle, at: tauri::PhysicalPosition<i32>) {
     if let Some(state) = app.try_state::<AppState>() {
+        tracing::debug!("Damage Numbers: moved to {},{}", at.x, at.y);
         state.settings.set(PLACE_KEY, &format!("{},{}", at.x, at.y));
     }
 }
@@ -116,6 +117,7 @@ fn open(app: &tauri::AppHandle) -> Result<(), String> {
     crate::platform::window::never_activate(&window, front);
     crate::platform::window::set_size(&window, tauri::LogicalSize::new(WIDTH, HEIGHT).into());
     if let Some((x, y)) = saved_place(app) {
+        tracing::debug!("Damage Numbers: placed at {x},{y}");
         let _ = window.set_position(tauri::PhysicalPosition::new(x, y));
     }
     apply_lock(app);
