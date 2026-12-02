@@ -3110,7 +3110,7 @@ class DpsApp {
     const error = (err) => say(typeof err === "string" ? err : err?.message || String(err));
     const autoBox = document.querySelector(".backupAutoCheckbox");
     if (autoBox) {
-      autoBox.checked = this.safeGetSetting(this.storageKeys.backupAuto) !== "false";
+      autoBox.checked = this.safeGetSetting(this.storageKeys.backupAuto) === "true";
       autoBox.addEventListener("change", (e) => this.safeSetSetting(this.storageKeys.backupAuto, String(!!e.target?.checked)));
     }
     const slicesBox = document.querySelector(".backupSlicesCheckbox");
@@ -3118,7 +3118,8 @@ class DpsApp {
       slicesBox.checked = this.safeGetSetting(this.storageKeys.backupSlices) === "true";
       slicesBox.addEventListener("change", (e) => this.safeSetSetting(this.storageKeys.backupSlices, String(!!e.target?.checked)));
     }
-    document.querySelector(".backupSupportBtn")?.addEventListener("click", () => this.openSupportModal());
+    // The site's Support page: the perks, $5 a year, the claim code, Ko-fi and Patreon.
+    document.querySelector(".backupSupportBtn")?.addEventListener("click", () => this.openExternalLink("https://a2tools.app/support"));
     const nowBtn = document.querySelector(".backupNowBtn");
     nowBtn?.addEventListener("click", () => {
       nowBtn.disabled = true;
@@ -3804,7 +3805,9 @@ class DpsApp {
         const hadAsked = this.safeGetSetting(this.storageKeys.sharingAsked) === "true";
         this.maybeShowSharing().then(async (shown) => {
           const news = await this.maybeShowWhatsNew({ existingInstall: hadAsked, quiet: shown });
-          if (!shown && !news && !(ok && this.maybeShowDiscordPromo())) this.maybeShowPartyPromo();
+          if (shown || news) return;
+          if (await this.maybeShowBackupPrompt()) return;
+          if (!(ok && this.maybeShowDiscordPromo())) this.maybeShowPartyPromo();
         });
       });
 
@@ -8839,6 +8842,38 @@ class DpsApp {
       notice.classList.add("isOpen");
       notice.setAttribute("aria-hidden", "false");
     }, 2500);
+    return true;
+  }
+
+  // Supporters who haven't chosen yet are asked once whether to back up
+  // automatically (backup.rs): off until they say yes, "false" remembers a
+  // no. Settings → A2 Tools Account changes it later.
+  async maybeShowBackupPrompt() {
+    if (this.safeGetSetting(this.storageKeys.backupAuto)) return false;
+    const notice = document.querySelector("#backupPrompt");
+    if (!notice || typeof window.javaBridge?.backupStatus !== "function") return false;
+    let status = null;
+    try {
+      const seen = await window.javaBridge?.accountStatusCached?.();
+      const who = seen?.who ?? (await window.javaBridge?.accountStatus?.());
+      if (!who?.supporter) return false;
+      status = await window.javaBridge.backupStatus();
+    } catch {
+      return false;
+    }
+    if (status?.mode !== "active") return false;
+    const choose = (on) => {
+      this.safeSetSetting(this.storageKeys.backupAuto, String(on));
+      const box = document.querySelector(".backupAutoCheckbox");
+      if (box) box.checked = on;
+      notice.classList.remove("isOpen");
+      notice.setAttribute("aria-hidden", "true");
+      if (on) window.javaBridge?.backupNow?.().catch(() => {});
+    };
+    notice.querySelector(".backupPromptLater")?.addEventListener("click", () => choose(false), { once: true });
+    notice.querySelector(".backupPromptOn")?.addEventListener("click", () => choose(true), { once: true });
+    notice.classList.add("isOpen");
+    notice.setAttribute("aria-hidden", "false");
     return true;
   }
 

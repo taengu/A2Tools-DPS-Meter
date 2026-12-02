@@ -1335,5 +1335,11 @@
     "refilling": "Recharge",
     "of": "sur {time}",
     "seconds": "{n} s"
+  },
+  "backupPrompt": {
+    "title": "Sauvegarder les données du compteur ?",
+    "text": "En tant que soutien, vos réglages, l’historique des combats et les données des plugins (PvP, récolte, artisanat) peuvent être sauvegardés automatiquement et en privé dans votre compte A2 Tools, au plus une fois par heure. Modifiable dans Paramètres → Compte A2 Tools.",
+    "later": "Plus tard",
+    "on": "Activer la sauvegarde"
   }
 }

@@ -1335,5 +1335,11 @@
     "refilling": "Recargando",
     "of": "de {time}",
     "seconds": "{n} s"
+  },
+  "backupPrompt": {
+    "title": "¿Guardar una copia de los datos del medidor?",
+    "text": "Como colaborador, tus ajustes, el historial de combates y los datos de los plugins (PvP, recolección, artesanía) pueden guardarse en tu cuenta de A2 Tools automáticamente, en privado, como mucho una vez por hora. Puedes cambiarlo en Ajustes → Cuenta de A2 Tools.",
+    "later": "Ahora no",
+    "on": "Activar copias"
   }
 }

@@ -1335,5 +1335,11 @@
     "refilling": "Recarregando",
     "of": "de {time}",
     "seconds": "{n} s"
+  },
+  "backupPrompt": {
+    "title": "Fazer backup dos dados do medidor?",
+    "text": "Como apoiador, suas configurações, o histórico de lutas e os dados dos plugins (PvP, coleta, criação) podem ir para a sua conta A2 Tools automaticamente, em privado, no máximo uma vez por hora. Dá para mudar em Configurações → Conta A2 Tools.",
+    "later": "Agora não",
+    "on": "Ativar backups"
   }
 }

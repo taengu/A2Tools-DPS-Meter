@@ -32,7 +32,8 @@ use sha2::{Digest, Sha256};
 
 use crate::account::{base_url, secret};
 
-/// "false" turns automatic backups off; on by default for supporters.
+/// "true": automatic backups. Off until the supporter chooses: the meter
+/// asks once (core.js `maybeShowBackupPrompt`), and "false" is a no.
 pub const AUTO_KEY: &str = "dpsMeter.backupAuto";
 /// "true" sends the upload slices too (off by default: large, and only
 /// needed to upload or verify a fight).
@@ -401,13 +402,13 @@ async fn upload(
     results.into_iter().collect()
 }
 
-/// An automatic backup, if it is time: on unless turned off, at most hourly,
-/// signed in. Not a supporter (or lapsed): the site says so and it waits the
-/// hour like any other attempt.
+/// An automatic backup, if it is time: turned on, at most hourly, signed
+/// in. Not a supporter (or lapsed): the site says so and it waits the hour
+/// like any other attempt.
 pub fn maybe_auto(app: &tauri::AppHandle) {
     use tauri::Manager;
     let Some(state) = app.try_state::<crate::app::AppState>() else { return };
-    if state.settings.get(AUTO_KEY).as_deref() == Some("false") || RUNNING.load(Ordering::Relaxed) {
+    if state.settings.get(AUTO_KEY).as_deref() != Some("true") || RUNNING.load(Ordering::Relaxed) {
         return;
     }
     let dir = state.app_data_dir.clone();

@@ -1335,5 +1335,11 @@
     "refilling": "Refilling",
     "of": "of {time}",
     "seconds": "{n} s"
+  },
+  "backupPrompt": {
+    "title": "Back up your meter data?",
+    "text": "As a supporter, your settings, fight history and plugin data (PvP, gathering, crafting) can be backed up to your A2 Tools account automatically, privately, at most once an hour. You can change this in Settings → A2 Tools Account.",
+    "later": "Not now",
+    "on": "Turn on backups"
   }
 }

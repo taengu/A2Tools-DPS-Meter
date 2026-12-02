@@ -1335,5 +1335,11 @@
     "refilling": "Auffüllen",
     "of": "von {time}",
     "seconds": "{n} s"
+  },
+  "backupPrompt": {
+    "title": "Meter-Daten sichern?",
+    "text": "Als Unterstützer kannst du Einstellungen, Kampfverlauf und Plugin-Daten (PvP, Sammeln, Handwerk) automatisch und privat in deinem A2-Tools-Konto sichern, höchstens einmal pro Stunde. Ändern kannst du das unter Einstellungen → A2-Tools-Konto.",
+    "later": "Nicht jetzt",
+    "on": "Sicherung einschalten"
   }
 }
