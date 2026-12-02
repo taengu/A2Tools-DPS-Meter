@@ -21,7 +21,10 @@ function image() {
 
 test("Chanter 1877 uses the game-data passive icon rather than guessing 077", () => {
   const { icons } = setup();
-  assert.equal(icons.getIconCandidates(skill)[0], "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_Passive_007.png");
+  // Our own copy first (a2tools.app), the game's CDN after it.
+  const [own, game] = icons.getIconCandidates(skill);
+  assert.equal(own, "https://a2tools.app/icons/game/ICON_CH_SKILL_Passive_007.png");
+  assert.equal(game, "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_Passive_007.png");
 });
 
 for (const status of [404, 410]) {
@@ -32,13 +35,19 @@ for (const status of [404, 410]) {
     images.forEach((img) => icons.applyIconToImage(img, skill));
     await tick();
     assert.equal(requests, 1);
-    images.forEach((img) => assert.match(img.src, /^data:image\/svg/));
+    // Our copy (a2tools.app) is gone: the game's CDN copy instead.
+    images.forEach((img) => assert.match(img.src, /^https:\/\/assets\.playnccdn\.com\//));
     const redrawn = image();
     icons.applyIconToImage(redrawn, skill);
     await tick();
+    // Asked once, gone too: the wand, and neither host asked again.
     assert.match(redrawn.src, /^data:image\/svg/);
-    assert.equal(requests, 1);
-    assert.equal(logs.length, 1);
+    assert.equal(requests, 2);
+    const again = image();
+    icons.applyIconToImage(again, skill);
+    await tick();
+    assert.match(again.src, /^data:image\/svg/);
+    assert.equal(requests, 2);
   });
 }
 
@@ -53,11 +62,12 @@ test("CORS failure still tries a direct image, but repeated image errors are cac
   images.forEach((img) => icons.handleImgError(img));
   assert.equal(logs.length, 1);
   assert.match(logs[0], /could not load/);
+  // Our copy failed as an image: the game's CDN copy next, tried the same way.
   const redrawn = image();
   icons.applyIconToImage(redrawn, skill);
   await tick();
-  assert.match(redrawn.src, /^data:image\/svg/);
-  assert.equal(requests, 1);
+  assert.match(redrawn.src, /^https:\/\/assets\.playnccdn\.com\//);
+  assert.equal(requests, 2);
 });
 
 test("successful downloads are shared and an old response cannot replace a new skill", async () => {

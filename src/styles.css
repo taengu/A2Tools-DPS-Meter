@@ -3157,9 +3157,9 @@ body.noDeaths .list .item .deathCount { display: none !important; }
        it means one is nearly always crossing the name. Both ends are the same
        gold so the wrap stays invisible. */
     /* Two layers, clipped to the glyphs. Underneath, polished metal: light
-       along the top of the letters, a bevel line, deep bronze and a lit
-       lower edge. On top, a narrow white shine that crosses every few
-       seconds (a2toolsGoldSweep) and rests past the end between. */
+       bright gold from top to foot, outlined in dark bronze. On top, a narrow
+       white shine that crosses every few seconds (a2toolsGoldSweep) and
+       rests past the end between. */
     background-image:
       /* The shine: a narrow bright band with a soft warm halo, at a slant. */
       linear-gradient(
@@ -3172,19 +3172,16 @@ body.noDeaths .list .item .deathCount { display: none !important; }
         rgba(255, 255, 255, 0) 58%,
         rgba(255, 255, 255, 0) 100%
       ),
-      /* The metal: champagne at the top of the letters, a hard bevel line
-         just under the middle (bright above, deep bronze below, as engraved
-         gold catches the light), then warm gold and a lit lower edge. */
+      /* The metal: bright from top to foot so it reads at the meter's small
+         size: pale champagne, a clean gold, a richer gold at the foot. No
+         dark band, which turned muddy at 13 px and vanished on gold bars. */
       linear-gradient(
         180deg,
-        #fffaf0 0%,
-        #ffeec0 22%,
-        #ffd768 44%,
-        #f7c246 50%,
-        #a8650f 51%,
-        #c98420 60%,
-        #e9ac3c 78%,
-        #ffe39a 100%
+        #fffbe8 0%,
+        #ffeaa6 28%,
+        #ffd25a 55%,
+        #f6b72e 80%,
+        #e69a18 100%
       );
     background-size: 300% 100%, 100% 100%;
     -webkit-background-clip: text;
@@ -3197,10 +3194,15 @@ body.noDeaths .list .item .deathCount { display: none !important; }
     text-shadow: none;
     /* One crisp bronze edge and a short shadow, so the gold reads over bright
        and gold bars without a heavy black halo; then a warm glow. */
+    /* A real outline: a hairline of dark bronze on every side, so the gold
+       stands off any bar, gold ones too; then a short lift and a faint glow. */
     filter:
-      drop-shadow(0 0 0.6px rgba(60, 30, 0, 1))
-      drop-shadow(0 1px 0.8px rgba(25, 12, 0, 0.85))
-      drop-shadow(0 0 5px rgba(255, 200, 90, 0.4));
+      drop-shadow(1px 0 0 rgba(40, 18, 0, 0.95))
+      drop-shadow(-1px 0 0 rgba(40, 18, 0, 0.95))
+      drop-shadow(0 1px 0 rgba(40, 18, 0, 0.95))
+      drop-shadow(0 -1px 0 rgba(40, 18, 0, 0.95))
+      drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.6))
+      drop-shadow(0 0 4px rgba(255, 200, 90, 0.35));
     /* A shine across it every 5.5 s (a2toolsGoldSweep), resting between. */
     animation: a2toolsGoldSweep 5.5s cubic-bezier(0.45, 0, 0.25, 1) infinite;
   }
