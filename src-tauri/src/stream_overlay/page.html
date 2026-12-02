@@ -16,6 +16,9 @@
   /* Only what OBS needs on top of the meter's own styles: no page
      background, no pointer, and the meter at the source's width. */
   html, body { background: transparent; overflow: hidden; }
+  /* Supporter names' liquid gold twice as fast as in the meter: the same
+     7 s drift read as sluggish on a stream's much larger names. */
+  .meter .item .content .name.isSupporter { animation-duration: 3.5s; }
   .meter { margin: 0; }
   .list .item, .footerBtns .footerBtn { cursor: default; }
   .overlayStatus {
