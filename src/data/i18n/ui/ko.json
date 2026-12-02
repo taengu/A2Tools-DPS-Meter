@@ -1030,6 +1030,30 @@
         "label": "치유 표시",
         "tip": "내 치유도 초록색 숫자로 보여줍니다. 보호막과 흡혈 포함. 기본값은 꺼짐입니다."
       }
+    },
+    "backup": {
+      "title": "백업",
+      "label": "A2 Tools에 모두 백업",
+      "promo": "A2 Tools를 후원(연 $5)하면 설정, 전투 기록, 모든 플러그인 데이터(PvP, 채집, 제작)를 A2 Tools 계정에 비공개로 백업할 수 있습니다.",
+      "support": "A2 Tools 후원하기",
+      "now": "지금 백업",
+      "auto": "자동으로 백업",
+      "autoHint": "전투가 저장된 뒤와 미터를 시작할 때, 최대 한 시간에 한 번.",
+      "slices": "업로드 슬라이스 포함(용량 큼)",
+      "slicesHint": "각 전투를 업로드하거나 검증하는 데 쓰는 패킷: 전투당 약 0.5MB. 나중에 전투를 다시 업로드할 때만 필요합니다.",
+      "restore": "백업 복원",
+      "restoreHint": "미터가 다시 시작되며 백업을 적용합니다. 바뀌는 파일은 restore-previous 폴더에 보관됩니다.",
+      "snapshot": "백업",
+      "restoreButton": "복원",
+      "delete": "백업 삭제",
+      "last": "마지막 백업: {when} (파일 {files}개)",
+      "never": "이 PC에서는 아직 백업하지 않았습니다.",
+      "used": "{quota}MB 중 {used}MB 사용",
+      "readOnly": "후원 기간이 끝났습니다. 복원은 할 수 있지만 새 백업은 만들어지지 않습니다.",
+      "running": "백업 중…",
+      "restoreConfirm": "한 번 더 누르면 복원합니다",
+      "deleteConfirm": "한 번 더 누르면 삭제합니다",
+      "restoring": "백업을 내려받는 중… 끝나면 미터가 다시 시작됩니다."
     }
   },
   "support": {

@@ -171,6 +171,8 @@ class DpsApp {
       autoHideMeter: "dpsMeter.autoHideMeter",
       hideWhenGameClosed: "dpsMeter.hideWhenGameClosed",
       hideForGameMenus: "dpsMeter.hideForGameMenus",
+      backupAuto: "dpsMeter.backupAuto",
+      backupSlices: "dpsMeter.backupSlices",
       closeWithGame: "dpsMeter.closeWithGame",
       pluginWindowsHidePins: "dpsMeter.pluginWindowsHidePins",
       hideWhenSolo: "dpsMeter.hideWhenSolo",
@@ -1748,8 +1750,8 @@ class DpsApp {
       }
       this.elBossName.classList.toggle("isAllTargets", targetMode === "allTargets");
     }
-    this.updateBossHpBar(targetMaxHp, targetTotalDamage, targetCurrentHp, targetStaggerPct);
-    this.updateTtk(targetIsBoss, targetId, battleTimeMs, targetMaxHp, targetTotalDamage, targetCurrentHp);
+    this.guarded("boss HP bar", () => this.updateBossHpBar(targetMaxHp, targetTotalDamage, targetCurrentHp, targetStaggerPct));
+    this.guarded("time to kill", () => this.updateTtk(targetIsBoss, targetId, battleTimeMs, targetMaxHp, targetTotalDamage, targetCurrentHp));
     if (
       nextTargetLabel !== this._lastRenderedTargetLabel ||
       previousTargetName !== targetName ||
@@ -1783,9 +1785,57 @@ class DpsApp {
     }
     this.latestRowsById = new Map(rowsToRender.map((row) => [String(row.id), row]));
     this.hoverTooltipCacheByRowId.clear();
-    this.updateMeterTotalBar(rowsToRender);
-    this.meterUI.updateFromRows(rowsToRender);
-    if (targetChanged) this.refreshHoverTooltipForTarget(rowsToRender);
+    this.guarded("total bar", () => this.updateMeterTotalBar(rowsToRender));
+    this.guarded("rows", () => this.meterUI.updateFromRows(rowsToRender));
+    if (targetChanged) this.guarded("tooltip", () => this.refreshHoverTooltipForTarget(rowsToRender));
+    this.watchForBlank(rowsToRender.length);
+  }
+
+  // One part of a meter update: an error is logged (once) and the rest of
+  // the update still runs.
+  guarded(what, fn) {
+    try {
+      fn();
+    } catch (err) {
+      window.reportUiError?.(`Meter ${what} failed`, err?.stack?.split("\n").slice(0, 3).join(" | ") || err?.message || String(err));
+    }
+  }
+
+  // Rows sent but none on screen for 2 s: say what the list looks like in
+  // debug.log, and build the rows again (Kodo's meter showed its target and
+  // no rows until restarted, 2026-12-02, Linux Mint).
+  watchForBlank(sent) {
+    if (!(sent > 0)) {
+      this._blankSince = 0;
+      return;
+    }
+    const list = typeof document?.querySelector === "function" ? document.querySelector(".list") : null;
+    if (!list || typeof list.querySelectorAll !== "function" || this.isCollapse || this._windowHidden) return;
+    const shown = [...list.querySelectorAll(".item")].filter((el) => el.style.display !== "none" && el.offsetHeight > 0).length;
+    if (shown > 0) {
+      this._blankSince = 0;
+      return;
+    }
+    const now = Date.now();
+    if (!this._blankSince) {
+      this._blankSince = now;
+      return;
+    }
+    if (now - this._blankSince < 2000) return;
+    this._blankSince = 0;
+    const items = list.querySelectorAll(".item").length;
+    const style = getComputedStyle(list);
+    window.javaBridge?.logToDebug?.(
+      `Meter blank with ${sent} rows sent: ${items} row elements, list ${list.clientWidth}x${list.clientHeight}` +
+        ` (scroll ${list.scrollTop}/${list.scrollHeight}, display ${style.display}, visibility ${style.visibility},` +
+        ` hasRows ${list.classList.contains("hasRows")}); rows built again`
+    );
+    this.guarded("rebuild", () => {
+      const rows = this.lastSnapshot;
+      this.meterUI.onResetMeterUi?.();
+      list.scrollTop = 0;
+      if (rows?.length) this.meterUI.updateFromRows(rows);
+    });
   }
 
   buildRowsFromPayload(raw) {
@@ -2985,6 +3035,133 @@ class DpsApp {
     this.setAccountState(label);
   }
 
+  // Supporter backups (backup.rs). Everyone sees what a donation ($5 a year)
+  // gets; a supporter (or one lapsed, read-only) gets the controls, the
+  // account's snapshots and this PC's last backup.
+  paintBackup(signedIn) {
+    const t = (key, fallback, vars) =>
+      (vars ? window.i18n?.format?.(key, vars, fallback) : window.i18n?.t?.(key, fallback)) || fallback;
+    const status = document.querySelector(".backupStatus");
+    const nowBtn = document.querySelector(".backupNowBtn");
+    const supportBtn = document.querySelector(".backupSupportBtn");
+    const promo = document.querySelector(".backupPromo");
+    const restoreRow = document.querySelector(".backupRestoreRow");
+    const select = document.querySelector(".backupSnapshotSelect");
+    const show = (mode) => {
+      const supporter = mode === "active";
+      for (const el of document.querySelectorAll(".backupSupporterOnly")) el.style.display = supporter ? "" : "none";
+      if (nowBtn) nowBtn.style.display = supporter ? "" : "none";
+      if (supportBtn) supportBtn.style.display = supporter ? "none" : "";
+      if (promo) promo.style.display = supporter ? "none" : "";
+      if (restoreRow) restoreRow.style.display = mode === "active" || mode === "read_only" ? "" : "none";
+    };
+    if (status) status.textContent = "";
+    show("none");
+    if (!signedIn) return;
+    const seq = (this._backupSeq = (this._backupSeq || 0) + 1);
+    window.javaBridge?.backupStatus?.().then((b) => {
+      if (seq !== this._backupSeq || !b) return;
+      show(b.mode);
+      const mb = (n) => (Number(n || 0) / (1024 * 1024)).toFixed(Number(n || 0) > 100 * 1024 * 1024 ? 0 : 1);
+      const lines = [];
+      const last = b.local?.lastBackupMs;
+      if (b.mode === "active" || b.mode === "read_only") {
+        const when = last ? new Date(last).toLocaleString() : "";
+        const files = b.local?.lastFiles || 0;
+        lines.push(
+          last
+            ? t("settings.backup.last", `Last backup: ${when} (${files} files)`, { when, files })
+            : t("settings.backup.never", "Not backed up from this PC yet.")
+        );
+        const used = mb(b.used_bytes);
+        const quota = mb(b.quota_bytes);
+        lines.push(t("settings.backup.used", `${used} of ${quota} MB used`, { used, quota }));
+      }
+      if (b.mode === "read_only") {
+        lines.push(t("settings.backup.readOnly", "Your supporter status has ended: you can still restore, but no new backups are made."));
+      }
+      if (b.local?.lastError && b.mode === "active") lines.push(b.local.lastError);
+      if (status) status.textContent = lines.join(" · ");
+      if (select) {
+        select.replaceChildren(
+          ...(b.snapshots || []).map((s) => {
+            const o = document.createElement("option");
+            o.value = s.id;
+            o.textContent = `${new Date(s.created_at).toLocaleString()} · ${s.files} · ${mb(s.bytes)} MB`;
+            return o;
+          })
+        );
+        const none = !select.options.length;
+        document.querySelector(".backupRestoreBtn")?.toggleAttribute("disabled", none);
+        document.querySelector(".backupDeleteBtn")?.toggleAttribute("disabled", none);
+      }
+    }).catch((err) => {
+      if (seq !== this._backupSeq) return;
+      if (status) status.textContent = typeof err === "string" ? err : err?.message || "";
+    });
+  }
+
+  initBackup() {
+    const t = (key, fallback) => window.i18n?.t?.(key, fallback) || fallback;
+    const say = (text) => {
+      const status = document.querySelector(".backupStatus");
+      if (status) status.textContent = text;
+    };
+    const error = (err) => say(typeof err === "string" ? err : err?.message || String(err));
+    const autoBox = document.querySelector(".backupAutoCheckbox");
+    if (autoBox) {
+      autoBox.checked = this.safeGetSetting(this.storageKeys.backupAuto) !== "false";
+      autoBox.addEventListener("change", (e) => this.safeSetSetting(this.storageKeys.backupAuto, String(!!e.target?.checked)));
+    }
+    const slicesBox = document.querySelector(".backupSlicesCheckbox");
+    if (slicesBox) {
+      slicesBox.checked = this.safeGetSetting(this.storageKeys.backupSlices) === "true";
+      slicesBox.addEventListener("change", (e) => this.safeSetSetting(this.storageKeys.backupSlices, String(!!e.target?.checked)));
+    }
+    document.querySelector(".backupSupportBtn")?.addEventListener("click", () => this.openSupportModal());
+    const nowBtn = document.querySelector(".backupNowBtn");
+    nowBtn?.addEventListener("click", () => {
+      nowBtn.disabled = true;
+      say(t("settings.backup.running", "Backing up…"));
+      window.javaBridge?.backupNow?.()
+        .then(() => this.paintBackup(true))
+        .catch(error)
+        .finally(() => {
+          nowBtn.disabled = false;
+        });
+    });
+    // Restore and delete ask twice: the first press arms the button for 4 s.
+    const armed = (btn, confirmKey, confirmText, run) => {
+      if (!btn) return;
+      let timer = null;
+      let label = "";
+      btn.addEventListener("click", () => {
+        if (!timer) {
+          label = btn.textContent;
+          btn.textContent = t(confirmKey, confirmText);
+          timer = setTimeout(() => {
+            btn.textContent = label;
+            timer = null;
+          }, 4000);
+          return;
+        }
+        clearTimeout(timer);
+        timer = null;
+        btn.textContent = label;
+        run();
+      });
+    };
+    armed(document.querySelector(".backupRestoreBtn"), "settings.backup.restoreConfirm", "Press again to restore", () => {
+      const id = document.querySelector(".backupSnapshotSelect")?.value;
+      if (!id) return;
+      say(t("settings.backup.restoring", "Downloading the backup… the meter restarts when it's done."));
+      window.javaBridge?.backupRestore?.(id).catch(error);
+    });
+    armed(document.querySelector(".backupDeleteBtn"), "settings.backup.deleteConfirm", "Press again to delete", () => {
+      window.javaBridge?.backupDelete?.().then(() => this.paintBackup(true)).catch(error);
+    });
+  }
+
   // Party naming (a2tools.app): shown signed in, when the site says this
   // account can use it; its state is the site's, asked each time.
   paintPartyNames(signedIn) {
@@ -3006,6 +3183,7 @@ class DpsApp {
   paintGuest(signedIn) {
     document.querySelector(".autoUploadRow")?.style.setProperty("display", signedIn ? "" : "none");
     this.paintPartyNames(signedIn);
+    this.paintBackup(signedIn);
     for (const row of document.querySelectorAll(".guestUploadRow")) row.style.setProperty("display", signedIn ? "none" : "");
     document.querySelector(".privacySignedIn")?.style.setProperty("display", signedIn ? "" : "none");
     if (!this.guestClaimRow) return;
@@ -3932,6 +4110,7 @@ class DpsApp {
       this.openSupportModal();
     });
     this.supportModalClose?.addEventListener("click", () => this.closeSupportModal());
+    this.initBackup();
     this.supportModal?.addEventListener("click", (event) => {
       if (event.target === this.supportModal) {
         this.closeSupportModal();
@@ -8764,6 +8943,21 @@ const dpsApp = DpsApp.createInstance();
 window.dpsApp = dpsApp;
 const debug = globalThis.uiDebug || { log: () => {}, clear: () => {} };
 
+// Page errors also go to debug.log ("UI: ..."): they reached only the
+// webview's console, which a player can't see, so a meter that went blank
+// on Linux (Kodo, 2026-12-02) left nothing to read. Each error once, and at
+// most 20 a run.
+const reportUiError = (() => {
+  const seen = new Set();
+  return (kind, text) => {
+    const line = `${kind}: ${String(text || "").slice(0, 240)}`;
+    if (seen.has(line) || seen.size >= 20) return;
+    seen.add(line);
+    window.javaBridge?.logToDebug?.(line);
+  };
+})();
+window.reportUiError = reportUiError;
+
 window.addEventListener("error", (event) => {
   debug?.log?.("window.error", {
     message: event.message,
@@ -8771,10 +8965,14 @@ window.addEventListener("error", (event) => {
     line: event.lineno,
     column: event.colno,
   });
+  const where = event.filename ? ` (${String(event.filename).split("/").pop()}:${event.lineno}:${event.colno})` : "";
+  reportUiError("Page error", `${event.error?.stack?.split("\n").slice(0, 3).join(" | ") || event.message}${where}`);
 });
 
 window.addEventListener("unhandledrejection", (event) => {
   debug?.log?.("unhandledrejection", event.reason);
+  const r = event.reason;
+  reportUiError("Unhandled rejection", r?.stack?.split("\n").slice(0, 3).join(" | ") || r?.message || String(r));
 });
 
 

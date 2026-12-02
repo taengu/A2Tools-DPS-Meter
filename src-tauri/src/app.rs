@@ -745,6 +745,9 @@ fn save_fight_records(app: &tauri::AppHandle, state: &AppState, records: Vec<Fig
     }
     if !records.is_empty() {
         share::prune_slices(&state.app_data_dir);
+        // Supporters: back up, at most hourly.
+        #[cfg(feature = "online")]
+        crate::backup::maybe_auto(app);
     }
     #[cfg(feature = "online")]
     if share::auto_uploads(&state.settings) {
@@ -992,6 +995,43 @@ async fn account_status(
 /// Party naming on a2tools.app: named in full, and ranked, in the logs party
 /// members upload. `enabled` sets it; without, only asks. None when this
 /// account can't use it (shown only signed in).
+/// The supporter backup on a2tools.app, with this PC's last one (Settings →
+/// A2 Tools Account).
+#[cfg(feature = "online")]
+#[tauri::command]
+async fn backup_status(state: tauri::State<'_, AppState>) -> Result<serde_json::Value, String> {
+    crate::backup::status(&state.http, &state.app_data_dir).await
+}
+
+/// Back up now: how many files the snapshot lists.
+#[cfg(feature = "online")]
+#[tauri::command]
+async fn backup_now(state: tauri::State<'_, AppState>) -> Result<usize, String> {
+    let slices = state.settings.get(crate::backup::SLICES_KEY).as_deref() == Some("true");
+    crate::backup::back_up(&state.http, &state.app_data_dir, slices).await
+}
+
+/// Download snapshot `id` and restart: it is put in place as the meter starts.
+#[cfg(feature = "online")]
+#[tauri::command]
+async fn backup_restore(app: tauri::AppHandle, state: tauri::State<'_, AppState>, id: String) -> Result<usize, String> {
+    let files = crate::backup::download(&state.http, &state.app_data_dir, &id).await?;
+    let handle = app.clone();
+    tauri::async_runtime::spawn(async move {
+        // Long enough for Settings to say what happens.
+        tokio::time::sleep(Duration::from_millis(1500)).await;
+        handle.restart();
+    });
+    Ok(files)
+}
+
+/// Delete the account's whole backup on a2tools.app.
+#[cfg(feature = "online")]
+#[tauri::command]
+async fn backup_delete(state: tauri::State<'_, AppState>) -> Result<(), String> {
+    crate::backup::delete_all(&state.http, &state.app_data_dir).await
+}
+
 #[tauri::command]
 async fn account_party_names(state: tauri::State<'_, AppState>, enabled: Option<bool>) -> Result<Option<bool>, String> {
     crate::account::party_names(&state.http, &state.app_data_dir, enabled).await
@@ -2394,6 +2434,31 @@ async fn fetch_supporter_roster(client: &reqwest::Client, etag: Option<&str>) ->
 
 #[cfg(not(feature = "online"))]
 const NOT_IN_THIS_BUILD: &str = "not in this build: it was built without online features";
+
+#[cfg(not(feature = "online"))]
+#[tauri::command]
+async fn backup_status() -> Result<serde_json::Value, String> {
+    Err(NOT_IN_THIS_BUILD.into())
+}
+
+#[cfg(not(feature = "online"))]
+#[tauri::command]
+async fn backup_now() -> Result<usize, String> {
+    Err(NOT_IN_THIS_BUILD.into())
+}
+
+#[cfg(not(feature = "online"))]
+#[tauri::command]
+async fn backup_restore(id: String) -> Result<usize, String> {
+    let _ = id;
+    Err(NOT_IN_THIS_BUILD.into())
+}
+
+#[cfg(not(feature = "online"))]
+#[tauri::command]
+async fn backup_delete() -> Result<(), String> {
+    Err(NOT_IN_THIS_BUILD.into())
+}
 
 #[cfg(not(feature = "online"))]
 #[tauri::command]
@@ -4247,6 +4312,10 @@ pub fn run() {
             let app_data_dir = app.path().app_data_dir()
                 .unwrap_or_else(|_| std::path::PathBuf::from("."));
             let _ = std::fs::create_dir_all(&app_data_dir);
+            // A restore downloaded from the supporter backup goes into place
+            // before anything below reads the files.
+            #[cfg(feature = "online")]
+            crate::backup::apply_pending(&app_data_dir);
 
             // Dev builds quit when a `dev-quit` file appears in the data
             // folder (`npm run dev:stop`): run as administrator, the meter
@@ -4483,6 +4552,15 @@ pub fn run() {
             crate::damage_numbers::sync(&app.handle().clone());
             // Update packages earlier runs left in the temp folder.
             std::thread::spawn(clean_old_update_downloads);
+            // Supporters' backup, if one is due, a minute after start.
+            #[cfg(feature = "online")]
+            {
+                let handle = app.handle().clone();
+                tauri::async_runtime::spawn(async move {
+                    tokio::time::sleep(Duration::from_secs(60)).await;
+                    crate::backup::maybe_auto(&handle);
+                });
+            }
             // Game menus (the cursor while the game is in front): the
             // overlays hide while one is open, when Settings says so.
             let menus_app = app.handle().clone();
@@ -5261,6 +5339,10 @@ pub fn run() {
             account_status,
             account_status_cached,
             account_party_names,
+            backup_status,
+            backup_now,
+            backup_restore,
+            backup_delete,
             discord_activity_available,
             stream_overlay_status,
             stream_overlay_configure,

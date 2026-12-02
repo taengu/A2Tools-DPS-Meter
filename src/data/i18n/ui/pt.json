@@ -1030,6 +1030,30 @@
         "label": "Mostrar cura",
         "tip": "Também suas curas como números verdes, escudos e roubo de vida incluídos. Desligado por padrão."
       }
+    },
+    "backup": {
+      "title": "Backup",
+      "label": "Fazer backup de tudo no A2 Tools",
+      "promo": "Apoie o A2 Tools com uma doação (US$ 5 por ano) para fazer backup de tudo: suas configurações, o histórico de lutas e os dados de cada plugin (PvP, coleta, criação), guardados em privado na sua conta A2 Tools.",
+      "support": "Apoiar o A2 Tools",
+      "now": "Fazer backup agora",
+      "auto": "Backup automático",
+      "autoHint": "Depois de salvar uma luta e ao iniciar o medidor, no máximo uma vez por hora.",
+      "slices": "Incluir fatias de envio (grandes)",
+      "slicesHint": "Os pacotes usados para enviar ou verificar cada luta: cerca de 0,5 MB por luta. Só são necessários para reenviar lutas depois.",
+      "restore": "Restaurar um backup",
+      "restoreHint": "O medidor reinicia e o aplica. Os arquivos substituídos ficam na pasta restore-previous.",
+      "snapshot": "Backup",
+      "restoreButton": "Restaurar",
+      "delete": "Apagar backup",
+      "last": "Último backup: {when} ({files} arquivos)",
+      "never": "Ainda sem backup deste PC.",
+      "used": "{used} de {quota} MB usados",
+      "readOnly": "Seu status de apoiador terminou: você ainda pode restaurar, mas novos backups não são feitos.",
+      "running": "Fazendo backup…",
+      "restoreConfirm": "Pressione de novo para restaurar",
+      "deleteConfirm": "Pressione de novo para apagar",
+      "restoring": "Baixando o backup… o medidor reinicia ao terminar."
     }
   },
   "support": {

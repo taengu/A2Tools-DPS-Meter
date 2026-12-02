@@ -596,6 +596,14 @@ const createMeterUI = ({
     const rows = pendingRenderRows;
     pendingRenderRows = null;
     if (!rows) return;
+    try {
+      drawRows(rows);
+    } catch (err) {
+      window.reportUiError?.("Meter rows failed to draw", err?.stack?.split("\n").slice(0, 3).join(" | ") || err?.message || String(err));
+    }
+  };
+
+  const drawRows = (rows) => {
 
     const arr = Array.isArray(rows) ? rows.slice() : [];
     const sortDirection = typeof getSortDirection === "function" ? getSortDirection() : "desc";

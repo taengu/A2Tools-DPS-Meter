@@ -991,6 +991,22 @@
       return invoke("guest_claim_code");
     },
 
+    // Supporter backups (backup.rs): the site's state with this PC's last
+    // backup; back up now (files); restore snapshot `id` (the meter restarts);
+    // delete the whole backup.
+    backupStatus() {
+      return invoke("backup_status");
+    },
+    backupNow() {
+      return invoke("backup_now");
+    },
+    backupRestore(id) {
+      return invoke("backup_restore", { id });
+    },
+    backupDelete() {
+      return invoke("backup_delete");
+    },
+
     // Party naming on a2tools.app: true/false, or null when this account
     // can't use it. With `enabled`, sets it first.
     partyNames(enabled) {

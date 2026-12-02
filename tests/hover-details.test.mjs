@@ -796,7 +796,7 @@ test("a target change refreshes the visible tooltip in place", async () => {
   await tick();
   assert.equal(rendered.at(-1).skills[0].dmg, 900);
   // Runs after the new rows are in the DOM, also when a refresh is pending.
-  assert.match(source, /this\.meterUI\.updateFromRows\(rowsToRender\);\s+if \(targetChanged\) this\.refreshHoverTooltipForTarget\(rowsToRender\);/);
+  assert.match(source, /this\.meterUI\.updateFromRows\(rowsToRender\)\);\s+if \(targetChanged\) this\.guarded\("tooltip", \(\) => this\.refreshHoverTooltipForTarget\(rowsToRender\)\);/);
   assert.equal((source.match(/refreshHoverTooltipForTarget\(/g) || []).length, 2);
 });
 

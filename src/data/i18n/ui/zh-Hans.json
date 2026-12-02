@@ -1030,6 +1030,30 @@
         "label": "显示治疗",
         "tip": "也用绿色数字显示你的治疗，包括护盾和吸血。默认关闭。"
       }
+    },
+    "backup": {
+      "title": "备份",
+      "label": "全部备份到 A2 Tools",
+      "promo": "捐助支持 A2 Tools（每年 $5），即可备份全部内容：设置、战斗记录以及每个插件的数据（PvP、采集、制作），私密保存在你的 A2 Tools 账号中。",
+      "support": "支持 A2 Tools",
+      "now": "立即备份",
+      "auto": "自动备份",
+      "autoHint": "在保存战斗后和计量器启动时进行，每小时最多一次。",
+      "slices": "包含上传切片（较大）",
+      "slicesHint": "用于上传或验证每场战斗的数据包：每场约 0.5 MB。只有以后要重新上传战斗时才需要。",
+      "restore": "恢复备份",
+      "restoreHint": "计量器会重启并恢复备份。被替换的文件保存在 restore-previous 文件夹中。",
+      "snapshot": "备份",
+      "restoreButton": "恢复",
+      "delete": "删除备份",
+      "last": "上次备份：{when}（{files} 个文件）",
+      "never": "这台电脑还没有备份过。",
+      "used": "已用 {used} / {quota} MB",
+      "readOnly": "你的支持者身份已到期：仍可恢复，但不会再创建新的备份。",
+      "running": "正在备份…",
+      "restoreConfirm": "再按一次以恢复",
+      "deleteConfirm": "再按一次以删除",
+      "restoring": "正在下载备份… 完成后计量器会重启。"
     }
   },
   "support": {

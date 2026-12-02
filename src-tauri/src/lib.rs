@@ -64,6 +64,8 @@ pub mod character_sheets;
 pub mod share;
 #[cfg(feature = "online")]
 pub mod stream_overlay;
+#[cfg(feature = "online")]
+pub mod backup;
 #[cfg(feature = "desktop")]
 mod npcap_setup;
 

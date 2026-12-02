@@ -1030,6 +1030,30 @@
         "label": "Afficher les soins",
         "tip": "Vos soins aussi en chiffres verts, boucliers et vol de vie compris. Désactivé par défaut."
       }
+    },
+    "backup": {
+      "title": "Sauvegarde",
+      "label": "Tout sauvegarder sur A2 Tools",
+      "promo": "Soutenez A2 Tools par un don (5 $ par an) pour tout sauvegarder : vos réglages, l’historique des combats et les données de chaque plugin (PvP, récolte, artisanat), en privé dans votre compte A2 Tools.",
+      "support": "Soutenir A2 Tools",
+      "now": "Sauvegarder maintenant",
+      "auto": "Sauvegarder automatiquement",
+      "autoHint": "Après l’enregistrement d’un combat et au démarrage du compteur, au plus une fois par heure.",
+      "slices": "Inclure les tranches d’envoi (volumineuses)",
+      "slicesHint": "Les paquets servant à envoyer ou vérifier chaque combat : environ 0,5 Mo par combat. Utiles seulement pour renvoyer des combats plus tard.",
+      "restore": "Restaurer une sauvegarde",
+      "restoreHint": "Le compteur redémarre et la met en place. Les fichiers remplacés sont gardés dans le dossier restore-previous.",
+      "snapshot": "Sauvegarde",
+      "restoreButton": "Restaurer",
+      "delete": "Supprimer la sauvegarde",
+      "last": "Dernière sauvegarde : {when} ({files} fichiers)",
+      "never": "Pas encore de sauvegarde depuis ce PC.",
+      "used": "{used} sur {quota} Mo utilisés",
+      "readOnly": "Votre statut de soutien a pris fin : la restauration reste possible, mais aucune nouvelle sauvegarde n’est faite.",
+      "running": "Sauvegarde en cours…",
+      "restoreConfirm": "Appuyez encore pour restaurer",
+      "deleteConfirm": "Appuyez encore pour supprimer",
+      "restoring": "Téléchargement de la sauvegarde… le compteur redémarre ensuite."
     }
   },
   "support": {

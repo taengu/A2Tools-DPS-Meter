@@ -1030,6 +1030,30 @@
         "label": "Show healing",
         "tip": "Your heals as green numbers too, shields and life drain included. Off by default."
       }
+    },
+    "backup": {
+      "title": "Backup",
+      "label": "Back up everything to A2 Tools",
+      "promo": "Support A2 Tools with a donation ($5 a year) to back up everything: your settings, fight history and every plugin's data (PvP, gathering, crafting), kept privately in your A2 Tools account.",
+      "support": "Support A2 Tools",
+      "now": "Back up now",
+      "auto": "Back up automatically",
+      "autoHint": "After a fight is saved, and when the meter starts, at most once an hour.",
+      "slices": "Include upload slices (large)",
+      "slicesHint": "The packets kept to upload or verify each fight: about 0.5 MB a fight. Only needed to upload fights again later.",
+      "restore": "Restore a backup",
+      "restoreHint": "The meter restarts and puts it in place. Files it replaces are kept in the restore-previous folder.",
+      "snapshot": "Backup",
+      "restoreButton": "Restore",
+      "delete": "Delete backup",
+      "last": "Last backup: {when} ({files} files)",
+      "never": "Not backed up from this PC yet.",
+      "used": "{used} of {quota} MB used",
+      "readOnly": "Your supporter status has ended: you can still restore, but no new backups are made.",
+      "running": "Backing up…",
+      "restoreConfirm": "Press again to restore",
+      "deleteConfirm": "Press again to delete",
+      "restoring": "Downloading the backup… the meter restarts when it's done."
     }
   },
   "support": {

@@ -1030,6 +1030,30 @@
         "label": "Heilung anzeigen",
         "tip": "Auch deine Heilungen als grüne Zahlen, Schilde und Lebensentzug eingeschlossen. Standardmäßig aus."
       }
+    },
+    "backup": {
+      "title": "Sicherung",
+      "label": "Alles bei A2 Tools sichern",
+      "promo": "Unterstütze A2 Tools mit einer Spende (5 $ im Jahr), um alles zu sichern: Einstellungen, Kampfverlauf und die Daten aller Plugins (PvP, Sammeln, Handwerk), privat in deinem A2-Tools-Konto.",
+      "support": "A2 Tools unterstützen",
+      "now": "Jetzt sichern",
+      "auto": "Automatisch sichern",
+      "autoHint": "Nach dem Speichern eines Kampfes und beim Start des Meters, höchstens einmal pro Stunde.",
+      "slices": "Upload-Slices einschließen (groß)",
+      "slicesHint": "Die Pakete zum Hochladen oder Prüfen jedes Kampfes: etwa 0,5 MB pro Kampf. Nur nötig, um Kämpfe später erneut hochzuladen.",
+      "restore": "Sicherung wiederherstellen",
+      "restoreHint": "Das Meter startet neu und spielt sie ein. Ersetzte Dateien bleiben im Ordner restore-previous.",
+      "snapshot": "Sicherung",
+      "restoreButton": "Wiederherstellen",
+      "delete": "Sicherung löschen",
+      "last": "Letzte Sicherung: {when} ({files} Dateien)",
+      "never": "Von diesem PC noch nicht gesichert.",
+      "used": "{used} von {quota} MB belegt",
+      "readOnly": "Dein Unterstützerstatus ist abgelaufen: Wiederherstellen geht noch, neue Sicherungen werden nicht erstellt.",
+      "running": "Wird gesichert…",
+      "restoreConfirm": "Zum Wiederherstellen erneut drücken",
+      "deleteConfirm": "Zum Löschen erneut drücken",
+      "restoring": "Sicherung wird geladen… danach startet das Meter neu."
     }
   },
   "support": {

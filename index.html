@@ -624,6 +624,43 @@
                       <span class="settingsToggleTrack" aria-hidden="true"></span>
                     </span>
                   </label>
+                  <h3 class="settingsSubTitle" data-i18n="settings.backup.title">Backup</h3>
+                  <div class="settingsRow backupRow">
+                    <div class="settingsInfo">
+                      <div class="settingsLabel" data-i18n="settings.backup.label">Back up everything to A2 Tools</div>
+                      <div class="settingsHint backupPromo" data-i18n="settings.backup.promo">Support A2 Tools with a donation ($5 a year) to back up everything: your settings, fight history and every plugin's data (PvP, gathering, crafting), kept privately in your A2 Tools account.</div>
+                      <div class="settingsHint backupStatus"></div>
+                    </div>
+                    <div class="settingsRowEnd">
+                      <button class="settingsAction backupSupportBtn" type="button" data-i18n="settings.backup.support">Support A2 Tools</button>
+                      <button class="settingsAction backupNowBtn" type="button" style="display:none" data-i18n="settings.backup.now">Back up now</button>
+                    </div>
+                  </div>
+                  <label class="settingsToggle backupSupporterOnly" style="display:none" title="After a fight is saved, and when the meter starts, at most once an hour." data-i18n-title="settings.backup.autoHint">
+                    <span class="settingsToggleLabel settingsLabel" data-i18n="settings.backup.auto">Back up automatically</span>
+                    <span class="settingsToggleControl">
+                      <input type="checkbox" class="backupAutoCheckbox" />
+                      <span class="settingsToggleTrack" aria-hidden="true"></span>
+                    </span>
+                  </label>
+                  <label class="settingsToggle backupSupporterOnly" style="display:none" title="The packets kept to upload or verify each fight: about 0.5 MB a fight. Only needed to upload fights again later." data-i18n-title="settings.backup.slicesHint">
+                    <span class="settingsToggleLabel settingsLabel" data-i18n="settings.backup.slices">Include upload slices (large)</span>
+                    <span class="settingsToggleControl">
+                      <input type="checkbox" class="backupSlicesCheckbox" />
+                      <span class="settingsToggleTrack" aria-hidden="true"></span>
+                    </span>
+                  </label>
+                  <div class="settingsRow backupRestoreRow" style="display:none">
+                    <div class="settingsInfo">
+                      <div class="settingsLabel" data-i18n="settings.backup.restore">Restore a backup</div>
+                      <div class="settingsHint" data-i18n="settings.backup.restoreHint">The meter restarts and puts it in place. Files it replaces are kept in the restore-previous folder.</div>
+                    </div>
+                    <div class="settingsRowEnd backupRestoreControls">
+                      <select class="backupSnapshotSelect historyFilterSelect" aria-label="Backup" data-i18n-aria-label="settings.backup.snapshot"></select>
+                      <button class="settingsAction backupRestoreBtn" type="button" data-i18n="settings.backup.restoreButton">Restore</button>
+                      <button class="settingsAction settingsActionDanger backupDeleteBtn" type="button" data-i18n="settings.backup.delete">Delete backup</button>
+                    </div>
+                  </div>
                 </div>
                 <div class="accountCodeBox" style="display:none">
                   <div class="accountCodeLabel" data-i18n="settings.account.codePrompt">Approve this code in your browser:</div>

@@ -2998,6 +2998,18 @@ body.mainPlayerNamesBold .settingsPanel .themeDropdownMenu .settingsDropdownItem
   padding: 6px 14px 4px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
+/* Settings: Backup, the snapshot picker beside its buttons. */
+.backupRestoreControls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.backupRestoreControls .backupSnapshotSelect {
+  flex: 1 1 180px;
+  max-width: 240px;
+  padding: 4px 24px 4px 8px;
+}
 .historyFilterSelect {
   flex: 1;
   min-width: 0;

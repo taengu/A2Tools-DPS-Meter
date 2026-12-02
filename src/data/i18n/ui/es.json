@@ -1030,6 +1030,30 @@
         "label": "Mostrar curación",
         "tip": "También tus curaciones como números verdes, escudos y robo de vida incluidos. Desactivado por defecto."
       }
+    },
+    "backup": {
+      "title": "Copia de seguridad",
+      "label": "Guardar todo en A2 Tools",
+      "promo": "Apoya a A2 Tools con una donación (5 $ al año) para guardar todo: tus ajustes, el historial de combates y los datos de cada plugin (PvP, recolección, artesanía), en privado en tu cuenta de A2 Tools.",
+      "support": "Apoyar a A2 Tools",
+      "now": "Copiar ahora",
+      "auto": "Copiar automáticamente",
+      "autoHint": "Tras guardar un combate y al iniciar el medidor, como mucho una vez por hora.",
+      "slices": "Incluir fragmentos de subida (grandes)",
+      "slicesHint": "Los paquetes para subir o verificar cada combate: unos 0,5 MB por combate. Solo hacen falta para volver a subir combates más tarde.",
+      "restore": "Restaurar una copia",
+      "restoreHint": "El medidor se reinicia y la aplica. Los archivos que reemplaza se guardan en la carpeta restore-previous.",
+      "snapshot": "Copia",
+      "restoreButton": "Restaurar",
+      "delete": "Borrar la copia",
+      "last": "Última copia: {when} ({files} archivos)",
+      "never": "Aún no hay copia desde este PC.",
+      "used": "{used} de {quota} MB usados",
+      "readOnly": "Tu estado de colaborador terminó: aún puedes restaurar, pero no se hacen copias nuevas.",
+      "running": "Copiando…",
+      "restoreConfirm": "Pulsa otra vez para restaurar",
+      "deleteConfirm": "Pulsa otra vez para borrar",
+      "restoring": "Descargando la copia… el medidor se reinicia al terminar."
     }
   },
   "support": {
