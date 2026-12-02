@@ -1230,6 +1230,26 @@
     "none": "No release notes yet.",
     "failed": "Couldn't load the release notes. They are also on GitHub, below."
   },
+  "feedback": {
+    "title": "Feedback",
+    "intro": "Found a bug or have an idea? Tell the developer. Only what you type here is sent, with the meter's version and your system (for example Windows): no logs, no character names.",
+    "message": "Message",
+    "messagePlaceholder": "What happened, or what would you like to see?",
+    "contact": "Contact (optional)",
+    "contactPlaceholder": "Email or Discord name",
+    "contactHint": "Only used to reply to you. Leave it empty to send anonymously.",
+    "send": "Send",
+    "sending": "Sending...",
+    "sent": "Sent. Thank you!",
+    "empty": "Write a message first.",
+    "tooLong": "The message is too long: {max} characters at most.",
+    "contactTooLong": "The contact is too long.",
+    "rateLimited": "That's a lot of feedback for one hour. Please try again a little later.",
+    "unavailable": "Feedback can't be received right now. Please try again later.",
+    "offline": "Couldn't reach a2tools.app. Check your connection and try again.",
+    "invalid": "a2tools.app didn't accept it: {error}",
+    "failed": "Couldn't send it. Please try again later."
+  },
   "footerMenu": {
     "tip": "Choose what the footer shows",
     "ttk": "Time to kill estimate",

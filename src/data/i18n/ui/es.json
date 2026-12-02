@@ -1230,6 +1230,26 @@
     "none": "Aún no hay notas de versión.",
     "failed": "No se pudieron cargar las notas de la versión. También están en GitHub, abajo."
   },
+  "feedback": {
+    "title": "Comentarios",
+    "intro": "¿Has encontrado un error o tienes una idea? Cuéntaselo al desarrollador. Solo se envía lo que escribas aquí, junto con la versión del medidor y tu sistema (por ejemplo, Windows): sin registros ni nombres de personajes.",
+    "message": "Mensaje",
+    "messagePlaceholder": "¿Qué ha pasado o qué te gustaría ver?",
+    "contact": "Contacto (opcional)",
+    "contactPlaceholder": "Correo electrónico o nombre de Discord",
+    "contactHint": "Solo se usa para responderte. Déjalo vacío para enviarlo de forma anónima.",
+    "send": "Enviar",
+    "sending": "Enviando...",
+    "sent": "Enviado. ¡Gracias!",
+    "empty": "Escribe un mensaje primero.",
+    "tooLong": "El mensaje es demasiado largo: {max} caracteres como máximo.",
+    "contactTooLong": "El contacto es demasiado largo.",
+    "rateLimited": "Has enviado muchos comentarios en una hora. Vuelve a intentarlo un poco más tarde.",
+    "unavailable": "Ahora mismo no se pueden recibir comentarios. Vuelve a intentarlo más tarde.",
+    "offline": "No se pudo conectar con a2tools.app. Comprueba tu conexión y vuelve a intentarlo.",
+    "invalid": "a2tools.app no lo aceptó: {error}",
+    "failed": "No se pudo enviar. Vuelve a intentarlo más tarde."
+  },
   "footerMenu": {
     "tip": "Elige qué muestra el pie",
     "ttk": "Tiempo estimado para matar",

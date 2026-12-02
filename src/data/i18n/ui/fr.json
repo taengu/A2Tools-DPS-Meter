@@ -1230,6 +1230,26 @@
     "none": "Pas encore de notes de version.",
     "failed": "Impossible de charger les notes de version. Elles sont aussi sur GitHub, ci-dessous."
   },
+  "feedback": {
+    "title": "Avis",
+    "intro": "Un bug ou une idée ? Dites-le au développeur. Seul ce que vous écrivez ici est envoyé, avec la version du compteur et votre système (par exemple Windows) : aucun journal, aucun nom de personnage.",
+    "message": "Message",
+    "messagePlaceholder": "Que s'est-il passé, ou qu'aimeriez-vous voir ?",
+    "contact": "Contact (facultatif)",
+    "contactPlaceholder": "E-mail ou nom Discord",
+    "contactHint": "Utilisé uniquement pour vous répondre. Laissez vide pour envoyer anonymement.",
+    "send": "Envoyer",
+    "sending": "Envoi...",
+    "sent": "Envoyé. Merci !",
+    "empty": "Écrivez d'abord un message.",
+    "tooLong": "Le message est trop long : {max} caractères au maximum.",
+    "contactTooLong": "Le contact est trop long.",
+    "rateLimited": "Cela fait beaucoup d'avis en une heure. Réessayez un peu plus tard.",
+    "unavailable": "Les avis ne peuvent pas être reçus pour le moment. Réessayez plus tard.",
+    "offline": "Impossible de joindre a2tools.app. Vérifiez votre connexion et réessayez.",
+    "invalid": "a2tools.app ne l'a pas accepté : {error}",
+    "failed": "Envoi impossible. Réessayez plus tard."
+  },
   "footerMenu": {
     "tip": "Choisissez ce qu'affiche le pied",
     "ttk": "Temps de kill estimé",

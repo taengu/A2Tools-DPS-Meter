@@ -5360,6 +5360,57 @@ body.layoutEditing .meter {
   color: rgba(255, 255, 255, 0.65);
 }
 .privacyLinks { display: flex; gap: 8px; margin-top: 10px; }
+/* Settings → Feedback. */
+#settingsSection-feedback .settingsHint { display: block; max-width: none; }
+.feedbackIntro { margin: 0 0 10px; }
+.feedbackForm { display: flex; flex-direction: column; gap: 4px; }
+.feedbackForm .feedbackLabel { margin-top: 6px; }
+.settingsPanel .feedbackMessage,
+.settingsPanel .feedbackContact {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid var(--set-field-border);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.28);
+  color: rgba(255, 255, 255, 0.92);
+  font-family: inherit;
+  font-size: 12.5px;
+}
+.settingsPanel .feedbackMessage {
+  min-height: 110px;
+  padding: 7px 8px;
+  line-height: 1.4;
+  resize: vertical;
+}
+.settingsPanel .feedbackContact { height: var(--set-field-h); padding: 0 8px; }
+.settingsPanel .feedbackMessage:focus,
+.settingsPanel .feedbackContact:focus {
+  outline: none;
+  border-color: var(--settings-accent, var(--isUser-fill));
+}
+.feedbackCount {
+  align-self: flex-end;
+  font-family: var(--hud-tech);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.45);
+}
+.feedbackCount.isOver { color: var(--error-fill); }
+.feedbackContactHint { margin: 0; }
+.feedbackActions { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.settingsPanel .feedbackSendBtn { min-width: 84px; }
+.settingsPanel .feedbackSendBtn:disabled { opacity: 0.5; cursor: default; }
+.settingsPanel .feedbackSendBtn.isBusy:disabled { cursor: progress; }
+.feedbackStatus { font-size: 12px; line-height: 1.4; color: rgba(255, 255, 255, 0.7); }
+.feedbackStatus[data-state="sent"] { color: var(--settings-accent, var(--isUser-fill)); }
+.feedbackStatus[data-state="empty"],
+.feedbackStatus[data-state="tooLong"],
+.feedbackStatus[data-state="contactTooLong"],
+.feedbackStatus[data-state="rateLimited"],
+.feedbackStatus[data-state="unavailable"],
+.feedbackStatus[data-state="offline"],
+.feedbackStatus[data-state="invalid"],
+.feedbackStatus[data-state="failed"] { color: var(--error-fill); }
 .accountPromo .accountPromoState:empty {
   display: none;
 }

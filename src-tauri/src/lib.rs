@@ -42,6 +42,8 @@ mod tray;
 #[cfg(feature = "online")]
 mod boss_report;
 #[cfg(feature = "online")]
+mod feedback;
+#[cfg(feature = "online")]
 mod update_check;
 #[cfg(feature = "online")]
 mod supply_report;
