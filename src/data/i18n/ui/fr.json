@@ -892,8 +892,8 @@
         "hint": "Désactivez une compétence pour masquer ses chiffres. Les compétences utilisées avec les chiffres de dégâts activés sont marquées.",
         "none": "Aucune compétence pour cette classe.",
         "used": "utilisée",
-        "active": "Compétences",
-        "other": "Passives et autres",
+        "active": "Dégâts",
+        "other": "Autres",
         "healing": "Soins"
       },
       "merge": {

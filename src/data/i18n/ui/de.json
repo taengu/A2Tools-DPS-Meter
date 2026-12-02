@@ -892,8 +892,8 @@
         "hint": "Schalte eine Fertigkeit aus, um ihre Zahlen auszublenden. Fertigkeiten, die du mit eingeschalteten Schadenszahlen benutzt hast, sind markiert.",
         "none": "Für diese Klasse sind keine Fertigkeiten aufgeführt.",
         "used": "benutzt",
-        "active": "Fertigkeiten",
-        "other": "Passive und Sonstiges",
+        "active": "Schaden",
+        "other": "Sonstige",
         "healing": "Heilung"
       },
       "merge": {

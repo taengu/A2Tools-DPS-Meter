@@ -892,8 +892,8 @@
         "hint": "Turn a skill off to hide its numbers. Skills you've used while Damage Numbers was on are marked.",
         "none": "No skills listed for this class.",
         "used": "used",
-        "active": "Skills",
-        "other": "Passives and others",
+        "active": "Damage",
+        "other": "Other",
         "healing": "Healing"
       },
       "merge": {

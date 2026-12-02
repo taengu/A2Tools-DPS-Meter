@@ -892,8 +892,8 @@
         "hint": "Desactiva una habilidad para ocultar sus números. Las habilidades que usaste con los números de daño activados están marcadas.",
         "none": "No hay habilidades para esta clase.",
         "used": "usada",
-        "active": "Habilidades",
-        "other": "Pasivas y otras",
+        "active": "Daño",
+        "other": "Otras",
         "healing": "Curación"
       },
       "merge": {

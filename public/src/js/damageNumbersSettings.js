@@ -292,13 +292,15 @@
       };
       // The family's 3rd-4th digits: under 70 the class's skills, from 70 its
       // passives, stigma and the like.
+      // By what each skill does (damageNumbersOptions.js, from the game's
+      // tables): damage, healing, and the rest (buffs, passives, summons).
+      const damage = mine.filter((f) => O.DAMAGE_FAMILIES.has(f));
       const heal = mine.filter((f) => O.HEAL_FAMILIES.has(f));
-      const active = mine.filter((f) => !O.HEAL_FAMILIES.has(f) && Math.floor(f / 10000) % 100 < 70);
-      const other = mine.filter((f) => !O.HEAL_FAMILIES.has(f) && Math.floor(f / 10000) % 100 >= 70);
+      const other = mine.filter((f) => !O.DAMAGE_FAMILIES.has(f) && !O.HEAL_FAMILIES.has(f));
       const rows = [
-        ...group(t("hidden.active", "Skills"), active),
+        ...group(t("hidden.active", "Damage"), damage),
         ...group(t("hidden.healing", "Healing"), heal),
-        ...group(t("hidden.other", "Passives and others"), other),
+        ...group(t("hidden.other", "Other"), other),
       ];
       if (!rows.length) {
         const none = document.createElement("div");
