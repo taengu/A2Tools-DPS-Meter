@@ -889,8 +889,11 @@
         "appearance": "Aussehen"
       },
       "hidden": {
-        "hint": "Fertigkeiten, die du mit eingeschalteten Schadenszahlen benutzt hast. Schalte eine aus, um ihre Zahlen auszublenden.",
-        "none": "Noch keine: Benutze deine Fertigkeiten mit eingeschalteten Schadenszahlen."
+        "hint": "Schalte eine Fertigkeit aus, um ihre Zahlen auszublenden. Fertigkeiten, die du mit eingeschalteten Schadenszahlen benutzt hast, sind markiert.",
+        "none": "Für diese Klasse sind keine Fertigkeiten aufgeführt.",
+        "used": "benutzt",
+        "active": "Fertigkeiten",
+        "other": "Passive und Sonstiges"
       },
       "merge": {
         "label": "Eine Zahl pro Wirken",

@@ -889,8 +889,11 @@
         "appearance": "Apariencia"
       },
       "hidden": {
-        "hint": "Habilidades que usaste con los números de daño activados. Desactiva una para ocultar sus números.",
-        "none": "Ninguna aún: usa tus habilidades con los números de daño activados."
+        "hint": "Desactiva una habilidad para ocultar sus números. Las habilidades que usaste con los números de daño activados están marcadas.",
+        "none": "No hay habilidades para esta clase.",
+        "used": "usada",
+        "active": "Habilidades",
+        "other": "Pasivas y otras"
       },
       "merge": {
         "label": "Un número por lanzamiento",

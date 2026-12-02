@@ -5094,6 +5094,7 @@ pub fn run() {
             crate::fp_pin::fp_pin_shown,
             crate::damage_numbers::damage_numbers_drag,
             crate::damage_numbers::damage_numbers_fit,
+            crate::damage_numbers::damage_numbers_class,
             crate::layout::layout_edit_start,
             crate::layout::layout_edit_stop,
             crate::layout::layout_options,

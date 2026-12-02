@@ -889,8 +889,11 @@
         "appearance": "Appearance"
       },
       "hidden": {
-        "hint": "Skills you've used while Damage Numbers was on. Turn one off to hide its numbers.",
-        "none": "None yet: use your skills with Damage Numbers on."
+        "hint": "Turn a skill off to hide its numbers. Skills you've used while Damage Numbers was on are marked.",
+        "none": "No skills listed for this class.",
+        "used": "used",
+        "active": "Skills",
+        "other": "Passives and others"
       },
       "merge": {
         "label": "One number per cast",

@@ -165,3 +165,10 @@ pub fn damage_numbers_fit(window: tauri::WebviewWindow, width: f64, height: f64)
     crate::platform::window::set_size(&window, tauri::LogicalSize::new(width, height).into());
     Ok(())
 }
+
+/// The class you are playing, as its skills' prefix (11 Gladiator … 19
+/// Fighter), for Settings' list of skills to hide; None while unknown.
+#[tauri::command]
+pub fn damage_numbers_class(state: tauri::State<'_, AppState>) -> Option<i32> {
+    state.data_storage.local_profile().class.map(|c| c.class_prefix())
+}

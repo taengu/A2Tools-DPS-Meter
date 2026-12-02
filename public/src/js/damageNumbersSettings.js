@@ -170,59 +170,153 @@
     return row;
   };
 
-  // The skills Damage Numbers has seen, most recent first, each with a
-  // switch: off hides its numbers.
+  // Skills to hide, a tab per class: each class's skills from the meter's
+  // skill names (a family is a code ending in 0000, its first two digits
+  // the class), in the game's order, actives then passives and the rest,
+  // each with a switch (off hides its numbers). Opens on your class.
+  const CLASSES = [
+    [11, "검성"], [12, "수호성"], [13, "살성"], [14, "궁성"], [15, "마도성"],
+    [16, "정령성"], [17, "치유성"], [18, "호법성"], [19, "권성"],
+  ];
+  let families = null; // prefix -> [family, ...]
+  let skillClass = null;
+  const loadFamilies = async () => {
+    if (families) return families;
+    families = new Map();
+    try {
+      const names = await (await fetch("./i18n/skills/en.json", { cache: "force-cache" })).json();
+      for (const code of Object.keys(names)) {
+        if (!/^1[1-9]\d{6}$/.test(code)) continue;
+        const family = Number(code) - (Number(code) % 10000);
+        const prefix = Math.floor(family / 1e6);
+        if (!families.has(prefix)) families.set(prefix, new Set());
+        if (names[String(family)]) families.get(prefix).add(family);
+      }
+      for (const [k, v] of families) families.set(k, [...v].sort((a, b) => a - b));
+    } catch {
+      // no list without the names file
+    }
+    return families;
+  };
+  const seenFamilies = () => {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(O.SEEN_KEY) || "[]").map((x) => Number(x[0])).filter(Boolean));
+    } catch {
+      return new Set();
+    }
+  };
+
+  const skillRow = (family, used) => {
+    const row = document.createElement("label");
+    row.className = "settingsToggle dnSkill";
+    const name = document.createElement("span");
+    name.className = "settingsToggleLabel settingsLabel dnSkillName";
+    const img = document.createElement("img");
+    img.className = "dnSkillIcon";
+    img.alt = "";
+    img.loading = "lazy";
+    img.referrerPolicy = "no-referrer";
+    img.addEventListener("error", () => window.skillIcons?.handleImgError?.(img));
+    window.skillIcons?.applyIconToImage?.(img, { code: family });
+    const text = document.createElement("span");
+    text.textContent = i18n?.getSkillName?.(family, "") || `#${family}`;
+    name.append(img, text);
+    if (used) {
+      const mark = document.createElement("span");
+      mark.className = "dnSkillUsed";
+      mark.textContent = t("hidden.used", "used");
+      name.appendChild(mark);
+    }
+    const control = document.createElement("span");
+    control.className = "settingsToggleControl";
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = !o.hidden.includes(family);
+    box.addEventListener("change", () => {
+      o.hidden = box.checked ? o.hidden.filter((f) => f !== family) : [...o.hidden, family];
+      save();
+    });
+    const track = document.createElement("span");
+    track.className = "settingsToggleTrack";
+    track.setAttribute("aria-hidden", "true");
+    control.append(box, track);
+    row.append(name, control);
+    return row;
+  };
+
   const hiddenList = () => {
     const box = document.createElement("div");
     box.className = "dnSkills";
     const head = document.createElement("div");
     head.className = "settingsHint";
-    head.textContent = t("hidden.hint", "Skills you've used while Damage Numbers was on. Turn one off to hide its numbers.");
-    box.appendChild(head);
-    let seen = [];
-    try {
-      seen = JSON.parse(localStorage.getItem(O.SEEN_KEY) || "[]").map((x) => Number(x[0])).filter(Boolean);
-    } catch {
-      seen = [];
-    }
-    for (const family of o.hidden) if (!seen.includes(family)) seen.push(family);
-    if (!seen.length) {
-      const none = document.createElement("div");
-      none.className = "settingsHint";
-      none.textContent = t("hidden.none", "None yet: use your skills with Damage Numbers on.");
-      box.appendChild(none);
-      return box;
-    }
-    for (const family of seen) {
-      const row = document.createElement("label");
-      row.className = "settingsToggle dnSkill";
-      const name = document.createElement("span");
-      name.className = "settingsToggleLabel settingsLabel dnSkillName";
-      const img = document.createElement("img");
-      img.className = "dnSkillIcon";
-      img.alt = "";
-      img.referrerPolicy = "no-referrer";
-      img.addEventListener("error", () => window.skillIcons?.handleImgError?.(img));
-      window.skillIcons?.applyIconToImage?.(img, { code: family });
-      const text = document.createElement("span");
-      text.textContent = i18n?.getSkillName?.(family, "") || `#${family}`;
-      name.append(img, text);
-      const control = document.createElement("span");
-      control.className = "settingsToggleControl";
-      const boxEl = document.createElement("input");
-      boxEl.type = "checkbox";
-      boxEl.checked = !o.hidden.includes(family);
-      boxEl.addEventListener("change", () => {
-        o.hidden = boxEl.checked ? o.hidden.filter((f) => f !== family) : [...o.hidden, family];
-        save();
+    head.textContent = t("hidden.hint", "Turn a skill off to hide its numbers. Skills you've used while Damage Numbers was on are marked.");
+    const tabs = document.createElement("div");
+    tabs.className = "dnClassTabs";
+    tabs.setAttribute("role", "tablist");
+    const list = document.createElement("div");
+    list.className = "dnSkillList";
+    box.append(head, tabs, list);
+
+    const fill = async () => {
+      const all = await loadFamilies();
+      const seen = seenFamilies();
+      for (const btn of tabs.children) btn.classList.toggle("isActive", Number(btn.dataset.prefix) === skillClass);
+      const mine = all.get(skillClass) || [];
+      const group = (title, items) => {
+        if (!items.length) return [];
+        const h = document.createElement("div");
+        h.className = "dnSkillGroup";
+        h.textContent = title;
+        return [h, ...items.map((f) => skillRow(f, seen.has(f)))];
+      };
+      // The family's 3rd-4th digits: under 70 the class's skills, from 70 its
+      // passives, stigma and the like.
+      const active = mine.filter((f) => Math.floor(f / 10000) % 100 < 70);
+      const other = mine.filter((f) => Math.floor(f / 10000) % 100 >= 70);
+      const rows = [...group(t("hidden.active", "Skills"), active), ...group(t("hidden.other", "Passives and others"), other)];
+      if (!rows.length) {
+        const none = document.createElement("div");
+        none.className = "settingsHint";
+        none.textContent = t("hidden.none", "No skills listed for this class.");
+        rows.push(none);
+      }
+      list.replaceChildren(...rows);
+    };
+
+    for (const [prefix, key] of CLASSES) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dnTab dnClassTab";
+      btn.dataset.prefix = String(prefix);
+      btn.setAttribute("role", "tab");
+      btn.textContent = i18n?.getClassName?.(key) || key;
+      btn.addEventListener("click", () => {
+        skillClass = prefix;
+        fill();
       });
-      const track = document.createElement("span");
-      track.className = "settingsToggleTrack";
-      track.setAttribute("aria-hidden", "true");
-      control.append(boxEl, track);
-      row.append(name, control);
-      box.appendChild(row);
+      tabs.appendChild(btn);
     }
+    (async () => {
+      if (skillClass === null) {
+        let mine = null;
+        try {
+          mine = await window.__TAURI__?.core?.invoke?.("damage_numbers_class");
+        } catch {
+          mine = null;
+        }
+        if (!(mine >= 11 && mine <= 19)) {
+          // Unknown: the class whose skills were used most, else the first.
+          const counts = new Map();
+          for (const f of seenFamilies()) {
+            const p = Math.floor(f / 1e6);
+            if (p >= 11 && p <= 19) counts.set(p, (counts.get(p) || 0) + 1);
+          }
+          mine = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 11;
+        }
+        skillClass = mine;
+      }
+      fill();
+    })();
     return box;
   };
 

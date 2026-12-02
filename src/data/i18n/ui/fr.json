@@ -889,8 +889,11 @@
         "appearance": "Apparence"
       },
       "hidden": {
-        "hint": "Les compétences utilisées avec les chiffres de dégâts activés. Désactivez-en une pour masquer ses chiffres.",
-        "none": "Aucune pour l’instant : utilisez vos compétences avec les chiffres de dégâts activés."
+        "hint": "Désactivez une compétence pour masquer ses chiffres. Les compétences utilisées avec les chiffres de dégâts activés sont marquées.",
+        "none": "Aucune compétence pour cette classe.",
+        "used": "utilisée",
+        "active": "Compétences",
+        "other": "Passives et autres"
       },
       "merge": {
         "label": "Un chiffre par lancement",

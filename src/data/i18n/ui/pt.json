@@ -889,8 +889,11 @@
         "appearance": "Aparência"
       },
       "hidden": {
-        "hint": "Habilidades que você usou com os números de dano ligados. Desligue uma para ocultar seus números.",
-        "none": "Nenhuma ainda: use suas habilidades com os números de dano ligados."
+        "hint": "Desligue uma habilidade para ocultar seus números. As habilidades usadas com os números de dano ligados ficam marcadas.",
+        "none": "Nenhuma habilidade listada para esta classe.",
+        "used": "usada",
+        "active": "Habilidades",
+        "other": "Passivas e outras"
       },
       "merge": {
         "label": "Um número por conjuração",
