@@ -309,7 +309,17 @@
       btn.className = "dnTab dnClassTab";
       btn.dataset.prefix = String(prefix);
       btn.setAttribute("role", "tab");
-      btn.textContent = i18n?.getClassName?.(key) || key;
+      // The class's icon (./assets/<key>.png, as the meter's rows), its name
+      // beside it.
+      const icon = document.createElement("img");
+      icon.className = "dnClassIcon";
+      icon.src = `./assets/${key}.png`;
+      icon.alt = "";
+      icon.addEventListener("error", () => icon.remove());
+      const label = document.createElement("span");
+      label.textContent = i18n?.getClassName?.(key) || key;
+      btn.title = label.textContent;
+      btn.append(icon, label);
       btn.addEventListener("click", () => {
         skillClass = prefix;
         fill();

@@ -10407,3 +10407,5 @@ html.a2-offline .historyUploadBtn {
   color: var(--hud-sub);
   border: 1px solid var(--set-field-border);
 }
+.settingsPanel .dnClassTab { display: inline-flex; align-items: center; gap: 5px; }
+.settingsPanel .dnClassIcon { width: 18px; height: 18px; object-fit: contain; }
