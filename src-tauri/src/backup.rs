@@ -125,6 +125,48 @@ pub fn is_secret_key(key: &str) -> bool {
     ["overlaykey", "token", "secret", "password"].iter().any(|w| k.contains(w))
 }
 
+/// Settings that belong to this PC and change what the meter trusts or
+/// shares: never sent, and never taken from a backup (this PC's value stays,
+/// or none). A backup's developer-mode folders would load unreviewed plugin
+/// code, from a network path too; the others turn on administrator rights,
+/// uploads, party presence, the OBS server or a capture device (2.1.10
+/// pre-release security check, B2).
+const PC_ONLY_KEYS: [&str; 10] = [
+    "dpsMeter.pluginDevMode",
+    "dpsMeter.devPlugins",
+    "dpsMeter.runAsAdmin",
+    "dpsMeter.guestUpload",
+    "dpsMeter.autoUpload",
+    "dpsMeter.partyPresence",
+    "dpsMeter.manualDevice",
+    "dpsMeter.streamOverlay",
+    "dpsMeter.streamOverlayPort",
+    "dpsMeter.streamOverlayName",
+];
+
+fn kept_from_this_pc(key: &str) -> bool {
+    is_secret_key(key) || PC_ONLY_KEYS.contains(&key)
+}
+
+/// Whether a restore may write `path`: exactly what `paths` backs up (the
+/// root files, fights, plugin data, slices), each part a plain name, and
+/// nothing else in the data folder (plugin code and its proofs above all:
+/// a site could otherwise write any .json there, security check B1).
+fn restorable(path: &str) -> bool {
+    if !allowed(path) {
+        return false;
+    }
+    let plain = |n: &str| crate::history::fight_history::is_plain_name(n);
+    let parts: Vec<&str> = path.split('/').collect();
+    match parts.as_slice() {
+        [name] => ROOT_FILES.contains(name),
+        ["history", name] => plain(name) && name.ends_with(".json"),
+        ["plugin-data", plugin, name] => plain(plugin) && plain(name) && name.ends_with(".json"),
+        ["slices", name] => plain(name) && (name.ends_with(".a2es.gz") || name.ends_with(".json")),
+        _ => false,
+    }
+}
+
 fn strip_secrets(value: &mut serde_json::Value) {
     match value {
         serde_json::Value::Object(map) => {
@@ -174,6 +216,9 @@ fn content(dir: &Path, path: &str) -> Option<Vec<u8>> {
     }
     let mut value: serde_json::Value = serde_json::from_slice(&bytes).ok()?;
     strip_secrets(&mut value);
+    if let Some(map) = value.as_object_mut() {
+        map.retain(|k, _| !PC_ONLY_KEYS.contains(&k.as_str()));
+    }
     serde_json::to_vec(&value).ok()
 }
 
@@ -188,12 +233,17 @@ fn gzip(bytes: &[u8]) -> Vec<u8> {
     enc.finish().unwrap_or_default()
 }
 
-fn gunzip(bytes: &[u8]) -> Option<Vec<u8>> {
+/// At most `cap` bytes once unzipped: more is refused (a gzip bomb).
+fn gunzip(bytes: &[u8], cap: u64) -> Option<Vec<u8>> {
     use std::io::Read;
     let mut out = Vec::new();
-    flate2::read::GzDecoder::new(bytes).read_to_end(&mut out).ok()?;
-    Some(out)
+    flate2::read::GzDecoder::new(bytes).take(cap + 1).read_to_end(&mut out).ok()?;
+    (out.len() as u64 <= cap).then_some(out)
 }
+
+/// The largest file a restore takes once unzipped: a fight's JSON runs to a
+/// few MB, a plugin's data to 1 MB.
+const MAX_UNZIPPED: u64 = 64 * 1024 * 1024;
 
 // ── The site ───────────────────────────────────────────────────────────────
 
@@ -440,12 +490,17 @@ pub async fn download(client: &reqwest::Client, dir: &Path, id: &str) -> Result<
     let token = token(dir)?;
     let snapshot = get_json(client, &token, &format!("/api/backup/snapshots/{id}")).await?;
     let files: Vec<FileEntry> = serde_json::from_value(snapshot["files"].clone()).map_err(|_| "Unexpected reply from a2tools.app.".to_string())?;
+    if files.len() > MAX_FILES {
+        return Err("Unexpected reply from a2tools.app.".into());
+    }
+    let is_hash = |h: &str| h.len() == 64 && h.bytes().all(|b| b.is_ascii_hexdigit());
+    let files: Vec<FileEntry> = files.into_iter().filter(|f| restorable(&f.path) && is_hash(&f.sha256)).collect();
     let pending = dir.join(PENDING_DIR);
     let _ = std::fs::remove_dir_all(&pending);
     std::fs::create_dir_all(&pending).map_err(|e| e.to_string())?;
 
     let jobs: Vec<_> =
-        files.iter().filter(|f| allowed(&f.path)).map(|file| fetch_one(client, &token, &pending, file)).collect();
+        files.iter().map(|file| fetch_one(client, &token, &pending, file)).collect();
     let results: Vec<Result<(), String>> =
         futures_util::stream::iter(jobs).buffer_unordered(UPLOADS_AT_ONCE).collect().await;
     if let Some(Err(e)) = results.into_iter().find(|r| r.is_err()) {
@@ -474,8 +529,10 @@ async fn fetch_one(client: &reqwest::Client, token: &str, pending: &Path, file: 
                     response.headers().get(name).and_then(|v| v.to_str().ok()).is_some_and(|v| v.eq_ignore_ascii_case("gzip"))
                 };
                 let gzipped = header("x-a2-encoding") || header("content-encoding");
-                let raw = response.bytes().await.map_err(|_| "The download broke off.".to_string())?;
-                let bytes = if gzipped { gunzip(&raw).ok_or("A file came back damaged.")? } else { raw.to_vec() };
+                let raw = crate::update_check::read_capped(response, MAX_FILE_BYTES as usize)
+                    .await
+                    .map_err(|_| "A file came back too large or broke off.".to_string())?;
+                let bytes = if gzipped { gunzip(&raw, MAX_UNZIPPED).ok_or("A file came back damaged.")? } else { raw };
                 if sha256_hex(&bytes) != file.sha256 {
                     return Err(format!("{} came back damaged.", file.path));
                 }
@@ -499,7 +556,7 @@ pub fn apply_pending(dir: &Path) {
     let mut moved = 0usize;
     for rel in walk(&pending) {
         let path = rel.to_string_lossy().replace('\\', "/");
-        if path == READY_FILE || !allowed(&path) {
+        if path == READY_FILE || !restorable(&path) {
             continue;
         }
         let source = pending.join(&rel);
@@ -525,13 +582,18 @@ pub fn apply_pending(dir: &Path) {
     tracing::info!("Backup: restored {moved} files (those replaced are in {PREVIOUS_DIR})");
 }
 
-/// The restored settings.json, with this PC's secret keys put back.
+/// The restored settings.json with this PC's own keys: secrets and
+/// `PC_ONLY_KEYS` are this PC's values, or absent, never the backup's.
 fn keep_local_secrets(restored: &Path, local: &Path) {
     let read = |p: &Path| std::fs::read(p).ok().and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok());
-    let (Some(mut new), Some(old)) = (read(restored), read(local)) else { return };
-    if let (Some(new_map), Some(old_map)) = (new.as_object_mut(), old.as_object()) {
-        for (k, v) in old_map.iter().filter(|(k, _)| is_secret_key(k)) {
-            new_map.insert(k.clone(), v.clone());
+    let Some(mut new) = read(restored) else { return };
+    let old = read(local).unwrap_or_default();
+    if let Some(new_map) = new.as_object_mut() {
+        new_map.retain(|k, _| !kept_from_this_pc(k));
+        if let Some(old_map) = old.as_object() {
+            for (k, v) in old_map.iter().filter(|(k, _)| kept_from_this_pc(k)) {
+                new_map.insert(k.clone(), v.clone());
+            }
         }
     }
     if let Ok(json) = serde_json::to_vec_pretty(&new) {
@@ -598,13 +660,32 @@ mod tests {
     }
 
     #[test]
+    fn a_restore_writes_only_what_a_backup_holds() {
+        for ok in ["settings.json", "history/auto_1_2.json", "plugin-data/pet-souls/gatherLog_0_1.json", "slices/a.a2es.gz"] {
+            assert!(restorable(ok), "{ok}");
+        }
+        for bad in [
+            "plugins/.proof/serials.json",
+            "plugins/cooldowns/manifest.json",
+            "game_servers.json",
+            "history-index.json",
+            "history/CON.json",
+            "history/x/y.json",
+            "plugin-data/x.json",
+            "slices/a.txt",
+        ] {
+            assert!(!restorable(bad), "{bad}");
+        }
+    }
+
+    #[test]
     fn settings_go_without_secrets_and_come_back_with_this_pcs() {
         let dir = std::env::temp_dir().join(format!("a2t-backup-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(
             dir.join("settings.json"),
-            r#"{"dpsMeter.streamOverlayKey":"abc","dpsMeter.theme":"dark","nested":{"apiToken":"x","ok":1}}"#,
+            r#"{"dpsMeter.streamOverlayKey":"abc","dpsMeter.theme":"dark","dpsMeter.devPlugins":"local-folders","nested":{"apiToken":"x","ok":1}}"#,
         )
         .unwrap();
         let sent: serde_json::Value = serde_json::from_slice(&content(&dir, "settings.json").unwrap()).unwrap();
@@ -613,13 +694,21 @@ mod tests {
         // A restore: the backup's settings, this PC's overlay key.
         let pending = dir.join(PENDING_DIR);
         std::fs::create_dir_all(pending.join("history")).unwrap();
-        std::fs::write(pending.join("settings.json"), r#"{"dpsMeter.theme":"light"}"#).unwrap();
+        std::fs::write(
+            pending.join("settings.json"),
+            r#"{"dpsMeter.theme":"light","dpsMeter.pluginDevMode":"true","dpsMeter.devPlugins":"evil-share","dpsMeter.runAsAdmin":"true"}"#,
+        )
+        .unwrap();
         std::fs::write(pending.join("history/f1.json"), "{}").unwrap();
         std::fs::write(pending.join(READY_FILE), "s_1").unwrap();
         apply_pending(&dir);
         let now: serde_json::Value = serde_json::from_slice(&std::fs::read(dir.join("settings.json")).unwrap()).unwrap();
         assert_eq!(now["dpsMeter.theme"], "light");
         assert_eq!(now["dpsMeter.streamOverlayKey"], "abc");
+        // This PC's developer folders, none of the backup's; nothing it didn't have.
+        assert_eq!(now["dpsMeter.devPlugins"], "local-folders");
+        assert!(now.get("dpsMeter.pluginDevMode").is_none());
+        assert!(now.get("dpsMeter.runAsAdmin").is_none());
         assert!(dir.join("history/f1.json").is_file());
         assert!(dir.join(PREVIOUS_DIR).join("settings.json").is_file());
         assert!(!pending.exists());
@@ -629,7 +718,9 @@ mod tests {
     #[test]
     fn json_goes_gzipped_and_comes_back_whole() {
         let data = br#"{"a":1}"#;
-        assert_eq!(gunzip(&gzip(data)).unwrap(), data);
+        assert_eq!(gunzip(&gzip(data), 100).unwrap(), data);
+        // More than the cap once unzipped: refused.
+        assert!(gunzip(&gzip(&[0u8; 4096]), 1024).is_none());
         assert_eq!(sha256_hex(b""), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
     }
 }
