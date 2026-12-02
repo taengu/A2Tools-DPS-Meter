@@ -10336,8 +10336,17 @@ html.a2-offline .historyUploadBtn {
 
 /* Settings → Damage Numbers (damageNumbersSettings.js): its buttons, tabs,
    choice buttons, sliders, colours and skill list. */
-.settingsPanel .dnActions { display: flex; flex-wrap: wrap; gap: 6px; }
-.settingsPanel .dnActions button,
+/* Its top: the intro, then the action buttons (settingsRowAction, the
+   panel's own buttons), then the Skills / Display / Appearance tabs; each a
+   row, so the group's dividing lines fall between them. */
+#settingsSection-damageNumbers .settingsHint { display: block; max-width: none; }
+#settingsSection-damageNumbers .settingsHint:empty { display: none; }
+.settingsPanel .dnIntro .settingsHint { margin: 0; }
+.settingsPanel .dnActions { flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.settingsPanel .dnTabs { justify-content: flex-start; gap: 4px; flex-wrap: wrap; }
+/* The options under the tabs, as rows of the group. */
+.settingsPanel .dnSettingsBody { display: flex; flex-direction: column; min-width: 0; }
+.settingsPanel .dnSettingsBody > * + * { border-top: 1px solid var(--hud-hairline); }
 .settingsPanel .dnTab,
 .settingsPanel .dnSegBtn {
   font: inherit;
@@ -10350,15 +10359,8 @@ html.a2-offline .historyUploadBtn {
   cursor: pointer;
   transition: background 120ms ease, border-color 120ms ease;
 }
-.settingsPanel .dnActions button:hover,
 .settingsPanel .dnTab:hover,
 .settingsPanel .dnSegBtn:hover { background: rgba(255, 255, 255, 0.11); }
-.settingsPanel .dnTabs {
-  display: flex;
-  gap: 4px;
-  border-bottom: 1px solid var(--hud-hairline);
-  padding-bottom: 6px;
-}
 .settingsPanel .dnTab.isActive,
 .settingsPanel .dnSegBtn.isActive {
   background: var(--settings-accent, var(--isUser-fill));

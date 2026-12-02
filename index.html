@@ -1008,7 +1008,7 @@
               <section class="settingsSection" id="settingsSection-damageNumbers" role="tabpanel" aria-labelledby="settingsTab-damageNumbers" data-section="damageNumbers" hidden>
                 <h2 class="settingsSectionTitle" data-i18n="settings.damageNumbers.title">Damage Numbers</h2>
                 <div class="settingsGroupBody dnSettings">
-                  <div class="settingsHint" data-i18n="settings.damageNumbers.hint">Your hits as numbers over the game, with the skill's icon and its hit labels. Place them with the layout editor.</div>
+                  <div class="settingsRow dnIntro"><div class="settingsHint" data-i18n="settings.damageNumbers.hint">Your hits as numbers over the game, with the skill's icon and its hit labels. Place them with the layout editor.</div></div>
                   <label class="settingsToggle">
                     <span class="settingsToggleLabel settingsLabel" data-i18n="settings.damageNumbers.enabled">Show damage numbers</span>
                     <span class="settingsToggleControl">
@@ -1016,12 +1016,12 @@
                       <span class="settingsToggleTrack" aria-hidden="true"></span>
                     </span>
                   </label>
-                  <div class="dnActions">
-                    <button class="settingsActionBtn dnPreview" type="button" data-i18n="settings.damageNumbers.preview">Preview</button>
-                    <button class="settingsActionBtn dnPlace" type="button" data-i18n="settings.damageNumbers.place">Place on screen</button>
-                    <button class="settingsActionBtn dnReset" type="button" data-i18n="settings.damageNumbers.reset">Reset options</button>
+                  <div class="settingsRow settingsRowAction dnActions">
+                    <button class="settingsAction dnPreview" type="button" data-i18n="settings.damageNumbers.preview">Preview</button>
+                    <button class="settingsAction dnPlace" type="button" data-i18n="settings.damageNumbers.place">Place on screen</button>
+                    <button class="settingsAction dnReset" type="button" data-i18n="settings.damageNumbers.reset">Reset options</button>
                   </div>
-                  <div class="dnTabs" role="tablist">
+                  <div class="settingsRow dnTabs" role="tablist">
                     <button class="dnTab" type="button" role="tab" data-tab="skills" data-i18n="settings.damageNumbers.tabs.skills">Skills</button>
                     <button class="dnTab isActive" type="button" role="tab" data-tab="display" data-i18n="settings.damageNumbers.tabs.display">Display</button>
                     <button class="dnTab" type="button" role="tab" data-tab="appearance" data-i18n="settings.damageNumbers.tabs.appearance">Appearance</button>
