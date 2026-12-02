@@ -995,6 +995,11 @@ async fn account_status(
 /// Party naming on a2tools.app: named in full, and ranked, in the logs party
 /// members upload. `enabled` sets it; without, only asks. None when this
 /// account can't use it (shown only signed in).
+#[tauri::command]
+async fn account_party_names(state: tauri::State<'_, AppState>, enabled: Option<bool>) -> Result<Option<bool>, String> {
+    crate::account::party_names(&state.http, &state.app_data_dir, enabled).await
+}
+
 /// The supporter backup on a2tools.app, with this PC's last one (Settings →
 /// A2 Tools Account).
 #[cfg(feature = "online")]
@@ -1030,11 +1035,6 @@ async fn backup_restore(app: tauri::AppHandle, state: tauri::State<'_, AppState>
 #[tauri::command]
 async fn backup_delete(state: tauri::State<'_, AppState>) -> Result<(), String> {
     crate::backup::delete_all(&state.http, &state.app_data_dir).await
-}
-
-#[tauri::command]
-async fn account_party_names(state: tauri::State<'_, AppState>, enabled: Option<bool>) -> Result<Option<bool>, String> {
-    crate::account::party_names(&state.http, &state.app_data_dir, enabled).await
 }
 
 #[cfg(feature = "online")]
@@ -2134,10 +2134,10 @@ fn version_shaped(v: &str) -> bool {
 /// could carry a backslash path on Windows, audit L9), random so it can't be
 /// guessed beforehand, with the package's own extension, which the installer
 /// and package managers go by.
-#[cfg(feature = "online")]
 /// Update packages downloaded by earlier runs: each gets a random name
 /// (`update_download_path`) and the installer leaves it behind, so every
 /// update left ~20 MB in the temp folder. At start, any older than a day go.
+#[cfg(feature = "online")]
 fn clean_old_update_downloads() {
     let Ok(entries) = std::fs::read_dir(std::env::temp_dir()) else { return };
     let day = std::time::Duration::from_secs(24 * 60 * 60);
@@ -2162,6 +2162,7 @@ fn clean_old_update_downloads() {
     }
 }
 
+#[cfg(feature = "online")]
 fn update_download_path(url: &str) -> Result<std::path::PathBuf, String> {
     let ext = [".msi", ".pkg.tar.zst", ".deb", ".rpm"]
         .into_iter()
@@ -4551,6 +4552,7 @@ pub fn run() {
             // Damage Numbers, when on, from the start.
             crate::damage_numbers::sync(&app.handle().clone());
             // Update packages earlier runs left in the temp folder.
+            #[cfg(feature = "online")]
             std::thread::spawn(clean_old_update_downloads);
             // Supporters' backup, if one is due, a minute after start.
             #[cfg(feature = "online")]
