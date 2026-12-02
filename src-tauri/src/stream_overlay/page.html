@@ -105,6 +105,27 @@
     metric: $(".metricToggleBtn"), status: $(".overlayStatus"),
   };
   const setText = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+  // Whether a bar colour is bright (as meter.js isBrightColor): a supporter's
+  // neon name gets a thin dark edge there (styles.css .onBright).
+  const brightBars = new Map();
+  let colorProbe = null;
+  const isBrightColor = (value) => {
+    const key = String(value || "").trim();
+    if (!key) return false;
+    if (brightBars.has(key)) return brightBars.get(key);
+    let bright = false;
+    try {
+      colorProbe ||= document.createElement("canvas").getContext("2d");
+      colorProbe.fillStyle = "#000";
+      colorProbe.fillStyle = key;
+      colorProbe.fillRect(0, 0, 1, 1);
+      const [r, g, b] = colorProbe.getImageData(0, 0, 1, 1).data;
+      const lin = (c) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+      bright = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b) > 0.3;
+    } catch {}
+    brightBars.set(key, bright);
+    return bright;
+  };
   const grouped = new Intl.NumberFormat("en-US");
 
   // The meter's number formats (core.js formatDpsThousands, formatAbbreviatedNumber).
@@ -336,6 +357,13 @@
           return span;
         }));
         v.extra.style.display = extraKey ? "" : "none";
+      }
+      // A supporter on a bright bar: the dark edge under the neon. Looked at
+      // again only when what decides the bar's colour changes.
+      const barKey = r.sup ? `${root.dataset.theme || ""}|${v.cls || ""}|${!!r.you}` : "";
+      if (v.barKey !== barKey) {
+        v.barKey = barKey;
+        v.name.classList.toggle("onBright", !!barKey && isBrightColor(getComputedStyle(v.fill).getPropertyValue("--bar")));
       }
       const ratio = Math.max(0, Math.min(1, m.value / top));
       if (v.ratio !== ratio) {

@@ -3206,16 +3206,12 @@ body.noDeaths .list .item .deathCount { display: none !important; }
        and gold bars without a heavy black halo; then a warm glow. */
     /* A real outline: a hairline of dark bronze on every side, so the gold
        stands off any bar, gold ones too; then a short lift and a faint glow. */
-    /* A clean outline: 1px of near-black on all four sides, no brown and no
-       blur (those made it look dirty), then a gold neon glow: a bright tight
-       halo and a wider soft bloom. */
+    /* Neon instead of an outline: a pale gold-white rim hugging the letters,
+       a bright gold halo and a wider soft bloom. */
     filter:
-      drop-shadow(1px 0 0 rgba(8, 5, 0, 0.92))
-      drop-shadow(-1px 0 0 rgba(8, 5, 0, 0.92))
-      drop-shadow(0 1px 0 rgba(8, 5, 0, 0.92))
-      drop-shadow(0 -1px 0 rgba(8, 5, 0, 0.92))
-      drop-shadow(0 0 2.5px rgba(255, 214, 92, 0.75))
-      drop-shadow(0 0 7px rgba(255, 196, 64, 0.5));
+      drop-shadow(0 0 1px rgba(255, 246, 200, 0.95))
+      drop-shadow(0 0 2.5px rgba(255, 222, 110, 0.85))
+      drop-shadow(0 0 7px rgba(255, 196, 64, 0.6));
     /* Liquid gold, always moving, slowly (a2toolsGoldFlow). */
     animation: a2toolsGoldFlow 7s ease-in-out infinite alternate;
   }
@@ -3228,9 +3224,20 @@ body.noDeaths .list .item .deathCount { display: none !important; }
   }
 }
 
-/* The same gold on every bar, bright ones too: the meter's own row (often a
-   bright bar) wore a heavier bronze edge here and looked unlike the same
-   name on OBS, which never sets .onBright. */
+/* On a bright bar (gold, yellow, pale: meter.js and the OBS page set
+   .onBright) neon gold has nothing to stand against: a thin near-black edge
+   under the same glow. */
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .meter .item .content .name.isSupporter.onBright {
+    filter:
+      drop-shadow(1px 0 0 rgba(8, 5, 0, 0.85))
+      drop-shadow(-1px 0 0 rgba(8, 5, 0, 0.85))
+      drop-shadow(0 1px 0 rgba(8, 5, 0, 0.85))
+      drop-shadow(0 -1px 0 rgba(8, 5, 0, 0.85))
+      drop-shadow(0 0 2.5px rgba(255, 222, 110, 0.7))
+      drop-shadow(0 0 7px rgba(255, 196, 64, 0.5));
+  }
+}
 
 /* Someone who has asked their OS for less motion should not get a name that
    never stops moving. Keep the gradient — it still looks gold — and stop it. */
