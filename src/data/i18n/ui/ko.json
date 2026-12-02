@@ -1238,7 +1238,8 @@
     "ping": "핑",
     "jitter": "지터: {ms} ms",
     "fpTimer": "비행력 회복 시간",
-    "fpPin": "비행력을 고정 표시로"
+    "fpPin": "비행력을 고정 표시로",
+    "fpDetailed": "상세 비행 타이머"
   },
   "chatCopy": {
     "title": "게임 채팅용으로 내 결과 복사",
@@ -1260,5 +1261,14 @@
       "perfect": "완벽",
       "double": "연타"
     }
+  },
+  "fpPin": {
+    "forward": "전진",
+    "glide": "활공",
+    "sprint": "질주",
+    "flying": "비행",
+    "refilling": "충전 중",
+    "of": "최대 {time}",
+    "seconds": "{n}초"
   }
 }

@@ -1238,7 +1238,8 @@
     "ping": "Ping",
     "jitter": "Variação: {ms} ms",
     "fpTimer": "Tempo de recarga de voo",
-    "fpPin": "Poder de voo como alfinete"
+    "fpPin": "Poder de voo como alfinete",
+    "fpDetailed": "Cronômetro de voo detalhado"
   },
   "chatCopy": {
     "title": "Copiar seu resultado para o chat do jogo",
@@ -1260,5 +1261,14 @@
       "perfect": "Perfeito",
       "double": "Golpe duplo"
     }
+  },
+  "fpPin": {
+    "forward": "Avanço",
+    "glide": "Planar",
+    "sprint": "Sprint",
+    "flying": "Voo",
+    "refilling": "Recarregando",
+    "of": "de {time}",
+    "seconds": "{n} s"
   }
 }

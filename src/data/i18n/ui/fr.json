@@ -1238,7 +1238,8 @@
     "ping": "Ping",
     "jitter": "Gigue : {ms} ms",
     "fpTimer": "Temps de recharge du vol",
-    "fpPin": "Énergie de vol en épingle"
+    "fpPin": "Énergie de vol en épingle",
+    "fpDetailed": "Minuteur de vol détaillé"
   },
   "chatCopy": {
     "title": "Copier votre résultat pour le chat du jeu",
@@ -1260,5 +1261,14 @@
       "perfect": "Parfait",
       "double": "Coup double"
     }
+  },
+  "fpPin": {
+    "forward": "Avant",
+    "glide": "Plané",
+    "sprint": "Sprint",
+    "flying": "Vol",
+    "refilling": "Recharge",
+    "of": "sur {time}",
+    "seconds": "{n} s"
   }
 }

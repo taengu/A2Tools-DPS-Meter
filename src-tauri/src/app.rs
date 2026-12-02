@@ -1411,6 +1411,9 @@ fn update_settings(
         if key == crate::damage_numbers::ENABLED_KEY {
             crate::damage_numbers::sync(&app);
         }
+        if key == crate::fp_pin::DETAILED_KEY {
+            crate::fp_pin::apply_size(&app);
+        }
         if key == METER_ANCHOR_KEY {
             platform::window::set_main_anchor(platform::meter_anchor::Anchor::from_setting(Some(&value)));
         }

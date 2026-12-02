@@ -1238,7 +1238,8 @@
     "ping": "Ping",
     "jitter": "Jitter: {ms} ms",
     "fpTimer": "Flugkraft bis voll",
-    "fpPin": "Flugkraft als Pin"
+    "fpPin": "Flugkraft als Pin",
+    "fpDetailed": "Detaillierter Flugtimer"
   },
   "chatCopy": {
     "title": "Dein Ergebnis für den Spielchat kopieren",
@@ -1260,5 +1261,14 @@
       "perfect": "Perfekt",
       "double": "Doppeltreffer"
     }
+  },
+  "fpPin": {
+    "forward": "Vorwärts",
+    "glide": "Gleiten",
+    "sprint": "Sprint",
+    "flying": "Fliegen",
+    "refilling": "Auffüllen",
+    "of": "von {time}",
+    "seconds": "{n} s"
   }
 }

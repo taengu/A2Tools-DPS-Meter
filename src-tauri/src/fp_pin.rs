@@ -14,9 +14,30 @@ const PLACE_KEY: &str = "dpsMeter.fpPinPlace";
 pub const LOCKED_KEY: &str = "dpsMeter.overlayLocked";
 const WIDTH: f64 = 100.0;
 const HEIGHT: f64 = 34.0;
+/// The footer menu's "Detailed flight timer": the way of flying and the
+/// other ways' times too, in a larger pin.
+pub const DETAILED_KEY: &str = "dpsMeter.fpDetailed";
+const DETAILED_WIDTH: f64 = 224.0;
+const DETAILED_HEIGHT: f64 = 76.0;
 
 fn setting(app: &tauri::AppHandle, key: &str) -> Option<String> {
     app.try_state::<AppState>()?.settings.get(key)
+}
+
+/// The pin's size: larger with the detailed timer on.
+fn size(app: &tauri::AppHandle) -> tauri::LogicalSize<f64> {
+    if setting(app, DETAILED_KEY).as_deref() == Some("true") {
+        tauri::LogicalSize::new(DETAILED_WIDTH, DETAILED_HEIGHT)
+    } else {
+        tauri::LogicalSize::new(WIDTH, HEIGHT)
+    }
+}
+
+/// The detailed timer turned on or off: the open pin takes its size.
+pub fn apply_size(app: &tauri::AppHandle) {
+    if let Some(pin) = app.get_webview_window(LABEL) {
+        crate::platform::window::set_size(&pin, size(app).into());
+    }
 }
 
 /// The meter's lock, lifted while the layout is edited.
@@ -80,7 +101,7 @@ pub async fn fp_pin_show(app: tauri::AppHandle, on: bool) -> Result<(), String> 
         crate::platform::ProcessGroup::Meter,
     )
     .title("A2Tools FP")
-    .inner_size(WIDTH, HEIGHT)
+    .inner_size(size(&app).width, size(&app).height)
     .decorations(false)
     .transparent(true)
     .shadow(false)
@@ -96,7 +117,7 @@ pub async fn fp_pin_show(app: tauri::AppHandle, on: bool) -> Result<(), String> 
     crate::platform::window::joined(&pin, crate::platform::ProcessGroup::Meter);
     // Never in front of the game.
     crate::platform::window::never_activate(&pin, front);
-    crate::platform::window::set_size(&pin, tauri::LogicalSize::new(WIDTH, HEIGHT).into());
+    crate::platform::window::set_size(&pin, size(&app).into());
     if let Some((x, y)) = saved_place(&app) {
         let _ = pin.set_position(tauri::PhysicalPosition::new(x, y));
     }

@@ -1238,7 +1238,8 @@
     "ping": "延迟",
     "jitter": "抖动：{ms} 毫秒",
     "fpTimer": "飞行力回满时间",
-    "fpPin": "飞行力以钉选显示"
+    "fpPin": "飞行力以钉选显示",
+    "fpDetailed": "详细飞行计时"
   },
   "chatCopy": {
     "title": "复制我的结果到游戏聊天",
@@ -1260,5 +1261,14 @@
       "perfect": "完美",
       "double": "连击"
     }
+  },
+  "fpPin": {
+    "forward": "前进",
+    "glide": "滑翔",
+    "sprint": "冲刺",
+    "flying": "飞行",
+    "refilling": "恢复中",
+    "of": "共 {time}",
+    "seconds": "{n} 秒"
   }
 }
