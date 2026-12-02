@@ -66,6 +66,11 @@ pub struct AppState {
     /// them (see `save_fights_before_reset`). Whoever saves next under
     /// `fight_save` takes them: quitting does not leave them behind.
     pub queued_fight_saves: Mutex<Vec<(Vec<FightRecord>, share::SliceNames)>>,
+    /// Fights saved as over with the boss alive, not uploaded yet: a wipe
+    /// goes up once `share::WIPE_AFTER_MS` has passed unhit, and the history
+    /// loop looks at them again (`upload_waiting_fights`).
+    #[cfg(feature = "online")]
+    pub waiting_uploads: Mutex<Vec<String>>,
     pub settings: Settings,
     pub skill_lookup: Arc<SkillLookup>,
     pub npc_lookup: Arc<NpcLookup>,
@@ -749,10 +754,42 @@ fn save_fight_records(app: &tauri::AppHandle, state: &AppState, records: Vec<Fig
     #[cfg(feature = "online")]
     if share::auto_uploads(&state.settings) {
         let now = crate::clock::now_ms();
-        for record in records.into_iter()
-            .filter(|r| share::wants_auto_upload(&state.app_data_dir, r, now))
-        {
+        for record in records {
+            if share::wants_auto_upload(&state.app_data_dir, &record, now) {
+                state.waiting_uploads.lock().retain(|id| id != &record.id);
+                auto_upload(app.clone(), record);
+            } else if record.killed == Some(false) && !record.is_train {
+                let mut waiting = state.waiting_uploads.lock();
+                if !waiting.contains(&record.id) {
+                    waiting.push(record.id.clone());
+                }
+            }
+        }
+    }
+}
+
+#[cfg(feature = "online")]
+/// Upload the fights waiting to count as wipes whose wait is over, and drop
+/// the ones that cannot go (uploaded, not a log, gone). A fight still being
+/// fought stays: its next save re-checks it.
+fn upload_waiting_fights(app: &tauri::AppHandle, state: &AppState) {
+    let ids = state.waiting_uploads.lock().clone();
+    let now = crate::clock::now_ms();
+    for id in ids {
+        let record = match state.fight_history.load_fight(&id) {
+            Ok(record) => record,
+            Err(_) => {
+                state.waiting_uploads.lock().retain(|w| w != &id);
+                continue;
+            }
+        };
+        let ended_at = record.start_time_ms + record.duration_ms;
+        if share::wants_auto_upload(&state.app_data_dir, &record, now) {
+            state.waiting_uploads.lock().retain(|w| w != &id);
             auto_upload(app.clone(), record);
+        } else if now - ended_at >= share::WIPE_AFTER_MS {
+            // Past the wait and still not wanted: uploaded, or not a log.
+            state.waiting_uploads.lock().retain(|w| w != &id);
         }
     }
 }
@@ -4269,6 +4306,8 @@ pub fn run() {
                 fight_history: FightHistoryManager::new(app_data_dir.clone()),
                 fight_save: Mutex::new(()),
                 queued_fight_saves: Mutex::new(Vec::new()),
+                #[cfg(feature = "online")]
+                waiting_uploads: Mutex::new(Vec::new()),
                 settings,
                 skill_lookup: skill_lookup.clone(),
                 npc_lookup: npc_lookup.clone(),
@@ -4862,6 +4901,7 @@ pub fn run() {
                         // connection came back catches up on its own.
                         #[cfg(feature = "online")]
                         if share::auto_uploads(&state.settings) {
+                            upload_waiting_fights(&handle, &state);
                             let now = crate::clock::now_ms();
                             for id in share::auto_upload_retries_due(&state.app_data_dir, now) {
                                 if let Ok(record) = state.fight_history.load_fight(&id) {
