@@ -3138,13 +3138,12 @@ body.noDeaths .list .item .deathCount { display: none !important; }
    of every cycle — which is exactly what the first version of this did.
    The metal underneath is its own layer at 100%, so the name stays gold
    wherever the shine is. */
-@keyframes a2toolsGoldSweep {
-  /* Across the name in the first quarter, then rests past it until the next
-     round: a shine every few seconds, never a constant shimmer. Looping, so a
-     row drawn again (OBS, a re-sort) just catches the next one. */
-  0%   { background-position: 130% 50%, 0 0; }
-  26%  { background-position: -30% 50%, 0 0; }
-  100% { background-position: -30% 50%, 0 0; }
+@keyframes a2toolsGoldFlow {
+  /* Liquid gold: light and shade drift slowly through the letters and back
+     (alternate). Kept within 0%..100%, so the gradient covers every glyph at
+     every moment (see above). */
+  0%   { background-position: 0% 40%; }
+  100% { background-position: 100% 60%; }
 }
 
 @supports ((background-clip: text) or (-webkit-background-clip: text)) {
@@ -3157,33 +3156,26 @@ body.noDeaths .list .item .deathCount { display: none !important; }
        it means one is nearly always crossing the name. Both ends are the same
        gold so the wrap stays invisible. */
     /* Two layers, clipped to the glyphs. Underneath, polished metal: light
-       bright gold from top to foot, outlined in dark bronze. On top, a narrow
-       white shine that crosses every few seconds (a2toolsGoldSweep) and
-       rests past the end between. */
-    background-image:
-      /* The shine: a narrow bright band with a soft warm halo, at a slant. */
-      linear-gradient(
-        112deg,
-        rgba(255, 255, 255, 0) 0%,
-        rgba(255, 255, 255, 0) 42%,
-        rgba(255, 236, 170, 0.55) 46%,
-        rgba(255, 255, 250, 1) 50%,
-        rgba(255, 236, 170, 0.55) 54%,
-        rgba(255, 255, 255, 0) 58%,
-        rgba(255, 255, 255, 0) 100%
-      ),
-      /* The metal: bright from top to foot so it reads at the meter's small
-         size: pale champagne, a clean gold, a richer gold at the foot. No
-         dark band, which turned muddy at 13 px and vanished on gold bars. */
-      linear-gradient(
-        180deg,
-        #fffbe8 0%,
-        #ffeaa6 28%,
-        #ffd25a 55%,
-        #f6b72e 80%,
-        #e69a18 100%
-      );
-    background-size: 300% 100%, 100% 100%;
+       liquid gold whose light and shade drift through the letters
+       (a2toolsGoldFlow), outlined in dark bronze. */
+    /* Liquid gold: one long band of molten light and shade, wider than the
+       name, drifting through it (a2toolsGoldFlow). Bright enough at every
+       point to read at 13 px; the outline below does the rest. */
+    /* Metallic gold, not amber: shade a deep olive gold, body the classic
+       #d4af37, light a pale champagne. */
+    background-image: linear-gradient(
+      115deg,
+      #a8872c 0%,
+      #e6c55c 14%,
+      #fff4c6 22%,
+      #e2bf4c 34%,
+      #b8952f 46%,
+      #f4dc82 60%,
+      #fffbe4 66%,
+      #d9b43f 78%,
+      #a8872c 100%
+    );
+    background-size: 260% 260%;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -3197,21 +3189,21 @@ body.noDeaths .list .item .deathCount { display: none !important; }
     /* A real outline: a hairline of dark bronze on every side, so the gold
        stands off any bar, gold ones too; then a short lift and a faint glow. */
     filter:
-      drop-shadow(1px 0 0 rgba(40, 18, 0, 0.95))
-      drop-shadow(-1px 0 0 rgba(40, 18, 0, 0.95))
-      drop-shadow(0 1px 0 rgba(40, 18, 0, 0.95))
-      drop-shadow(0 -1px 0 rgba(40, 18, 0, 0.95))
+      drop-shadow(1px 0 0 rgba(42, 30, 4, 0.95))
+      drop-shadow(-1px 0 0 rgba(42, 30, 4, 0.95))
+      drop-shadow(0 1px 0 rgba(42, 30, 4, 0.95))
+      drop-shadow(0 -1px 0 rgba(42, 30, 4, 0.95))
       drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.6))
-      drop-shadow(0 0 4px rgba(255, 200, 90, 0.35));
-    /* A shine across it every 5.5 s (a2toolsGoldSweep), resting between. */
-    animation: a2toolsGoldSweep 5.5s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+      drop-shadow(0 0 4px rgba(240, 210, 110, 0.35));
+    /* Liquid gold, always moving, slowly (a2toolsGoldFlow). */
+    animation: a2toolsGoldFlow 7s ease-in-out infinite alternate;
   }
   /* Still gold in Details. Each frame of the sweep repainted the page around
      the name, ~150 ms of every 250 for its 2.4 s, and a fight's window would
      not move until it ended (2026-10-18). A layer of its own made it worse. */
   .detailsPanel .detailsPartyBarName.isSupporter {
     animation: none;
-    background-position: 0% 50%, 0 0;
+    background-position: 30% 50%;
   }
 }
 
@@ -3226,7 +3218,7 @@ body.noDeaths .list .item .deathCount { display: none !important; }
   .detailsPanel .detailsPartyBarName.isSupporter,
   .hoverDetailsTooltipHeader .isSupporter {
     animation: none;
-    background-position: 0% 50%, 0 0;
+    background-position: 30% 50%;
   }
 }
 
