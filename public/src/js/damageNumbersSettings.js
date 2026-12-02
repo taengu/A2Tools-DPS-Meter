@@ -41,6 +41,7 @@
     outline: ["Outline", "A dark edge, so numbers read over bright effects."],
     effects: ["Effects", "The pop, shake and flash as numbers appear. Off: numbers just show and fade."],
     font: ["Font", ""],
+    fps: ["Animation frame rate", "Lower uses less CPU and GPU while numbers move, in bigger steps."],
   };
   const CHOICE_LABELS = {
     style: { arc: "Arc", column: "Column", single: "Single" },
@@ -48,6 +49,7 @@
     numbers: { short: "Short (12.3K)", full: "Full (12,345)" },
     look: { classic: "Classic", clean: "Clean", neon: "Neon", ink: "Ink" },
     effects: { full: "Full", subtle: "Subtle", off: "Off" },
+    fps: { 15: "15 fps", 30: "30 fps", 60: "60 fps" },
     font: {
       meter: "Meter", bahnschrift: "Bahnschrift", impact: "Impact", arialBlack: "Arial Black",
       segoeBlack: "Segoe UI Black", trebuchet: "Trebuchet", georgia: "Georgia", consolas: "Consolas",
@@ -57,7 +59,7 @@
   const TABS = {
     skills: ["merge", "dot", "hiddenList"],
     display: ["style", "side", "distance", "curve", "count", "duration", "icon", "name", "tags", "dps", "numbers"],
-    appearance: ["look", "size", "critSize", "bigCritSize", "bigCritTop", "color", "critColor", "bigCritColor", "outline", "effects", "font"],
+    appearance: ["look", "size", "critSize", "bigCritSize", "bigCritTop", "color", "critColor", "bigCritColor", "outline", "effects", "fps", "font"],
   };
   // Shown only where they apply.
   const appliesTo = {

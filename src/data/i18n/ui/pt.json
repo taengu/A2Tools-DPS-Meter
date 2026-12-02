@@ -999,6 +999,15 @@
         "options": {
           "meter": "Medidor"
         }
+      },
+      "fps": {
+        "label": "Taxa de quadros da animação",
+        "tip": "Mais baixo usa menos CPU e GPU enquanto os números se movem, em passos maiores.",
+        "options": {
+          "15": "15 fps",
+          "30": "30 fps",
+          "60": "60 fps"
+        }
       }
     }
   },

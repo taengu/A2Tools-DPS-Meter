@@ -26,6 +26,10 @@
   const DPS_PAUSE_MS = 8000;
 
   const reduceMotion = () => o.effects === "off";
+  const EASE = C.cubicBezier(0.3, 0.55, 0.4, 1);
+  // An animation's timing at the chosen frame rate: its time in steps, so
+  // the page draws at most `fps` times a second while numbers move.
+  const timing = (ms) => ({ duration: ms, easing: `steps(${C.stepsFor(ms, Number(o.fps) || 30)}, end)` });
 
   // ---- options ----------------------------------------------------------
 
@@ -155,23 +159,23 @@
         { transform: "scale(1) translateX(-2px)", offset: 0.88 },
         { transform: `scale(${k[2]})`, offset: 1 },
       ];
-      parts.face.animate(frames, { duration: subtle ? 300 : 460, easing: "ease-out" });
+      parts.face.animate(frames, timing(subtle ? 300 : 460));
       if (!subtle) {
         const flash = document.createElement("div");
         flash.className = "flash";
         parts.face.appendChild(flash);
         flash.animate([{ transform: "scale(0.3)", opacity: 0.95 }, { transform: "scale(1.8)", opacity: 0 }],
-          { duration: 520, easing: "ease-out", fill: "forwards" });
+          { ...timing(520), fill: "forwards" });
       }
       return;
     }
     if (tier === "crit") {
       const from = subtle ? 1.3 : 1.7;
       parts.face.animate([{ transform: `scale(${from})` }, { transform: "scale(0.92)", offset: 0.65 }, { transform: "scale(1)" }],
-        { duration: 240, easing: "ease-out" });
+        timing(240));
       return;
     }
-    parts.face.animate([{ transform: `scale(${subtle ? 0.8 : 0.55})` }, { transform: "scale(1)" }], { duration: 140, easing: "ease-out" });
+    parts.face.animate([{ transform: `scale(${subtle ? 0.8 : 0.55})` }, { transform: "scale(1)" }], timing(140));
   };
 
   // ---- showing ------------------------------------------------------------
@@ -192,13 +196,15 @@
       setTimeout(() => finish(parts.el), life);
       return;
     }
+    // The motion eased ahead of time, keyframes at even times, then stepped:
+    // one change per frame of the chosen rate, nothing drawn in between.
     const steps = 24;
     const frames = [];
     for (let i = 0; i <= steps; i++) {
       const k = i / steps;
-      frames.push({ transform: place(C.pathAt(k, o)), opacity: k <= 0.7 ? 1 : 1 - (k - 0.7) / 0.3, offset: k });
+      frames.push({ transform: place(C.pathAt(EASE(k), o)), opacity: k <= 0.7 ? 1 : 1 - (k - 0.7) / 0.3, offset: k });
     }
-    const anim = parts.el.animate(frames, { duration: life, easing: "cubic-bezier(.3,.55,.4,1)", fill: "forwards" });
+    const anim = parts.el.animate(frames, { ...timing(life), fill: "forwards" });
     anim.onfinish = () => finish(parts.el);
     pop(parts, tier);
   };
@@ -286,17 +292,27 @@
         if (item) startOnPath(item);
       }
     }
+    wake();
   };
 
   // Waiting numbers start as their turn comes.
+  // Only while numbers wait their turn: idle, the page asks for no frames.
+  let ticking = false;
   const tick = () => {
     if (o.style !== "single") {
       const item = release.next(performance.now(), o);
       if (item) startOnPath(item);
     }
-    drawDps();
+    if (release.queue.length && o.style !== "single") requestAnimationFrame(tick);
+    else ticking = false;
+  };
+  const wake = () => {
+    if (ticking || !release.queue.length) return;
+    ticking = true;
     requestAnimationFrame(tick);
   };
+  // The DPS line, twice a second (not every frame).
+  setInterval(drawDps, 500);
 
   // ---- skills seen, for Settings' list -------------------------------------
 
@@ -398,7 +414,6 @@
     document.addEventListener("mousedown", (event) => {
       if (event.button === 0) invoke?.("damage_numbers_drag").catch(() => {});
     });
-    requestAnimationFrame(tick);
     maybeDemo();
   };
 

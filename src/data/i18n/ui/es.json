@@ -999,6 +999,15 @@
         "options": {
           "meter": "Medidor"
         }
+      },
+      "fps": {
+        "label": "Fotogramas de animación",
+        "tip": "Más bajo usa menos CPU y GPU mientras se mueven los números, en pasos más grandes.",
+        "options": {
+          "15": "15 fps",
+          "30": "30 fps",
+          "60": "60 fps"
+        }
       }
     }
   },

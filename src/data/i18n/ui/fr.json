@@ -999,6 +999,15 @@
         "options": {
           "meter": "Compteur"
         }
+      },
+      "fps": {
+        "label": "Images par seconde de l’animation",
+        "tip": "Plus bas utilise moins de CPU et de GPU pendant que les chiffres bougent, par pas plus grands.",
+        "options": {
+          "15": "15 fps",
+          "30": "30 fps",
+          "60": "60 fps"
+        }
       }
     }
   },

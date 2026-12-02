@@ -999,6 +999,15 @@
         "options": {
           "meter": "Meter"
         }
+      },
+      "fps": {
+        "label": "Animation frame rate",
+        "tip": "Lower uses less CPU and GPU while numbers move, in bigger steps.",
+        "options": {
+          "15": "15 fps",
+          "30": "30 fps",
+          "60": "60 fps"
+        }
       }
     }
   },

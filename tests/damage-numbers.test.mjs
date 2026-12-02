@@ -99,3 +99,16 @@ test("an arc bulges out to its side and comes back; a column falls straight", ()
   assert.equal(Math.round(core.pathAt(0.5, { ...o, side: "left" }).x), -50);
   assert.equal(core.pathAt(0.5, { ...o, style: "column" }).x, 0);
 });
+
+test("the ease is CSS's cubic-bezier, and animations are stepped to the frame rate", () => {
+  const { core } = load();
+  const ease = core.cubicBezier(0.3, 0.55, 0.4, 1);
+  assert.equal(ease(0), 0);
+  assert.equal(ease(1), 1);
+  assert.ok(ease(0.5) > 0.5 && ease(0.5) < 1, "eases out: ahead of time by half way");
+  const linear = core.cubicBezier(0, 0, 1, 1);
+  assert.ok(Math.abs(linear(0.3) - 0.3) < 1e-3);
+  assert.equal(core.stepsFor(1600, 30), 48);
+  assert.equal(core.stepsFor(1600, 15), 24);
+  assert.equal(core.stepsFor(20, 15), 2, "never fewer than two");
+});

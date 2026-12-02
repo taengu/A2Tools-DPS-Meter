@@ -167,5 +167,28 @@
     return { x, y: o.distance * t };
   };
 
-  global.damageNumbersCore = { entriesOf, Tiers, Release, pathAt, median };
+  // CSS's cubic-bezier(x1, y1, x2, y2) as a function of time (0..1): the
+  // motion's ease, worked out ahead so the animation itself can be stepped
+  // at the chosen frame rate (stepsFor).
+  const cubicBezier = (x1, y1, x2, y2) => {
+    const at = (a, b, t) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+    return (x) => {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      let lo = 0;
+      let hi = 1;
+      for (let i = 0; i < 30; i++) {
+        const mid = (lo + hi) / 2;
+        if (at(x1, x2, mid) < x) lo = mid;
+        else hi = mid;
+      }
+      return at(y1, y2, (lo + hi) / 2);
+    };
+  };
+
+  // How many distinct frames an animation of `ms` shows at `fps`: the page
+  // draws no more often than that, however fast the screen refreshes.
+  const stepsFor = (ms, fps) => Math.max(2, Math.round((ms / 1000) * fps));
+
+  global.damageNumbersCore = { entriesOf, Tiers, Release, pathAt, median, cubicBezier, stepsFor };
 })(typeof window !== "undefined" ? window : globalThis);

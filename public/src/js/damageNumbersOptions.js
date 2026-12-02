@@ -17,6 +17,10 @@
     look: ["classic", "clean", "neon", "ink"],
     effects: ["full", "subtle", "off"],
     font: ["meter", "bahnschrift", "impact", "arialBlack", "segoeBlack", "trebuchet", "georgia", "consolas"],
+    // Animation frame rate: the page draws at most this often (CPU and GPU
+    // in the game's frame time, most of all where WebKitGTK composites in
+    // software).
+    fps: ["30", "60", "15"],
   };
   const RANGES = {
     distance: [120, 600, 10],
@@ -57,6 +61,7 @@
     outline: true,
     effects: "full",
     font: "meter",
+    fps: "30",
   };
   const FONTS = {
     meter: '"Rajdhani", "Bahnschrift", "Segoe UI", system-ui, sans-serif',
