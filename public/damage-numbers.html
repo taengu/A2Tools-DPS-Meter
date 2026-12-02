@@ -17,6 +17,7 @@
         --dn-color: #ffffff;
         --dn-crit: #ffd23f;
         --dn-big: #ff7a1a;
+        --dn-heal: #5dff8a;
         --dn-edge: rgba(0, 0, 0, 0.92);
       }
       .dps {
@@ -118,6 +119,10 @@
       body.look-classic .tier-big .value {
         background-image: linear-gradient(180deg, #ffe0b8 0%, var(--dn-big) 50%, color-mix(in srgb, var(--dn-big) 70%, #5a1400) 100%);
       }
+
+      /* Heals: green whatever the look. */
+      .tier-heal .value { color: var(--dn-heal) !important; background: none !important; -webkit-text-fill-color: var(--dn-heal); }
+      body.look-neon .tier-heal .value { text-shadow: 0 0 4px var(--dn-heal), 0 0 10px var(--dn-heal); }
 
       /* Clean: flat colour, a bar under it marks the tier. */
       body.look-clean .value { color: var(--dn-color); }

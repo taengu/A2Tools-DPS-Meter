@@ -13,7 +13,8 @@
     const byKey = new Map();
     for (const h of hits || []) {
       if (!h || !(Number(h.damage) > 0)) continue;
-      if (h.dot && !o.dot) continue;
+      if (h.heal && !o.heals) continue;
+      if (h.dot && !o.dot && !h.heal) continue;
       const fam = opts().family(h.skill);
       if (hidden.has(fam)) continue;
       const entry = {
@@ -26,13 +27,14 @@
         perfect: !!h.perfect,
         double: !!h.double,
         dot: !!h.dot,
+        heal: !!h.heal,
         at: Number(h.at) || 0,
       };
       if (!o.merge) {
         out.push(entry);
         continue;
       }
-      const key = `${fam}:${entry.dot ? "tick" : "hit"}`;
+      const key = `${fam}:${entry.heal ? "heal" : "hit"}:${entry.dot ? "tick" : "direct"}`;
       const into = byKey.get(key);
       if (!into) {
         byKey.set(key, entry);
@@ -66,7 +68,7 @@
     }
 
     note(entry) {
-      if (entry.dot) return;
+      if (entry.dot || entry.heal) return;
       this.values.push(entry.damage);
       if (this.values.length > this.keep) this.values.shift();
     }
@@ -77,6 +79,7 @@
 
     // "normal", "crit" or "big", judged before the entry is noted.
     tierOf(entry, o) {
+      if (entry.heal) return "heal";
       if (!entry.crit || entry.dot) return "normal";
       const v = this.values;
       if (v.length >= 12) {
@@ -91,6 +94,7 @@
     // The font size in px for an entry of `tier`.
     sizeOf(entry, tier, o) {
       if (tier === "big") return (o.size * o.bigCritSize) / 100;
+      if (tier === "heal") return o.size * (entry.dot ? 0.75 : 1);
       const m = this.median();
       const scale = m > 0 ? Math.min(1.3, Math.max(0.8, (entry.damage / m) ** 0.25)) : 1;
       let size = o.size * scale;
@@ -100,7 +104,7 @@
     }
   }
 
-  const RANK = { normal: 0, crit: 1, big: 2 };
+  const RANK = { heal: 0, normal: 0, crit: 1, big: 2 };
   // A waiting entry outranks another by tier, then by damage.
   const outranks = (a, b) => (RANK[a.tier] - RANK[b.tier]) || (a.entry.damage - b.entry.damage);
 
@@ -125,7 +129,8 @@
         this.lastAt = now;
         return item;
       }
-      const same = this.queue.find((q) => q.entry.family === item.entry.family && q.entry.dot === item.entry.dot);
+      const same = this.queue.find((q) => q.entry.family === item.entry.family && q.entry.dot === item.entry.dot
+        && q.entry.heal === item.entry.heal);
       if (same) {
         same.entry.damage += item.entry.damage;
         same.entry.hits += item.entry.hits;

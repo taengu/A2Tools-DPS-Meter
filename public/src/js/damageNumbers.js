@@ -107,7 +107,7 @@
     }
     const value = document.createElement("span");
     value.className = "value";
-    value.textContent = O.formatDamage(entry.damage, o.numbers) + (tier === "big" && o.look === "ink" ? "!" : "");
+    value.textContent = (entry.heal ? "+" : "") + O.formatDamage(entry.damage, o.numbers) + (tier === "big" && o.look === "ink" ? "!" : "");
     face.appendChild(value);
     if (o.icon) {
       const img = document.createElement("img");
@@ -216,7 +216,7 @@
 
   // Single: one number in the middle; the same skill within 120 ms adds to
   // it; another replaces it unless it came within 50 ms and ranks lower.
-  const RANK = { normal: 0, crit: 1, big: 2 };
+  const RANK = { heal: 0, normal: 0, crit: 1, big: 2 };
   const showSingle = (entry, tier, now) => {
     if (single && single.family === entry.family && now - single.at <= 120) {
       single.entry.damage += entry.damage;
@@ -288,7 +288,7 @@
         if (!seen.has(entry.family)) seenDirty = true;
         seen.set(entry.family, Date.now());
       }
-      const tier = entry.crit && !entry.dot ? tiers.tierOf(entry, o) : "normal";
+      const tier = entry.heal ? "heal" : entry.crit && !entry.dot ? tiers.tierOf(entry, o) : "normal";
       tiers.note(entry);
       noteDps(entry, now);
       if (o.style === "single") showSingle(entry, tier, now);
@@ -342,6 +342,8 @@
   // class the meter knows, else the one most of the skills seen belong to,
   // else Cleric) with any you've used, so a preview shows a spread of icons.
   let demoPool = null;
+  let demoHealPool = [];
+  const demoHeals = () => demoHealPool;
   const buildDemoPool = async () => {
     let prefix = null;
     try {
@@ -363,14 +365,20 @@
     } catch {
       names = {};
     }
-    // Your class's skills only: whatever else was seen (another character's)
-    // is left out.
-    const pool = new Set([...seen.keys()].filter((f) => Math.floor(f / 1e6) === prefix));
-    for (const code of Object.keys(names)) {
-      const c = Number(code);
-      // A family (ends in 0000) of the class, one of its skills (not a passive).
-      if (c % 10000 === 0 && Math.floor(c / 1e6) === prefix && Math.floor(c / 10000) % 100 < 70) pool.add(c);
+    // Your class's skills that deal damage (DAMAGE_FAMILIES); never a heal, a
+    // buff or a summon. A class with none listed takes the skills you've used
+    // and its listed skills that heal nothing.
+    const isClass = (f) => Math.floor(f / 1e6) === prefix;
+    const pool = new Set([...O.DAMAGE_FAMILIES].filter(isClass));
+    if (!pool.size) {
+      // No list for the class: what you've hit with, then its skills.
+      for (const f of seen.keys()) if (isClass(f) && !O.HEAL_FAMILIES.has(f)) pool.add(f);
+      for (const code of Object.keys(names)) {
+        const c = Number(code);
+        if (c % 10000 === 0 && isClass(c) && Math.floor(c / 10000) % 100 < 70 && !O.HEAL_FAMILIES.has(c)) pool.add(c);
+      }
     }
+    demoHealPool = [...O.HEAL_FAMILIES].filter((f) => Math.floor(f / 1e6) === prefix);
     demoPool = pool.size ? [...pool] : [17010000, 17020000, 17030000, 17040000, 17050000, 17060000];
   };
   const demoSkills = () => demoPool || [17010000, 17020000, 17030000, 17040000, 17050000, 17060000];
@@ -396,6 +404,14 @@
     const big = demoCount % 9 === 0;
     const crit = big || Math.random() < 0.3;
     const base = 4000 + Math.random() * 9000;
+    // With healing shown, one sample in four is one of your class's heals.
+    const heals = o.heals ? demoHeals() : [];
+    if (heals.length && Math.random() < 0.25) {
+      take([{ at: Date.now(), skill: heals[Math.floor(Math.random() * heals.length)], damage: Math.round(base * 0.8),
+        hits: 1, crit: false, back: false, perfect: false, double: false, dot: Math.random() < 0.3, heal: true }], true);
+      demoTimer = setTimeout(demoStep, 220 + Math.random() * 260);
+      return;
+    }
     take([{
       at: Date.now(),
       skill: skills[Math.floor(Math.random() * skills.length)],

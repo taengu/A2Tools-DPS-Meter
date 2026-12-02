@@ -893,7 +893,8 @@
         "none": "No skills listed for this class.",
         "used": "used",
         "active": "Skills",
-        "other": "Passives and others"
+        "other": "Passives and others",
+        "healing": "Healing"
       },
       "merge": {
         "label": "One number per cast",
@@ -1017,6 +1018,10 @@
           "30": "30 fps",
           "60": "60 fps"
         }
+      },
+      "heals": {
+        "label": "Show healing",
+        "tip": "Your heals as green numbers too, shields and life drain included. Off by default."
       }
     }
   },

@@ -19,6 +19,7 @@
   const LABELS = {
     merge: ["One number per cast", "A skill's hits that land together show as one number."],
     dot: ["Damage over time", "Show the ticks of damage-over-time skills, smaller and fainter."],
+    heals: ["Show healing", "Your heals as green numbers too, shields and life drain included. Off by default."],
     style: ["Style", "Arc: numbers fall along a curve. Column: straight down. Single: one number at a time, in place."],
     side: ["Curve towards", "Which way an arc bulges."],
     distance: ["Distance", "How far a number travels in its life."],
@@ -57,7 +58,7 @@
   };
   const UNITS = { distance: "px", curve: "px", size: "px", critSize: "%", bigCritSize: "%", bigCritTop: "%", duration: "s" };
   const TABS = {
-    skills: ["merge", "dot", "hiddenList"],
+    skills: ["merge", "dot", "heals", "hiddenList"],
     display: ["style", "side", "distance", "curve", "count", "duration", "icon", "name", "tags", "dps", "numbers"],
     appearance: ["look", "size", "critSize", "bigCritSize", "bigCritTop", "color", "critColor", "bigCritColor", "outline", "effects", "fps", "font"],
   };
@@ -291,9 +292,14 @@
       };
       // The family's 3rd-4th digits: under 70 the class's skills, from 70 its
       // passives, stigma and the like.
-      const active = mine.filter((f) => Math.floor(f / 10000) % 100 < 70);
-      const other = mine.filter((f) => Math.floor(f / 10000) % 100 >= 70);
-      const rows = [...group(t("hidden.active", "Skills"), active), ...group(t("hidden.other", "Passives and others"), other)];
+      const heal = mine.filter((f) => O.HEAL_FAMILIES.has(f));
+      const active = mine.filter((f) => !O.HEAL_FAMILIES.has(f) && Math.floor(f / 10000) % 100 < 70);
+      const other = mine.filter((f) => !O.HEAL_FAMILIES.has(f) && Math.floor(f / 10000) % 100 >= 70);
+      const rows = [
+        ...group(t("hidden.active", "Skills"), active),
+        ...group(t("hidden.healing", "Healing"), heal),
+        ...group(t("hidden.other", "Passives and others"), other),
+      ];
       if (!rows.length) {
         const none = document.createElement("div");
         none.className = "settingsHint";

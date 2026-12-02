@@ -893,7 +893,8 @@
         "none": "Nenhuma habilidade listada para esta classe.",
         "used": "usada",
         "active": "Habilidades",
-        "other": "Passivas e outras"
+        "other": "Passivas e outras",
+        "healing": "Cura"
       },
       "merge": {
         "label": "Um número por conjuração",
@@ -1017,6 +1018,10 @@
           "30": "30 fps",
           "60": "60 fps"
         }
+      },
+      "heals": {
+        "label": "Mostrar cura",
+        "tip": "Também suas curas como números verdes, escudos e roubo de vida incluídos. Desligado por padrão."
       }
     }
   },

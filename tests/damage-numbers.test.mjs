@@ -112,3 +112,19 @@ test("the ease is CSS's cubic-bezier, and animations are stepped to the frame ra
   assert.equal(core.stepsFor(1600, 15), 24);
   assert.equal(core.stepsFor(20, 15), 2, "never fewer than two");
 });
+
+test("heals show only when asked for, apart from damage, never as crits", () => {
+  const { options, core } = load();
+  const o = options.normalize({});
+  assert.equal(o.heals, false, "off by default");
+  const batch = [hit({ skill: 17090000, damage: 800, heal: true, dot: true }), hit({ skill: 17090000, damage: 200, heal: true }),
+    hit({ skill: 17010000, damage: 500 })];
+  assert.equal(core.entriesOf(batch, o).length, 1, "heals left out");
+  const shown = core.entriesOf(batch, { ...o, heals: true });
+  assert.equal(shown.length, 3, "a heal over time apart from a direct heal, both apart from damage");
+  const tiers = new core.Tiers();
+  assert.equal(tiers.tierOf({ ...shown[0], crit: true }, o), "heal");
+  tiers.note(shown[0]);
+  assert.equal(tiers.median(), 0, "heals do not count towards damage sizes");
+  assert.ok(options.HEAL_FAMILIES.has(17090000) && !options.HEAL_FAMILIES.has(17010000));
+});

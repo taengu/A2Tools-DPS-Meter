@@ -111,6 +111,9 @@ pub struct OwnHit {
     pub double: bool,
     pub dot: bool,
     pub target: i32,
+    /// A heal of yours (or your summon's), not damage: `damage` is the HP
+    /// healed, `dot` a heal over time; no target, crit or labels.
+    pub heal: bool,
 }
 
 /// At most this many hits wait for Damage Numbers to take them.
@@ -1364,9 +1367,40 @@ impl DataStorage {
             double: has(SpecialDamage::Double),
             dot: pdp.is_dot(),
             target: pdp.target_id(),
+            heal: false,
         };
         let mut hits = self.own_hits.lock();
         // Nobody took them (the window closed in between): the newest only.
+        if hits.len() >= OWN_HITS_KEPT {
+            hits.drain(..OWN_HITS_KEPT / 2);
+        }
+        hits.push(hit);
+    }
+
+    /// Keep a heal for Damage Numbers if it is yours (or your summon's). Not
+    /// passive HP regeneration (`PASSIVE_REGEN_SKILL`), which everyone has.
+    fn capture_own_heal(&self, inner: &Inner, actor: i32, skill: i32, amount: i64, is_hot: bool, at: i64) {
+        if !self.own_hits_wanted.load(Ordering::Relaxed) || skill == PASSIVE_REGEN_SKILL {
+            return;
+        }
+        let Some(me) = inner.local_player_id else { return };
+        if i64::from(summon_resolver::resolve(actor, &inner.summon_storage)) != me {
+            return;
+        }
+        let hit = OwnHit {
+            at,
+            skill,
+            damage: amount,
+            hits: 1,
+            crit: false,
+            back: false,
+            perfect: false,
+            double: false,
+            dot: is_hot,
+            target: 0,
+            heal: true,
+        };
+        let mut hits = self.own_hits.lock();
         if hits.len() >= OWN_HITS_KEPT {
             hits.drain(..OWN_HITS_KEPT / 2);
         }
@@ -3815,6 +3849,7 @@ impl DataStorage {
             return;
         }
         let mut inner = self.inner.write();
+        self.capture_own_heal(&inner, actor_id, skill_code, amount, is_hot, timestamp);
         let e = inner
             .heal_storage
             .entry(actor_id)
@@ -5376,6 +5411,14 @@ mod tests {
         assert!(hits[0].crit && hits[0].back && !hits[0].perfect && hits[0].damage == 250);
         assert!(hits[1].dot && hits[1].damage == 40);
         assert!(s.take_own_hits().is_empty(), "taken");
+        // Heals: yours and your summon's, not passive regeneration or another's.
+        s.append_heal(1454, 17090000, 800, true, 2_300);
+        s.append_heal(7001, 17100000, 300, false, 2_400);
+        s.append_heal(1454, PASSIVE_REGEN_SKILL, 50, true, 2_500);
+        s.append_heal(2000, 17090000, 999, false, 2_600);
+        let heals = s.take_own_hits();
+        assert_eq!(heals.len(), 2);
+        assert!(heals.iter().all(|h| h.heal) && heals[0].dot && heals[0].damage == 800);
         s.want_own_hits(false);
         s.append_damage(hit(1454, 500, 3_000, 100, false));
         assert!(s.take_own_hits().is_empty());

@@ -893,7 +893,8 @@
         "none": "No hay habilidades para esta clase.",
         "used": "usada",
         "active": "Habilidades",
-        "other": "Pasivas y otras"
+        "other": "Pasivas y otras",
+        "healing": "Curación"
       },
       "merge": {
         "label": "Un número por lanzamiento",
@@ -1017,6 +1018,10 @@
           "30": "30 fps",
           "60": "60 fps"
         }
+      },
+      "heals": {
+        "label": "Mostrar curación",
+        "tip": "También tus curaciones como números verdes, escudos y robo de vida incluidos. Desactivado por defecto."
       }
     }
   },
