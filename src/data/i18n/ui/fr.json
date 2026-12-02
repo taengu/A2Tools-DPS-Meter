@@ -496,7 +496,7 @@
       "sourcesHelp": "Chaque élément que le compteur affiche par-dessus le jeu a sa propre URL. La disposition complète les montre tous là où ils se trouvent à l'écran : donnez à cette source la taille de votre capture du jeu et placez-la par-dessus.",
       "sourceLayout": "Disposition complète (étirée sur le jeu)",
       "sourceFpPin": "Repère de puissance de vol",
-      "sourceDamageNumbers": "Chiffres de dégâts",
+      "sourceDamageNumbers": "Nombres flottants",
       "sourceWidget": "Widget : {name}"
     },
     "version": "Version",
@@ -884,9 +884,9 @@
       }
     },
     "damageNumbers": {
-      "title": "Chiffres de dégâts",
+      "title": "Nombres flottants",
       "hint": "Vos coups en chiffres au-dessus du jeu, avec l’icône de la compétence et ses étiquettes de coup. Placez-les avec l’éditeur de disposition.",
-      "enabled": "Afficher les chiffres de dégâts",
+      "enabled": "Afficher les nombres flottants",
       "preview": "Aperçu",
       "place": "Placer à l’écran",
       "reset": "Réinitialiser les options",
@@ -896,7 +896,7 @@
         "appearance": "Apparence"
       },
       "hidden": {
-        "hint": "Désactivez une compétence pour masquer ses chiffres. Les compétences utilisées avec les chiffres de dégâts activés sont marquées.",
+        "hint": "Désactivez une compétence pour masquer ses chiffres. Les compétences utilisées avec les nombres flottants activés sont marquées.",
         "none": "Aucune compétence pour cette classe.",
         "used": "utilisée",
         "active": "Dégâts",
@@ -1294,7 +1294,7 @@
     "tipFlying": "Énergie de vol : {now} / {max} ({pct} %), {time} de vol restant"
   },
   "damageNumbers": {
-    "title": "Chiffres de dégâts",
+    "title": "Nombres flottants",
     "dps": "DPS",
     "tags": {
       "crit": "Critique",

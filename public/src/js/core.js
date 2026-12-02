@@ -8202,7 +8202,7 @@ class DpsApp {
         const kinds = {
           layout: ["settings.streamOverlay.sourceLayout", "Whole layout (stretch it over the game)"],
           fpPin: ["settings.streamOverlay.sourceFpPin", "Flight power pin"],
-          damageNumbers: ["settings.streamOverlay.sourceDamageNumbers", "Damage numbers"],
+          damageNumbers: ["settings.streamOverlay.sourceDamageNumbers", "Floating numbers"],
           widget: ["settings.streamOverlay.sourceWidget", "Widget: {name}"],
         };
         sourcesEl.replaceChildren(...sources.map((source) => {

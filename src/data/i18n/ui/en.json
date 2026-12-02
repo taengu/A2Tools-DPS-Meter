@@ -504,7 +504,7 @@
       "sourcesHelp": "Each piece the meter shows over the game has a URL of its own. The whole layout shows them all where they sit on your screen: size that source like your game capture and place it over the game.",
       "sourceLayout": "Whole layout (stretch it over the game)",
       "sourceFpPin": "Flight power pin",
-      "sourceDamageNumbers": "Damage numbers",
+      "sourceDamageNumbers": "Floating numbers",
       "sourceWidget": "Widget: {name}"
     },
     "version": "Version",
@@ -884,9 +884,9 @@
     "runAsAdminAsk": "Showing the game's frame rate needs the meter to run as administrator.\n\nRestart the meter as administrator now? Windows will ask each time the meter starts. You can turn this off in Settings.",
     "shareData": "Sync useful data to A2Tools",
     "damageNumbers": {
-      "title": "Damage Numbers",
+      "title": "Floating Numbers",
       "hint": "Your hits as numbers over the game, with the skill's icon and its hit labels. Place them with the layout editor.",
-      "enabled": "Show damage numbers",
+      "enabled": "Show floating numbers",
       "preview": "Preview",
       "place": "Place on screen",
       "reset": "Reset options",
@@ -896,7 +896,7 @@
         "appearance": "Appearance"
       },
       "hidden": {
-        "hint": "Turn a skill off to hide its numbers. Skills you've used while Damage Numbers was on are marked.",
+        "hint": "Turn a skill off to hide its numbers. Skills you've used while Floating Numbers was on are marked.",
         "none": "No skills listed for this class.",
         "used": "used",
         "active": "Damage",
@@ -1294,7 +1294,7 @@
     "tipFlying": "Flight power: {now} / {max} ({pct}%), {time} of flight left"
   },
   "damageNumbers": {
-    "title": "Damage Numbers",
+    "title": "Floating Numbers",
     "dps": "DPS",
     "tags": {
       "crit": "Crit",

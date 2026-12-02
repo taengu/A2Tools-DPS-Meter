@@ -496,7 +496,7 @@
       "sourcesHelp": "計量器在遊戲上顯示的每個部件都有自己的網址。整體版面會把所有部件顯示在它們在螢幕上的位置：把這個來源設成與遊戲擷取相同的大小，並放在遊戲上方。",
       "sourceLayout": "整體版面（延展覆蓋在遊戲上）",
       "sourceFpPin": "飛行力標記",
-      "sourceDamageNumbers": "傷害數字",
+      "sourceDamageNumbers": "浮動數字",
       "sourceWidget": "小工具：{name}"
     },
     "version": "版本",
@@ -884,9 +884,9 @@
       }
     },
     "damageNumbers": {
-      "title": "傷害數字",
+      "title": "浮動數字",
       "hint": "把你的攻擊以數字顯示在遊戲上，附帶技能圖示和命中標籤。用版面編輯器放置位置。",
-      "enabled": "顯示傷害數字",
+      "enabled": "顯示浮動數字",
       "preview": "預覽",
       "place": "在畫面上放置",
       "reset": "重設選項",
@@ -896,7 +896,7 @@
         "appearance": "外觀"
       },
       "hidden": {
-        "hint": "關閉某個技能即可隱藏它的數字。傷害數字開啟時用過的技能會被標記。",
+        "hint": "關閉某個技能即可隱藏它的數字。浮動數字開啟時用過的技能會被標記。",
         "none": "此職業沒有可列出的技能。",
         "used": "已用",
         "active": "傷害",
@@ -1294,7 +1294,7 @@
     "tipFlying": "飛行力：{now} / {max}（{pct}%），剩餘飛行 {time}"
   },
   "damageNumbers": {
-    "title": "傷害數字",
+    "title": "浮動數字",
     "dps": "DPS",
     "tags": {
       "crit": "暴擊",

@@ -496,7 +496,7 @@
       "sourcesHelp": "Jedes Element, das das Meter über dem Spiel zeigt, hat eine eigene URL. Das gesamte Layout zeigt alle dort, wo sie auf deinem Bildschirm liegen: Gib dieser Quelle die Größe deiner Spielaufnahme und lege sie über das Spiel.",
       "sourceLayout": "Gesamtes Layout (über das Spiel strecken)",
       "sourceFpPin": "Flugkraft-Pin",
-      "sourceDamageNumbers": "Schadenszahlen",
+      "sourceDamageNumbers": "Schwebende Zahlen",
       "sourceWidget": "Widget: {name}"
     },
     "version": "Version",
@@ -884,9 +884,9 @@
       }
     },
     "damageNumbers": {
-      "title": "Schadenszahlen",
+      "title": "Schwebende Zahlen",
       "hint": "Deine Treffer als Zahlen über dem Spiel, mit dem Symbol der Fertigkeit und ihren Treffermarken. Platziert wird mit dem Layout-Editor.",
-      "enabled": "Schadenszahlen anzeigen",
+      "enabled": "Schwebende Zahlen anzeigen",
       "preview": "Vorschau",
       "place": "Auf dem Bildschirm platzieren",
       "reset": "Optionen zurücksetzen",
@@ -896,7 +896,7 @@
         "appearance": "Aussehen"
       },
       "hidden": {
-        "hint": "Schalte eine Fertigkeit aus, um ihre Zahlen auszublenden. Fertigkeiten, die du mit eingeschalteten Schadenszahlen benutzt hast, sind markiert.",
+        "hint": "Schalte eine Fertigkeit aus, um ihre Zahlen auszublenden. Fertigkeiten, die du mit eingeschalteten schwebenden Zahlen benutzt hast, sind markiert.",
         "none": "Für diese Klasse sind keine Fertigkeiten aufgeführt.",
         "used": "benutzt",
         "active": "Schaden",
@@ -1294,7 +1294,7 @@
     "tipFlying": "Flugkraft: {now} / {max} ({pct} %), noch {time} Flug"
   },
   "damageNumbers": {
-    "title": "Schadenszahlen",
+    "title": "Schwebende Zahlen",
     "dps": "DPS",
     "tags": {
       "crit": "Krit",

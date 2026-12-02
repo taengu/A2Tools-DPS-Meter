@@ -55,7 +55,7 @@ pub fn apply_lock(app: &tauri::AppHandle) {
 /// Where it was left, kept as it moves.
 pub fn note_moved(app: &tauri::AppHandle, at: tauri::PhysicalPosition<i32>) {
     if let Some(state) = app.try_state::<AppState>() {
-        tracing::debug!("Damage Numbers: moved to {},{}", at.x, at.y);
+        tracing::debug!("Floating Numbers: moved to {},{}", at.x, at.y);
         state.settings.set(PLACE_KEY, &format!("{},{}", at.x, at.y));
     }
 }
@@ -86,7 +86,7 @@ pub fn sync(app: &tauri::AppHandle) {
             return;
         }
         if let Err(e) = open(&app) {
-            tracing::warn!("Damage Numbers: could not open its window: {e}");
+            tracing::warn!("Floating Numbers: could not open its window: {e}");
         }
         start_sender(&app);
     });
@@ -98,7 +98,7 @@ fn open(app: &tauri::AppHandle) -> Result<(), String> {
         tauri::WebviewWindowBuilder::new(app, LABEL, tauri::WebviewUrl::App("damage-numbers.html".into())),
         crate::platform::ProcessGroup::Meter,
     )
-    .title("A2Tools Damage Numbers")
+    .title("A2Tools Floating Numbers")
     .inner_size(WIDTH, HEIGHT)
     .decorations(false)
     .transparent(true)
@@ -117,7 +117,7 @@ fn open(app: &tauri::AppHandle) -> Result<(), String> {
     crate::platform::window::never_activate(&window, front);
     crate::platform::window::set_size(&window, tauri::LogicalSize::new(WIDTH, HEIGHT).into());
     if let Some((x, y)) = saved_place(app) {
-        tracing::debug!("Damage Numbers: placed at {x},{y}");
+        tracing::debug!("Floating Numbers: placed at {x},{y}");
         let _ = window.set_position(tauri::PhysicalPosition::new(x, y));
     }
     apply_lock(app);

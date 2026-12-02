@@ -270,7 +270,7 @@
     box.className = "dnSkills";
     const head = document.createElement("div");
     head.className = "settingsHint";
-    head.textContent = t("hidden.hint", "Turn a skill off to hide its numbers. Skills you've used while Damage Numbers was on are marked.");
+    head.textContent = t("hidden.hint", "Turn a skill off to hide its numbers. Skills you've used while Floating Numbers was on are marked.");
     const tabs = document.createElement("div");
     tabs.className = "dnClassTabs";
     tabs.setAttribute("role", "tablist");

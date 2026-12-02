@@ -457,7 +457,7 @@
     } catch {
       // English fallbacks
     }
-    document.querySelector(".label").textContent = t("damageNumbers.title", "Damage Numbers");
+    document.querySelector(".label").textContent = t("damageNumbers.title", "Floating Numbers");
     apply();
     listen?.("damage-hits", (event) => take(event.payload));
     listen?.("setting-changed", (event) => {

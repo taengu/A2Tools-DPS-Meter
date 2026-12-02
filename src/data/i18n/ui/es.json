@@ -496,7 +496,7 @@
       "sourcesHelp": "Cada elemento que el medidor muestra sobre el juego tiene su propia URL. El diseño completo los muestra todos donde están en tu pantalla: dale a esa fuente el tamaño de tu captura del juego y colócala sobre el juego.",
       "sourceLayout": "Diseño completo (estíralo sobre el juego)",
       "sourceFpPin": "Indicador de poder de vuelo",
-      "sourceDamageNumbers": "Números de daño",
+      "sourceDamageNumbers": "Números flotantes",
       "sourceWidget": "Widget: {name}"
     },
     "version": "Versión",
@@ -884,9 +884,9 @@
       }
     },
     "damageNumbers": {
-      "title": "Números de daño",
+      "title": "Números flotantes",
       "hint": "Tus golpes como números sobre el juego, con el icono de la habilidad y sus etiquetas de golpe. Colócalos con el editor de diseño.",
-      "enabled": "Mostrar números de daño",
+      "enabled": "Mostrar números flotantes",
       "preview": "Vista previa",
       "place": "Colocar en pantalla",
       "reset": "Restablecer opciones",
@@ -896,7 +896,7 @@
         "appearance": "Apariencia"
       },
       "hidden": {
-        "hint": "Desactiva una habilidad para ocultar sus números. Las habilidades que usaste con los números de daño activados están marcadas.",
+        "hint": "Desactiva una habilidad para ocultar sus números. Las habilidades que usaste con los números flotantes activados están marcadas.",
         "none": "No hay habilidades para esta clase.",
         "used": "usada",
         "active": "Daño",
@@ -1294,7 +1294,7 @@
     "tipFlying": "Poder de vuelo: {now} / {max} ({pct} %), quedan {time} de vuelo"
   },
   "damageNumbers": {
-    "title": "Números de daño",
+    "title": "Números flotantes",
     "dps": "DPS",
     "tags": {
       "crit": "Crítico",
