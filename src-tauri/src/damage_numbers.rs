@@ -172,3 +172,15 @@ pub fn damage_numbers_fit(window: tauri::WebviewWindow, width: f64, height: f64)
 pub fn damage_numbers_class(state: tauri::State<'_, AppState>) -> Option<i32> {
     state.data_storage.local_profile().class.map(|c| c.class_prefix())
 }
+
+/// How long Settings' Preview plays sample hits.
+const PREVIEW_MS: u64 = 10_000;
+
+/// Settings' Preview: every Damage Numbers page plays sample hits for
+/// `PREVIEW_MS`, its window and its copies in OBS (the stream overlay passes
+/// the event on). A length, not an end time: an OBS on another PC keeps its
+/// own clock.
+#[tauri::command]
+pub fn damage_numbers_preview(app: tauri::AppHandle) {
+    let _ = app.emit("damage-numbers-preview", serde_json::json!({ "ms": PREVIEW_MS }));
+}

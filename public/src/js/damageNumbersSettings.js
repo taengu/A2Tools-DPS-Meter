@@ -395,10 +395,13 @@
       enabled.checked = true;
       bridge()?.setSetting?.(O.ENABLED_KEY, "true");
     }
+    // Every Damage Numbers page, OBS's copy too (damage_numbers_preview);
+    // the shared storage as well, for a window that missed the event.
+    window.__TAURI__?.core?.invoke?.("damage_numbers_preview").catch(() => {});
     try {
       localStorage.setItem(O.PREVIEW_KEY, String(Date.now() + 10000));
     } catch {
-      // no preview without storage
+      // the event is enough
     }
   });
   root.querySelector(".dnPlace")?.addEventListener("click", () => {

@@ -338,8 +338,13 @@ fn piece(app: &tauri::AppHandle, label: &str) -> Option<Piece> {
         }),
         DAMAGE_NUMBERS => Some(Piece {
             page: "damage-numbers.html".into(),
-            events: events(&["damage-hits", "setting-changed"]),
-            config: serde_json::json!({ "settings": settings }),
+            events: events(&["damage-hits", "setting-changed", "damage-numbers-preview"]),
+            // Your class, for the preview's sample skills (the page asks for
+            // it as damage_numbers_class, which the shim answers from here).
+            config: serde_json::json!({
+                "settings": settings,
+                "class": state.data_storage.local_profile().class.map(|c| c.class_prefix()),
+            }),
         }),
         _ => {
             let hello = crate::plugins::widgets::stream_hello(app, label)?;
@@ -364,6 +369,10 @@ fn listen_once(app: &tauri::AppHandle) {
     DONE.call_once(|| {
         app.listen_any("flight-power", |event| bus::publish(None, "flight-power", event.payload(), true));
         app.listen_any("damage-hits", |event| bus::publish(None, "damage-hits", event.payload(), false));
+        // Settings' Preview, so the OBS copy plays its sample hits too.
+        app.listen_any("damage-numbers-preview", |event| {
+            bus::publish(None, "damage-numbers-preview", event.payload(), false)
+        });
         app.listen_any("setting-changed", |event| {
             let key = serde_json::from_str::<serde_json::Value>(event.payload())
                 .ok()

@@ -384,8 +384,12 @@
   const demoSkills = () => demoPool || [17010000, 17020000, 17030000, 17040000, 17050000, 17060000];
   let demoTimer = null;
   let demoCount = 0;
+  // Until when Settings' Preview (the meter's damage-numbers-preview event,
+  // also in OBS) asked for sample hits.
+  let previewUntil = 0;
   const demoWanted = () => {
     if (body.classList.contains("layoutEditing")) return true;
+    if (previewUntil > Date.now()) return true;
     try {
       return Number(localStorage.getItem(O.PREVIEW_KEY) || 0) > Date.now();
     } catch {
@@ -465,6 +469,10 @@
       } else if (key === "dpsMeter.language") {
         i18n?.setLanguage?.(value, { persist: false });
       }
+    });
+    listen?.("damage-numbers-preview", (event) => {
+      previewUntil = Date.now() + Math.min(60000, Number(event.payload?.ms) || 10000);
+      maybeDemo();
     });
     listen?.("layout-editing", (event) => {
       body.classList.toggle("layoutEditing", !!event.payload);

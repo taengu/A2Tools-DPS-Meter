@@ -1144,8 +1144,17 @@ fn stream_overlay_status(app: tauri::AppHandle) -> crate::stream_overlay::Status
 /// title), for the stream overlay to draw the same. Sent by the meter window
 /// when it changes; kept in memory only.
 #[tauri::command]
-fn stream_overlay_look(state: tauri::State<'_, AppState>, look: crate::stream_overlay::snapshot::MeterLook) {
-    state.stream_overlay.set_look(look);
+fn stream_overlay_look(state: tauri::State<'_, AppState>, look: serde_json::Value) {
+    // Parsed here, not by the command's arguments, so a look that does not
+    // fit (a field of another type) says why in the log instead of failing
+    // the call unseen, and the overlay kept drawing the defaults.
+    match serde_json::from_value::<crate::stream_overlay::snapshot::MeterLook>(look) {
+        Ok(look) => {
+            tracing::debug!("Stream overlay: the meter's look ({} {}, {} + {:?})", look.theme, look.texture, look.metric, look.extras);
+            state.stream_overlay.set_look(look);
+        }
+        Err(e) => tracing::warn!("Stream overlay: the meter's look did not read: {e}"),
+    }
 }
 
 #[cfg(feature = "online")]
@@ -5160,6 +5169,7 @@ pub fn run() {
             crate::damage_numbers::damage_numbers_drag,
             crate::damage_numbers::damage_numbers_fit,
             crate::damage_numbers::damage_numbers_class,
+            crate::damage_numbers::damage_numbers_preview,
             crate::layout::layout_edit_start,
             crate::layout::layout_edit_stop,
             crate::layout::layout_options,

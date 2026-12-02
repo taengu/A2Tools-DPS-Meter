@@ -59,6 +59,7 @@
     get_setting: (args) => settings[args?.key] ?? null,
     plugin_widget_hello: () => config.hello || {},
     get_app_version: () => "",
+    damage_numbers_class: () => config.class ?? null,
   };
   const invoke = (cmd, args) => {
     const answer = answers[cmd];

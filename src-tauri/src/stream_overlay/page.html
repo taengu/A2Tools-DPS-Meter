@@ -214,6 +214,8 @@
   let lastTime = -1;
   let lastTimeAt = 0;
 
+  // Out of combat the source is empty (nothing on stream until a fight);
+  // only a lost connection says so.
   const showNothing = (text) => {
     el.meter.hidden = true;
     setText(el.status, text || "");
@@ -226,7 +228,7 @@
       el.list.replaceChildren();
       el.list.classList.remove("hasRows");
       views.clear();
-      showNothing(CONFIG.waiting);
+      showNothing("");
       return;
     }
     setText(el.status, "");
@@ -383,7 +385,7 @@
     source.onopen = () => {
       clearTimeout(lostTimer);
       lostTimer = 0;
-      if (el.status.textContent === CONFIG.reconnecting) setText(el.status, CONFIG.waiting || "");
+      if (el.status.textContent === CONFIG.reconnecting) setText(el.status, "");
     };
     source.onmessage = (event) => {
       try {
@@ -409,7 +411,7 @@
   if (embedded) document.body.classList.add("isEmbedded");
   root.lang = CONFIG.lang || "en";
   fit();
-  showNothing(CONFIG.waiting);
+  showNothing("");
   connect();
 })();
 </script>
