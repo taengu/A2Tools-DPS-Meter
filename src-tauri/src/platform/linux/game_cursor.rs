@@ -33,6 +33,28 @@ thread_local! {
     static CONN: Option<Conn> = open();
 }
 
+/// An Xlib error handler, as `XSetErrorHandler` takes and returns it.
+type ErrorHandler = Option<unsafe extern "C" fn(*mut xlib::Display, *mut xlib::XErrorEvent) -> c_int>;
+
+/// X errors on this connection are ignored: a window that closes between
+/// `XQueryPointer` and reading its class or process (asked ten times a
+/// second) gives BadWindow, and Xlib's default handler ends the program.
+/// The handler is the process's, so errors on any other connection (GTK's)
+/// go on to the one installed before.
+static OUR_DISPLAY: std::sync::atomic::AtomicPtr<xlib::Display> = std::sync::atomic::AtomicPtr::new(std::ptr::null_mut());
+static PREVIOUS_HANDLER: std::sync::OnceLock<ErrorHandler> = std::sync::OnceLock::new();
+
+unsafe extern "C" fn on_x_error(display: *mut xlib::Display, event: *mut xlib::XErrorEvent) -> c_int {
+    if display == OUR_DISPLAY.load(std::sync::atomic::Ordering::Relaxed) {
+        return 0;
+    }
+    match PREVIOUS_HANDLER.get().copied().flatten() {
+        // SAFETY: the handler Xlib had before ours, called as Xlib would.
+        Some(previous) => unsafe { previous(display, event) },
+        None => 0,
+    }
+}
+
 fn open() -> Option<Conn> {
     let x = xlib::Xlib::open().ok()?;
     let fixes = xfixes::Xlib::open().ok()?;
@@ -40,6 +62,10 @@ fn open() -> Option<Conn> {
     if display.is_null() {
         return None;
     }
+    OUR_DISPLAY.store(display, std::sync::atomic::Ordering::Relaxed);
+    // SAFETY: installs a handler for the process; see `on_x_error`.
+    let previous = unsafe { (x.XSetErrorHandler)(Some(on_x_error)) };
+    let _ = PREVIOUS_HANDLER.set(previous);
     let mut conn = Conn { x, fixes, display, pid_atom: 0 };
     let (mut event_base, mut error_base) = (0, 0);
     let (mut major, mut minor): (c_int, c_int) = (4, 0);
