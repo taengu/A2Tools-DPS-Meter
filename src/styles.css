@@ -3207,13 +3207,15 @@ body.noDeaths .list .item .deathCount { display: none !important; }
     /* A real outline: a hairline of dark bronze on every side, so the gold
        stands off any bar, gold ones too; then a short lift and a faint glow. */
     /* A clean outline: 1px of near-black on all four sides, no brown and no
-       blur (those made it look dirty), then a faint warm glow. */
+       blur (those made it look dirty), then a gold neon glow: a bright tight
+       halo and a wider soft bloom. */
     filter:
       drop-shadow(1px 0 0 rgba(8, 5, 0, 0.92))
       drop-shadow(-1px 0 0 rgba(8, 5, 0, 0.92))
       drop-shadow(0 1px 0 rgba(8, 5, 0, 0.92))
       drop-shadow(0 -1px 0 rgba(8, 5, 0, 0.92))
-      drop-shadow(0 0 3px rgba(255, 220, 120, 0.25));
+      drop-shadow(0 0 2.5px rgba(255, 214, 92, 0.75))
+      drop-shadow(0 0 7px rgba(255, 196, 64, 0.5));
     /* Liquid gold, always moving, slowly (a2toolsGoldFlow). */
     animation: a2toolsGoldFlow 7s ease-in-out infinite alternate;
   }
