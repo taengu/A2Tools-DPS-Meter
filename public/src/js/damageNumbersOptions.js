@@ -12,7 +12,7 @@
 
   const CHOICES = {
     style: ["arc", "column", "single"],
-    side: ["right", "left"],
+    side: ["left", "right"],
     numbers: ["short", "full"],
     look: ["classic", "clean", "neon", "ink"],
     effects: ["full", "subtle", "off"],

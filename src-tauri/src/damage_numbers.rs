@@ -73,10 +73,20 @@ pub fn sync(app: &tauri::AppHandle) {
         apply_lock(app);
         return;
     }
-    if let Err(e) = open(app) {
-        tracing::warn!("Damage Numbers: could not open its window: {e}");
-    }
-    start_sender(app);
+    // Built off the caller's thread: turned on from Settings this runs in
+    // update_settings, a synchronous command on the main thread, and a
+    // webview built there waits on that same thread, which hung Settings
+    // and every call after it (2026-12-03, Preview turning it on).
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        if app.get_webview_window(LABEL).is_some() {
+            return;
+        }
+        if let Err(e) = open(&app) {
+            tracing::warn!("Damage Numbers: could not open its window: {e}");
+        }
+        start_sender(&app);
+    });
 }
 
 fn open(app: &tauri::AppHandle) -> Result<(), String> {
