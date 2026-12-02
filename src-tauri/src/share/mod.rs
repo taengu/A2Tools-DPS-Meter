@@ -612,6 +612,12 @@ pub struct SliceMeta {
     /// (`claim_sweep`), whatever the answer: it is never sent so again.
     #[serde(default, skip_serializing_if = "is_false")]
     pub claim_swept: bool,
+    /// Saved as over with the boss alive and not uploaded: it goes up as a
+    /// wipe once `WIPE_AFTER_MS` has passed unhit (`wipes_waiting`). Kept
+    /// here, not in memory, so a meter closed during the wait still sends it
+    /// when it next runs.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub awaits_wipe: bool,
 }
 
 fn is_false(b: &bool) -> bool {
@@ -830,7 +836,7 @@ const ENDED_AFTER_MS: i64 = 10_000;
 /// `ENDED_AFTER_MS` and be fought again: Terminator Bargott's enrage went up
 /// as a wipe 12 seconds into a pause, and the party killed him after it
 /// (MattTheHuman, 2026-12-01). The app's 30-second loop looks again
-/// (`app::upload_waiting_fights`).
+/// (`app::upload_waiting_fights`), also after a restart (`wipes_waiting`).
 pub const WIPE_AFTER_MS: i64 = 120_000;
 
 #[cfg(feature = "online")]
@@ -851,6 +857,27 @@ pub fn wants_auto_upload(app_data_dir: &Path, record: &FightRecord, now_ms: i64)
         && meta.url.is_none()
         // A fight that already failed once is the retry schedule's.
         && meta.auto_attempts == 0
+}
+
+#[cfg(feature = "online")]
+/// Mark `id` as waiting to count as a wipe, or not.
+pub fn note_awaits_wipe(app_data_dir: &Path, id: &str, waiting: bool) {
+    if read_meta(app_data_dir, id).awaits_wipe != waiting {
+        update_meta(app_data_dir, id, |meta| meta.awaits_wipe = waiting);
+    }
+}
+
+#[cfg(feature = "online")]
+/// The fights waiting to count as wipes (`note_awaits_wipe`), not uploaded.
+pub fn wipes_waiting(app_data_dir: &Path) -> Vec<String> {
+    let Ok(rd) = std::fs::read_dir(slices_dir(app_data_dir)) else { return Vec::new() };
+    rd.filter_map(|e| e.ok())
+        .filter_map(|e| e.file_name().to_string_lossy().strip_suffix(".json").map(str::to_string))
+        .filter(|id| {
+            let meta = read_meta(app_data_dir, id);
+            meta.awaits_wipe && meta.url.is_none()
+        })
+        .collect()
 }
 
 #[cfg(feature = "online")]
@@ -1483,6 +1510,23 @@ mod upload_tests {
         write_meta(&dir, &boss.id, &SliceMeta { uploader_actor_id: None,
                    url: Some("https://a2tools.app/logs/x".into()), visibility: None, ..Default::default() });
         assert!(!wants_auto_upload(&dir, &boss, ended), "already uploaded");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_wipe_waiting_is_kept_on_disk_until_it_goes_up() {
+        let dir = std::env::temp_dir().join(format!("a2t-wipe-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(slices_dir(&dir)).unwrap();
+        assert!(wipes_waiting(&dir).is_empty());
+        note_awaits_wipe(&dir, "auto_9_1000", true);
+        // What a restarted meter finds.
+        assert_eq!(wipes_waiting(&dir), vec!["auto_9_1000".to_string()]);
+        write_meta(&dir, "auto_9_1000", &SliceMeta { url: Some("https://a2tools.app/logs/x".into()),
+                   awaits_wipe: true, ..Default::default() });
+        assert!(wipes_waiting(&dir).is_empty(), "uploaded");
+        note_awaits_wipe(&dir, "auto_9_1000", false);
+        assert!(!read_meta(&dir, "auto_9_1000").awaits_wipe);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
