@@ -12,7 +12,6 @@
       body {
         position: relative;
         user-select: none;
-        cursor: grab;
         font-family: var(--dn-font, "Rajdhani", "Bahnschrift", "Segoe UI", system-ui, sans-serif);
         --dn-color: #ffffff;
         --dn-crit: #ffd23f;
@@ -172,6 +171,7 @@
 
       /* The layout being edited (layout.rs): outlined, with its name. */
       body.layoutEditing {
+        cursor: grab;
         box-sizing: border-box;
         border: 2px dashed rgba(62, 232, 255, 0.9);
         border-radius: 6px;

@@ -2,8 +2,8 @@
 //! drift over the game, with the skill's icon and its hit labels (Crit, Back,
 //! Perfect, Double hit, ×N). A window of its own (`damage-numbers.html`),
 //! placed where the player drags it, like the flight power pin: it never
-//! takes focus, keeps where it was left, follows the meter's lock and is one
-//! of the layout editor's pieces. Settings → Damage Numbers turns it on
+//! takes focus, keeps where it was left, lets every click through to the
+//! game and is moved only in the layout editor. Settings → Damage Numbers turns it on
 //! (`ENABLED_KEY`) and sets it up (the setting
 //! `dpsMeter.damageNumbersOptions`, JSON read by its page: damageNumbersOptions.js).
 //!
@@ -32,9 +32,11 @@ fn setting(app: &tauri::AppHandle, key: &str) -> Option<String> {
     app.try_state::<AppState>()?.settings.get(key)
 }
 
-/// The meter's lock (`fp_pin::LOCKED_KEY`), lifted while the layout is edited.
-fn locked(app: &tauri::AppHandle) -> bool {
-    setting(app, crate::fp_pin::LOCKED_KEY).as_deref() == Some("true") && !crate::layout::editing()
+/// Click-through, always, but while the layout is edited: numbers over the
+/// game must never catch a click meant for it, locked meter or not. Placed
+/// with the layout editor (Settings' Place on screen).
+fn locked(_app: &tauri::AppHandle) -> bool {
+    !crate::layout::editing()
 }
 
 fn saved_place(app: &tauri::AppHandle) -> Option<(i32, i32)> {
@@ -43,7 +45,7 @@ fn saved_place(app: &tauri::AppHandle) -> Option<(i32, i32)> {
     Some((x.trim().parse().ok()?, y.trim().parse().ok()?))
 }
 
-/// Clicks go through to the game while the meter is locked.
+/// Clicks go through to the game, except while the layout is edited.
 pub fn apply_lock(app: &tauri::AppHandle) {
     if let Some(window) = app.get_webview_window(LABEL) {
         let _ = window.set_ignore_cursor_events(locked(app));

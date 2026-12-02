@@ -83,6 +83,7 @@ const REMOTE_APPLIED_SETTING_CONTROLS = {
   "dpsMeter.bossNameSize": ".bossNameSizeInput",
   "dpsMeter.showSupporterColors": ".showSupporterColorsCheckbox",
   "dpsMeter.barTextureOffset": ".textureOffsetCheckbox",
+  "dpsMeter.barTextureMine": ".textureMineCheckbox",
   "dpsMeter.showSuspendBtn": ".showSuspendBtnCheckbox",
   "dpsMeter.showLockBtn": ".showLockBtnCheckbox",
   "dpsMeter.showDockBtn": ".showDockBtnCheckbox",
@@ -122,6 +123,7 @@ class DpsApp {
       clearOnZone: "dpsMeter.clearOnZone",
       barTexture: "dpsMeter.barTexture",
       barTextureOffset: "dpsMeter.barTextureOffset",
+      barTextureMine: "dpsMeter.barTextureMine",
       meterAnchor: "dpsMeter.meterAnchor",
       meterFillOpacity: "dpsMeter.meterFillOpacity",
       meterFillSaturation: "dpsMeter.meterFillSaturation",
@@ -3031,6 +3033,7 @@ class DpsApp {
     this.barTextureDropdownMenu = document.querySelector(".barTextureDropdownMenu");
     this.barTextureHint = document.querySelector(".barTextureHint");
     this.textureOffsetCheckbox = document.querySelector(".textureOffsetCheckbox");
+    this.textureMineCheckbox = document.querySelector(".textureMineCheckbox");
     this.clearOnZoneDropdownBtn = document.querySelector(".clearOnZoneDropdownBtn");
     this.clearOnZoneDropdownMenu = document.querySelector(".clearOnZoneDropdownMenu");
     this.hideOutOfCombatDropdownBtn = document.querySelector(".hideOutOfCombatDropdownBtn");
@@ -3304,6 +3307,7 @@ class DpsApp {
     this.settingsSelections.barTexture = this.barTexture;
     this.applyBarTexture(this.barTexture);
     this.setTextureOffset(this.safeGetSetting(this.storageKeys.barTextureOffset) === "true");
+    this.setTextureMine(this.safeGetSetting(this.storageKeys.barTextureMine) === "true");
     this.refreshSupporterStatus();
     const selectedMode = pickSettingChoice("trainSelectionMode", storedTrainSelectionMode);
     this.trainSelectionMode = selectedMode;
@@ -4576,6 +4580,13 @@ class DpsApp {
       this.textureOffsetCheckbox.addEventListener("change", (event) => {
         this.setTextureOffset(!!event.target?.checked);
         this.safeSetSetting(this.storageKeys.barTextureOffset, String(this.textureOffset));
+      });
+    }
+    if (this.textureMineCheckbox) {
+      this.textureMineCheckbox.checked = this.textureMine;
+      this.textureMineCheckbox.addEventListener("change", (event) => {
+        this.setTextureMine(!!event.target?.checked);
+        this.safeSetSetting(this.storageKeys.barTextureMine, String(this.textureMine));
       });
     }
 
@@ -6716,10 +6727,21 @@ class DpsApp {
     else delete data.textureOffset;
   }
 
+  // "Only apply to my bar": the texture on your own row only; everyone
+  // else's bar, and the boss's HP, plain (styles.css data-texture-mine).
+  setTextureMine(on) {
+    this.textureMine = !!on;
+    const data = document.documentElement?.dataset;
+    if (!data) return;
+    if (this.textureMine) data.textureMine = "";
+    else delete data.textureMine;
+  }
+
   // Settings' texture row: open to a supporter, else greyed out with a note.
   syncBarTextureControl() {
     if (this.barTextureDropdownBtn) this.barTextureDropdownBtn.disabled = !this.isSupporter;
     if (this.textureOffsetCheckbox) this.textureOffsetCheckbox.disabled = !this.isSupporter;
+    if (this.textureMineCheckbox) this.textureMineCheckbox.disabled = !this.isSupporter;
     if (this.barTextureHint) this.barTextureHint.hidden = this.isSupporter;
   }
 
@@ -8306,6 +8328,7 @@ class DpsApp {
         font: root.dataset.font || "",
         texture: root.dataset.barTexture || "",
         textureOffset: root.dataset.textureOffset !== undefined,
+        textureMine: root.dataset.textureMine !== undefined,
         fillOpacity: percent("--meter-fill-opacity"),
         fillSaturation: percent("--meter-fill-saturation"),
         windowOpacity: percent("--window-opacity"),

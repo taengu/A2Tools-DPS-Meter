@@ -566,6 +566,7 @@
       }
     },
     "textureOffset": "Desplazar texturas",
+    "textureMine": "Solo en mi barra",
     "barTexture": {
       "label": "Textura de barras",
       "supportersOnly": "Para quienes apoyan: inicia sesión arriba, en Cuenta de A2 Tools, para usarla.",
@@ -756,6 +757,7 @@
       "partyStat": "El número junto al nombre de cada jugador, en el medidor y en Detalles. Solo los miembros de tu grupo tienen uno.",
       "barTexture": "Un diseño sobre las barras del medidor. Un agradecimiento por apoyar A2 Tools.",
       "textureOffset": "Cada barra empieza su textura en un punto distinto, para que no se vean todas iguales.",
+      "textureMine": "Solo tu barra lleva la textura; las de los demás quedan normales.",
       "trainingMode": "En modo entrenamiento, qué muñecos muestra la ventana de detalles: todos juntos o solo el que más golpeas.",
       "trainTimeLimit": "En el modo Entrenamiento, los golpes a los muñecos cuentan durante este tiempo tras el primero. Después el medidor se detiene hasta que pulses Actualizar, que reinicia el tiempo.",
       "trainAutoReset": "En el modo entrenamiento, volver a golpear un muñeco de entrenamiento tras este tiempo sin golpear ninguno empieza un combate nuevo. Hasta entonces, el último combate sigue en el medidor.",

@@ -153,6 +153,7 @@
     data.font = look.font || "meter";
     if (look.texture) data.barTexture = look.texture; else delete data.barTexture;
     if (look.textureOffset) data.textureOffset = ""; else delete data.textureOffset;
+    if (look.textureMine) data.textureMine = ""; else delete data.textureMine;
     root.lang = look.lang || CONFIG.lang || "en";
     const css = root.style;
     const pct = (v, d) => String((Number.isFinite(Number(v)) ? Number(v) : d) / 100);

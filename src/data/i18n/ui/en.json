@@ -574,6 +574,7 @@
       }
     },
     "textureOffset": "Offset textures",
+    "textureMine": "Only apply to my bar",
     "barTexture": {
       "label": "Bar texture",
       "supportersOnly": "For supporters: sign in above, under A2 Tools account, to use it.",
@@ -765,6 +766,7 @@
       "partyStat": "The number beside each player's name, in the meter and in Details. Only your own party's members have one.",
       "barTexture": "A pattern over the meter's bars. A thank-you for supporting A2 Tools.",
       "textureOffset": "Each bar starts its texture at a different place, so the bars don't all look alike.",
+      "textureMine": "Only your own bar wears the texture; everyone else's keeps the plain bar.",
       "trainingMode": "In Train mode, which dummies the Details window shows: all of them together, or only the one you hit hardest.",
       "trainTimeLimit": "In Train mode, hits on training dummies count for this long after your first one. The meter then stops until you press refresh, which starts the time again.",
       "trainAutoReset": "In Train mode, hitting a training dummy again after this long without hitting one starts a new fight. The last fight stays on the meter until then.",

@@ -566,6 +566,7 @@
       }
     },
     "textureOffset": "Deslocar texturas",
+    "textureMine": "Só na minha barra",
     "barTexture": {
       "label": "Textura das barras",
       "supportersOnly": "Para apoiadores: entre acima, em Conta A2 Tools, para usá-la.",
@@ -756,6 +757,7 @@
       "partyStat": "O número ao lado do nome de cada jogador, no medidor e em Detalhes. Só os membros do seu grupo têm um.",
       "barTexture": "Um padrão sobre as barras do medidor. Um agradecimento por apoiar o A2 Tools.",
       "textureOffset": "Cada barra começa a textura num ponto diferente, para que não fiquem todas iguais.",
+      "textureMine": "Só a sua barra usa a textura; as dos outros ficam normais.",
       "trainingMode": "No modo treino, quais bonecos a janela de detalhes mostra: todos juntos ou só o que você mais acerta.",
       "trainTimeLimit": "No modo Treino, os golpes nos bonecos contam por este tempo após o primeiro. Depois o medidor para até você pressionar Atualizar, que reinicia o tempo.",
       "trainAutoReset": "No modo treino, voltar a acertar um boneco de treino depois deste tempo sem acertar nenhum começa um novo combate. Até lá, o último combate continua no medidor.",

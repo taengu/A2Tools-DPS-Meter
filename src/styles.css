@@ -3139,8 +3139,12 @@ body.noDeaths .list .item .deathCount { display: none !important; }
    The metal underneath is its own layer at 100%, so the name stays gold
    wherever the shine is. */
 @keyframes a2toolsGoldSweep {
-  from { background-position: 100% 50%, 0 0; }
-  to   { background-position: 0% 50%, 0 0; }
+  /* Across the name in the first quarter, then rests past it until the next
+     round: a shine every few seconds, never a constant shimmer. Looping, so a
+     row drawn again (OBS, a re-sort) just catches the next one. */
+  0%   { background-position: 130% 50%, 0 0; }
+  26%  { background-position: -30% 50%, 0 0; }
+  100% { background-position: -30% 50%, 0 0; }
 }
 
 @supports ((background-clip: text) or (-webkit-background-clip: text)) {
@@ -3153,30 +3157,34 @@ body.noDeaths .list .item .deathCount { display: none !important; }
        it means one is nearly always crossing the name. Both ends are the same
        gold so the wrap stays invisible. */
     /* Two layers, clipped to the glyphs. Underneath, polished metal: light
-       along the top of the letters, deep amber at the foot, a little bounce
-       light at the very bottom. On top, a narrow white shine that sweeps
-       across once (a2toolsGoldSweep) and comes to rest past the end. */
+       along the top of the letters, a bevel line, deep bronze and a lit
+       lower edge. On top, a narrow white shine that crosses every few
+       seconds (a2toolsGoldSweep) and rests past the end between. */
     background-image:
+      /* The shine: a narrow bright band with a soft warm halo, at a slant. */
       linear-gradient(
-        /* Steeper than the usual near-horizontal sweep so the band reads as a
-           diagonal shine crossing the glyphs rather than a bar sliding sideways. */
-        115deg,
+        112deg,
         rgba(255, 255, 255, 0) 0%,
-        rgba(255, 255, 255, 0) 40%,
-        rgba(255, 252, 235, 0.95) 48%,
-        rgba(255, 255, 255, 1) 50%,
-        rgba(255, 252, 235, 0.95) 52%,
-        rgba(255, 255, 255, 0) 60%,
+        rgba(255, 255, 255, 0) 42%,
+        rgba(255, 236, 170, 0.55) 46%,
+        rgba(255, 255, 250, 1) 50%,
+        rgba(255, 236, 170, 0.55) 54%,
+        rgba(255, 255, 255, 0) 58%,
         rgba(255, 255, 255, 0) 100%
       ),
+      /* The metal: champagne at the top of the letters, a hard bevel line
+         just under the middle (bright above, deep bronze below, as engraved
+         gold catches the light), then warm gold and a lit lower edge. */
       linear-gradient(
         180deg,
-        #fffdf0 0%,
-        #fff0b0 18%,
-        #ffd34f 42%,
-        #f0a92c 62%,
-        #c27a16 82%,
-        #ffd977 100%
+        #fffaf0 0%,
+        #ffeec0 22%,
+        #ffd768 44%,
+        #f7c246 50%,
+        #a8650f 51%,
+        #c98420 60%,
+        #e9ac3c 78%,
+        #ffe39a 100%
       );
     background-size: 300% 100%, 100% 100%;
     -webkit-background-clip: text;
@@ -3190,12 +3198,11 @@ body.noDeaths .list .item .deathCount { display: none !important; }
     /* One crisp bronze edge and a short shadow, so the gold reads over bright
        and gold bars without a heavy black halo; then a warm glow. */
     filter:
-      drop-shadow(0 0 0.7px rgba(50, 25, 0, 1))
-      drop-shadow(0 1px 1px rgba(20, 10, 0, 0.8))
-      drop-shadow(0 0 6px rgba(255, 210, 100, 0.45));
-    /* Once, when the name turns gold (a supporter joins the meter), then it
-       holds with the shine past the end of the name. */
-    animation: a2toolsGoldSweep 2.4s ease-out 1 both;
+      drop-shadow(0 0 0.6px rgba(60, 30, 0, 1))
+      drop-shadow(0 1px 0.8px rgba(25, 12, 0, 0.85))
+      drop-shadow(0 0 5px rgba(255, 200, 90, 0.4));
+    /* A shine across it every 5.5 s (a2toolsGoldSweep), resting between. */
+    animation: a2toolsGoldSweep 5.5s cubic-bezier(0.45, 0, 0.25, 1) infinite;
   }
   /* Still gold in Details. Each frame of the sweep repainted the page around
      the name, ~150 ms of every 250 for its 2.4 s, and a fight's window would
@@ -10440,3 +10447,12 @@ html.a2-offline .historyUploadBtn {
 }
 .settingsPanel .dnClassTab { display: inline-flex; align-items: center; gap: 5px; }
 .settingsPanel .dnClassIcon { width: 18px; height: 18px; object-fit: contain; }
+
+/* "Only apply to my bar" (core.js setTextureMine): the texture stays on your
+   own row; every other row and the boss's HP bar go back to the plain bar.
+   After the texture rules, and one class weightier for the rows. */
+:root[data-texture-mine] .list .item:not(.isUser) .fill,
+:root[data-texture-mine] .bossHpFill {
+  background: var(--bar-base);
+  background-blend-mode: normal;
+}

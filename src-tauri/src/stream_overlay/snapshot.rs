@@ -110,6 +110,8 @@ pub struct MeterLook {
     /// `data-bar-texture`, only when the meter draws one ("" none).
     pub texture: String,
     pub texture_offset: bool,
+    /// The texture on your own bar only ("Only apply to my bar").
+    pub texture_mine: bool,
     /// Bar opacity and colour strength, in percent.
     pub fill_opacity: f64,
     pub fill_saturation: f64,
@@ -149,6 +151,7 @@ impl Default for MeterLook {
             font: String::new(),
             texture: String::new(),
             texture_offset: false,
+            texture_mine: false,
             fill_opacity: 80.0,
             fill_saturation: 100.0,
             window_opacity: 40.0,

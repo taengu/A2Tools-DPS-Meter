@@ -566,6 +566,7 @@
       }
     },
     "textureOffset": "Décaler les textures",
+    "textureMine": "Seulement sur ma barre",
     "barTexture": {
       "label": "Texture des barres",
       "supportersOnly": "Pour les soutiens : connectez-vous ci-dessus, dans Compte A2 Tools, pour l'utiliser.",
@@ -756,6 +757,7 @@
       "partyStat": "Le nombre à côté du nom de chaque joueur, dans le compteur et dans les détails. Seuls les membres de votre groupe en ont un.",
       "barTexture": "Un motif sur les barres du compteur. Un merci pour votre soutien à A2 Tools.",
       "textureOffset": "Chaque barre commence sa texture à un endroit différent, pour qu'elles ne se ressemblent pas toutes.",
+      "textureMine": "Seule votre barre porte la texture ; celles des autres restent unies.",
       "trainingMode": "En mode entraînement, quels mannequins la fenêtre Détails affiche : tous ensemble, ou seulement celui que tu frappes le plus.",
       "trainTimeLimit": "En mode Entraînement, les coups sur les mannequins comptent pendant cette durée après votre premier. Le compteur s'arrête ensuite jusqu'à ce que vous appuyiez sur Actualiser, qui relance le temps.",
       "trainAutoReset": "En mode entraînement, frapper de nouveau un mannequin d'entraînement après ce délai sans en frapper commence un nouveau combat. Le dernier combat reste affiché jusque-là.",

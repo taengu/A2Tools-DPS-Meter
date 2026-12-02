@@ -566,6 +566,7 @@
       }
     },
     "textureOffset": "Texturen versetzen",
+    "textureMine": "Nur auf meinen Balken",
     "barTexture": {
       "label": "Balkentextur",
       "supportersOnly": "Für Unterstützer: oben unter A2 Tools-Konto anmelden, um sie zu nutzen.",
@@ -756,6 +757,7 @@
       "partyStat": "Die Zahl neben jedem Spielernamen, im Meter und in den Details. Nur Mitglieder deiner eigenen Gruppe haben eine.",
       "barTexture": "Ein Muster auf den Balken des Meters. Ein Dankeschön für die Unterstützung von A2 Tools.",
       "textureOffset": "Jeder Balken beginnt seine Textur an einer anderen Stelle, damit nicht alle gleich aussehen.",
+      "textureMine": "Nur dein eigener Balken trägt die Textur; die der anderen bleiben schlicht.",
       "trainingMode": "Im Trainingsmodus: welche Puppen das Detailfenster zeigt – alle zusammen oder nur die, die du am stärksten triffst.",
       "trainTimeLimit": "Im Trainingsmodus zählen Treffer auf Trainingspuppen so lange nach deinem ersten. Danach hält das Meter an, bis du auf Aktualisieren drückst, was die Zeit neu startet.",
       "trainAutoReset": "Im Trainingsmodus beginnt ein neuer Kampf, wenn du eine Trainingspuppe nach so langer Pause wieder triffst. Bis dahin bleibt der letzte Kampf auf dem Meter.",
