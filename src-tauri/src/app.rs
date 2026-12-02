@@ -955,6 +955,9 @@ async fn preview_share(
     tokio::task::spawn_blocking(move || {
         let captures = share::find_captures(&app_data_dir);
         let out_dir = app_data_dir.join("share-preview");
+        // Only the latest preview is kept: each wrote three files there and
+        // none was ever removed.
+        let _ = std::fs::remove_dir_all(&out_dir);
         share::preview(&record, &captures, &out_dir)
     })
     .await
@@ -2092,6 +2095,33 @@ fn version_shaped(v: &str) -> bool {
 /// guessed beforehand, with the package's own extension, which the installer
 /// and package managers go by.
 #[cfg(feature = "online")]
+/// Update packages downloaded by earlier runs: each gets a random name
+/// (`update_download_path`) and the installer leaves it behind, so every
+/// update left ~20 MB in the temp folder. At start, any older than a day go.
+fn clean_old_update_downloads() {
+    let Ok(entries) = std::fs::read_dir(std::env::temp_dir()) else { return };
+    let day = std::time::Duration::from_secs(24 * 60 * 60);
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let Some(name) = name.to_str() else { continue };
+        if !name.starts_with("a2tools-update-") {
+            continue;
+        }
+        let old = entry
+            .metadata()
+            .and_then(|m| m.modified())
+            .ok()
+            .and_then(|t| t.elapsed().ok())
+            .is_some_and(|age| age > day);
+        if old && entry.file_type().is_ok_and(|t| t.is_file()) {
+            match std::fs::remove_file(entry.path()) {
+                Ok(()) => tracing::info!("Removed an old update download: {name}"),
+                Err(e) => tracing::debug!("Could not remove {name}: {e}"),
+            }
+        }
+    }
+}
+
 fn update_download_path(url: &str) -> Result<std::path::PathBuf, String> {
     let ext = [".msi", ".pkg.tar.zst", ".deb", ".rpm"]
         .into_iter()
@@ -4451,6 +4481,8 @@ pub fn run() {
             app.manage(state);
             // Damage Numbers, when on, from the start.
             crate::damage_numbers::sync(&app.handle().clone());
+            // Update packages earlier runs left in the temp folder.
+            std::thread::spawn(clean_old_update_downloads);
             // Game menus (the cursor while the game is in front): the
             // overlays hide while one is open, when Settings says so.
             let menus_app = app.handle().clone();
@@ -4618,10 +4650,26 @@ pub fn run() {
             // Plugins: the installed ones, and developer-mode folders (crate::plugins).
             let plugin_host = std::sync::Arc::new(crate::plugins::PluginHost::default());
             app.manage(std::sync::Arc::clone(&plugin_host));
-            plugin_host.reload(app.handle());
-            crate::plugins::restore_windows(app.handle());
-            #[cfg(feature = "online")]
-            crate::plugins::find_updates_at_start(app.handle());
+            // Off the main thread: loading checks every installed plugin's
+            // files against its signed catalog (some 20 MB hashed), which on
+            // a cold disk took 7 s, and the main thread held that long froze
+            // the meter's window: Windows put up its stand-in with a title
+            // bar and buttons until it answered again (2026-12). Reloads
+            // after an install already run off it. Only the windows are
+            // opened back on the main thread.
+            {
+                let host = std::sync::Arc::clone(&plugin_host);
+                let handle = app.handle().clone();
+                let _ = std::thread::Builder::new().name("plugins-start".into()).spawn(move || {
+                    let started = std::time::Instant::now();
+                    host.reload(&handle);
+                    tracing::info!("Plugins: checked and loaded in {} ms", started.elapsed().as_millis());
+                    let h = handle.clone();
+                    let _ = handle.run_on_main_thread(move || crate::plugins::restore_windows(&h));
+                    #[cfg(feature = "online")]
+                    crate::plugins::find_updates_at_start(&handle);
+                });
+            }
 
             app.manage(Hotkeys {
                 manager: platform::hotkeys::HotkeyManager::new(),

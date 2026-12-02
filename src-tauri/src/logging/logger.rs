@@ -173,7 +173,7 @@ static PACKET_LOGGER: Mutex<Option<PacketFileLogger>> = Mutex::new(None);
 const MAX_PACKET_FILE_SIZE: u64 = 32 * 1024 * 1024;
 
 /// How many capture files to keep. Everything older is deleted when a new
-/// capture starts.
+/// capture starts, and at each rollover (release builds).
 ///
 /// There used to be no limit at all in either direction: no cap on the file and
 /// no cap on how many accumulated. A dev machine that had been running the meter
@@ -313,6 +313,12 @@ pub fn log_packet(cap: &CapturedPayload) {
         if logger.bytes_written >= MAX_PACKET_FILE_SIZE {
             let log_dir = logger.log_dir.clone();
             let finished = logger.path.clone();
+            // At a rollover too, not only when a capture starts: a meter
+            // left running for days rolled over every couple of hours and
+            // kept every file until its next start. Dev builds keep all.
+            if !cfg!(debug_assertions) {
+                prune_packet_logs(&log_dir, KEEP_PACKET_FILES.saturating_sub(1));
+            }
             if let Some((writer, path)) = open_packet_file(&log_dir) {
                 *logger = PacketFileLogger {
                     writer,

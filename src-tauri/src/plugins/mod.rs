@@ -219,6 +219,10 @@ pub fn sync_game_hiding(app: &tauri::AppHandle) {
 const MAX_STORED: usize = 1024 * 1024;
 /// Most storage keys one plugin may keep (#131); the busiest keeps seven.
 const MAX_STORED_KEYS: usize = 256;
+/// Most bytes one plugin may keep in all: 256 keys of 1 MB allowed 256 MB.
+/// The busiest (Shugo's Ledger, its gather pages double-buffered) keeps
+/// about 3 MB; a death-recap sound clip set up to 4 MB.
+const MAX_STORED_TOTAL: u64 = 32 * 1024 * 1024;
 /// How long a decoded event waits before it is stamped with the character and
 /// sent. At login the game sends some data (the pet list) a few records
 /// before the one that says which character is playing; the wait lets that
@@ -2771,13 +2775,33 @@ pub fn plugin_storage_set(app: tauri::AppHandle, window: tauri::WebviewWindow, p
         return Err("value larger than 1 MB".into());
     }
     let file = data_file(&app, &id, &key)?;
+    // `set(key, null)` removes the key: reads back as null all the same, and
+    // no longer counts against the limits (a "null" file did).
+    if value == "null" {
+        return match std::fs::remove_file(&file) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.to_string()),
+            _ => Ok(()),
+        };
+    }
     if let Some(dir) = file.parent() {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-        if !file.exists() && std::fs::read_dir(dir).map_or(0, |d| d.count()) >= MAX_STORED_KEYS {
+        let mut keys = 0usize;
+        let mut others = 0u64;
+        for entry in std::fs::read_dir(dir).map_err(|e| e.to_string())?.flatten() {
+            keys += 1;
+            if entry.path() != file {
+                others += entry.metadata().map_or(0, |m| m.len());
+            }
+        }
+        if !file.exists() && keys >= MAX_STORED_KEYS {
             return Err(format!("at most {MAX_STORED_KEYS} storage keys"));
         }
+        if others + value.len() as u64 > MAX_STORED_TOTAL {
+            return Err(format!("plugin storage full ({} MB at most)", MAX_STORED_TOTAL / (1024 * 1024)));
+        }
     }
-    std::fs::write(file, value).map_err(|e| e.to_string())
+    // Whole or not at all: a crash mid-write left a plugin's file cut short.
+    crate::atomic_file::write(&file, value.as_bytes()).map_err(|e| e.to_string())
 }
 
 // ── The plugin files ───────────────────────────────────────────────────────

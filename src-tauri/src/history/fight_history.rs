@@ -12,10 +12,12 @@ use crate::entity::fight_record::{FightRecord, FightSummary};
 
 /// How many fights to keep on disk.
 ///
-/// Records average around 73 KB — they carry a timestamp per hit — so this is
-/// roughly 35 MB of history, and it is the first limit this directory has ever
-/// had. Generous on purpose: someone who has been playing for months should not
-/// find their history quietly truncated because a number was chosen tightly.
+/// Records carry a timestamp per hit: about 180 KB each as written now
+/// (compact JSON; pretty-printed they were ~325 KB, 2026-12), plus the fight's
+/// upload slice (`share`, ~470 KB, pruned with it). So 500 fights is roughly
+/// 300 MB all told, 5000 about 3 GB. Generous on purpose: someone who has been
+/// playing for months should not find their history quietly truncated because
+/// a number was chosen tightly.
 pub const MAX_HISTORY_FIGHTS: usize = 500;
 
 /// The limits Settings → Advanced offers (0: no limit), and the setting.
@@ -163,7 +165,8 @@ impl FightHistoryManager {
     pub fn save_fight(&self, record: &FightRecord) -> Result<(), String> {
         check_id(&record.id)?;
         let file_path = self.history_dir.join(format!("{}.json", record.id));
-        let json = serde_json::to_string_pretty(record)
+        // Compact: pretty-printing nearly doubled every file (2026-12).
+        let json = serde_json::to_string(record)
             .map_err(|e| format!("Serialization error: {}", e))?;
         crate::atomic_file::write(&file_path, json.as_bytes())
             .map_err(|e| format!("Write error: {}", e))?;
@@ -180,7 +183,7 @@ impl FightHistoryManager {
     /// Delete the oldest fights beyond `keep`.
     ///
     /// Fights are auto-saved and, until this existed, never removed: a dev
-    /// machine had 327 of them and 24 MB. Records average ~73 KB because they
+    /// machine had 327 of them and 24 MB. Records run ~180 KB because they
     /// carry a timestamp per hit, so this grows without limit for anyone who
     /// plays regularly and never opens the delete mode.
     ///
