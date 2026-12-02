@@ -1092,7 +1092,8 @@
     "ping": "Ping",
     "jitter": "Jitter: {ms} ms",
     "fpTimer": "Flight power refill time",
-    "fpPin": "Flight power as a pin"
+    "fpPin": "Flight power as a pin",
+    "fpDetailed": "Detailed flight timer"
   },
   "chatCopy": {
     "title": "Copy your result for the game's chat",
@@ -1104,5 +1105,14 @@
   "fpTimer": {
     "tip": "Flight power: {now} / {max} ({pct}%), full in {time}",
     "tipFlying": "Flight power: {now} / {max} ({pct}%), {time} of flight left"
+  },
+  "fpPin": {
+    "forward": "Forward",
+    "glide": "Glide",
+    "sprint": "Sprint",
+    "flying": "Flying",
+    "refilling": "Refilling",
+    "of": "of {time}",
+    "seconds": "{n} s"
   }
 }

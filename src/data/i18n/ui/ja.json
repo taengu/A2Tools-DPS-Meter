@@ -1092,7 +1092,8 @@
     "ping": "ping",
     "jitter": "ジッター: {ms} ms",
     "fpTimer": "飛行力の回復時間",
-    "fpPin": "飛行力をピンで表示"
+    "fpPin": "飛行力をピンで表示",
+    "fpDetailed": "詳細な飛行タイマー"
   },
   "chatCopy": {
     "title": "ゲームチャット用に自分の結果をコピー",
@@ -1104,5 +1105,14 @@
   "fpTimer": {
     "tip": "飛行力: {now} / {max} ({pct}%)、満タンまで {time}",
     "tipFlying": "飛行力: {now} / {max} ({pct}%)、残り飛行時間 {time}"
+  },
+  "fpPin": {
+    "forward": "前進",
+    "glide": "滑空",
+    "sprint": "ダッシュ",
+    "flying": "飛行",
+    "refilling": "回復中",
+    "of": "最大 {time}",
+    "seconds": "{n}秒"
   }
 }

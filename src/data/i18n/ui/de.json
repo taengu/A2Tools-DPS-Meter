@@ -1092,7 +1092,8 @@
     "ping": "Ping",
     "jitter": "Jitter: {ms} ms",
     "fpTimer": "Flugkraft bis voll",
-    "fpPin": "Flugkraft als Pin"
+    "fpPin": "Flugkraft als Pin",
+    "fpDetailed": "Detaillierter Flugtimer"
   },
   "chatCopy": {
     "title": "Dein Ergebnis für den Spielchat kopieren",
@@ -1104,5 +1105,14 @@
   "fpTimer": {
     "tip": "Flugkraft: {now} / {max} ({pct} %), voll in {time}",
     "tipFlying": "Flugkraft: {now} / {max} ({pct} %), noch {time} Flug"
+  },
+  "fpPin": {
+    "forward": "Vorwärts",
+    "glide": "Gleiten",
+    "sprint": "Sprint",
+    "flying": "Fliegen",
+    "refilling": "Auffüllen",
+    "of": "von {time}",
+    "seconds": "{n} s"
   }
 }

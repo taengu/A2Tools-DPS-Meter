@@ -58,6 +58,7 @@ const FOOTER_DISPLAYS = [
   ["showOdyle", "footerMenu.odyle", "Odyle energy"],
   ["showFpTimer", "footerMenu.fpTimer", "Flight power refill time"],
   ["showFpPin", "footerMenu.fpPin", "Flight power as a pin"],
+  ["fpDetailed", "footerMenu.fpDetailed", "Detailed flight timer"],
   ["showPing", "footerMenu.ping", "Ping"],
 ];
 
@@ -146,6 +147,7 @@ class DpsApp {
       odyleLast: "dpsMeter.odyleLast",
       showFpTimer: "dpsMeter.showFpTimer",
       showFpPin: "dpsMeter.showFpPin",
+      fpDetailed: "dpsMeter.fpDetailed",
       fpMaxLast: "dpsMeter.fpMaxLast",
       showTtk: "dpsMeter.showTtk",
       extraMetrics: "dpsMeter.extraMetrics",
@@ -551,6 +553,9 @@ class DpsApp {
     // Or as a pin over the game (fp_pin.rs), dragged anywhere.
     this.showFpPin = this.safeGetSetting(this.storageKeys.showFpPin) === "true";
     if (this.showFpPin && window.A2_VIEW === "main") window.javaBridge?.setFpPin?.(true);
+    // The detailed flight timer: the way of flying and the other ways' times,
+    // on the pin (which reads the setting itself) and in the footer's tip.
+    this.fpDetailed = this.safeGetSetting(this.storageKeys.fpDetailed) === "true";
     this.flightPower = null;
     // Time to kill beside the battle timer, for bosses; on unless turned off.
     this.showTtk = this.safeGetSetting(this.storageKeys.showTtk) !== "false";
@@ -6275,7 +6280,7 @@ class DpsApp {
       this.safeSetSetting(this.storageKeys[key], String(this[key]));
       if (key === "showTtk" && !this.showTtk) this.battleTime?.setTtk?.(null);
       if (key === "showOdyle") this.updateOdyle();
-      if (key === "showFpTimer") this.renderFpTimer();
+      if (key === "showFpTimer" || key === "fpDetailed") this.renderFpTimer();
       if (key === "showFpPin") {
         window.javaBridge?.setFpPin?.(this.showFpPin);
         this.renderFpTimer();
@@ -7314,8 +7319,25 @@ class DpsApp {
       .replace("{now}", String(Math.floor(left.now / 100)))
       .replace("{max}", String(Math.floor(max / 100)))
       .replace("{pct}", String(Math.floor((left.now / max) * 100)))
-      .replace("{time}", text);
+      .replace("{time}", text)
+      + this.fpDetailTip(left);
     el.classList.add("isVisible");
+  }
+
+  // The detailed flight timer in the footer's tip: the way of flying and what
+  // a full gauge lasts that way, then the other ways' times (fpTime.js).
+  fpDetailTip(left) {
+    if (!this.fpDetailed) return "";
+    const d = window.fpDetail?.(left, this.flightPower?.ratePerS);
+    if (!d) return "";
+    const t = (key, fallback) => this.i18n?.t?.(key, fallback) ?? fallback;
+    const seconds = (ms) => window.fpSecondsText(ms, t("fpPin.seconds", "{n} s"));
+    const word = (mode) => t(`fpPin.${mode}`, mode.charAt(0).toUpperCase() + mode.slice(1));
+    const head = d.fullMs > 0
+      ? `${word(d.mode)}: ${t("fpPin.of", "of {time}").replace("{time}", seconds(d.fullMs))}`
+      : word(d.mode);
+    const others = d.others.map((o) => `${word(o.mode)} ${seconds(o.ms)}`).join("  ");
+    return `\n${head}${others ? `\n${others}` : ""}`;
   }
 
   rememberedOdyle() {

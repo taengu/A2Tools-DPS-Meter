@@ -50,6 +50,64 @@
           0 0 8px rgba(255, 120, 0, 0.55);
       }
       .pin.isDraining .arrow { border-bottom: 0; border-top: 9px solid currentColor; }
+      /* The detailed flight timer (the footer menu's "Detailed flight timer"):
+         the time left big, the way of flying in small caps with what a full
+         gauge lasts that way under it, a thin gauge, and what the flight
+         power there is lasts in the other ways. The window is larger then
+         (fp_pin.rs). */
+      .detail {
+        display: none;
+        flex-direction: column;
+        gap: 3px;
+        width: 208px;
+        color: #3ee8ff;
+        --glow: rgba(0, 174, 255, 0.6);
+        text-shadow:
+          -1px 0 0 #000, 1px 0 0 #000, 0 -1px 0 #000, 0 1px 0 #000,
+          0 0 3px rgba(0, 0, 0, 1), 0 2px 4px rgba(0, 0, 0, 0.95),
+          0 0 8px var(--glow);
+      }
+      .detail.isDraining { color: #ffb648; --glow: rgba(255, 120, 0, 0.55); }
+      body.isDetailed .pin { display: none !important; }
+      body.isDetailed .detail.isShown { display: flex; }
+      body.isDetailed.layoutEditing .detail { display: flex; }
+      .detailTop { display: flex; align-items: center; gap: 8px; }
+      .detailTime { font-size: 32px; line-height: 0.95; white-space: nowrap; }
+      .detailUnit { font-size: 20px; }
+      .detailSide { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+      .detailMode {
+        font-size: 12px;
+        line-height: 1;
+        font-variant-caps: all-small-caps;
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+      }
+      /* Small caps are for Latin and Cyrillic; Korean, Japanese and Chinese
+         words keep their size. */
+      :lang(ko) .detailMode, :lang(ja) .detailMode, :lang(zh) .detailMode {
+        font-variant-caps: normal;
+        font-size: 13px;
+        letter-spacing: 0;
+      }
+      .detailOf { font-size: 12px; line-height: 1; font-weight: 600; color: #e8eef5; white-space: nowrap; }
+      .detailBar {
+        height: 3px;
+        border-radius: 2px;
+        background: rgba(0, 0, 0, 0.55);
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.85), 0 2px 4px rgba(0, 0, 0, 0.8);
+        overflow: hidden;
+      }
+      .detailFill { height: 100%; width: 0; background: currentColor; box-shadow: 0 0 6px var(--glow); }
+      .detailOthers {
+        display: flex;
+        gap: 9px;
+        font-size: 12px;
+        line-height: 1;
+        font-weight: 600;
+        color: #e8eef5;
+        white-space: nowrap;
+      }
+      .detailOthers:empty { display: none; }
       /* The layout being edited (layout.rs): outlined, and shown. */
       body.layoutEditing {
         box-sizing: border-box;
@@ -62,6 +120,14 @@
   </head>
   <body>
     <div class="pin"><span class="arrow"></span><span class="time"></span></div>
+    <div class="detail">
+      <div class="detailTop">
+        <span class="detailTime"></span>
+        <span class="detailSide"><span class="detailMode"></span><span class="detailOf"></span></span>
+      </div>
+      <div class="detailBar"><div class="detailFill"></div></div>
+      <div class="detailOthers"></div>
+    </div>
     <script src="/src/js/fpTime.js"></script>
     <script src="/src/js/fpPin.js"></script>
   </body>

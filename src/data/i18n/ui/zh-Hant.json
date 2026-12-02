@@ -1092,7 +1092,8 @@
     "ping": "延遲",
     "jitter": "抖動：{ms} 毫秒",
     "fpTimer": "飛行力回滿時間",
-    "fpPin": "飛行力以釘選顯示"
+    "fpPin": "飛行力以釘選顯示",
+    "fpDetailed": "詳細飛行計時"
   },
   "chatCopy": {
     "title": "複製我的結果到遊戲聊天",
@@ -1104,5 +1105,14 @@
   "fpTimer": {
     "tip": "飛行力：{now} / {max}（{pct}%），{time} 後回滿",
     "tipFlying": "飛行力：{now} / {max}（{pct}%），剩餘飛行 {time}"
+  },
+  "fpPin": {
+    "forward": "前進",
+    "glide": "滑翔",
+    "sprint": "衝刺",
+    "flying": "飛行",
+    "refilling": "恢復中",
+    "of": "共 {time}",
+    "seconds": "{n} 秒"
   }
 }
