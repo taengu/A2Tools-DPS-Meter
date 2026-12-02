@@ -1,0 +1,88 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>A2Tools layout</title>
+<style>
+  /* The whole layout (stream_overlay/mod.rs layout_json): a transparent page
+     standing for the game's screen, each piece the meter has on it in its own
+     frame where it sits. Size the Browser Source like the game's capture and
+     stretch it over it. */
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; width: 100%; height: 100%; }
+  iframe {
+    position: absolute;
+    border: 0;
+    background: transparent;
+    transform-origin: 0 0;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<script>
+(() => {
+  "use strict";
+  const frames = new Map();
+  let last = "";
+
+  // Physical screen px to this page's px; each frame is laid out at its
+  // window's CSS size (physical / scale), then scaled to where it sits.
+  const place = (layout) => {
+    const screen = layout && layout.screen;
+    const pieces = Array.isArray(layout && layout.pieces) ? layout.pieces : [];
+    if (!screen || !(screen.w > 0)) return;
+    const k = window.innerWidth / screen.w;
+    const seen = new Set();
+    for (const p of pieces) {
+      if (typeof p.src !== "string" || !p.label) continue;
+      seen.add(p.label);
+      let frame = frames.get(p.label);
+      if (!frame || frame.dataset.src !== p.src) {
+        if (frame) frame.remove();
+        frame = document.createElement("iframe");
+        frame.dataset.src = p.src;
+        frame.src = p.src;
+        frame.setAttribute("allowtransparency", "true");
+        frame.setAttribute("scrolling", "no");
+        document.body.appendChild(frame);
+        frames.set(p.label, frame);
+      }
+      const scale = Number(p.scale) > 0 ? Number(p.scale) : 1;
+      frame.style.left = `${(p.x - screen.x) * k}px`;
+      frame.style.top = `${(p.y - screen.y) * k}px`;
+      frame.style.width = `${p.w / scale}px`;
+      frame.style.height = `${p.h / scale}px`;
+      frame.style.transform = `scale(${k * scale})`;
+    }
+    for (const [label, frame] of frames) {
+      if (!seen.has(label)) {
+        frame.remove();
+        frames.delete(label);
+      }
+    }
+  };
+
+  // Where the pieces are, every two seconds: they move only when the player
+  // moves them, so the frames are touched only then.
+  const poll = () => {
+    fetch("layout.json", { cache: "no-store" })
+      .then((r) => (r.ok ? r.text() : Promise.reject()))
+      .then((text) => {
+        if (text !== last) {
+          last = text;
+          place(JSON.parse(text));
+        }
+      })
+      .catch(() => {})
+      .finally(() => setTimeout(poll, 2000));
+  };
+  window.addEventListener("resize", () => {
+    try { place(JSON.parse(last)); } catch {}
+  });
+  poll();
+})();
+</script>
+</body>
+</html>

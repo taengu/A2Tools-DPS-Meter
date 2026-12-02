@@ -1093,10 +1093,20 @@ fn account_sign_out(state: tauri::State<'_, AppState>) {
 }
 
 #[cfg(feature = "online")]
-/// The stream overlay as Settings shows it: on or off, the port, the URLs.
+/// The stream overlay as Settings shows it: on or off, the port, the URLs,
+/// and a Browser Source for each piece on screen.
 #[tauri::command]
-fn stream_overlay_status(state: tauri::State<'_, AppState>) -> crate::stream_overlay::Status {
-    state.stream_overlay.status(&state.settings)
+fn stream_overlay_status(app: tauri::AppHandle) -> crate::stream_overlay::Status {
+    crate::stream_overlay::status(&app)
+}
+
+#[cfg(feature = "online")]
+/// How the meter window looks now (theme, font, bar texture, metrics, its
+/// title), for the stream overlay to draw the same. Sent by the meter window
+/// when it changes; kept in memory only.
+#[tauri::command]
+fn stream_overlay_look(state: tauri::State<'_, AppState>, look: crate::stream_overlay::snapshot::MeterLook) {
+    state.stream_overlay.set_look(look);
 }
 
 #[cfg(feature = "online")]
@@ -2301,6 +2311,12 @@ async fn stream_overlay_configure(enabled: bool, port: u16) -> Result<serde_json
 #[tauri::command]
 async fn stream_overlay_new_key() -> Result<serde_json::Value, String> {
     Err(NOT_IN_THIS_BUILD.into())
+}
+
+#[cfg(not(feature = "online"))]
+#[tauri::command]
+fn stream_overlay_look(look: serde_json::Value) {
+    let _ = look;
 }
 
 #[cfg(not(feature = "online"))]
@@ -5045,6 +5061,7 @@ pub fn run() {
             stream_overlay_status,
             stream_overlay_configure,
             stream_overlay_new_key,
+            stream_overlay_look,
             account_begin_link,
             account_sign_out,
             guest_status,

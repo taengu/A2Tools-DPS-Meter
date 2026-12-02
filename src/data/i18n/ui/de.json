@@ -490,7 +490,13 @@
       "reconnecting": "Verbinde erneut mit dem Meter…",
       "player": "Spieler",
       "displayName": "Dein Name im Stream",
-      "displayNamePlaceholder": "Dein Charaktername"
+      "displayNamePlaceholder": "Dein Charaktername",
+      "sources": "Weitere Browserquellen",
+      "sourcesHelp": "Jedes Element, das das Meter über dem Spiel zeigt, hat eine eigene URL. Das gesamte Layout zeigt alle dort, wo sie auf deinem Bildschirm liegen: Gib dieser Quelle die Größe deiner Spielaufnahme und lege sie über das Spiel.",
+      "sourceLayout": "Gesamtes Layout (über das Spiel strecken)",
+      "sourceFpPin": "Flugkraft-Pin",
+      "sourceDamageNumbers": "Schadenszahlen",
+      "sourceWidget": "Widget: {name}"
     },
     "version": "Version",
     "update": {

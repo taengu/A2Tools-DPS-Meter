@@ -490,7 +490,13 @@
       "reconnecting": "미터에 다시 연결하는 중…",
       "player": "플레이어",
       "displayName": "방송에 표시할 이름",
-      "displayNamePlaceholder": "캐릭터 이름"
+      "displayNamePlaceholder": "캐릭터 이름",
+      "sources": "추가 브라우저 소스",
+      "sourcesHelp": "미터가 게임 위에 표시하는 각 요소에는 고유한 URL이 있습니다. 전체 레이아웃은 모든 요소를 화면의 실제 위치에 보여 줍니다. 이 소스를 게임 캡처와 같은 크기로 만들어 게임 위에 배치하세요.",
+      "sourceLayout": "전체 레이아웃 (게임 위에 맞춰 늘리기)",
+      "sourceFpPin": "비행력 핀",
+      "sourceDamageNumbers": "피해량 숫자",
+      "sourceWidget": "위젯: {name}"
     },
     "version": "버전",
     "update": {

@@ -999,6 +999,10 @@
     streamOverlayNewKey() {
       return invoke("stream_overlay_new_key");
     },
+    // How the meter window looks now, for the stream overlay to draw the same.
+    streamOverlayLook(look) {
+      return invoke("stream_overlay_look", { look });
+    },
 
     // The last check's answer, at once: null if none has run yet, else
     // { who } with who null when signed out.

@@ -490,7 +490,13 @@
       "reconnecting": "Reconectando ao medidor…",
       "player": "Jogador",
       "displayName": "Seu nome na live",
-      "displayNamePlaceholder": "Nome do seu personagem"
+      "displayNamePlaceholder": "Nome do seu personagem",
+      "sources": "Mais fontes de navegador",
+      "sourcesHelp": "Cada elemento que o medidor mostra sobre o jogo tem seu próprio URL. O layout completo mostra todos onde ficam na sua tela: deixe essa fonte do tamanho da captura do jogo e coloque-a sobre o jogo.",
+      "sourceLayout": "Layout completo (esticado sobre o jogo)",
+      "sourceFpPin": "Marcador de poder de voo",
+      "sourceDamageNumbers": "Números de dano",
+      "sourceWidget": "Widget: {name}"
     },
     "version": "Versão",
     "update": {

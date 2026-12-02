@@ -490,7 +490,13 @@
       "reconnecting": "正在重新连接面板…",
       "player": "玩家",
       "displayName": "直播中显示的名字",
-      "displayNamePlaceholder": "你的角色名"
+      "displayNamePlaceholder": "你的角色名",
+      "sources": "更多浏览器源",
+      "sourcesHelp": "计量器在游戏上显示的每个部件都有自己的网址。整体布局会把所有部件显示在它们在屏幕上的位置：把这个源设成与游戏采集相同的大小，并放在游戏上方。",
+      "sourceLayout": "整体布局（拉伸覆盖在游戏上）",
+      "sourceFpPin": "飞行力标记",
+      "sourceDamageNumbers": "伤害数字",
+      "sourceWidget": "小组件：{name}"
     },
     "version": "版本",
     "update": {

@@ -549,7 +549,25 @@ pub fn plugin_widget_send(app: tauri::AppHandle, window: tauri::WebviewWindow, p
         return Err("message too large".into());
     }
     let event = serde_json::json!({ "plugin": id, "event": "widget", "data": data });
+    // Its copy in OBS too (stream_overlay), kept for one that opens later.
+    #[cfg(feature = "online")]
+    crate::stream_overlay::bus::publish(Some(&label(&id, &name)), "plugin-event", &event.to_string(), true);
     app.emit_to(label(&id, &name), "plugin-event", event).map_err(|e| e.to_string())
+}
+
+/// What widget `label`'s copy in OBS starts with (`plugin_widget_hello`'s
+/// answer, locked, nothing being edited), if that widget is open.
+#[cfg(feature = "online")]
+pub fn stream_hello(app: &tauri::AppHandle, label: &str) -> Option<Value> {
+    let (id, name) = parse_label(label)?;
+    if is_closed(label) || app.get_webview_window(label).is_none() {
+        return None;
+    }
+    let language = app.try_state::<AppState>().and_then(|s| s.settings.get("dpsMeter.language")).unwrap_or_else(|| "en".into());
+    let plugin_name = host(app).ok().and_then(|h| h.with(&id, |l| l.manifest.name.clone())).unwrap_or_else(|| id.clone());
+    Some(serde_json::json!({ "plugin": id, "name": name, "locked": true, "language": language,
+                             "layout": false, "pluginName": plugin_name,
+                             "clock": crate::server_clock::event() }))
 }
 
 /// Lock (clicks go through, no moving) or unlock all the calling plugin's
