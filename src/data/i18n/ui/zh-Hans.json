@@ -447,6 +447,7 @@
     "showDpsSuffix": "DPS 后显示 /s",
     "autoHideMeter": "AION2 不在前台时隐藏",
     "hideWhenGameClosed": "AION2 关闭时隐藏计量器",
+    "hideForGameMenus": "打开游戏菜单时隐藏叠加层",
     "closeWithGame": "AION2 关闭时一并关闭计量器",
     "hideWhenSolo": "仅在队伍中显示",
     "hideOutOfCombat": {
@@ -772,6 +773,7 @@
       "showMeter": "关闭：只显示插件。统计仍在后台记录战斗并上传。可在此处、用显示/隐藏快捷键，或插件窗口上的统计按钮重新显示。",
       "clearOnZone": "切换区域后，何时从统计中清除上一场战斗。所有战斗都会保留在历史记录中。",
       "hideWhenGameClosed": "游戏未运行时隐藏计量器，游戏启动后再次显示。",
+      "hideForGameMenus": "打开游戏菜单、背包或地图时，计量器和所有叠加层会隐藏，关闭后重新显示。按住 Alt 显示光标时也会隐藏。仅限 Windows。",
       "closeWithGame": "AION2 关闭约 10 秒后，计量器会自动关闭。若比游戏先启动，会等待游戏开启。",
       "hidePins": "上面的快捷键除了插件窗口和停靠栏，也会隐藏插件图标和图钉。新出现的也保持隐藏，直到再次按下。",
       "hideWhenSolo": "不在队伍中时隐藏计量器，加入队伍后再次显示。显示/隐藏快捷键仍可随时打开它。",

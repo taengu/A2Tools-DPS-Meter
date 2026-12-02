@@ -34,6 +34,11 @@ pub fn find_aion2_window() -> bool {
 /// Which window has focus, as KWin reports it (see `focus`). Elsewhere it is
 /// not knowable on Wayland and not wired up for X11, so the game is reported
 /// as focused: auto-hide then never hides the meter, rather than always.
+/// Whether the mouse cursor is showing: not readable under Proton/Wine yet.
+pub fn cursor_shown() -> Option<bool> {
+    None
+}
+
 pub fn is_aion2_foreground() -> bool {
     super::focus::game_or_meter_active().unwrap_or(true)
 }

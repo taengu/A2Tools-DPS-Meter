@@ -447,6 +447,7 @@
     "showDpsSuffix": "Añadir /s al DPS",
     "autoHideMeter": "Ocultar cuando AION2 no está activo",
     "hideWhenGameClosed": "Ocultar el medidor mientras AION2 está cerrado",
+    "hideForGameMenus": "Ocultar superposiciones con menús del juego abiertos",
     "closeWithGame": "Cerrar el medidor al cerrar AION2",
     "hideWhenSolo": "Mostrar solo en grupo",
     "hideOutOfCombat": {
@@ -772,6 +773,7 @@
       "showMeter": "Desactivado: solo se ven tus plugins. El medidor sigue registrando combates y subiéndolos en segundo plano. Vuelve a mostrarlo aquí, con el atajo de mostrar/ocultar o con el botón del medidor en una ventana de plugin.",
       "clearOnZone": "Cuándo desaparece el último combate del medidor tras un cambio de zona. Todos los combates quedan en el Historial igualmente.",
       "hideWhenGameClosed": "El medidor se oculta mientras el juego no está abierto y vuelve cuando se inicia.",
+      "hideForGameMenus": "El medidor y todas las superposiciones se ocultan mientras un menú del juego, el inventario o el mapa está abierto, y vuelven al cerrarlo. Mantener Alt para el cursor también las oculta. Solo Windows.",
       "closeWithGame": "El medidor se cierra solo unos 10 segundos después de cerrar AION2. Si se abre antes que el juego, lo espera.",
       "hidePins": "El atajo de arriba oculta también los iconos y pines de los plugins, además de sus ventanas y el dock. Los nuevos siguen ocultos hasta la siguiente pulsación.",
       "hideWhenSolo": "El medidor se oculta mientras no estás en un grupo y vuelve cuando te unes a uno. El atajo de mostrar/ocultar lo sigue mostrando.",

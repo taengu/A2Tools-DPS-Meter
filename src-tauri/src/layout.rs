@@ -58,7 +58,7 @@ fn is_piece(label: &str) -> bool {
 }
 
 /// The pieces on screen now.
-fn pieces(app: &tauri::AppHandle) -> Vec<tauri::WebviewWindow> {
+pub(crate) fn pieces(app: &tauri::AppHandle) -> Vec<tauri::WebviewWindow> {
     app.webview_windows()
         .into_iter()
         .filter(|(label, w)| {
@@ -97,7 +97,7 @@ fn rect_of(window: &tauri::WebviewWindow) -> Option<(i32, i32, i32, i32)> {
 
 /// Every piece's lock as editing says: all unlocked while editing, each as
 /// its own lock says after.
-fn apply_locks(app: &tauri::AppHandle) {
+pub(crate) fn apply_locks(app: &tauri::AppHandle) {
     crate::plugins::widgets::reapply_locks(app);
     crate::fp_pin::apply_lock(app);
     crate::damage_numbers::apply_lock(app);

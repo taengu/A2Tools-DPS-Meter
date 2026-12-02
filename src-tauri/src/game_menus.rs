@@ -1,0 +1,113 @@
+//! Whether a game menu is open: the inventory, the map, Esc, a dialog. The
+//! game sends no packet for most of them (see the menu packets notes), but it
+//! shows the mouse cursor while one is open and hides it while you play (the
+//! mouse turns the camera). So, while AION2 is the front window, the cursor's
+//! visibility (`window_detector::cursor_shown`, Windows only for now) is the
+//! menu state. Holding Alt for a free cursor and typing in chat show it too.
+//!
+//! A thread looks every `POLL`; the state is trusted only once the game has
+//! been in front for `SETTLE`, so switching to it doesn't flicker anything.
+//! Each change is logged ("Game cursor: ..."), which is how this was checked
+//! against the real game before overlays were hidden by it.
+
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+
+use tauri::Manager;
+
+use crate::app::AppState;
+use crate::platform::window_detector;
+
+/// "true": every overlay (the layout editor's pieces) hides while a game
+/// menu is open. Off unless turned on.
+pub const ENABLED_KEY: &str = "dpsMeter.hideForGameMenus";
+
+const POLL: Duration = Duration::from_millis(100);
+const SETTLE: Duration = Duration::from_millis(300);
+
+static MENU_OPEN: AtomicBool = AtomicBool::new(false);
+
+/// Whether a game menu is open now (the game in front, its cursor showing).
+pub fn menu_open() -> bool {
+    MENU_OPEN.load(Ordering::Relaxed)
+}
+
+/// Start watching, once. `on_change` hears each change of `menu_open`.
+pub fn start(on_change: impl Fn(bool) + Send + 'static) {
+    static STARTED: AtomicBool = AtomicBool::new(false);
+    if STARTED.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    // Nothing to read on this OS: never a menu.
+    if window_detector::cursor_shown().is_none() {
+        tracing::info!("Game menus: the cursor cannot be read here; overlays are not hidden for menus");
+        return;
+    }
+    let _ = std::thread::Builder::new().name("game-menus".into()).spawn(move || {
+        let mut front_since: Option<Instant> = None;
+        let mut logged: Option<(bool, bool)> = None;
+        loop {
+            std::thread::sleep(POLL);
+            let front = window_detector::is_aion2_foreground();
+            front_since = if front { front_since.or(Some(Instant::now())) } else { None };
+            let shown = window_detector::cursor_shown().unwrap_or(false);
+            if logged != Some((front, shown)) {
+                logged = Some((front, shown));
+                tracing::info!(
+                    "Game cursor: {} ({})",
+                    if shown { "shown" } else { "hidden" },
+                    if front { "the game in front" } else { "another window in front" }
+                );
+            }
+            let settled = front_since.is_some_and(|t| t.elapsed() >= SETTLE);
+            let open = settled && shown;
+            if MENU_OPEN.swap(open, Ordering::Relaxed) != open {
+                tracing::info!("Game menus: {}", if open { "open, overlays hide" } else { "closed" });
+                on_change(open);
+            }
+        }
+    });
+}
+
+/// The windows hidden for a menu, to show again when it closes: only those,
+/// so a window another rule hid meanwhile stays as that rule left it.
+fn hidden() -> &'static Mutex<Vec<String>> {
+    static HIDDEN: std::sync::OnceLock<Mutex<Vec<String>>> = std::sync::OnceLock::new();
+    HIDDEN.get_or_init(Mutex::default)
+}
+
+fn enabled(app: &tauri::AppHandle) -> bool {
+    app.try_state::<AppState>()
+        .and_then(|s| s.settings.get(ENABLED_KEY))
+        .as_deref()
+        == Some("true")
+}
+
+/// Hide the overlays for an open menu, or show again those it hid: on each
+/// change of `menu_open`, and when the setting changes. Never while the
+/// layout is being edited.
+pub fn apply(app: &tauri::AppHandle) {
+    let hide = menu_open() && enabled(app) && !crate::layout::editing();
+    let mut list = hidden().lock().unwrap_or_else(|p| p.into_inner());
+    if hide {
+        for window in crate::layout::pieces(app) {
+            crate::platform::window::hide_in_place(&window);
+            list.push(window.label().to_string());
+        }
+        return;
+    }
+    if list.is_empty() {
+        return;
+    }
+    for label in list.drain(..) {
+        if let Some(window) = app.get_webview_window(&label) {
+            if !crate::platform::window::reveal_in_place(&window) {
+                crate::platform::window::show_on_top_without_focus(&window);
+            }
+        }
+    }
+    drop(list);
+    // Click-through and the like, as each piece had them.
+    crate::layout::apply_locks(app);
+}

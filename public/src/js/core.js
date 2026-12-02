@@ -170,6 +170,7 @@ class DpsApp {
       font: "dpsMeter.font",
       autoHideMeter: "dpsMeter.autoHideMeter",
       hideWhenGameClosed: "dpsMeter.hideWhenGameClosed",
+      hideForGameMenus: "dpsMeter.hideForGameMenus",
       closeWithGame: "dpsMeter.closeWithGame",
       pluginWindowsHidePins: "dpsMeter.pluginWindowsHidePins",
       hideWhenSolo: "dpsMeter.hideWhenSolo",
@@ -3468,6 +3469,15 @@ class DpsApp {
         this.safeSetSetting(this.storageKeys.hideWhenGameClosed, String(!!event.target?.checked));
       });
     }
+    // Hide every overlay while a game menu is open (game_menus.rs: the
+    // game's cursor showing while it is in front).
+    this.hideForGameMenusCheckbox = document.querySelector(".hideForGameMenusCheckbox");
+    if (this.hideForGameMenusCheckbox) {
+      this.hideForGameMenusCheckbox.checked = this.safeGetSetting(this.storageKeys.hideForGameMenus) === "true";
+      this.hideForGameMenusCheckbox.addEventListener("change", (event) => {
+        this.safeSetSetting(this.storageKeys.hideForGameMenus, String(!!event.target?.checked));
+      });
+    }
     // Close the meter once AION2 has closed (the same loop).
     this.closeWithGameCheckbox = document.querySelector(".closeWithGameCheckbox");
     if (this.closeWithGameCheckbox) {
@@ -5723,6 +5733,7 @@ class DpsApp {
       [this.bossLogsCheckbox, "bossLogs", false],
       [this.autoHideMeterCheckbox, "autoHideMeter", false],
       [this.hideWhenGameClosedCheckbox, "hideWhenGameClosed", false],
+      [this.hideForGameMenusCheckbox, "hideForGameMenus", false],
       [this.closeWithGameCheckbox, "closeWithGame", false],
       [this.pluginHidePinsCheckbox, "pluginWindowsHidePins", false],
       [this.hideWhenSoloCheckbox, "hideWhenSolo", false],

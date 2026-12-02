@@ -122,6 +122,16 @@ pub fn is_aion2_foreground() -> bool {
     is_game_title(&window_title(hwnd)) || exe_path(hwnd).is_some_and(|p| is_game_exe(&p))
 }
 
+/// Whether the mouse cursor is showing (`GetCursorInfo`, `CURSOR_SHOWING`).
+/// The game hides it while you play (the mouse turns the camera) and shows
+/// it with a menu, the inventory, the map or Esc open: `game_menus`.
+pub fn cursor_shown() -> Option<bool> {
+    use windows::Win32::UI::WindowsAndMessaging::{GetCursorInfo, CURSORINFO, CURSOR_SHOWING};
+    let mut info = CURSORINFO { cbSize: std::mem::size_of::<CURSORINFO>() as u32, ..Default::default() };
+    unsafe { GetCursorInfo(&mut info) }.ok()?;
+    Some(info.flags.0 & CURSOR_SHOWING.0 != 0)
+}
+
 /// Windows that look like they might be the game (title or program mentions
 /// "aion"), for the log when none is recognised. Deliberately not every window:
 /// other titles (browser tabs above all) are none of the meter's business.

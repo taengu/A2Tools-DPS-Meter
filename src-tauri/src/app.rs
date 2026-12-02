@@ -1500,6 +1500,9 @@ fn update_settings(
         if key == crate::damage_numbers::ENABLED_KEY {
             crate::damage_numbers::sync(&app);
         }
+        if key == crate::game_menus::ENABLED_KEY {
+            crate::game_menus::apply(&app);
+        }
         if key == crate::fp_pin::DETAILED_KEY {
             crate::fp_pin::apply_size(&app);
         }
@@ -4448,6 +4451,10 @@ pub fn run() {
             app.manage(state);
             // Damage Numbers, when on, from the start.
             crate::damage_numbers::sync(&app.handle().clone());
+            // Game menus (the cursor while the game is in front): the
+            // overlays hide while one is open, when Settings says so.
+            let menus_app = app.handle().clone();
+            crate::game_menus::start(move |_| crate::game_menus::apply(&menus_app));
 
             // On KDE, a KWin rule keeps the meter above a borderless game
             // (see platform::kwin_rules). Checked at every start and put back

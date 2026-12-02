@@ -72,6 +72,7 @@ mod app;
 #[cfg(feature = "desktop")]
 mod fp_pin;
 mod damage_numbers;
+mod game_menus;
 #[cfg(feature = "desktop")]
 mod layout;
 #[cfg(feature = "desktop")]
