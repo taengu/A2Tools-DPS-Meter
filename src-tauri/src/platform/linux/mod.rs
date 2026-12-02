@@ -20,6 +20,7 @@ mod cosmic_sticky;
 mod layer;
 mod file_permissions;
 mod focus;
+mod game_cursor;
 pub mod pcap;
 pub mod process;
 pub mod screen;

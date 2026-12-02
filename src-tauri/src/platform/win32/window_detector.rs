@@ -122,7 +122,8 @@ pub fn is_aion2_foreground() -> bool {
     is_game_title(&window_title(hwnd)) || exe_path(hwnd).is_some_and(|p| is_game_exe(&p))
 }
 
-/// Whether the mouse cursor is showing (`GetCursorInfo`, `CURSOR_SHOWING`).
+/// Whether the mouse cursor is showing (`GetCursorInfo`, `CURSOR_SHOWING`);
+/// `game_menus` reads it only while the game is in front.
 /// The game hides it while you play (the mouse turns the camera) and shows
 /// it with a menu, the inventory, the map or Esc open: `game_menus`.
 pub fn cursor_shown() -> Option<bool> {
