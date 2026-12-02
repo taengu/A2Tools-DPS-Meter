@@ -278,11 +278,16 @@
     if (dpsEl.textContent !== text) dpsEl.textContent = text;
   };
 
-  const take = (hits) => {
+  // `sample`: Preview's or the layout editor's made-up hits, which are no
+  // skill of yours: not noted as used (they once were, and the list then
+  // named another class's skills).
+  const take = (hits, sample = false) => {
     const now = performance.now();
     for (const entry of C.entriesOf(hits, o)) {
-      if (!seen.has(entry.family)) seenDirty = true;
-      seen.set(entry.family, Date.now());
+      if (!sample) {
+        if (!seen.has(entry.family)) seenDirty = true;
+        seen.set(entry.family, Date.now());
+      }
       const tier = entry.crit && !entry.dot ? tiers.tierOf(entry, o) : "normal";
       tiers.note(entry);
       noteDps(entry, now);
@@ -358,7 +363,9 @@
     } catch {
       names = {};
     }
-    const pool = new Set(seen.keys());
+    // Your class's skills only: whatever else was seen (another character's)
+    // is left out.
+    const pool = new Set([...seen.keys()].filter((f) => Math.floor(f / 1e6) === prefix));
     for (const code of Object.keys(names)) {
       const c = Number(code);
       // A family (ends in 0000) of the class, one of its skills (not a passive).
@@ -366,7 +373,7 @@
     }
     demoPool = pool.size ? [...pool] : [17010000, 17020000, 17030000, 17040000, 17050000, 17060000];
   };
-  const demoSkills = () => demoPool || [...seen.keys(), 17010000, 17020000, 17030000, 17040000, 17050000];
+  const demoSkills = () => demoPool || [17010000, 17020000, 17030000, 17040000, 17050000, 17060000];
   let demoTimer = null;
   let demoCount = 0;
   const demoWanted = () => {
@@ -379,7 +386,11 @@
   };
   const demoStep = () => {
     demoTimer = null;
-    if (!demoWanted()) return;
+    if (!demoWanted()) {
+      // Built again at the next preview: the class may have changed.
+      demoPool = null;
+      return;
+    }
     demoCount += 1;
     const skills = demoSkills();
     const big = demoCount % 9 === 0;
@@ -395,7 +406,7 @@
       perfect: Math.random() < 0.2,
       double: Math.random() < 0.12,
       dot: false,
-    }]);
+    }], true);
     demoTimer = setTimeout(demoStep, 220 + Math.random() * 260);
   };
   const maybeDemo = () => {

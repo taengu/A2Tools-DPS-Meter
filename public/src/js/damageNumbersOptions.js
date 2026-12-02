@@ -8,7 +8,8 @@
   // show sample hits until this time (unix ms).
   const PREVIEW_KEY = "dpsMeter.damageNumbersPreviewUntil";
   // The skills the window has seen, for Settings' list of skills to hide.
-  const SEEN_KEY = "dpsMeter.damageNumbersSkillsSeen";
+  // ("2": the first list also took Preview's made-up hits as used.)
+  const SEEN_KEY = "dpsMeter.damageNumbersSkillsSeen2";
 
   const CHOICES = {
     style: ["arc", "column", "single"],
