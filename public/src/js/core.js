@@ -15,6 +15,7 @@ const SETTING_CHOICES = {
   // How long hits on training dummies count after your first (app.rs
   // TRAIN_TIME_LIMIT_KEY); "0" for no limit. Only the refresh starts it again.
   trainTimeLimitMs: { allowed: ["0", "30000", "60000", "120000", "180000", "300000"], fallback: "0" },
+  trainAutoResetMs: { allowed: ["0", "10000", "20000"], fallback: "0" },
   // How many fights the history keeps (history/fight_history.rs HISTORY_LIMITS).
   historyLimit: { allowed: ["500", "1000", "2000", "5000", "unlimited"], fallback: "500" },
   // The figure beside each player's name, in the meter and in Details.
@@ -114,6 +115,7 @@ class DpsApp {
       updateRateMs: "dpsMeter.updateRateMs",
       trainSelectionMode: "dpsMeter.trainSelectionMode",
       trainTimeLimitMs: "dpsMeter.trainTimeLimitMs",
+      trainAutoResetMs: "dpsMeter.trainAutoResetMs",
       historyLimit: "dpsMeter.historyLimit",
       partyStat: "dpsMeter.partyStat",
       clearOnZone: "dpsMeter.clearOnZone",
@@ -3032,6 +3034,8 @@ class DpsApp {
     this.trainSelectionModeDropdownMenu = document.querySelector(".trainSelectionModeDropdownMenu");
     this.trainTimeLimitDropdownBtn = document.querySelector(".trainTimeLimitDropdownBtn");
     this.trainTimeLimitDropdownMenu = document.querySelector(".trainTimeLimitDropdownMenu");
+    this.trainAutoResetDropdownBtn = document.querySelector(".trainAutoResetDropdownBtn");
+    this.trainAutoResetDropdownMenu = document.querySelector(".trainAutoResetDropdownMenu");
     this.historyLimitDropdownBtn = document.querySelector(".historyLimitDropdownBtn");
     this.historyLimitDropdownMenu = document.querySelector(".historyLimitDropdownMenu");
     this.meterAnchorDropdownBtn = document.querySelector(".meterAnchorDropdownBtn");
@@ -3124,6 +3128,7 @@ class DpsApp {
       allTargetsWindowMs: "120000",
       trainSelectionMode: "all",
       trainTimeLimitMs: "0",
+      trainAutoResetMs: "0",
       historyLimit: "500",
       meterAnchor: "top",
       partyStat: "combatPower",
@@ -4341,6 +4346,12 @@ class DpsApp {
       { value: "0", label: this.i18n?.t("settings.trainTimeLimit.options.off", "No limit") },
       ...allTargetsWindowOptions,
     ];
+    const seconds = (n) => (this.i18n?.t("target.timedSeconds", "{n}sec") ?? "{n}sec").replace("{n}", String(n));
+    const trainAutoResetOptions = [
+      { value: "0", label: this.i18n?.t("settings.trainAutoReset.options.off", "Off") },
+      { value: "10000", label: seconds(10) },
+      { value: "20000", label: seconds(20) },
+    ];
     const historyLimitOptions = [
       ...["500", "1000", "2000", "5000"].map((value) => ({ value, label: Number(value).toLocaleString() })),
       { value: "unlimited", label: this.i18n?.t("settings.historyLimit.options.unlimited", "No limit") },
@@ -4585,6 +4596,18 @@ class DpsApp {
         if (value == null) return;
         this.settingsSelections.trainTimeLimitMs = value;
         this.safeSetSetting(this.storageKeys.trainTimeLimitMs, value);
+      }
+    );
+    // Read by the backend (data_storage's train_auto_reset_ms).
+    setupDropdown(
+      this.trainAutoResetDropdownBtn,
+      this.trainAutoResetDropdownMenu,
+      trainAutoResetOptions,
+      pickSettingChoice("trainAutoResetMs", this.safeGetSetting(this.storageKeys.trainAutoResetMs)),
+      (value) => {
+        if (value == null) return;
+        this.settingsSelections.trainAutoResetMs = value;
+        this.safeSetSetting(this.storageKeys.trainAutoResetMs, value);
       }
     );
     // Read by the backend at each save (app.rs apply_history_limit).
@@ -6739,6 +6762,7 @@ class DpsApp {
       defaultMeterMode: "defaultMeterMode",
       trainSelectionMode: "trainSelectionMode",
       trainTimeLimitMs: "trainTimeLimit",
+      trainAutoResetMs: "trainAutoReset",
       allTargetsWindowMs: "allTargetsWindow",
       updateRateMs: "updateRate",
       meterAnchor: "meterAnchor",

@@ -754,6 +754,12 @@ struct Inner {
     train_started_at: Option<i64>,
     /// A hit was left out for it: the limit has run out.
     train_limit_hit: bool,
+    /// Train mode auto-reset (Settings): your direct hit on a training dummy
+    /// this long after your last one starts a new dummy fight, as the
+    /// refresh would; 0, off. Until then the last one stays on the meter.
+    train_auto_reset_ms: i64,
+    /// Your last direct hit on a training dummy (packet time), for it.
+    train_last_hit_at: Option<i64>,
     /// On a training dummy, DoT ticks that landed after their actor's latest
     /// direct hit, keyed (target, actor). They are counted when that actor
     /// hits directly again; if the player has stopped attacking, they never
@@ -962,6 +968,8 @@ impl DataStorage {
                 train_mode: false,
                 train_started_at: None,
                 train_limit_hit: false,
+                train_auto_reset_ms: 0,
+                train_last_hit_at: None,
                 held_dot_ticks: HashMap::new(),
                 has_boss_in_segment: false,
                 current_target: 0,
@@ -2442,6 +2450,23 @@ impl DataStorage {
             inner.has_boss_in_segment = true;
         }
 
+        // Train mode auto-reset: your direct hit on a dummy after a pause of
+        // the setting's length clears the dummies' fights first, as the
+        // refresh does, so the meter shows the last fight until you start
+        // the next one.
+        let on_dummy = inner.training_dummy_ids.contains(&target_id) || inner.hp_reset_dummy_ids.contains(&target_id);
+        if inner.train_mode && inner.train_auto_reset_ms > 0 && on_dummy && !pdp.is_dot()
+            && inner.local_player_id == Some(resolved as i64)
+        {
+            let at = pdp.timestamp();
+            if inner.train_last_hit_at.is_some_and(|last| at - last >= inner.train_auto_reset_ms) {
+                clear_dummy_fights(&mut inner);
+                inner.train_started_at = None;
+                inner.train_limit_hit = false;
+            }
+            inner.train_last_hit_at = Some(at);
+        }
+
         // The Train time limit: on a dummy, only the player's own damage (and
         // their summons'), from their first direct hit, for train_limit_ms;
         // nothing after it until the refresh. Other players at the dummies
@@ -3032,6 +3057,13 @@ impl DataStorage {
         inner.train_limit_ms = ms.max(0);
         inner.train_started_at = None;
         inner.train_limit_hit = false;
+    }
+
+    /// Train mode auto-reset (Settings → Advanced), in ms; 0 turns it off.
+    pub fn set_train_auto_reset_ms(&self, ms: i64) {
+        let mut inner = self.inner.write();
+        inner.train_auto_reset_ms = ms.max(0);
+        inner.train_last_hit_at = None;
     }
 
     /// Whether the meter is in Train mode, the only one the time limit
@@ -5252,6 +5284,30 @@ mod tests {
     /// first direct hit, for the limit. Other players' hits never count,
     /// nothing on a dummy counts after it, a boss still does, and only the
     /// refresh starts it again (after which the dummy is still known for one).
+    #[test]
+    fn train_mode_auto_reset_starts_a_new_dummy_fight_after_a_pause() {
+        let s = DataStorage::new();
+        s.set_local_player_id(Some(1454));
+        s.register_training_dummy(500);
+        s.set_train_auto_reset_ms(10_000);
+        let total = |s: &DataStorage| s.get_combat_snapshot().get(&500).map(|t| t.total_damage);
+        // Not in Train mode: no reset.
+        s.append_damage(hit(1454, 500, 0, 100, false));
+        s.append_damage(hit(1454, 500, 30_000, 100, false));
+        assert_eq!(total(&s), Some(200));
+        s.set_train_mode(true);
+        s.append_damage(hit(1454, 500, 31_000, 100, false));
+        s.append_damage(hit(1454, 500, 40_999, 100, false));
+        assert_eq!(total(&s), Some(400), "9.999 s apart: the same fight");
+        // A DoT or another player in the pause neither resets nor keeps it going.
+        s.append_damage(hit(2000, 500, 45_000, 10, false));
+        s.append_damage(hit(1454, 500, 51_000, 100, false));
+        assert_eq!(total(&s), Some(100), "10 s after your last hit: a new fight");
+        s.set_train_auto_reset_ms(0);
+        s.append_damage(hit(1454, 500, 52_000, 100, false));
+        assert_eq!(total(&s), Some(200), "off");
+    }
+
     #[test]
     fn the_train_time_limit_ends_a_dummy_fight_until_the_refresh() {
         let s = DataStorage::new();

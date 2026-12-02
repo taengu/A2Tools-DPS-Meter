@@ -1197,6 +1197,9 @@ const ALL_TARGETS_WINDOW_KEY: &str = "dpsMeter.allTargetsWindowMs";
 /// Train time limit (Settings → Advanced), in ms: hits on training dummies
 /// count for this long after the player's first one, until the refresh. 0: none.
 const TRAIN_TIME_LIMIT_KEY: &str = "dpsMeter.trainTimeLimitMs";
+/// Train mode auto-reset (Settings → Advanced), in ms: your hit on a training
+/// dummy this long after your last one starts a new fight. 0: off.
+const TRAIN_AUTO_RESET_KEY: &str = "dpsMeter.trainAutoResetMs";
 const METER_ANCHOR_KEY: &str = "dpsMeter.meterAnchor";
 const WINDOW_HEIGHT_KEY: &str = "window.h";
 
@@ -1407,6 +1410,9 @@ fn update_settings(
         }
         if key == TRAIN_TIME_LIMIT_KEY {
             state.data_storage.set_train_limit_ms(value.trim().parse().unwrap_or(0));
+        }
+        if key == TRAIN_AUTO_RESET_KEY {
+            state.data_storage.set_train_auto_reset_ms(value.trim().parse().unwrap_or(0));
         }
         if key == crate::fp_pin::LOCKED_KEY {
             crate::fp_pin::apply_lock(&app);
@@ -4263,6 +4269,9 @@ pub fn run() {
             }
             if let Some(ms) = settings.get(TRAIN_TIME_LIMIT_KEY).and_then(|v| v.trim().parse::<i64>().ok()) {
                 data_storage.set_train_limit_ms(ms);
+            }
+            if let Some(ms) = settings.get(TRAIN_AUTO_RESET_KEY).and_then(|v| v.trim().parse::<i64>().ok()) {
+                data_storage.set_train_auto_reset_ms(ms);
             }
 
             // Load logging settings from saved state. A2TOOLS_DEBUG_LOG=1 turns

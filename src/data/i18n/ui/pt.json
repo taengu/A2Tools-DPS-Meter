@@ -1,7 +1,7 @@
 {
   "header": {
     "title": "A2Tools DPS Meter",
-"pluginDock": "Painel de plugins",
+    "pluginDock": "Painel de plugins",
     "display": {
       "dps": "DPS",
       "total": "DAN",
@@ -671,6 +671,12 @@
         "off": "Sem limite"
       }
     },
+    "trainAutoReset": {
+      "label": "Reinício automático do modo treino",
+      "options": {
+        "off": "Desligado"
+      }
+    },
     "historyLimit": {
       "label": "Combates mantidos no histórico",
       "options": {
@@ -744,6 +750,7 @@
       "textureOffset": "Cada barra começa a textura num ponto diferente, para que não fiquem todas iguais.",
       "trainingMode": "No modo treino, quais bonecos a janela de detalhes mostra: todos juntos ou só o que você mais acerta.",
       "trainTimeLimit": "No modo Treino, os golpes nos bonecos contam por este tempo após o primeiro. Depois o medidor para até você pressionar Atualizar, que reinicia o tempo.",
+      "trainAutoReset": "No modo treino, voltar a acertar um boneco de treino depois deste tempo sem acertar nenhum começa um novo combate. Até lá, o último combate continua no medidor.",
       "historyLimit": "Quantos combates o histórico mantém. Os mais antigos são apagados quando novos são salvos, exceto os que têm um recorde pessoal. Um combate ocupa cerca de 70 KB, então 5.000 ocupam cerca de 350 MB. Diminuir o limite apaga no próximo salvamento os combates mais antigos além dele.",
       "allTargetsWindow": "No modo Todos os alvos, o medidor soma cada alvo atingido dentro deste tempo antes do último golpe.",
       "updateRate": "Com que frequência os números do medidor atualizam. Mais rápido mostra os golpes antes, mas usa mais CPU.",
@@ -1041,7 +1048,6 @@
     "policy": "Política de privacidade",
     "continue": "Continuar"
   },
-
   "layout": {
     "title": "Editar layout",
     "hint": "Arraste cada peça para o lugar. Solta perto de uma borda, ela se encaixa.",

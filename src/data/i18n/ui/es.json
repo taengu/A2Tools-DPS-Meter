@@ -1,7 +1,7 @@
 {
   "header": {
     "title": "A2Tools DPS Meter",
-"pluginDock": "Panel de plugins",
+    "pluginDock": "Panel de plugins",
     "display": {
       "dps": "DPS",
       "total": "DÑO",
@@ -671,6 +671,12 @@
         "off": "Sin límite"
       }
     },
+    "trainAutoReset": {
+      "label": "Reinicio automático del modo entrenamiento",
+      "options": {
+        "off": "Desactivado"
+      }
+    },
     "historyLimit": {
       "label": "Combates guardados en el historial",
       "options": {
@@ -744,6 +750,7 @@
       "textureOffset": "Cada barra empieza su textura en un punto distinto, para que no se vean todas iguales.",
       "trainingMode": "En modo entrenamiento, qué muñecos muestra la ventana de detalles: todos juntos o solo el que más golpeas.",
       "trainTimeLimit": "En el modo Entrenamiento, los golpes a los muñecos cuentan durante este tiempo tras el primero. Después el medidor se detiene hasta que pulses Actualizar, que reinicia el tiempo.",
+      "trainAutoReset": "En el modo entrenamiento, volver a golpear un muñeco de entrenamiento tras este tiempo sin golpear ninguno empieza un combate nuevo. Hasta entonces, el último combate sigue en el medidor.",
       "historyLimit": "Cuántos combates guarda el historial. Los más antiguos se borran al guardar nuevos, salvo los que tienen una marca personal. Un combate ocupa unos 70 KB, así que 5000 ocupan unos 350 MB. Bajar el límite borra en el siguiente guardado los combates más antiguos que lo superen.",
       "allTargetsWindow": "En el modo Todos los objetivos, el medidor suma cada objetivo golpeado dentro de este tiempo antes del último golpe.",
       "updateRate": "Cada cuánto se actualizan los números del medidor. Más rápido muestra los golpes antes pero usa más CPU.",
@@ -1041,7 +1048,6 @@
     "policy": "Política de privacidad",
     "continue": "Continuar"
   },
-
   "layout": {
     "title": "Editar diseño",
     "hint": "Arrastra cada pieza a su sitio. Si la sueltas cerca de un borde, se ajusta a él.",

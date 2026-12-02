@@ -1,7 +1,7 @@
 {
   "header": {
     "title": "A2Tools DPS Meter",
-"pluginDock": "Dock des plugins",
+    "pluginDock": "Dock des plugins",
     "display": {
       "dps": "DPS",
       "total": "DGT",
@@ -671,6 +671,12 @@
         "off": "Aucune limite"
       }
     },
+    "trainAutoReset": {
+      "label": "Réinitialisation auto du mode entraînement",
+      "options": {
+        "off": "Désactivée"
+      }
+    },
     "historyLimit": {
       "label": "Combats gardés dans l'historique",
       "options": {
@@ -744,6 +750,7 @@
       "textureOffset": "Chaque barre commence sa texture à un endroit différent, pour qu'elles ne se ressemblent pas toutes.",
       "trainingMode": "En mode entraînement, quels mannequins la fenêtre Détails affiche : tous ensemble, ou seulement celui que tu frappes le plus.",
       "trainTimeLimit": "En mode Entraînement, les coups sur les mannequins comptent pendant cette durée après votre premier. Le compteur s'arrête ensuite jusqu'à ce que vous appuyiez sur Actualiser, qui relance le temps.",
+      "trainAutoReset": "En mode entraînement, frapper de nouveau un mannequin d'entraînement après ce délai sans en frapper commence un nouveau combat. Le dernier combat reste affiché jusque-là.",
       "historyLimit": "Le nombre de combats gardés dans l'historique. Les plus anciens sont supprimés quand de nouveaux sont enregistrés, sauf ceux qui détiennent un record personnel. Un combat fait environ 70 Ko, donc 5 000 environ 350 Mo. Baisser la limite supprime au prochain enregistrement les combats les plus anciens au-delà.",
       "allTargetsWindow": "En mode Toutes les cibles, le compteur additionne chaque cible touchée dans ce délai avant le dernier coup.",
       "updateRate": "À quelle fréquence les chiffres du compteur se rafraîchissent. Plus rapide affiche les coups plus tôt mais utilise plus de CPU.",
@@ -1041,7 +1048,6 @@
     "policy": "Politique de confidentialité",
     "continue": "Continuer"
   },
-
   "layout": {
     "title": "Modifier la disposition",
     "hint": "Fais glisser chaque élément en place. Lâché près d'un bord, il s'y aimante.",
