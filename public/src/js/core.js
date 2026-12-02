@@ -718,6 +718,7 @@ class DpsApp {
     }
     this.setupConsoleDebugging();
     this.bindNativeHotkeyBridge();
+    this.startStreamLookSync();
 
     try {
       const extras = JSON.parse(this.safeGetStorage(this.storageKeys.extraMetrics) || "[]");
@@ -8011,6 +8012,8 @@ class DpsApp {
     const urlsEl = group.querySelector(".streamOverlayUrls");
     const statusEl = group.querySelector(".streamOverlayStatus");
     const nameInput = group.querySelector(".streamOverlayNameInput");
+    const sourcesEl = group.querySelector(".streamOverlaySources");
+    const sourcesBlock = group.querySelector(".streamOverlaySourcesBlock");
     if (!checkbox || !details || !portInput || !newKeyBtn || !urlsEl || !statusEl) return;
     const t = (key, fallback) => window.i18n?.t?.(key, fallback) ?? fallback;
     let lastPort = 18731;
@@ -8049,8 +8052,7 @@ class DpsApp {
       if (document.activeElement !== portInput) portInput.value = String(lastPort);
       portInput.classList.remove("isInvalid");
 
-      urlsEl.replaceChildren();
-      for (const url of urls) {
+      const urlRow = (url) => {
         const row = document.createElement("div");
         row.className = "streamOverlayUrlRow";
         const input = document.createElement("input");
@@ -8067,7 +8069,35 @@ class DpsApp {
         button.textContent = t("settings.streamOverlay.copy", "Copy");
         button.addEventListener("click", () => copy(input, button));
         row.append(input, button);
-        urlsEl.appendChild(row);
+        return row;
+      };
+      urlsEl.replaceChildren(...urls.map(urlRow));
+
+      // A Browser Source for each piece on screen: the whole layout, then
+      // the flight power pin, the damage numbers and each plugin widget.
+      if (sourcesEl) {
+        const sources = (Array.isArray(status.sources) ? status.sources : [])
+          .filter((source) => source && source.kind !== "meter" && typeof source.url === "string");
+        const kinds = {
+          layout: ["settings.streamOverlay.sourceLayout", "Whole layout (stretch it over the game)"],
+          fpPin: ["settings.streamOverlay.sourceFpPin", "Flight power pin"],
+          damageNumbers: ["settings.streamOverlay.sourceDamageNumbers", "Damage numbers"],
+          widget: ["settings.streamOverlay.sourceWidget", "Widget: {name}"],
+        };
+        sourcesEl.replaceChildren(...sources.map((source) => {
+          const [key, fallback] = kinds[source.kind] || ["", source.kind];
+          const item = document.createElement("div");
+          item.className = "streamOverlaySource";
+          const label = document.createElement("div");
+          label.className = "streamOverlaySourceName";
+          label.textContent = source.kind === "widget"
+            ? window.i18n?.format?.(key, { name: source.name || "" }, fallback.replace("{name}", source.name || ""))
+              ?? fallback.replace("{name}", source.name || "")
+            : key ? t(key, fallback) : fallback;
+          item.append(label, urlRow(source.url));
+          return item;
+        }));
+        if (sourcesBlock) sourcesBlock.style.display = enabled && sources.length ? "" : "none";
       }
 
       let message = "";
@@ -8159,6 +8189,65 @@ class DpsApp {
 
   refreshStreamOverlaySettings() {
     return this._streamOverlaySettings?.refresh();
+  }
+
+  // How the meter looks and what it shows, handed to the stream overlay so
+  // OBS draws the same (stream_overlay/snapshot.rs MeterLook): checked once a
+  // second while the overlay is on, sent only when something changed.
+  startStreamLookSync() {
+    if (window.A2_VIEW !== "main" || this._streamLookTimer) return;
+    if (typeof window.javaBridge?.streamOverlayLook !== "function") return;
+    let sent = "";
+    const number = (value) => {
+      const n = Number.parseFloat(value);
+      return Number.isFinite(n) ? n : undefined;
+    };
+    const tick = () => {
+      if (this.safeGetSetting("dpsMeter.streamOverlay") !== "true") {
+        sent = "";
+        return;
+      }
+      const root = document.documentElement;
+      const css = root.style;
+      const percent = (name) => {
+        const n = number(css.getPropertyValue(name));
+        return n === undefined ? undefined : Math.round(n * 100);
+      };
+      const look = {
+        theme: root.dataset.theme || "",
+        font: root.dataset.font || "",
+        texture: root.dataset.barTexture || "",
+        textureOffset: root.dataset.textureOffset !== undefined,
+        fillOpacity: percent("--meter-fill-opacity"),
+        fillSaturation: percent("--meter-fill-saturation"),
+        windowOpacity: percent("--window-opacity"),
+        titleOpacity: percent("--title-opacity") ?? null,
+        barGap: number(css.getPropertyValue("--meter-bar-gap")) ?? null,
+        bossNameSize: number(css.getPropertyValue("--boss-name-size")),
+        width: number(document.querySelector(".meter")?.offsetWidth) || undefined,
+        slim: !!this.slimMode,
+        namesBold: this.mainPlayerNamesBold !== false,
+        dpsBold: this.mainPlayerDpsBold !== false,
+        statColours: this.statColours !== false,
+        deaths: !!this.showDeaths,
+        bossStagger: !!this.showBossStagger,
+        total: this.showTotalDps !== false,
+        roundDps: this.roundDps !== false,
+        dpsSuffix: this.showDpsSuffix !== false,
+        metric: this.displayMode || "dps",
+        extras: Array.isArray(this.extraMetrics) ? this.extraMetrics.slice() : [],
+        sortAsc: this.listSortDirection === "asc",
+        title: this.elBossName?.textContent || "",
+        lang: this.i18n?.getLanguage?.() || "",
+      };
+      for (const [key, value] of Object.entries(look)) if (value === undefined) delete look[key];
+      const json = JSON.stringify(look);
+      if (json === sent) return;
+      sent = json;
+      Promise.resolve(window.javaBridge.streamOverlayLook(look)).catch(() => { sent = ""; });
+    };
+    this._streamLookTimer = setInterval(tick, 1000);
+    tick();
   }
 
   invalidateStreamOverlaySettings() {

@@ -5,121 +5,71 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>A2Tools DPS Meter overlay</title>
+<!-- The meter window's own stylesheet and webfonts (served by the stream
+     server from the app's files), so the rows look as they do on the meter:
+     its theme, bar texture, font and layout. -->
+<link rel="stylesheet" href="meter.css">
+<link rel="stylesheet" href="vendor/fonts/pretendard/index.css">
+<link rel="stylesheet" href="vendor/fonts/noto-sans-sc/index.css">
+<link rel="stylesheet" href="vendor/fonts/noto-sans-tc/index.css">
 <style>
-  :root {
-    --row-bg: rgba(10, 12, 16, 0.55);
-    --text: #f4f6fa;
-    --sub: rgba(244, 246, 250, 0.72);
-    --faint: rgba(244, 246, 250, 0.5);
-    --you: #ffd166;
+  /* Only what OBS needs on top of the meter's own styles: no page
+     background, no pointer, and the meter at the source's width. */
+  html, body { background: transparent; overflow: hidden; }
+  .meter { margin: 0; }
+  .list .item, .footerBtns .footerBtn { cursor: default; }
+  .overlayStatus {
+    padding: 4px 10px;
+    font-family: var(--hud-tech, "Segoe UI", sans-serif);
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.6);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
   }
-  html, body {
-    margin: 0;
-    padding: 0;
-    background: transparent;
-    overflow: hidden;
+  .overlayStatus:empty { display: none; }
+  /* A browser without color-mix() (an older OBS): the bars in their plain
+     colour rather than not at all. */
+  @supports not (color: color-mix(in srgb, red 50%, blue)) {
+    .list .item .fill { background: var(--bar); }
+    .list .item .fill::after { background: #fff; box-shadow: none; }
   }
-  /* Everything is sized in rem and the rem follows the source's width, so
-     resizing the Browser Source in OBS scales the whole meter. */
-  html { font-size: clamp(9px, calc(100vw / 24), 64px); }
-  body {
-    color: var(--text);
-    font-family: "Segoe UI", "Noto Sans", "Malgun Gothic", "Yu Gothic UI", "Microsoft YaHei UI", system-ui, sans-serif;
-    font-variant-numeric: tabular-nums;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 4px rgba(0, 0, 0, 0.6);
-  }
-  .meter { padding: 0.15rem; }
-  .head {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    padding: 0.2rem 0.45rem 0.3rem;
-  }
-  .target {
-    flex: 1 1 auto;
-    min-width: 0;
-    font-weight: 700;
-    font-size: 0.95rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .hp, .time { flex: 0 0 auto; font-size: 0.8rem; color: var(--sub); }
-  .hp:empty, .time:empty { display: none; }
-  .rows { display: flex; flex-direction: column; gap: 0.12rem; }
-  .row {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    height: 1.55rem;
-    padding: 0 0.45rem 0 0.25rem;
-    background: var(--row-bg);
-    border-radius: 0.15rem;
-    overflow: hidden;
-  }
-  .fill {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 0;
-    opacity: 0.55;
-    transition: width 300ms ease-out;
-  }
-  .fill::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 2px;
-    background: inherit;
-    filter: brightness(1.6);
-  }
-  .row > :not(.fill) { position: relative; }
-  .rank { width: 0.9rem; text-align: right; font-size: 0.7rem; color: var(--faint); }
-  .icon { width: 1.15rem; height: 1.15rem; flex: 0 0 auto; object-fit: contain; }
-  .icon[hidden] { display: block; visibility: hidden; }
-  .name {
-    flex: 1 1 auto;
-    min-width: 0;
-    font-size: 0.85rem;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .row.you .name { color: var(--you); }
-  .dmg { font-size: 0.68rem; color: var(--sub); }
-  .dps { font-size: 0.85rem; font-weight: 700; min-width: 3.6rem; text-align: right; }
-  .pct { font-size: 0.7rem; color: var(--sub); min-width: 2.4rem; text-align: right; }
-  .status {
-    padding: 0.2rem 0.45rem;
-    font-size: 0.75rem;
-    color: var(--faint);
-  }
-  .status:empty { display: none; }
 </style>
 </head>
 <body>
-<div class="meter">
-  <div class="head" hidden>
-    <div class="target"></div>
-    <div class="hp"></div>
-    <div class="time"></div>
+<div class="container">
+  <div class="meter" hidden>
+    <div class="header">
+      <div class="bossNames"><span class="bossName"></span></div>
+    </div>
+    <div class="bossHpBar" style="display:none">
+      <div class="bossHpFill"></div>
+      <span class="bossHpText"><span class="bossHpPct"></span><span class="bossHpStag"></span><span class="bossHpAmt"></span></span>
+    </div>
+    <div class="list"></div>
+    <div class="meterFooter">
+      <div class="footerInfo">
+        <div class="battleTime"><div class="status"></div><div class="tick"></div></div>
+        <div class="meterTotalBar" style="display:none">
+          <span class="meterTotalDps"></span><span class="meterTotalSep">/</span><span class="meterTotalDmg"></span>
+        </div>
+      </div>
+      <div class="footerBtns">
+        <span class="footerBtn targetModeBtn"></span>
+        <span class="footerBtn metricToggleBtn"></span>
+      </div>
+    </div>
   </div>
-  <div class="rows"></div>
-  <div class="status"></div>
+  <div class="overlayStatus"></div>
 </div>
 <script>
 (() => {
   "use strict";
   const CONFIG = __OVERLAY_CONFIG__;
   const params = new URLSearchParams(location.search);
-  const key = params.get("key") || "";
-  const lang = CONFIG.lang || "en";
+  // In the whole-layout page: drawn at the meter window's own size.
+  const embedded = params.get("embed") === "1";
   // `&rows=N` caps the rows to what the source is sized for. You stay on it:
   // below the cap, you take the last row.
-  const maxRows = Math.min(12, Math.max(0, parseInt(params.get("rows"), 10) || 0));
+  const maxRows = Math.min(24, Math.max(0, parseInt(params.get("rows"), 10) || 0));
   const capRows = (rows) => {
     if (!maxRows || rows.length <= maxRows) return rows;
     const shown = rows.slice(0, maxRows);
@@ -127,103 +77,298 @@
     if (you >= maxRows) shown[maxRows - 1] = rows[you];
     return shown;
   };
+  // The class colours (core.js jobColorMap), for "AION2 (class colours)".
   const COLORS = {
     gladiator: "#4FD1C5", templar: "#5F8CFF", ranger: "#41D98A", assassin: "#7BE35A",
     sorcerer: "#9A6BFF", cleric: "#F2C15A", spiritmaster: "#E06BFF", chanter: "#FF9A3D",
     brawler: "#E85D5D",
   };
-  const FALLBACK_COLOR = "#8a93a6";
+  const MODE_CHIPS = { bossTargets: "BOSS", allTargets: "ALL", trainTargets: "TRAIN" };
+  const GLIDE_MIN_JUMP = 0.03;
+  const cjk = /[㐀-鿿豈-﫿]/;
+  const CROWN =
+    '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" stroke="rgba(28,16,0,0.9)" ' +
+    'stroke-width="1.3" stroke-linejoin="round" paint-order="stroke" aria-hidden="true">' +
+    '<path d="M3 9l4.6 3.4L12 6l4.4 6.4L21 9l-1.9 8.6H4.9z"/><rect x="4.6" y="18.6" width="14.8" height="2.4" rx="0.6"/>' +
+    '<circle cx="3" cy="8.4" r="1.7"/><circle cx="12" cy="5" r="1.9"/><circle cx="21" cy="8.4" r="1.7"/></svg>';
 
-  let whole, compact;
-  try {
-    whole = new Intl.NumberFormat(lang, { maximumFractionDigits: 0 });
-    compact = new Intl.NumberFormat(lang, { notation: "compact", maximumFractionDigits: 1 });
-  } catch (e) {
-    whole = new Intl.NumberFormat("en", { maximumFractionDigits: 0 });
-    compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
-  }
+  const root = document.documentElement;
+  const $ = (s) => document.querySelector(s);
+  const el = {
+    meter: $(".meter"), header: $(".header"), name: $(".bossName"), hpBar: $(".bossHpBar"), hpFill: $(".bossHpFill"),
+    hpPct: $(".bossHpPct"), hpStag: $(".bossHpStag"), hpAmt: $(".bossHpAmt"), list: $(".list"),
+    time: $(".battleTime"), tick: $(".battleTime .tick"), total: $(".meterTotalBar"),
+    totalDps: $(".meterTotalDps"), totalDmg: $(".meterTotalDmg"), mode: $(".targetModeBtn"),
+    metric: $(".metricToggleBtn"), status: $(".overlayStatus"),
+  };
+  const setText = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+  const grouped = new Intl.NumberFormat("en-US");
 
-  const elHead = document.querySelector(".head");
-  const elTarget = document.querySelector(".target");
-  const elHp = document.querySelector(".hp");
-  const elTime = document.querySelector(".time");
-  const elRows = document.querySelector(".rows");
-  const elStatus = document.querySelector(".status");
-  const views = [];
-
-  const makeRow = () => {
-    const row = document.createElement("div");
-    row.className = "row";
-    row.innerHTML =
-      '<div class="fill"></div><span class="rank"></span><img class="icon" alt="" hidden>' +
-      '<span class="name"></span><span class="dmg"></span><span class="dps"></span><span class="pct"></span>';
-    const q = (s) => row.querySelector(s);
-    return { row, fill: q(".fill"), rank: q(".rank"), icon: q(".icon"), name: q(".name"),
-             dmg: q(".dmg"), dps: q(".dps"), pct: q(".pct"), cls: null };
+  // The meter's number formats (core.js formatDpsThousands, formatAbbreviatedNumber).
+  let look = {};
+  const dpsText = (value) => {
+    const n = Number(value) || 0;
+    if (look.roundDps === false) return grouped.format(Math.round(n));
+    const thousands = Math.round(n / 1000);
+    return thousands > 0 ? `${grouped.format(thousands)}k` : grouped.format(Math.round(n));
+  };
+  const abbreviated = (value) => {
+    const n = Number(value) || 0;
+    for (const [unit, suffix] of [[1e12, "t"], [1e9, "b"], [1e6, "m"], [1e3, "k"]]) {
+      if (Math.abs(n) >= unit) return `${(n / unit).toFixed(2).replace(/\.?0+$/, "")}${suffix}`;
+    }
+    return grouped.format(n);
+  };
+  const suffix = () => (look.dpsSuffix === false ? "" : CONFIG.dpsSuffix || "");
+  const METRIC_OF = {
+    dps: (r) => [r.dps, () => dpsText(r.dps) + suffix()],
+    totalDamage: (r) => [r.dmg, () => abbreviated(r.dmg)],
+    damageReceived: (r) => [r.taken, () => abbreviated(r.taken)],
+    hps: (r) => [r.hps, () => dpsText(r.hps) + suffix()],
+    totalHeal: (r) => [r.heal, () => abbreviated(r.heal)],
+    stagger: (r) => [r.stagger, () => String(Number(r.stagger) || 0)],
+  };
+  const metricOf = (r, mode) => {
+    const [value, text] = (METRIC_OF[mode] || METRIC_OF.dps)(r);
+    return { value: Number(value) || 0, text: text() };
   };
 
-  const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+  // A row's texture start with "Offset textures" (meter.js textureOffsetFor),
+  // by its name: the overlay is not sent ids.
+  const textureOffset = (key) => {
+    let hash = 2166136261;
+    for (const ch of String(key)) hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619);
+    return (hash >>> 0) % 720;
+  };
+
+  // The meter window's look, applied as core.js applies it.
+  let lastLook = "";
+  const applyLook = (next) => {
+    const key = JSON.stringify(next || {});
+    if (key === lastLook) return;
+    lastLook = key;
+    look = next || {};
+    const data = root.dataset;
+    if (look.theme) data.theme = look.theme; else delete data.theme;
+    data.font = look.font || "meter";
+    if (look.texture) data.barTexture = look.texture; else delete data.barTexture;
+    if (look.textureOffset) data.textureOffset = ""; else delete data.textureOffset;
+    root.lang = look.lang || CONFIG.lang || "en";
+    const css = root.style;
+    const pct = (v, d) => String((Number.isFinite(Number(v)) ? Number(v) : d) / 100);
+    css.setProperty("--meter-fill-opacity", pct(look.fillOpacity, 80));
+    const saturation = Number.isFinite(Number(look.fillSaturation)) ? Number(look.fillSaturation) : 100;
+    css.setProperty("--meter-fill-saturation", String(saturation / 100));
+    css.setProperty("--meter-fill-brightness", String(1 - Math.max(0, saturation - 100) / 100 * 0.15));
+    css.setProperty("--window-opacity", pct(look.windowOpacity, 40));
+    if (look.titleOpacity != null) css.setProperty("--title-opacity", pct(look.titleOpacity, 40));
+    else css.removeProperty("--title-opacity");
+    if (look.barGap != null) css.setProperty("--meter-bar-gap", `${Number(look.barGap) || 0}px`);
+    else css.removeProperty("--meter-bar-gap");
+    css.setProperty("--boss-name-size", `${Number(look.bossNameSize) || 15}px`);
+    el.meter.classList.toggle("slim", !!look.slim);
+    document.body.classList.toggle("mainPlayerNamesBold", look.namesBold !== false);
+    document.body.classList.toggle("mainPlayerDpsBold", look.dpsBold !== false);
+    document.body.classList.toggle("noStatColours", look.statColours === false);
+    document.body.classList.toggle("noDeaths", !look.deaths);
+    fit();
+  };
+
+  // The meter at its own width, scaled to the source's.
+  const fit = () => {
+    const width = Number(look.width) > 0 ? Number(look.width) : 380;
+    el.meter.style.width = `${width}px`;
+    el.meter.style.minWidth = "0";
+    document.body.style.zoom = String(Math.max(0.2, window.innerWidth / width));
+  };
+  window.addEventListener("resize", fit);
+  // The title bar's height, for its own background layer (core.js watchTitleHeight).
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(() => el.meter.style.setProperty("--title-h", `${el.header.offsetHeight}px`)).observe(el.header);
+  }
+
+  const views = new Map();
+  const makeRow = (key) => {
+    const row = document.createElement("div");
+    row.className = "item";
+    row.style.setProperty("--tex-x", `${-textureOffset(key)}px`);
+    row.innerHTML =
+      '<div class="fillTrack"><div class="fill"></div></div><div class="content"><span class="rank"></span>' +
+      '<div class="classIcon"><img class="classIconImg" alt="" style="visibility:hidden"></div><div class="name"></div>' +
+      `<span class="supporterBadge" style="display:none" aria-hidden="true">${CROWN}</span>` +
+      '<span class="a2toolsBadge" style="display:none">A2</span><span class="combatPower" style="display:none"></span>' +
+      '<span class="deathCount" style="display:none"></span><div class="dps"><p></p><p class="dpsExtra" style="display:none"></p>' +
+      '<p class="dpsContribution"></p></div></div>';
+    const q = (s) => row.querySelector(s);
+    return {
+      row, fill: q(".fill"), rank: q(".rank"), icon: q(".classIconImg"), name: q(".name"), crown: q(".supporterBadge"),
+      a2: q(".a2toolsBadge"), stat: q(".combatPower"), deaths: q(".deathCount"), main: q(".dps > p"),
+      extra: q(".dpsExtra"), share: q(".dpsContribution"), cls: undefined, ratio: -1, extraKey: "",
+    };
+  };
 
   const formatTime = (ms) => {
     const s = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   };
+  let lastTime = -1;
+  let lastTimeAt = 0;
+
+  const showNothing = (text) => {
+    el.meter.hidden = true;
+    setText(el.status, text || "");
+  };
 
   const render = (snap) => {
-    const all = Array.isArray(snap && snap.rows) ? snap.rows : [];
-    const rows = capRows(all);
+    if (snap && snap.look) applyLook(snap.look);
+    const rows = capRows(Array.isArray(snap && snap.rows) ? snap.rows : []);
     if (rows.length === 0) {
-      elHead.hidden = true;
-      elRows.replaceChildren();
-      views.length = 0;
-      setText(elStatus, CONFIG.waiting || "");
+      el.list.replaceChildren();
+      el.list.classList.remove("hasRows");
+      views.clear();
+      showNothing(CONFIG.waiting);
       return;
     }
-    setText(elStatus, "");
-    elHead.hidden = false;
-    setText(elTarget, snap.target || "");
-    setText(elHp, typeof snap.hp === "number" ? `${snap.hp.toFixed(1)}%` : "");
-    setText(elTime, snap.timeMs > 0 ? formatTime(snap.timeMs) : "");
+    setText(el.status, "");
+    el.meter.hidden = false;
 
-    // Ranks go by DPS whatever the order (the local player may be pinned).
-    // Ranked among every row the meter sent, so a row moved up past the
-    // `rows` cap keeps its real rank.
-    const ranked = all.map((r) => [r, Number(r && r.dps) || 0]).sort((a, b) => b[1] - a[1]);
-    const rankOf = new Map(ranked.map(([r], n) => [r, n + 1]));
-    const top = Math.max(1, ...rows.map((r) => Number(r.dps) || 0));
-
-    while (views.length < rows.length) {
-      const v = makeRow();
-      views.push(v);
-      elRows.appendChild(v.row);
+    // Header: the meter's title and the target's HP.
+    setText(el.name, snap.target || "");
+    el.name.classList.toggle("isAllTargets", snap.mode === "allTargets");
+    if (typeof snap.hp === "number") {
+      el.hpBar.style.display = "";
+      const pct = Math.max(0, Math.min(100, snap.hp));
+      const prev = Number.parseFloat(el.hpFill.style.width) || 0;
+      el.hpFill.classList.toggle("noGlide", Math.abs(pct - prev) < 3);
+      el.hpFill.style.width = `${pct.toFixed(1)}%`;
+      el.hpBar.classList.toggle("isMid", pct > 25 && pct <= 50);
+      el.hpBar.classList.toggle("isLow", pct <= 25);
+      setText(el.hpPct, `${Math.round(pct)}%`);
+      setText(el.hpAmt, `${abbreviated(snap.hpLeft)} / ${abbreviated(snap.hpMax)}`);
+      const stag = look.bossStagger && typeof snap.stag === "number"
+        ? `${(CONFIG.metrics || {}).stagger || "STAG"} ${Math.round(snap.stag)}%` : "";
+      setText(el.hpStag, stag);
+    } else {
+      el.hpBar.style.display = "none";
     }
-    while (views.length > rows.length) views.pop().row.remove();
 
-    rows.forEach((r, i) => {
-      const v = views[i];
-      v.row.classList.toggle("you", !!r.you);
-      setText(v.rank, String(rankOf.get(r)));
-      // The meter's name for the row; a row without one shows its class.
-      const name = r.name ? String(r.name) : (CONFIG.classes || {})[r.cls] || CONFIG.player || "";
+    // Rows, built as meter.js builds them.
+    const mode = look.metric || "dps";
+    const extras = Array.isArray(look.extras) ? look.extras : [];
+    let top = 1;
+    const metrics = rows.map((r) => {
+      const m = metricOf(r, mode);
+      if (m.value > top) top = m.value;
+      return m;
+    });
+    const widest = new Map();
+    const widen = (m, text) => widest.set(m, Math.max(widest.get(m) || 0, String(text).length));
+    const keep = new Set();
+    rows.forEach((r, pos) => {
+      const key = r.others ? "\u0000others" : `${r.you ? "\u0000you" : ""}${r.name}`;
+      keep.add(key);
+      let v = views.get(key);
+      if (!v) {
+        v = makeRow(key);
+        views.set(key, v);
+      }
+      el.list.appendChild(v.row);
+      v.row.style.setProperty("--row-pos", String(pos));
+      v.row.classList.toggle("isUser", !!r.you);
+      v.row.classList.toggle("isOthers", !!r.others);
+      v.row.classList.toggle("isIdentifying", !!r.ident);
+      v.row.classList.toggle("isRankOne", r.rank === 1);
+      v.row.classList.toggle("isSupporterRow", !!r.sup);
+      const name = r.others ? CONFIG.others || "Others"
+        : r.ident ? String(CONFIG.identifying || "#{id}").replace("{id}", r.name) : String(r.name || "");
       setText(v.name, name);
-      setText(v.dps, whole.format(Number(r.dps) || 0) + (CONFIG.dpsSuffix || ""));
-      setText(v.dmg, compact.format(Number(r.dmg) || 0));
-      setText(v.pct, `${(Number(r.pct) || 0).toFixed(1)}%`);
+      v.name.classList.toggle("isCjk", cjk.test(name));
+      v.name.classList.toggle("isSupporter", !!r.sup);
+      v.crown.style.display = r.sup ? "inline-flex" : "none";
+      v.a2.style.display = r.a2 ? "inline-flex" : "none";
+      setText(v.stat, r.stat || "");
+      v.stat.style.display = r.stat ? "" : "none";
+      setText(v.deaths, r.deaths ? String(r.deaths) : "");
+      v.deaths.style.display = r.deaths ? "" : "none";
+      setText(v.rank, r.rank ? String(r.rank) : "");
       const cls = typeof r.cls === "string" && COLORS[r.cls] ? r.cls : null;
       if (v.cls !== cls) {
         v.cls = cls;
-        v.fill.style.background = cls ? COLORS[cls] : FALLBACK_COLOR;
         if (cls) {
-          v.icon.src = `/overlay/class/${cls}.png?key=${encodeURIComponent(key)}`;
-          v.icon.hidden = false;
+          v.row.style.setProperty("--class-fill", COLORS[cls]);
+          v.icon.src = `class/${cls}.png`;
+          v.icon.style.visibility = "visible";
         } else {
+          v.row.style.removeProperty("--class-fill");
           v.icon.removeAttribute("src");
-          v.icon.hidden = true;
+          v.icon.style.visibility = "hidden";
         }
       }
-      v.fill.style.width = `${Math.min(100, ((Number(r.dps) || 0) / top) * 100).toFixed(2)}%`;
+      const pct = Number(r.pct) || 0;
+      v.row.classList.toggle("error", pct < 3);
+      v.row.classList.toggle("warning", pct >= 3 && pct < 5);
+      setText(v.share, `${pct.toFixed(1)}%`);
+      const m = metrics[pos];
+      setText(v.main, m.text);
+      v.main.dataset.metric = mode;
+      widen(mode, m.text);
+      const extraTexts = extras.map((e) => [e, metricOf(r, e).text]);
+      extraTexts.forEach(([e, text]) => widen(e, text));
+      const extraKey = extraTexts.map(([e, t]) => `${e}:${t}`).join("|");
+      if (v.extraKey !== extraKey) {
+        v.extraKey = extraKey;
+        v.extra.replaceChildren(...extraTexts.map(([e, text]) => {
+          const span = document.createElement("span");
+          span.dataset.metric = e;
+          span.textContent = text;
+          return span;
+        }));
+        v.extra.style.display = extraKey ? "" : "none";
+      }
+      const ratio = Math.max(0, Math.min(1, m.value / top));
+      if (v.ratio !== ratio) {
+        v.fill.classList.toggle("noGlide", Math.abs(ratio - Math.max(0, v.ratio)) < GLIDE_MIN_JUMP);
+        v.fill.style.width = `${(ratio * 100).toFixed(2)}%`;
+        v.ratio = ratio;
+      }
     });
+    for (const [key, v] of views) {
+      if (!keep.has(key)) {
+        v.row.remove();
+        views.delete(key);
+      }
+    }
+    el.list.classList.add("hasRows");
+    for (const [m, chars] of widest) el.list.style.setProperty(`--mw-${m}`, `${chars}ch`);
+
+    // Footer: the timer (lit while it moves), the party total, the mode and metric.
+    const now = Date.now();
+    if (snap.timeMs !== lastTime) {
+      lastTime = snap.timeMs;
+      lastTimeAt = now;
+    }
+    el.time.classList.add("isVisible");
+    el.time.classList.toggle("state-fighting", now - lastTimeAt < 3000);
+    el.time.classList.toggle("state-ended", now - lastTimeAt >= 3000);
+    setText(el.tick, formatTime(snap.timeMs));
+    if (look.total !== false && rows.length > 1) {
+      el.total.style.display = "";
+      setText(el.totalDps, dpsText(rows.reduce((s, r) => s + (Number(r.dps) || 0), 0)) + suffix());
+      setText(el.totalDmg, abbreviated(rows.reduce((s, r) => s + (Number(r.dmg) || 0), 0)));
+    } else {
+      el.total.style.display = "none";
+    }
+    setText(el.mode, MODE_CHIPS[snap.mode] || "TARGET");
+    el.mode.classList.toggle("isAllTargets", snap.mode === "allTargets");
+    el.mode.classList.toggle("isTrainTargets", snap.mode === "trainTargets");
+    const metricLabel = (CONFIG.metrics || {})[mode] || "DPS";
+    setText(el.metric, extras.length ? `${metricLabel}+${extras.length}` : metricLabel);
+    el.metric.dataset.metric = mode;
   };
+
+  // The timer's dot goes out between updates too.
+  let latest = null;
+  setInterval(() => { if (latest) render(latest); }, 1000);
 
   // EventSource retries a dropped stream by itself, but gives up for good on
   // an error response or while the meter is closed for long; so on any
@@ -234,22 +379,25 @@
   const connect = () => {
     retryTimer = 0;
     if (source) source.close();
-    source = new EventSource(`/overlay/events?key=${encodeURIComponent(key)}`);
+    source = new EventSource("events");
     source.onopen = () => {
       clearTimeout(lostTimer);
       lostTimer = 0;
-      if (elStatus.textContent === CONFIG.reconnecting) setText(elStatus, CONFIG.waiting || "");
+      if (el.status.textContent === CONFIG.reconnecting) setText(el.status, CONFIG.waiting || "");
     };
     source.onmessage = (event) => {
-      try { render(JSON.parse(event.data)); } catch (e) { /* keep the last frame */ }
+      try {
+        latest = JSON.parse(event.data);
+        render(latest);
+      } catch (e) { /* keep the last frame */ }
     };
     source.onerror = () => {
       if (!lostTimer) {
         lostTimer = setTimeout(() => {
-          elHead.hidden = true;
-          elRows.replaceChildren();
-          views.length = 0;
-          setText(elStatus, CONFIG.reconnecting || "");
+          latest = null;
+          el.list.replaceChildren();
+          views.clear();
+          showNothing(CONFIG.reconnecting);
         }, 4000);
       }
       if (!retryTimer) {
@@ -258,7 +406,10 @@
       }
     };
   };
-  setText(elStatus, CONFIG.waiting || "");
+  if (embedded) document.body.classList.add("isEmbedded");
+  root.lang = CONFIG.lang || "en";
+  fit();
+  showNothing(CONFIG.waiting);
   connect();
 })();
 </script>

@@ -7,12 +7,21 @@
 //! Server-Sent Events feed of what the meter shows. Every request must carry
 //! the random key from the settings; "New key" replaces it and cuts off every
 //! link handed out before. Read-only: there is no route that changes anything,
-//! and nothing but the rows, the target and the timer is served.
+//! and nothing but what the meter's on-screen pieces show is served.
+//!
+//! Besides the meter (`page.html`, drawn with the meter's own stylesheet and
+//! following how the meter window looks), each other piece the meter puts
+//! over the game has a URL of its own: the flight power pin, the damage
+//! numbers and plugin widgets, each its own page with `shim.js` standing in
+//! for the app's IPC (`bus`). One more URL shows them all where they sit on
+//! the game's screen (`layout.html`). A plugin's main window has none: it is
+//! the plugin itself, running, and a second copy would run it twice.
 //!
 //! Binding to all interfaces makes Windows Defender Firewall ask the first
 //! time. The meter does not add a rule itself; the Settings text says to
 //! allow it on private networks.
 
+pub mod bus;
 pub mod server;
 pub mod snapshot;
 
@@ -26,7 +35,7 @@ use tauri::Manager as _;
 use crate::app::AppState;
 use crate::config::settings::Settings;
 
-pub use server::{Hooks, PageLabels, RunningServer};
+pub use server::{Hooks, PageLabels, Piece, RunningServer};
 
 pub const ENABLED_KEY: &str = "dpsMeter.streamOverlay";
 pub const PORT_KEY: &str = "dpsMeter.streamOverlayPort";
@@ -48,6 +57,19 @@ pub struct Status {
     pub urls: Vec<String>,
     /// Why it is not running although enabled, e.g. the port is taken.
     pub error: Option<String>,
+    /// Every Browser Source there is now, on the first address.
+    pub sources: Vec<Source>,
+}
+
+/// One Browser Source: the meter, the whole layout, or one other piece.
+#[derive(Debug, Clone, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Source {
+    /// `meter`, `layout`, `fpPin`, `damageNumbers` or `widget`.
+    pub kind: String,
+    /// A widget's plugin and name ("" for the others).
+    pub name: String,
+    pub url: String,
 }
 
 struct Running {
@@ -60,6 +82,8 @@ pub struct Manager {
     bind_ip: IpAddr,
     running: Mutex<Option<Running>>,
     error: Mutex<Option<String>>,
+    /// How the meter window looks, as it last said (`stream_overlay_look`).
+    look: Mutex<snapshot::MeterLook>,
 }
 
 impl Default for Manager {
@@ -71,7 +95,16 @@ impl Default for Manager {
 impl Manager {
     /// `bind_ip` is every interface in the app; tests use loopback.
     pub fn new(bind_ip: IpAddr) -> Self {
-        Self { bind_ip, running: Mutex::new(None), error: Mutex::new(None) }
+        Self { bind_ip, running: Mutex::new(None), error: Mutex::new(None), look: Mutex::new(Default::default()) }
+    }
+
+    /// The meter window's look, kept for the overlay page.
+    pub fn set_look(&self, look: snapshot::MeterLook) {
+        *self.look.lock() = look.sanitized();
+    }
+
+    pub fn look(&self) -> snapshot::MeterLook {
+        self.look.lock().clone()
     }
 
     /// Start, stop, restart or re-key the server so it matches `settings`.
@@ -128,6 +161,7 @@ impl Manager {
             port,
             urls,
             error: if enabled { self.error.lock().clone() } else { None },
+            sources: Vec::new(),
         }
     }
 
@@ -155,6 +189,11 @@ fn describe_bind_error(e: &std::io::Error, port: u16) -> String {
 
 pub fn overlay_url(ip: Ipv4Addr, port: u16, token: &str) -> String {
     format!("http://{ip}:{port}/overlay?key={token}")
+}
+
+/// A Browser Source URL under the overlay's (`layout`, `piece/fp-pin`).
+pub fn source_url(ip: Ipv4Addr, port: u16, token: &str, path: &str) -> String {
+    format!("http://{ip}:{port}/overlay/{path}?key={token}")
 }
 
 /// The overlay key, made on first use.
@@ -224,21 +263,207 @@ fn is_lan(ip: Ipv4Addr) -> bool {
 
 /// Match the server to the settings; called at startup and on every change.
 pub fn sync(app: &tauri::AppHandle) -> Status {
+    listen_once(app);
     let state = app.state::<AppState>();
-    state.stream_overlay.sync(&state.settings, || hooks(app.clone()))
+    state.stream_overlay.sync(&state.settings, || hooks(app.clone()));
+    bus::set_active(state.stream_overlay.local_addr().is_some());
+    status(app)
+}
+
+/// What Settings shows, with every Browser Source there is now.
+pub fn status(app: &tauri::AppHandle) -> Status {
+    let state = app.state::<AppState>();
+    let mut status = state.stream_overlay.status(&state.settings);
+    let token = state.settings.get(TOKEN_KEY).unwrap_or_default();
+    if let (true, Some(ip)) = (status.running && !token.is_empty(), lan_ipv4s().first().copied()) {
+        let url = |path: &str| source_url(ip, status.port, &token, path);
+        let mut sources = vec![
+            Source { kind: "meter".into(), name: String::new(), url: overlay_url(ip, status.port, &token) },
+            Source { kind: "layout".into(), name: String::new(), url: url("layout") },
+        ];
+        for label in piece_labels(app) {
+            let (kind, name) = match label.as_str() {
+                crate::fp_pin::LABEL => ("fpPin", String::new()),
+                DAMAGE_NUMBERS => ("damageNumbers", String::new()),
+                _ => {
+                    let Some(hello) = crate::plugins::widgets::stream_hello(app, &label) else { continue };
+                    let plugin = hello["pluginName"].as_str().unwrap_or_default();
+                    ("widget", format!("{plugin} · {}", hello["name"].as_str().unwrap_or_default()))
+                }
+            };
+            sources.push(Source { kind: kind.into(), name, url: url(&format!("piece/{label}")) });
+        }
+        status.sources = sources;
+    }
+    status
+}
+
+/// The damage numbers' window label (damage-numbers.html).
+const DAMAGE_NUMBERS: &str = "damage-numbers";
+
+/// Settings a piece's page may read (`get_settings` in `shim.js`) and hear
+/// change: the damage numbers' options and the language.
+const PIECE_SETTINGS: [&str; 2] = ["dpsMeter.damageNumbersOptions", "dpsMeter.language"];
+
+/// The pieces besides the meter that have a page in OBS, open now: the
+/// flight power pin, the damage numbers and every open plugin widget.
+fn piece_labels(app: &tauri::AppHandle) -> Vec<String> {
+    let mut labels: Vec<String> = app
+        .webview_windows()
+        .into_keys()
+        .filter(|label| {
+            label == crate::fp_pin::LABEL
+                || label == DAMAGE_NUMBERS
+                || (crate::plugins::widgets::parse_label(label).is_some() && !crate::plugins::widgets::is_closed(label))
+        })
+        .collect();
+    labels.sort();
+    labels
+}
+
+/// A piece's page, the events it hears and its start-up config.
+fn piece(app: &tauri::AppHandle, label: &str) -> Option<Piece> {
+    app.get_webview_window(label)?;
+    let state = app.state::<AppState>();
+    let settings: serde_json::Map<String, serde_json::Value> = PIECE_SETTINGS
+        .iter()
+        .filter_map(|k| Some((k.to_string(), state.settings.get(k)?.into())))
+        .collect();
+    let events = |list: &[&str]| list.iter().map(|e| e.to_string()).collect::<Vec<_>>();
+    match label {
+        crate::fp_pin::LABEL => Some(Piece {
+            page: "fp-pin.html".into(),
+            events: events(&["flight-power"]),
+            config: serde_json::json!({ "settings": settings }),
+        }),
+        DAMAGE_NUMBERS => Some(Piece {
+            page: "damage-numbers.html".into(),
+            events: events(&["damage-hits", "setting-changed"]),
+            config: serde_json::json!({ "settings": settings }),
+        }),
+        _ => {
+            let hello = crate::plugins::widgets::stream_hello(app, label)?;
+            Some(Piece {
+                page: "plugin-widget.html".into(),
+                events: events(&["plugin-event"]),
+                config: serde_json::json!({
+                    "settings": settings,
+                    "pluginId": hello["plugin"],
+                    "widget": hello["name"],
+                    "hello": hello,
+                }),
+            })
+        }
+    }
+}
+
+/// Pass the pieces' events on to the bus, once per run.
+fn listen_once(app: &tauri::AppHandle) {
+    use tauri::Listener as _;
+    static DONE: std::sync::Once = std::sync::Once::new();
+    DONE.call_once(|| {
+        app.listen_any("flight-power", |event| bus::publish(None, "flight-power", event.payload(), true));
+        app.listen_any("damage-hits", |event| bus::publish(None, "damage-hits", event.payload(), false));
+        app.listen_any("setting-changed", |event| {
+            let key = serde_json::from_str::<serde_json::Value>(event.payload())
+                .ok()
+                .and_then(|v| v["key"].as_str().map(str::to_string));
+            if key.is_some_and(|k| PIECE_SETTINGS.contains(&k.as_str())) {
+                bus::publish(None, "setting-changed", event.payload(), false);
+            }
+        });
+    });
+}
+
+/// One of the meter's own files: its stylesheet (the bundle built from
+/// `src/styles.css`, its fonts named relative to it), a font, a page or a
+/// page's script, from the files built into the app. A development run has
+/// none built in, and reads them from the source tree instead.
+fn meter_asset(app: &tauri::AppHandle, path: &str) -> Option<Vec<u8>> {
+    let resolver = app.asset_resolver();
+    let source = |rel: &str| -> Option<Vec<u8>> {
+        if !cfg!(debug_assertions) {
+            return None;
+        }
+        std::fs::read(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(rel)).ok()
+    };
+    if path == "meter.css" {
+        let built = resolver
+            .iter()
+            .map(|(p, _)| p.to_string())
+            .find(|p| p.trim_start_matches('/').starts_with("assets/index-") && p.ends_with(".css"))
+            .and_then(|p| resolver.get(p))
+            .map(|css| {
+                String::from_utf8_lossy(css.bytes())
+                    .replace("url(/assets/", "url(assets/")
+                    .replace("url(\"/assets/", "url(\"assets/")
+                    .into_bytes()
+            });
+        return built.or_else(|| source("src/styles.css"));
+    }
+    if let Some(font) = path.strip_prefix("fonts/") {
+        return source(&format!("src/fonts/{font}"));
+    }
+    resolver.get(path.to_string()).map(|a| a.bytes().to_vec()).or_else(|| source(&format!("public/{path}")))
+}
+
+/// Where every piece is on the game's screen, for `layout.html`: the screen
+/// and each piece (physical px) with its page.
+fn layout_json(app: &tauri::AppHandle) -> String {
+    let (screen, pieces) = crate::layout::on_screen(app);
+    let pieces: Vec<serde_json::Value> = pieces
+        .into_iter()
+        .filter_map(|(label, (x, y, w, h), scale)| {
+            let src = if label == "main" {
+                "./?embed=1".to_string()
+            } else if piece(app, &label).is_some() {
+                format!("piece/{label}")
+            } else {
+                return None;
+            };
+            Some(serde_json::json!({ "label": label, "src": src, "x": x, "y": y, "w": w, "h": h, "scale": scale }))
+        })
+        .collect();
+    let screen = screen.map(|(x, y, w, h)| serde_json::json!({ "x": x, "y": y, "w": w, "h": h }));
+    serde_json::json!({ "screen": screen, "pieces": pieces }).to_string()
+}
+
+/// A widget's plugin file, while that plugin has a widget open.
+fn plugin_file(app: &tauri::AppHandle, path: &str) -> Option<(Vec<u8>, String)> {
+    if path != "_sdk/a2.js" {
+        let (id, _) = path.split_once('/')?;
+        let open = piece_labels(app)
+            .iter()
+            .any(|l| crate::plugins::widgets::parse_label(l).is_some_and(|(owner, _)| owner == id));
+        if !open {
+            return None;
+        }
+    }
+    let response = crate::plugins::serve(app, path);
+    if response.status() != 200 {
+        return None;
+    }
+    let kind = response.headers().get("Content-Type")?.to_str().ok()?.to_string();
+    Some((response.into_body(), kind))
 }
 
 fn hooks(app: tauri::AppHandle) -> Hooks {
     let for_snapshot = app.clone();
+    let (for_asset, for_piece, for_layout, for_plugin) = (app.clone(), app.clone(), app.clone(), app.clone());
     Hooks {
         snapshot: Arc::new(move || {
             let Some(state) = for_snapshot.try_state::<AppState>() else { return String::new() };
             // The meter window's own path (`get_dps_snapshot`): cached until
             // new damage arrives, so a watcher costs a clone most ticks.
             let dps = state.dps_calculator.lock().get_dps();
-            let opts = snapshot::ViewOptions::from_settings(|k| state.settings.get(k));
-            serde_json::to_string(&snapshot::build(&dps, opts)).unwrap_or_default()
+            let look = state.stream_overlay.look();
+            let opts = snapshot::ViewOptions::from_settings(|k| state.settings.get(k)).with_look(&look);
+            serde_json::to_string(&snapshot::build(&dps, opts, &look)).unwrap_or_default()
         }),
+        asset: Arc::new(move |path| meter_asset(&for_asset, path)),
+        piece: Arc::new(move |label| piece(&for_piece, label)),
+        layout: Arc::new(move || layout_json(&for_layout)),
+        plugin_file: Arc::new(move |path| plugin_file(&for_plugin, path)),
         labels: Arc::new(move |requested| {
             let state = app.try_state::<AppState>();
             let meter_lang = state.as_ref().and_then(|s| s.settings.get("dpsMeter.language"));
@@ -292,6 +517,19 @@ fn page_labels(data_dir: Option<&std::path::Path>, lang: &str) -> PageLabels {
             .map(|(key, ui_key, en)| (key.to_string(), text_at(&["classes"], ui_key, en)))
             .collect(),
         player: text("player", "Player"),
+        others: text_at(&["meter"], "others", "Others"),
+        identifying: text_at(&["meter"], "identifyingPlayer", "#{id}"),
+        metrics: [
+            ("dps", "dps", "DPS"),
+            ("totalDamage", "total", "DMG"),
+            ("damageReceived", "damageReceived", "TAKEN"),
+            ("hps", "hps", "HPS"),
+            ("totalHeal", "totalHeal", "HEAL"),
+            ("stagger", "stagger", "STAG"),
+        ]
+        .iter()
+        .map(|(metric, key, en)| (metric.to_string(), text_at(&["header", "display"], key, en)))
+        .collect(),
     }
 }
 
@@ -403,6 +641,9 @@ mod tests {
         assert_eq!(en.dps_suffix, "/s", "after DPS, as the meter window shows it");
         assert_eq!(en.classes["spiritmaster"], "Spiritmaster");
         assert_eq!(en.classes.len(), 9);
+        assert_eq!(en.others, "Others");
+        assert_eq!(en.metrics["totalDamage"], "DMG");
+        assert_eq!(en.metrics.len(), 6);
         assert_ne!(de.classes["gladiator"], "", "class names in the page's language");
         let none = page_labels(None, "en");
         assert_eq!(none.waiting, "Waiting for combat…");

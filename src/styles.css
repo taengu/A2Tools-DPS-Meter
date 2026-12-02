@@ -2268,6 +2268,33 @@ body:not(.noStatColours) .metricMenu:not(.targetMenu) .metricMenuItem.isShown .m
   line-height: 1.4;
   color: rgba(255, 255, 255, 0.5);
 }
+/* One URL for each other piece (the whole layout, the flight power pin, …). */
+.settingsPanel .streamOverlaySourcesBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 0 4px;
+  min-width: 0;
+}
+.settingsPanel .streamOverlaySources {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.settingsPanel .streamOverlaySource {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.settingsPanel .streamOverlaySourceName {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.75);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 /* ---------- capture device ---------- */
 

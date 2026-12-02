@@ -72,6 +72,23 @@ fn pieces(app: &tauri::AppHandle) -> Vec<tauri::WebviewWindow> {
         .collect()
 }
 
+/// The pieces on screen now, for the stream overlay's layout page: each
+/// one's label, outer rectangle (physical px) and scale factor, and the
+/// screen the meter is on (physical px).
+#[cfg(feature = "online")]
+pub fn on_screen(app: &tauri::AppHandle) -> (Option<(i32, i32, i32, i32)>, Vec<(String, (i32, i32, i32, i32), f64)>) {
+    let screen = app
+        .get_webview_window("main")
+        .and_then(|w| w.current_monitor().ok().flatten())
+        .or_else(|| app.primary_monitor().ok().flatten())
+        .map(|m| (m.position().x, m.position().y, m.size().width as i32, m.size().height as i32));
+    let pieces = pieces(app)
+        .into_iter()
+        .filter_map(|w| Some((w.label().to_string(), rect_of(&w)?, w.scale_factor().unwrap_or(1.0))))
+        .collect();
+    (screen, pieces)
+}
+
 fn rect_of(window: &tauri::WebviewWindow) -> Option<(i32, i32, i32, i32)> {
     let at = window.outer_position().ok()?;
     let size = window.outer_size().ok()?;

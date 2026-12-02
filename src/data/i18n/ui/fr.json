@@ -490,7 +490,13 @@
       "reconnecting": "Reconnexion au meter…",
       "player": "Joueur",
       "displayName": "Ton nom en stream",
-      "displayNamePlaceholder": "Nom de ton personnage"
+      "displayNamePlaceholder": "Nom de ton personnage",
+      "sources": "Autres sources navigateur",
+      "sourcesHelp": "Chaque élément que le compteur affiche par-dessus le jeu a sa propre URL. La disposition complète les montre tous là où ils se trouvent à l'écran : donnez à cette source la taille de votre capture du jeu et placez-la par-dessus.",
+      "sourceLayout": "Disposition complète (étirée sur le jeu)",
+      "sourceFpPin": "Repère de puissance de vol",
+      "sourceDamageNumbers": "Chiffres de dégâts",
+      "sourceWidget": "Widget : {name}"
     },
     "version": "Version",
     "update": {

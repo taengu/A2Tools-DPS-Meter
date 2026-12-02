@@ -490,7 +490,13 @@
       "reconnecting": "メーターに再接続中…",
       "player": "プレイヤー",
       "displayName": "配信での名前",
-      "displayNamePlaceholder": "キャラクター名"
+      "displayNamePlaceholder": "キャラクター名",
+      "sources": "その他のブラウザソース",
+      "sourcesHelp": "メーターがゲーム上に表示する各パーツには、それぞれ専用の URL があります。全体レイアウトはすべてのパーツを画面上の位置どおりに表示します。このソースをゲームキャプチャと同じサイズにして、ゲームの上に重ねてください。",
+      "sourceLayout": "全体レイアウト（ゲームに重ねて引き伸ばす）",
+      "sourceFpPin": "飛行力ピン",
+      "sourceDamageNumbers": "ダメージ数値",
+      "sourceWidget": "ウィジェット: {name}"
     },
     "version": "バージョン",
     "update": {

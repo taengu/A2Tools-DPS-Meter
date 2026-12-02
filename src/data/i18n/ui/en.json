@@ -498,7 +498,13 @@
       "reconnecting": "Reconnecting to the meter…",
       "player": "Player",
       "displayName": "Your name on stream",
-      "displayNamePlaceholder": "Your character name"
+      "displayNamePlaceholder": "Your character name",
+      "sources": "More Browser Sources",
+      "sourcesHelp": "Each piece the meter shows over the game has a URL of its own. The whole layout shows them all where they sit on your screen: size that source like your game capture and place it over the game.",
+      "sourceLayout": "Whole layout (stretch it over the game)",
+      "sourceFpPin": "Flight power pin",
+      "sourceDamageNumbers": "Damage numbers",
+      "sourceWidget": "Widget: {name}"
     },
     "version": "Version",
     "update": {

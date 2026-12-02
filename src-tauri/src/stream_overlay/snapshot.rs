@@ -3,13 +3,19 @@
 //!
 //! Built from the same `DpsData` the meter window renders (`get_dps_snapshot`),
 //! and shaped the way `core.js` / `meter.js` shape it: rows without an id are
-//! dropped, duplicate names collapse to the best-known row, the list is the
-//! top N by DPS plus the local player, and a row's share is of the damage the
-//! displayed rows did. Nothing else from `DpsData` leaves the machine. Names
-//! show as the meter shows them, except yours, which shows as the streamer
-//! chose (`dpsMeter.streamOverlayName`), else as your character name.
+//! dropped, duplicate names collapse to the best-known row, the list is sorted
+//! by the metric the meter shows (DPS, damage, healing, …), cut to the top N
+//! plus the local player, and a row's share is of the damage the displayed
+//! rows did. Names show as the meter shows them, except yours, which shows as
+//! the streamer chose (`dpsMeter.streamOverlayName`), else as your character
+//! name. Beside a name goes what the meter puts there (combat power or gear
+//! score, as formatted figures), and only when the meter shows it.
+//!
+//! How the meter looks (theme, font, bar texture, opacities, the metrics, the
+//! title it shows) comes from the meter window itself (`MeterLook`, sent by
+//! `core.js` whenever it changes), so the overlay draws what the player sees.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::entity::dps_data::DpsData;
 use crate::entity::job_class::JobClass;
@@ -19,21 +25,33 @@ use crate::entity::job_class::JobClass;
 pub struct OverlaySnapshot {
     /// Shape version, so a page left open across an update can tell.
     pub v: u8,
-    /// Boss or target name, as the meter's header shows it ("" for none).
+    /// The meter's title: the boss, dungeon or mode as the meter window
+    /// labels it, else the raw target name ("" for none).
     pub target: String,
-    /// The meter's target mode (`bossTargets`, `allTargets`, `trainTargets`).
+    /// The meter's target mode (`lastHitByMe`, `bossTargets`, `allTargets`,
+    /// `trainTargets`).
     pub mode: String,
     /// Fight length so far, in milliseconds.
     #[serde(rename = "timeMs")]
     pub time_ms: i64,
-    /// Target HP left, in percent, when a single boss with known HP is tracked.
+    /// Target HP left, in percent, when a single target with known HP is tracked.
     pub hp: Option<f64>,
+    /// HP left and the most, as the HP bar's right end shows them.
+    #[serde(rename = "hpLeft")]
+    pub hp_left: i64,
+    #[serde(rename = "hpMax")]
+    pub hp_max: i64,
+    /// How far the target's stagger gauge is worn down, in percent, when known.
+    pub stag: Option<f64>,
+    /// How the meter looks.
+    pub look: MeterLook,
     pub rows: Vec<OverlayRow>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct OverlayRow {
-    /// The name the meter shows; for you, the name chosen for the stream.
+    /// The name the meter shows; for you, the name chosen for the stream. For
+    /// a row still being identified, the number the meter shows in its place.
     pub name: String,
     /// Class key (`gladiator`, `cleric`, …) for the colour and icon; `None`
     /// while the class is not known yet.
@@ -41,10 +59,159 @@ pub struct OverlayRow {
     pub dps: i64,
     /// Total damage.
     pub dmg: i64,
+    pub hps: i64,
+    /// Total healing.
+    pub heal: i64,
+    /// Damage taken.
+    pub taken: i64,
+    /// Stagger gauge points dealt.
+    pub stagger: i64,
     /// Share of the displayed rows' damage, in percent, one decimal.
     pub pct: f64,
+    /// Place by the shown metric, 1 = most, whatever the order shown.
+    pub rank: usize,
     /// The local player.
     pub you: bool,
+    /// What the meter shows beside the name ("889k", "2,410", both, or "").
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub stat: String,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub deaths: i32,
+    /// A supporter (gold name and crown), when the meter shows supporters.
+    #[serde(skip_serializing_if = "is_false")]
+    pub sup: bool,
+    /// A party member who runs A2Tools too (the "A2" tag).
+    #[serde(skip_serializing_if = "is_false")]
+    pub a2: bool,
+    /// Everyone outside your party on an open-world boss, as one row.
+    #[serde(skip_serializing_if = "is_false")]
+    pub others: bool,
+    /// Not named yet: the page shows it the way the meter does ("#1234").
+    #[serde(skip_serializing_if = "is_false")]
+    pub ident: bool,
+}
+
+fn is_zero(n: &i32) -> bool {
+    *n == 0
+}
+fn is_false(b: &bool) -> bool {
+    !*b
+}
+
+/// How the meter window looks and what it shows, as `core.js` applied it.
+/// Every field is checked (`sanitized`): this is drawn on someone else's PC.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct MeterLook {
+    /// `data-theme` (`aion2`, `ember`, …).
+    pub theme: String,
+    /// `data-font` (`meter`, `inter`, …).
+    pub font: String,
+    /// `data-bar-texture`, only when the meter draws one ("" none).
+    pub texture: String,
+    pub texture_offset: bool,
+    /// Bar opacity and colour strength, in percent.
+    pub fill_opacity: f64,
+    pub fill_saturation: f64,
+    /// Panel and title bar opacity, in percent (title: `None` = the panel's).
+    pub window_opacity: f64,
+    pub title_opacity: Option<f64>,
+    /// Spacing between bars, px (`None` = the layout's own).
+    pub bar_gap: Option<f64>,
+    /// The title's size, px.
+    pub boss_name_size: f64,
+    /// The meter's width, CSS px.
+    pub width: f64,
+    pub slim: bool,
+    pub names_bold: bool,
+    pub dps_bold: bool,
+    pub stat_colours: bool,
+    pub deaths: bool,
+    pub boss_stagger: bool,
+    /// The party total in the footer.
+    pub total: bool,
+    pub round_dps: bool,
+    pub dps_suffix: bool,
+    /// The metric the rows are sorted and drawn by, and the extra columns.
+    pub metric: String,
+    pub extras: Vec<String>,
+    pub sort_asc: bool,
+    /// The title the meter shows ("" = the target's name).
+    pub title: String,
+    /// Language of the meter window.
+    pub lang: String,
+}
+
+impl Default for MeterLook {
+    fn default() -> Self {
+        Self {
+            theme: String::new(),
+            font: String::new(),
+            texture: String::new(),
+            texture_offset: false,
+            fill_opacity: 80.0,
+            fill_saturation: 100.0,
+            window_opacity: 40.0,
+            title_opacity: None,
+            bar_gap: None,
+            boss_name_size: 15.0,
+            width: 380.0,
+            slim: false,
+            names_bold: true,
+            dps_bold: true,
+            stat_colours: true,
+            deaths: false,
+            boss_stagger: false,
+            total: true,
+            round_dps: true,
+            dps_suffix: true,
+            metric: "dps".into(),
+            extras: Vec::new(),
+            sort_asc: false,
+            title: String::new(),
+            lang: String::new(),
+        }
+    }
+}
+
+/// The metrics a row can be sorted and drawn by, as `core.js` names them.
+pub const METRICS: [&str; 6] = ["dps", "totalDamage", "damageReceived", "hps", "totalHeal", "stagger"];
+
+/// A token such as a theme id: letters, digits and dashes, short.
+fn token(s: &str) -> String {
+    let s = s.trim();
+    if s.len() <= 32 && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') { s.to_string() } else { String::new() }
+}
+
+fn clamp(x: f64, lo: f64, hi: f64, fallback: f64) -> f64 {
+    if x.is_finite() { x.clamp(lo, hi) } else { fallback }
+}
+
+impl MeterLook {
+    /// The look with every field within bounds.
+    pub fn sanitized(mut self) -> Self {
+        let d = Self::default();
+        self.theme = token(&self.theme);
+        self.font = token(&self.font);
+        self.texture = token(&self.texture);
+        self.lang = token(&self.lang);
+        self.fill_opacity = clamp(self.fill_opacity, 0.0, 100.0, d.fill_opacity);
+        self.fill_saturation = clamp(self.fill_saturation, 0.0, 200.0, d.fill_saturation);
+        self.window_opacity = clamp(self.window_opacity, 0.0, 100.0, d.window_opacity);
+        self.title_opacity = self.title_opacity.filter(|x| x.is_finite()).map(|x| x.clamp(0.0, 100.0));
+        self.bar_gap = self.bar_gap.filter(|x| x.is_finite()).map(|x| x.clamp(0.0, 16.0));
+        self.boss_name_size = clamp(self.boss_name_size, 8.0, 20.0, d.boss_name_size);
+        self.width = clamp(self.width, 200.0, 1600.0, d.width);
+        if !METRICS.contains(&self.metric.as_str()) {
+            self.metric = "dps".into();
+        }
+        let metric = self.metric.clone();
+        self.extras.retain(|m| METRICS.contains(&m.as_str()) && *m != metric);
+        self.extras.dedup();
+        self.extras.truncate(METRICS.len());
+        self.title = self.title.chars().filter(|c| !c.is_control()).take(160).collect::<String>().trim().to_string();
+        self
+    }
 }
 
 /// The meter settings the overlay follows, so it lists who the meter lists.
@@ -56,6 +223,13 @@ pub struct ViewOptions {
     pub pin_you: bool,
     /// `dpsMeter.streamOverlayName`: the name to show for you on stream.
     pub your_name: Option<String>,
+    /// `dpsMeter.partyStat`: `combatPower`, `gearScore`, `both` or `off`.
+    pub party_stat: String,
+    /// `dpsMeter.showSupporterColors`.
+    pub supporters: bool,
+    /// The metric the rows are sorted by, and whether lowest first.
+    pub metric: String,
+    pub ascending: bool,
 }
 
 /// The longest custom name kept, in characters.
@@ -63,7 +237,15 @@ const NAME_CHARS: usize = 24;
 
 impl Default for ViewOptions {
     fn default() -> Self {
-        Self { limit: 6, pin_you: false, your_name: None }
+        Self {
+            limit: 6,
+            pin_you: false,
+            your_name: None,
+            party_stat: "combatPower".into(),
+            supporters: true,
+            metric: "dps".into(),
+            ascending: false,
+        }
     }
 }
 
@@ -77,7 +259,18 @@ impl ViewOptions {
         let your_name = get("dpsMeter.streamOverlayName")
             .map(|n| n.trim().chars().filter(|c| !c.is_control()).take(NAME_CHARS).collect::<String>())
             .filter(|n| !n.is_empty());
-        Self { limit, pin_you, your_name }
+        let party_stat = get("dpsMeter.partyStat")
+            .filter(|s| ["combatPower", "gearScore", "both", "off"].contains(&s.as_str()))
+            .unwrap_or_else(|| "combatPower".into());
+        let supporters = get("dpsMeter.showSupporterColors").as_deref() != Some("false");
+        Self { limit, pin_you, your_name, party_stat, supporters, ..Default::default() }
+    }
+
+    /// The metric and order the meter window shows.
+    pub fn with_look(mut self, look: &MeterLook) -> Self {
+        self.metric = look.metric.clone();
+        self.ascending = look.sort_asc;
+        self
     }
 }
 
@@ -132,37 +325,117 @@ pub fn class_icon(key: &str) -> Option<&'static [u8]> {
     })
 }
 
+/// 1234567 as "1,234,567", as the meter's `toLocaleString` writes it.
+fn grouped(n: i64) -> String {
+    let digits = n.unsigned_abs().to_string();
+    let mut out = String::new();
+    for (i, c) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i) % 3 == 0 {
+            out.push(',');
+        }
+        out.push(c);
+    }
+    if n < 0 { format!("-{out}") } else { out }
+}
+
+/// The figure beside a name (`meter.js` partyStatText): combat power in
+/// thousands ("889k"; below 500 the raw number), gear score in full, or both.
+pub fn party_stat_text(combat_power: i64, gear_score: i64, stat: &str) -> String {
+    if stat == "off" {
+        return String::new();
+    }
+    let gear = if gear_score > 0 { grouped(gear_score) } else { String::new() };
+    if stat == "gearScore" {
+        return gear;
+    }
+    let thousands = (combat_power as f64 / 1000.0).round() as i64;
+    let cp = if combat_power <= 0 {
+        String::new()
+    } else if thousands > 0 {
+        format!("{}k", grouped(thousands))
+    } else {
+        grouped(combat_power)
+    };
+    if stat == "both" {
+        return [cp, gear].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" · ");
+    }
+    cp
+}
+
 struct Candidate {
     id: i32,
     name: String,
     identified: bool,
+    others: bool,
     class: Option<JobClass>,
     dps: i64,
     dmg: i64,
+    hps: i64,
+    heal: i64,
+    taken: i64,
+    stagger: i64,
+    combat_power: i64,
+    gear_score: i64,
+    deaths: i32,
+    sup: bool,
+    a2: bool,
 }
 
-pub fn build(dps: &DpsData, opts: ViewOptions) -> OverlaySnapshot {
+impl Candidate {
+    fn metric(&self, metric: &str) -> i64 {
+        match metric {
+            "totalDamage" => self.dmg,
+            "damageReceived" => self.taken,
+            "hps" => self.hps,
+            "totalHeal" => self.heal,
+            "stagger" => self.stagger,
+            _ => self.dps,
+        }
+    }
+}
+
+fn whole(x: f64) -> i64 {
+    if x.is_finite() { x.trunc() as i64 } else { 0 }
+}
+
+pub fn build(dps: &DpsData, opts: ViewOptions, look: &MeterLook) -> OverlaySnapshot {
     // Rows as core.js builds them (`buildRowsFromMapObject`).
     let mut by_name: Vec<Candidate> = Vec::new();
     for (&id, row) in &dps.map {
-        if id <= 0 || !row.dps.is_finite() {
+        if id <= 0 || (!row.dps.is_finite() && row.heal_amount <= 0.0) {
             continue;
         }
         let id_text = id.to_string();
         let identified = !row.nickname.is_empty() && row.nickname != id_text;
-        let name = if identified { row.nickname.clone() } else { format!("#{id}") };
+        let name = if row.is_others {
+            String::new()
+        } else if identified {
+            row.nickname.clone()
+        } else {
+            id_text
+        };
         let next = Candidate {
             id,
             name,
             identified,
+            others: row.is_others,
             class: class_of_job(&row.job),
-            dps: row.dps.trunc() as i64,
-            dmg: row.amount.trunc() as i64,
+            dps: whole(row.dps),
+            dmg: whole(row.amount),
+            hps: whole(row.hps),
+            heal: whole(row.heal_amount),
+            taken: row.damage_received,
+            stagger: row.stagger,
+            combat_power: row.combat_power,
+            gear_score: row.gear_score as i64,
+            deaths: row.deaths.max(0),
+            sup: row.is_supporter && opts.supporters,
+            a2: row.uses_a2tools,
         };
         // One row per name: the one with a class, then a name, then the
         // newer id — the meter's dedupe.
         let score = |c: &Candidate| (c.class.is_some() as u8) * 2 + c.identified as u8;
-        match by_name.iter_mut().find(|c| c.name == next.name) {
+        match by_name.iter_mut().find(|c| c.name == next.name && c.others == next.others) {
             None => by_name.push(next),
             Some(existing) => {
                 let (old, new) = (score(existing), score(&next));
@@ -172,29 +445,33 @@ pub fn build(dps: &DpsData, opts: ViewOptions) -> OverlaySnapshot {
             }
         }
     }
-    // Highest DPS first; ties by id so the order does not flicker.
-    by_name.sort_by(|a, b| b.dps.cmp(&a.dps).then(a.id.cmp(&b.id)));
 
     let local = dps.local_player_id.and_then(|id| i32::try_from(id).ok());
-    let is_you = |c: &Candidate| local.is_some_and(|id| id == c.id);
+    let is_you = |c: &Candidate| !c.others && local.is_some_and(|id| id == c.id);
 
     // Training: the meter shows only the local player.
     if dps.target_mode == "trainTargets" && by_name.iter().any(&is_you) {
         by_name.retain(|c| is_you(c));
     }
 
+    // Place by the metric, most first; ties by id so it does not flicker.
+    let metric = opts.metric.as_str();
+    by_name.sort_by(|a, b| b.metric(metric).cmp(&a.metric(metric)).then(a.id.cmp(&b.id)));
+    let ranks: Vec<(i32, usize)> = by_name.iter().enumerate().map(|(i, c)| (c.id, i + 1)).collect();
+    // The order shown (the meter's sort direction).
+    if opts.ascending {
+        by_name.reverse();
+    }
+
     // Top N, plus the local player when outside it (`getDisplayRows`).
     let limit = opts.limit.max(1);
-    let you_index = by_name.iter().position(&is_you);
     let mut shown: Vec<&Candidate> = by_name.iter().take(limit).collect();
-    if let Some(i) = you_index {
-        if i >= limit {
-            shown.push(&by_name[i]);
-        }
+    if let Some(you) = by_name.iter().find(|c| is_you(c)) {
         if opts.pin_you {
-            let pos = shown.iter().position(|c| is_you(c)).unwrap_or(0);
-            let you = shown.remove(pos);
+            shown.retain(|c| !is_you(c));
             shown.insert(0, you);
+        } else if !shown.iter().any(|c| is_you(c)) {
+            shown.push(you);
         }
     }
 
@@ -209,26 +486,45 @@ pub fn build(dps: &DpsData, opts: ViewOptions) -> OverlaySnapshot {
             cls: c.class.map(class_key),
             dps: c.dps,
             dmg: c.dmg,
+            hps: c.hps,
+            heal: c.heal,
+            taken: c.taken,
+            stagger: c.stagger,
             pct: if total > 0 { round1(c.dmg.max(0) as f64 * 100.0 / total as f64) } else { 0.0 },
+            rank: ranks.iter().find(|(id, _)| *id == c.id).map(|(_, r)| *r).unwrap_or(0),
             you: is_you(c),
+            stat: party_stat_text(c.combat_power, c.gear_score, &opts.party_stat),
+            deaths: c.deaths,
+            sup: c.sup,
+            a2: c.a2 && !is_you(c),
+            others: c.others,
+            ident: !c.identified && !c.others && !(is_you(c) && opts.your_name.is_some()),
         })
         .collect();
 
-    let hp = (dps.target_max_hp > 0).then(|| {
+    let (hp, hp_left) = if dps.target_max_hp > 0 {
         let left = if dps.target_current_hp >= 0 {
-            dps.target_current_hp
+            dps.target_current_hp.min(dps.target_max_hp)
         } else {
-            dps.target_max_hp - dps.target_total_damage
+            (dps.target_max_hp - dps.target_total_damage.max(0)).max(0)
         };
-        round1((left as f64 * 100.0 / dps.target_max_hp as f64).clamp(0.0, 100.0))
-    });
+        (Some(round1((left as f64 * 100.0 / dps.target_max_hp as f64).clamp(0.0, 100.0))), left)
+    } else {
+        (None, 0)
+    };
+    let stag = (dps.target_stagger_pct.is_finite() && dps.target_stagger_pct >= 0.0)
+        .then(|| round1(dps.target_stagger_pct.min(100.0)));
 
     OverlaySnapshot {
-        v: 1,
-        target: dps.target_name.trim().to_string(),
+        v: 2,
+        target: if look.title.is_empty() { dps.target_name.trim().to_string() } else { look.title.clone() },
         mode: dps.target_mode.clone(),
         time_ms: dps.battle_time.max(0),
         hp,
+        hp_left,
+        hp_max: dps.target_max_hp.max(0),
+        stag,
+        look: look.clone(),
         rows,
     }
 }
@@ -265,65 +561,101 @@ mod tests {
         d
     }
 
+    fn build_default(d: &DpsData, opts: ViewOptions) -> OverlaySnapshot {
+        build(d, opts, &MeterLook::default())
+    }
+
     #[test]
     fn the_snapshot_json_has_the_overlay_shape_and_nothing_else() {
-        let snap = build(&sample(), ViewOptions::default());
+        let snap = build_default(&sample(), ViewOptions { party_stat: "off".into(), ..Default::default() });
         let json = serde_json::to_value(&snap).unwrap();
         let mut keys: Vec<_> = json.as_object().unwrap().keys().cloned().collect();
         keys.sort();
-        assert_eq!(keys, ["hp", "mode", "rows", "target", "timeMs", "v"]);
+        assert_eq!(keys, ["hp", "hpLeft", "hpMax", "look", "mode", "rows", "stag", "target", "timeMs", "v"]);
         assert_eq!(json["target"], "Urugugu");
         assert_eq!(json["timeMs"], 65_000);
         assert_eq!(json["hp"], 75.0);
+        assert_eq!(json["hpLeft"], 750);
         let first = json["rows"][0].as_object().unwrap();
         let mut row_keys: Vec<_> = first.keys().cloned().collect();
         row_keys.sort();
-        assert_eq!(row_keys, ["cls", "dmg", "dps", "name", "pct", "you"]);
-        // Combat power and ids stay home.
+        assert_eq!(row_keys, ["cls", "dmg", "dps", "heal", "hps", "name", "pct", "rank", "stagger", "taken", "you"]);
+        // With the party stat off, combat power stays home; ids always do.
         let text = json.to_string();
-        assert!(!text.contains("123456"));
+        assert!(!text.contains("123"), "{text}");
         assert!(!text.contains("combat"));
     }
 
     #[test]
+    fn the_party_stat_shows_as_the_meter_formats_it() {
+        let snap = build_default(&sample(), ViewOptions::default());
+        assert_eq!(snap.rows[0].stat, "123k");
+        assert!(!serde_json::to_string(&snap).unwrap().contains("123456"), "never the raw figure");
+        assert_eq!(party_stat_text(889_400, 2410, "both"), "889k · 2,410");
+        assert_eq!(party_stat_text(1_234_567, 0, "combatPower"), "1,235k");
+        assert_eq!(party_stat_text(420, 0, "combatPower"), "420");
+        assert_eq!(party_stat_text(0, 0, "both"), "");
+        assert_eq!(party_stat_text(5000, 2410, "gearScore"), "2,410");
+        assert_eq!(party_stat_text(5000, 2410, "off"), "");
+    }
+
+    #[test]
     fn rows_are_ranked_named_and_shared_like_the_meter() {
-        let snap = build(&sample(), ViewOptions::default());
+        let snap = build_default(&sample(), ViewOptions::default());
         let classes: Vec<_> = snap.rows.iter().map(|r| r.cls).collect();
         // The negative id is dropped.
         assert_eq!(classes, [Some("gladiator"), None, Some("cleric"), None]);
         let names: Vec<_> = snap.rows.iter().map(|r| r.name.as_str()).collect();
         // An unnamed row shows its id, as on the meter.
-        assert_eq!(names, ["Alpha", "Me", "Bravo", "#7"]);
-        assert_eq!(snap.rows[0].cls, Some("gladiator"));
-        assert_eq!(snap.rows[1].cls, None);
-        assert_eq!(snap.rows[2].cls, Some("cleric"));
+        assert_eq!(names, ["Alpha", "Me", "Bravo", "7"]);
+        assert!(snap.rows[3].ident && !snap.rows[0].ident);
         assert!(snap.rows[1].you && !snap.rows[0].you);
+        let ranks: Vec<_> = snap.rows.iter().map(|r| r.rank).collect();
+        assert_eq!(ranks, [1, 2, 3, 4]);
         let total: f64 = snap.rows.iter().map(|r| r.pct).sum();
         assert!((total - 100.0).abs() < 0.3, "{total}");
         assert_eq!(snap.rows[0].pct, 49.9);
     }
 
     #[test]
+    fn rows_follow_the_metric_and_order_the_meter_shows() {
+        let mut d = sample();
+        d.map.get_mut(&2).unwrap().heal_amount = 50_000.0;
+        let look = MeterLook { metric: "totalHeal".into(), ..Default::default() }.sanitized();
+        let snap = build(&d, ViewOptions::default().with_look(&look), &look);
+        assert_eq!(snap.rows[0].name, "Bravo");
+        assert_eq!(snap.rows[0].rank, 1);
+
+        let look = MeterLook { sort_asc: true, ..Default::default() };
+        let snap = build(&d, ViewOptions::default().with_look(&look), &look);
+        let names: Vec<_> = snap.rows.iter().map(|r| r.name.as_str()).collect();
+        assert_eq!(names, ["7", "Bravo", "Me", "Alpha"]);
+        assert_eq!(snap.rows[3].rank, 1, "rank 1 is always the most");
+    }
+
+    #[test]
     fn the_player_limit_keeps_the_local_player_and_can_pin_them() {
-        let snap = build(&sample(), ViewOptions { limit: 1, ..Default::default() });
+        let snap = build_default(&sample(), ViewOptions { limit: 1, ..Default::default() });
         let names: Vec<_> = snap.rows.iter().map(|r| r.name.as_str()).collect();
         assert_eq!(names, ["Alpha", "Me"]);
+        assert_eq!(snap.rows[1].rank, 2, "your real place, past the limit");
         assert_eq!(snap.rows[0].pct, 60.0);
 
-        let snap = build(&sample(), ViewOptions { pin_you: true, ..Default::default() });
+        let snap = build_default(&sample(), ViewOptions { pin_you: true, ..Default::default() });
         assert_eq!(snap.rows[0].name, "Me");
+        assert_eq!(snap.rows.len(), 4);
     }
 
     #[test]
     fn your_name_on_stream_can_be_your_own_choice() {
         let get = |name: &'static str| move |k: &str| (k == "dpsMeter.streamOverlayName").then(|| name.to_string());
-        let snap = build(&sample(), ViewOptions::from_settings(get("  Twitch\u{7}Tear\n ")));
+        let snap = build_default(&sample(), ViewOptions::from_settings(get("  Twitch\u{7}Tear\n ")));
         let text = serde_json::to_string(&snap).unwrap();
         assert_eq!(snap.rows[1].name, "TwitchTear");
         assert_eq!(snap.rows[0].name, "Alpha", "everyone else keeps the meter's name");
         assert!(!text.contains("\"Me\""), "the character name is replaced");
 
-        let blank = build(&sample(), ViewOptions::from_settings(get("   ")));
+        let blank = build_default(&sample(), ViewOptions::from_settings(get("   ")));
         assert_eq!(blank.rows[1].name, "Me", "a blank choice keeps your name");
         let long = ViewOptions::from_settings(get("abcdefghijklmnopqrstuvwxyz0123"));
         assert_eq!(long.your_name.as_deref(), Some("abcdefghijklmnopqrstuvwx"));
@@ -333,7 +665,7 @@ mod tests {
     fn training_shows_only_the_local_player() {
         let mut d = sample();
         d.target_mode = "trainTargets".into();
-        let snap = build(&d, ViewOptions::default());
+        let snap = build_default(&d, ViewOptions::default());
         assert_eq!(snap.rows.len(), 1);
         assert!(snap.rows[0].you);
         assert_eq!(snap.rows[0].pct, 100.0);
@@ -344,10 +676,51 @@ mod tests {
         let mut d = DpsData::new();
         d.map.insert(10, row("Same", "", 5.0, 5.0));
         d.map.insert(4, row("Same", "궁성", 4.0, 4.0));
-        let snap = build(&d, ViewOptions::default());
+        let snap = build_default(&d, ViewOptions::default());
         assert_eq!(snap.rows.len(), 1);
         assert_eq!(snap.rows[0].cls, Some("ranger"));
         assert_eq!(snap.hp, None);
+    }
+
+    #[test]
+    fn badges_follow_the_row_and_the_meter_settings() {
+        let mut d = sample();
+        let alpha = d.map.get_mut(&1).unwrap();
+        alpha.is_supporter = true;
+        alpha.uses_a2tools = true;
+        alpha.deaths = 2;
+        let snap = build_default(&d, ViewOptions::default());
+        assert!(snap.rows[0].sup && snap.rows[0].a2);
+        assert_eq!(snap.rows[0].deaths, 2);
+        let get = |k: &str| (k == "dpsMeter.showSupporterColors").then(|| "false".to_string());
+        let snap = build_default(&d, ViewOptions::from_settings(get));
+        assert!(!snap.rows[0].sup, "supporter colours turned off");
+    }
+
+    #[test]
+    fn the_look_is_kept_within_bounds() {
+        let look = MeterLook {
+            theme: "ember\" onload=x".into(),
+            font: "inter".into(),
+            fill_opacity: f64::NAN,
+            window_opacity: 400.0,
+            metric: "secret".into(),
+            extras: vec!["hps".into(), "dps".into(), "nope".into()],
+            title: format!("Boss\u{0}{}", "x".repeat(400)),
+            ..Default::default()
+        }
+        .sanitized();
+        assert_eq!(look.theme, "");
+        assert_eq!(look.font, "inter");
+        assert_eq!(look.fill_opacity, 80.0);
+        assert_eq!(look.window_opacity, 100.0);
+        assert_eq!(look.metric, "dps");
+        assert_eq!(look.extras, ["hps"]);
+        assert_eq!(look.title.chars().count(), 160);
+        assert!(!look.title.contains('\u{0}'));
+        // The meter's title, when it sent one, is the overlay's.
+        let look = MeterLook { title: "Urugugu Lv.45".into(), ..Default::default() };
+        assert_eq!(build(&sample(), ViewOptions::default(), &look).target, "Urugugu Lv.45");
     }
 
     #[test]
