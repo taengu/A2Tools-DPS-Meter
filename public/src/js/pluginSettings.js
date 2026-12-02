@@ -153,6 +153,9 @@
       if (permission === "events:inventory") {
         return t("settings.plugins.permInventory", "See the items in your character's bag and personal warehouse");
       }
+      if (permission === "hotkeys") {
+        return t("settings.plugins.permHotkeys", "Use keybinds you set for it in Settings → Keybinds (it is told only of those)");
+      }
       if (permission.startsWith("decoder:")) {
         return t("settings.plugins.permDecoder", "Read selected game fields (may include other players): {name}", { name: permission.slice(8) });
       }

@@ -11,7 +11,7 @@ impl HotkeyManager {
     pub fn start(
         &self,
         _: Vec<crate::platform::hotkeys::Binding>,
-        _: impl Fn(&'static str, &'static str, Option<String>) + Send + 'static,
+        _: impl Fn(&str, &'static str, Option<String>) + Send + 'static,
     ) {
     }
     pub fn open_desktop_settings(&self) -> Result<(), String> {

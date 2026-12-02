@@ -652,7 +652,9 @@
       "restoreDefaults": "Restore defaults",
       "hint": "Click a keybind, then press 1 to 3 keys. Esc cancels.",
       "lock": "Lock/unlock overlay",
-      "openDesktop": "Desktop shortcuts"
+      "openDesktop": "Desktop shortcuts",
+      "pluginsGroup": "Plugins",
+      "clear": "Clear"
     },
     "defaultMeterMode": {
       "label": "Starting target mode"
@@ -846,6 +848,7 @@
       "permStats": "See your character's stats, such as cooldown reduction",
       "permInventory": "See the items in your character's bag and personal warehouse",
       "permScreenshot": "Take screenshots of its own window, to the clipboard and your screenshot folder",
+      "permHotkeys": "Use keybinds you set for it in Settings → Keybinds (it is told only of those)",
       "testHint": "Early versions for anyone to try, signed like the others. They may change or have rough edges: tell us what you find.",
       "testTitle": "Test plugins",
       "autoUpdate": "Update plugins automatically",

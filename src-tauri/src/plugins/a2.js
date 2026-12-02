@@ -158,6 +158,27 @@
 //                                              (Settings, Edit layout; meter 2.1.0 on), at start while on and
 //                                              on change. Every widget is unlocked and outlined meanwhile; a
 //                                              widget that shows only on an alert can open a stand-in to place
+//   a2.on("hotkey", ({ id }) => ...)           one of the plugin's global hotkeys was pressed, anywhere,
+//                                              even with the game in front (permission "hotkeys", meter
+//                                              2.1.10 on). Whether or not the page is on view; not kept for
+//                                              a window opened later. The plugin declares them in its
+//                                              manifest, so Settings → Keybinds lists them (Plugins) while
+//                                              its page is closed:
+//                                                "hotkeys": [{ "id": "next-preset", "label": "Next preset",
+//                                                              "default": "" }]
+//                                              id: lowercase letters, digits and '-', at most 8 hotkeys;
+//                                              label: text, or by language as changes.json notes are
+//                                              ({ "en": "Next preset", "ko": "..." }, en required), up to 60
+//                                              characters; default: a key as Settings writes it
+//                                              ("Ctrl+Alt+N", "F9"; 1 to 3 keys) or "" for none (best: let
+//                                              the player pick). The player sets or clears each; the meter's
+//                                              own keybinds win a key both use, then the plugin first by id,
+//                                              and the other shows as taken. Keybinds turned off in Settings
+//                                              turn these off too. Older meters ignore "hotkeys", so a
+//                                              plugin works without them there. On Linux the desktop's
+//                                              shortcuts portal registers them as the meter's own (KDE and
+//                                              GNOME may ask to approve, Hyprland binds them for the
+//                                              session), filed as "plugin.<plugin id>.<hotkey id>"
 ////
 // Keep the page's background transparent: the window paints the panel at the
 // opacity the user picks.

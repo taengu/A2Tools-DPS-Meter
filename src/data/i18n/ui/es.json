@@ -644,7 +644,9 @@
       "restoreDefaults": "Restaurar predeterminados",
       "hint": "Haz clic en un atajo y pulsa de 1 a 3 teclas. Esc cancela.",
       "lock": "Bloquear/desbloquear superposición",
-      "openDesktop": "Atajos del escritorio"
+      "openDesktop": "Atajos del escritorio",
+      "pluginsGroup": "Plugins",
+      "clear": "Quitar"
     },
     "defaultMeterMode": {
       "label": "Modo de objetivo al iniciar"
@@ -838,6 +840,7 @@
       "permStats": "Ver las estadísticas de tu personaje, como la reducción de reutilización",
       "permInventory": "Ver los objetos de la bolsa y el almacén personal de tu personaje",
       "permScreenshot": "Hacer capturas de su propia ventana, al portapapeles y a tu carpeta de capturas",
+      "permHotkeys": "Usar los atajos que le asignes en Ajustes → Atajos de teclado (solo se le avisa de esos)",
       "testHint": "Versiones tempranas para que cualquiera las pruebe, firmadas como las demás. Pueden cambiar o tener detalles sin pulir: cuéntanos lo que encuentres.",
       "testTitle": "Plugins de prueba",
       "autoUpdate": "Autoactualizar plugins",

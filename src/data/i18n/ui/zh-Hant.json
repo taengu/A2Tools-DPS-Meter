@@ -644,7 +644,9 @@
       "restoreDefaults": "恢復預設",
       "hint": "點擊一個快捷鍵，然後按下 1 到 3 個鍵。按 Esc 取消。",
       "lock": "鎖定/解鎖懸浮視窗",
-      "openDesktop": "桌面快捷鍵"
+      "openDesktop": "桌面快捷鍵",
+      "pluginsGroup": "外掛程式",
+      "clear": "清除"
     },
     "defaultMeterMode": {
       "label": "啟動時的目標模式"
@@ -838,6 +840,7 @@
       "permStats": "查看你角色的屬性，例如冷卻縮減",
       "permInventory": "查看角色背包和個人倉庫中的物品",
       "permScreenshot": "擷取自身視窗的截圖，到剪貼簿與你的截圖資料夾",
+      "permHotkeys": "使用你在「設定 → 快捷鍵」中為它設定的快捷鍵（只會得知這些按鍵）",
       "testHint": "任何人都可以試用的早期版本，和其他外掛一樣經過簽署。它們可能會變動或尚不完善：發現問題請告訴我們。",
       "testTitle": "測試外掛",
       "autoUpdate": "自動更新外掛",

@@ -53,6 +53,7 @@
       if (event === "blackMarket" && !allowed("events:black-market")) return;
       if (event === "kda" && !allowed("events:kda")) return;
       if (event === "stats" && !allowed("events:stats")) return;
+      if (event === "hotkey" && !allowed("hotkeys")) return;
       const msg = { event, data, ...extra };
       if (ready) send(msg);
       else queue.push(msg);

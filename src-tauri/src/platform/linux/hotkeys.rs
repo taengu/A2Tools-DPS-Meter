@@ -45,16 +45,42 @@ const LOCK: &str = "lock";
 const PLUGINS: &str = "plugins";
 const LAYOUT: &str = "layout";
 
-/// A binding's shortcut id and the description the desktop shows.
-fn shortcut_of(name: &str) -> Option<(&'static str, &'static str)> {
-    Some(match name {
+/// A binding's shortcut id and the description the desktop shows. A
+/// plugin's hotkey (`plugin:<plugin>:<id>`) is filed as `plugin.<plugin>.<id>`,
+/// described as the plugin names it (`Cooldowns: Next preset`).
+fn shortcut_of(binding: &crate::platform::hotkeys::Binding) -> Option<(String, String)> {
+    let (id, description) = match binding.name.as_str() {
         "reload" => (RELOAD, "Reset the meter"),
         "toggle" => (TOGGLE, "Show or hide the meter"),
         "lock" => (LOCK, "Turn the click-through lock on or off"),
         "plugins" => (PLUGINS, "Bring back the open plugin windows"),
         "layout" => (LAYOUT, "Edit the layout of the meter and plugin widgets"),
-        _ => return None,
-    })
+        name => {
+            let id = plugin_shortcut_id(name)?;
+            let description = binding.description.clone().unwrap_or_else(|| id.clone());
+            return Some((id, description));
+        }
+    };
+    Some((id.to_string(), description.to_string()))
+}
+
+/// `plugin:<plugin>:<id>` as a shortcut id, `plugin.<plugin>.<id>`: no colon,
+/// which Hyprland's `global` dispatcher reads as the app id's end.
+fn plugin_shortcut_id(name: &str) -> Option<String> {
+    let rest = name.strip_prefix("plugin:")?;
+    let (plugin, id) = rest.split_once(':')?;
+    let id = format!("plugin.{plugin}.{id}");
+    plugin_shortcut_ok(&id).then_some(id)
+}
+
+/// Whether the helper takes a plugin's shortcut id: lowercase letters,
+/// digits and '-' in each part, as plugin and hotkey ids are.
+fn plugin_shortcut_ok(id: &str) -> bool {
+    id.len() <= 96
+        && id.strip_prefix("plugin.").and_then(|r| r.split_once('.')).is_some_and(|(p, h)| {
+            let ok = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+            ok(p) && ok(h)
+        })
 }
 
 /// Off until the user turns them on (Settings → Keybinds): the desktop asks
@@ -82,7 +108,7 @@ impl HotkeyManager {
     pub fn start(
         &self,
         bindings: Vec<crate::platform::hotkeys::Binding>,
-        on_status: impl Fn(&'static str, &'static str, Option<String>) + Send + 'static,
+        on_status: impl Fn(&str, &'static str, Option<String>) + Send + 'static,
     ) {
         use std::io::BufRead;
         use std::process::{Command, Stdio};
@@ -95,7 +121,7 @@ impl HotkeyManager {
         }
         let mut args = Vec::new();
         for binding in &bindings {
-            let Some((id, description)) = shortcut_of(binding.name) else { continue };
+            let Some((id, description)) = shortcut_of(binding) else { continue };
             if binding.vk != 0 {
                 args.push("--shortcut".to_string());
                 args.push(format!("{id}\t{description}\t{}", trigger(binding.mods, binding.vk).unwrap_or_default()));
@@ -130,7 +156,7 @@ impl HotkeyManager {
                 let mut parts = line.splitn(3, ' ');
                 match (parts.next(), parts.next(), parts.next()) {
                     (Some("fire"), Some(id), _) => {
-                        let fired = bindings.iter().find(|b| shortcut_of(b.name).is_some_and(|(s, _)| s == id));
+                        let fired = bindings.iter().find(|b| shortcut_of(b).is_some_and(|(s, _)| s == id));
                         if let Some(binding) = fired {
                             (binding.on_fire)();
                         }
@@ -144,7 +170,9 @@ impl HotkeyManager {
                             _ => "taken",
                         };
                         let assigned = Some(assigned.trim().to_string()).filter(|a| !a.is_empty());
-                        if let Some(key) = status_key(id) {
+                        // The settings' name for it (`reset` is the reload key).
+                        let named = bindings.iter().find(|b| shortcut_of(b).is_some_and(|(s, _)| s == id));
+                        if let Some(key) = named.map(|b| b.name.as_str()) {
                             info!("Hotkey {key}: {state}{}", assigned.as_deref().map(|a| format!(" ({a})")).unwrap_or_default());
                             on_status(key, state, assigned);
                         }
@@ -211,8 +239,14 @@ pub fn run_helper() -> i32 {
         let mut fields = spec.splitn(3, '\t');
         let (Some(id), Some(description)) = (fields.next(), fields.next()) else { continue };
         let trigger = fields.next().filter(|t| !t.is_empty()).map(str::to_string);
-        // Known ids only: they are what the portal and Hyprland are told.
-        let Some(id) = [RELOAD, TOGGLE, LOCK, PLUGINS].into_iter().find(|known| *known == id) else { continue };
+        // Known ids only (the meter's, and plugins' in their own form): they
+        // are what the portal and Hyprland are told. The layout key was left
+        // out here before, so it never reached the desktop.
+        let id: &'static str = match [RELOAD, TOGGLE, LOCK, PLUGINS, LAYOUT].into_iter().find(|known| *known == id) {
+            Some(known) => known,
+            None if plugin_shortcut_ok(id) => Box::leak(id.to_string().into_boxed_str()),
+            None => continue,
+        };
         let description: &'static str = Box::leak(description.to_string().into_boxed_str());
         wanted.push((id, description, trigger));
     }
@@ -324,17 +358,6 @@ fn trigger(mods: u32, vk: u32) -> Option<String> {
     }
     out.push_str(&key);
     Some(out)
-}
-
-/// The settings' name for a shortcut id (`reset` is the reload key).
-fn status_key(id: &str) -> Option<&'static str> {
-    match id {
-        RELOAD => Some("reload"),
-        TOGGLE => Some("toggle"),
-        LOCK => Some("lock"),
-        PLUGINS => Some("plugins"),
-        _ => None,
-    }
 }
 
 /// Which shortcuts the desktop gave a key, from BindShortcuts' `shortcuts`
@@ -659,7 +682,18 @@ where
 
 #[cfg(test)]
 mod tests {
-    use super::{hyprland_keys, trigger};
+    use super::{hyprland_keys, plugin_shortcut_id, plugin_shortcut_ok, trigger};
+
+    #[test]
+    fn a_plugins_hotkey_is_filed_without_colons() {
+        assert_eq!(plugin_shortcut_id("plugin:cooldowns:next-preset").as_deref(), Some("plugin.cooldowns.next-preset"));
+        assert_eq!(plugin_shortcut_id("reload"), None);
+        assert_eq!(plugin_shortcut_id("plugin:Bad:x"), None);
+        assert!(plugin_shortcut_ok("plugin.a.b"));
+        assert!(!plugin_shortcut_ok("plugin.a"));
+        assert!(!plugin_shortcut_ok("plugin.a.b c"));
+        assert!(!plugin_shortcut_ok("reset"));
+    }
 
     #[test]
     fn hyprland_reads_a_trigger_as_its_modifiers_and_key() {

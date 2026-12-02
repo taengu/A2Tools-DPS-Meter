@@ -644,7 +644,9 @@
       "restoreDefaults": "Rétablir par défaut",
       "hint": "Cliquez sur un raccourci, puis appuyez sur 1 à 3 touches. Échap annule.",
       "lock": "Verrouiller/déverrouiller l'overlay",
-      "openDesktop": "Raccourcis du bureau"
+      "openDesktop": "Raccourcis du bureau",
+      "pluginsGroup": "Plugins",
+      "clear": "Effacer"
     },
     "defaultMeterMode": {
       "label": "Mode de cible au démarrage"
@@ -838,6 +840,7 @@
       "permStats": "Voir les statistiques de votre personnage, comme la réduction du temps de recharge",
       "permInventory": "Voir les objets du sac et de l'entrepôt personnel de votre personnage",
       "permScreenshot": "Faire des captures de sa propre fenêtre, dans le presse-papiers et votre dossier de captures",
+      "permHotkeys": "Utiliser les raccourcis que vous lui attribuez dans Paramètres → Raccourcis (il n'est informé que de ceux-là)",
       "testHint": "Des versions précoces que tout le monde peut essayer, signées comme les autres. Elles peuvent changer ou avoir des défauts : dis-nous ce que tu trouves.",
       "testTitle": "Plugins de test",
       "autoUpdate": "Mise à jour auto des plugins",

@@ -1181,6 +1181,9 @@ const GLOBAL_HOTKEYS_KEY: &str = "dpsMeter.globalHotkeys";
 struct Hotkeys {
     manager: platform::hotkeys::HotkeyManager,
     status: Arc<Mutex<HashMap<String, String>>>,
+    /// The plugins' keys last registered (name, modifiers, key), so a plugin
+    /// change that leaves them as they were registers nothing again.
+    plugin_keys: Mutex<Vec<(String, u32, u32)>>,
 }
 
 /// The keybind settings: changing one registers the keys again.
@@ -1229,6 +1232,22 @@ fn apply_global_hotkeys(app: &tauri::AppHandle) {
         hotkeys.manager.stop();
         set_hotkey_status(app, |s| s.clear());
     }
+}
+
+/// The plugins' hotkeys (crate::plugins::hotkeys) as they should be now:
+/// registered again with the meter's when a plugin brought, took or changed
+/// one (installed, updated, turned on or off, uninstalled, a key set or
+/// cleared), and not otherwise. Nothing while keybinds are off.
+pub(crate) fn sync_plugin_hotkeys(app: &tauri::AppHandle) {
+    let Some(hotkeys) = app.try_state::<Hotkeys>() else { return };
+    let wanted: Vec<(String, u32, u32)> = crate::plugins::hotkeys::active(app)
+        .into_iter()
+        .map(|k| (platform::hotkeys::plugin_binding_name(&k.plugin, &k.id), k.mods, k.vk))
+        .collect();
+    if *hotkeys.plugin_keys.lock() == wanted {
+        return;
+    }
+    restart_global_hotkeys(app);
 }
 
 /// A key changed: register them again with it, if they are on.
@@ -1292,9 +1311,9 @@ fn start_hotkeys(app: &tauri::AppHandle, settings: &Settings) {
     use platform::hotkeys::Binding;
     let Some(hotkeys) = app.try_state::<Hotkeys>() else { return };
     let status_handle = app.clone();
-    let binding = |name: &'static str, key: &str, on_fire: Box<dyn Fn() + Send>| {
+    let binding = |name: &str, key: &str, on_fire: Box<dyn Fn() + Send>| {
         let (mods, vk) = hotkey_of(settings, key);
-        Binding { name, mods, vk, on_fire }
+        Binding { name: name.to_string(), description: None, mods, vk, on_fire }
     };
 
     let h = app.clone();
@@ -1338,8 +1357,47 @@ fn start_hotkeys(app: &tauri::AppHandle, settings: &Settings) {
         crate::layout::toggle(&h);
     }));
 
+    // The plugins' keys after the meter's own: one the meter or an earlier
+    // plugin already uses is left out and shows as taken.
+    let mut bindings = vec![reload, toggle, lock, plugins, layout];
+    let meter_keys: Vec<(u32, u32)> = bindings.iter().map(|b| (b.mods, b.vk)).collect();
+    let plugin_keys = crate::plugins::hotkeys::active(app);
+    let admitted = crate::plugins::hotkeys::admitted(
+        &meter_keys,
+        &plugin_keys.iter().map(|k| (k.mods, k.vk)).collect::<Vec<_>>(),
+    );
+    let mut registered = Vec::new();
+    let mut taken = Vec::new();
+    for (k, ok) in plugin_keys.into_iter().zip(admitted) {
+        let name = platform::hotkeys::plugin_binding_name(&k.plugin, &k.id);
+        registered.push((name.clone(), k.mods, k.vk));
+        if !ok {
+            tracing::info!("Hotkey {name}: its keys are the meter's or another plugin's; left out");
+            taken.push(name);
+            continue;
+        }
+        let h = app.clone();
+        let (plugin, id) = (k.plugin, k.id);
+        bindings.push(Binding {
+            name,
+            description: Some(k.description),
+            mods: k.mods,
+            vk: k.vk,
+            on_fire: Box::new(move || crate::plugins::hotkeys::fire(&h, &plugin, &id)),
+        });
+    }
+    *hotkeys.plugin_keys.lock() = registered;
+    if !taken.is_empty() {
+        set_hotkey_status(app, |s| {
+            for name in taken {
+                s.remove(&format!("{name}.assigned"));
+                s.insert(name, "taken".to_string());
+            }
+        });
+    }
+
     hotkeys.manager.start(
-        vec![reload, toggle, lock, plugins, layout],
+        bindings,
         move |key, state, assigned| {
             set_hotkey_status(&status_handle, |s| {
                 s.insert(key.to_string(), state.to_string());
@@ -1382,6 +1440,9 @@ fn update_settings(
         }
         if HOTKEY_KEYS.contains(&key.as_str()) {
             restart_global_hotkeys(&app);
+        }
+        if key == crate::plugins::hotkeys::BINDINGS_KEY {
+            sync_plugin_hotkeys(&app);
         }
         let _ = app.emit("setting-changed", serde_json::json!({ "key": key, "value": value }));
         #[cfg(feature = "online")]
@@ -4463,6 +4524,7 @@ pub fn run() {
             app.manage(Hotkeys {
                 manager: platform::hotkeys::HotkeyManager::new(),
                 status: Arc::new(Mutex::new(HashMap::new())),
+                plugin_keys: Mutex::new(Vec::new()),
             });
             apply_global_hotkeys(app.handle());
             crate::tray::spawn(app.handle());
@@ -4985,6 +5047,9 @@ pub fn run() {
             crate::plugins::plugin_open,
             crate::plugins::plugin_set_enabled,
             crate::plugins::plugin_set_hide,
+            crate::plugins::hotkeys::plugin_hotkeys,
+            crate::plugins::hotkeys::plugin_hotkey_set,
+            crate::plugins::hotkeys::plugin_hotkeys_reset,
             crate::plugins::plugin_hello,
             open_settings_at,
             take_settings_section,
