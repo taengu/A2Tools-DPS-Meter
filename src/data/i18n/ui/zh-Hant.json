@@ -844,6 +844,7 @@
       "showMeter": "顯示統計",
       "hideClosed": "AION2 關閉時隱藏",
       "hideUnfocused": "AION2 不在前景時隱藏",
+      "hideInMenus": "遊戲選單開啟時隱藏（與計量器一起）",
       "inDock": "放入外掛停靠欄（關閉：獨立視窗）",
       "search": "搜尋",
       "noMatch": "沒有符合的外掛。",

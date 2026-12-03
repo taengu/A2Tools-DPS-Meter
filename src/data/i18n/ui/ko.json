@@ -844,6 +844,7 @@
       "showMeter": "미터 표시",
       "hideClosed": "AION2가 꺼져 있으면 숨기기",
       "hideUnfocused": "AION2가 활성 창이 아닐 때 숨기기",
+      "hideInMenus": "게임 메뉴가 열려 있을 때 숨기기 (미터와 함께)",
       "inDock": "플러그인 독에 넣기 (끄면: 별도 창)",
       "search": "검색",
       "noMatch": "일치하는 플러그인이 없습니다.",

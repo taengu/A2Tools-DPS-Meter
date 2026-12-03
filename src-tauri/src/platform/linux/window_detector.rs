@@ -42,6 +42,13 @@ pub fn cursor_shown() -> Option<bool> {
     super::game_cursor::shown()
 }
 
+/// Whether an Alt key is held, as the X server sees the keyboard: with the
+/// game (an X window) focused it does, so holding Alt for a free cursor
+/// isn't taken for a menu. `None` without an X display.
+pub fn alt_held() -> Option<bool> {
+    super::game_cursor::alt_held()
+}
+
 /// Which window has focus, as KWin reports it (see `focus`). Elsewhere it is
 /// not knowable on Wayland and not wired up for X11, so the game is reported
 /// as focused: auto-hide then never hides the meter, rather than always.

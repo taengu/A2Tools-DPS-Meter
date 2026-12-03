@@ -73,6 +73,13 @@ pub const HIDE_CLOSED_KEY: &str = "dpsMeter.pluginsHideClosed";
 /// array of ids, whether or not the meter itself hides then. Off by default:
 /// an alert's icon is most use while the game isn't in front.
 pub const HIDE_UNFOCUSED_KEY: &str = "dpsMeter.pluginsHideUnfocused";
+/// Plugins whose windows and widgets stay up while a game menu is open, when
+/// the overlays hide for menus (`game_menus`), a JSON array of ids: a ledger
+/// to read with the inventory open, say.
+pub const SHOW_IN_MENUS_KEY: &str = "dpsMeter.pluginsShowInMenus";
+/// `SHOW_IN_MENUS_KEY` until the player changes it: Shugo's Ledger, read
+/// with the inventory open.
+const SHOW_IN_MENUS_DEFAULT: &[&str] = &["pet-souls"];
 /// Whether AION2 is open, as the plugin event loop last looked.
 static GAME_OPEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
 
@@ -83,12 +90,19 @@ fn hidden_for_game() -> &'static Mutex<std::collections::HashSet<String>> {
     HIDDEN.get_or_init(Default::default)
 }
 
-/// The plugins listed under a setting (`HIDE_CLOSED_KEY`, `HIDE_UNFOCUSED_KEY`).
+/// The plugins listed under a setting (`HIDE_CLOSED_KEY`, `HIDE_UNFOCUSED_KEY`,
+/// `SHOW_IN_MENUS_KEY`, which has a default until first set).
 fn listed(app: &tauri::AppHandle, key: &str) -> Vec<String> {
     app.try_state::<AppState>()
         .and_then(|s| s.settings.get(key))
         .and_then(|s| serde_json::from_str(&s).ok())
-        .unwrap_or_default()
+        .unwrap_or_else(|| {
+            if key == SHOW_IN_MENUS_KEY {
+                SHOW_IN_MENUS_DEFAULT.iter().map(|s| s.to_string()).collect()
+            } else {
+                Vec::new()
+            }
+        })
 }
 
 /// Whether any plugin hides when AION2 isn't in front.
@@ -106,6 +120,13 @@ fn hide_closed(app: &tauri::AppHandle) -> Vec<String> {
 /// shown in it does.
 pub fn hides_unfocused(app: &tauri::AppHandle, label: &str) -> bool {
     all_listed(&window_plugins(app, label), &listed(app, HIDE_UNFOCUSED_KEY))
+}
+
+/// Whether the window `label` stays up while a game menu is open: its
+/// plugin is set to, or for the dock, any plugin shown in it.
+pub fn shows_in_menus(app: &tauri::AppHandle, label: &str) -> bool {
+    let list = listed(app, SHOW_IN_MENUS_KEY);
+    window_plugins(app, label).iter().any(|id| list.contains(id))
 }
 
 /// The plugin a window belongs to: its main window or one of its widgets.
@@ -300,6 +321,8 @@ pub struct PluginsView {
     pub hide_closed: Vec<String>,
     /// Ids of the plugins that hide with the meter when AION2 isn't in front.
     pub hide_unfocused: Vec<String>,
+    /// Ids of the plugins that stay up while a game menu is open.
+    pub show_in_menus: Vec<String>,
     /// Ids of the plugins in a window of their own, not the dock.
     pub own_window: Vec<String>,
 }
@@ -315,6 +338,7 @@ fn view(app: &tauri::AppHandle, host: &PluginHost) -> PluginsView {
         disabled: disabled(app),
         hide_closed: hide_closed(app),
         hide_unfocused: listed(app, HIDE_UNFOCUSED_KEY),
+        show_in_menus: listed(app, SHOW_IN_MENUS_KEY),
         own_window: listed(app, dock::OWN_WINDOW_KEY),
     }
 }
@@ -377,7 +401,8 @@ pub async fn plugin_set_enabled(app: tauri::AppHandle, id: String, enabled: bool
 
 /// Hide a plugin's windows and widgets while AION2 is closed (`when`
 /// "closed"), or with the meter while AION2 isn't in front ("unfocused"), or
-/// not.
+/// not; or keep them up while a game menu is open ("menus": `hide` false
+/// keeps them up).
 #[tauri::command]
 pub fn plugin_set_hide(app: tauri::AppHandle, id: String, when: String, hide: bool) -> Result<PluginsView, String> {
     if !valid_id(&id) {
@@ -386,12 +411,14 @@ pub fn plugin_set_hide(app: tauri::AppHandle, id: String, when: String, hide: bo
     let key = match when.as_str() {
         "closed" => HIDE_CLOSED_KEY,
         "unfocused" => HIDE_UNFOCUSED_KEY,
-        _ => return Err("closed or unfocused".into()),
+        "menus" => SHOW_IN_MENUS_KEY,
+        _ => return Err("closed, unfocused or menus".into()),
     };
     let state = app.try_state::<AppState>().ok_or("no app state")?;
     let mut ids = listed(&app, key);
     ids.retain(|x| x != &id);
-    if hide {
+    // The menus list holds the plugins that don't hide.
+    if hide != (when == "menus") {
         ids.push(id.clone());
     }
     state.settings.set(key, &serde_json::to_string(&ids).unwrap_or_default());

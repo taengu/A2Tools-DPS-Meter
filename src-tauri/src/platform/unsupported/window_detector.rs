@@ -16,6 +16,11 @@ pub fn watch_focus(_on_change: impl Fn() + Send + Sync + 'static) -> Result<(), 
     Ok(())
 }
 
+/// Whether an Alt key is held: not known here.
+pub fn alt_held() -> Option<bool> {
+    None
+}
+
 /// Whether the mouse cursor is showing: not known here.
 pub fn cursor_shown() -> Option<bool> {
     None

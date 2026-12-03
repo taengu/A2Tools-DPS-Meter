@@ -21,6 +21,8 @@ struct Conn {
     fixes: xfixes::Xlib,
     display: *mut xlib::Display,
     pid_atom: xlib::Atom,
+    /// The Alt keys' keycodes (Alt_L, Alt_R), 0 where there is none.
+    alt_codes: [u8; 2],
 }
 
 impl Drop for Conn {
@@ -66,7 +68,7 @@ fn open() -> Option<Conn> {
     // SAFETY: installs a handler for the process; see `on_x_error`.
     let previous = unsafe { (x.XSetErrorHandler)(Some(on_x_error)) };
     let _ = PREVIOUS_HANDLER.set(previous);
-    let mut conn = Conn { x, fixes, display, pid_atom: 0 };
+    let mut conn = Conn { x, fixes, display, pid_atom: 0, alt_codes: [0; 2] };
     let (mut event_base, mut error_base) = (0, 0);
     let (mut major, mut minor): (c_int, c_int) = (4, 0);
     let ok = unsafe {
@@ -78,7 +80,21 @@ fn open() -> Option<Conn> {
         return None;
     }
     conn.pid_atom = unsafe { (conn.x.XInternAtom)(display, c"_NET_WM_PID".as_ptr(), xlib::True) };
+    // XK_Alt_L, XK_Alt_R.
+    for (slot, sym) in conn.alt_codes.iter_mut().zip([0xffe9u64, 0xffea]) {
+        *slot = unsafe { (conn.x.XKeysymToKeycode)(display, sym as xlib::KeySym) };
+    }
     Some(conn)
+}
+
+/// Whether an Alt key is down (`XQueryKeymap`). `None` with no X display.
+pub fn alt_held() -> Option<bool> {
+    CONN.with(|conn| {
+        let c = conn.as_ref()?;
+        let mut keys = [0 as std::os::raw::c_char; 32];
+        unsafe { (c.x.XQueryKeymap)(c.display, keys.as_mut_ptr()) };
+        Some(c.alt_codes.iter().filter(|&&k| k != 0).any(|&k| (keys[k as usize / 8] as u8 >> (k % 8)) & 1 != 0))
+    })
 }
 
 /// `Some(true)` while the pointer is over the game's window and the cursor

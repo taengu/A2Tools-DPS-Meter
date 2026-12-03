@@ -3,7 +3,9 @@
 //! shows the mouse cursor while one is open and hides it while you play (the
 //! mouse turns the camera). So, while AION2 is the front window, the cursor's
 //! visibility (`window_detector::cursor_shown`, Windows only for now) is the
-//! menu state. Holding Alt for a free cursor and typing in chat show it too.
+//! menu state. Holding Alt for a free cursor shows it too: while Alt is held
+//! it isn't a menu, so the overlays stay up to be clicked (and a menu open
+//! with Alt held shows them while it is). Typing in chat shows it as well.
 //!
 //! A thread looks every `POLL`; the state is trusted only once the game has
 //! been in front for `SETTLE`, so switching to it doesn't flicker anything.
@@ -46,22 +48,24 @@ pub fn start(on_change: impl Fn(bool) + Send + 'static) {
     }
     let _ = std::thread::Builder::new().name("game-menus".into()).spawn(move || {
         let mut front_since: Option<Instant> = None;
-        let mut logged: Option<(bool, bool)> = None;
+        let mut logged: Option<(bool, bool, bool)> = None;
         loop {
             std::thread::sleep(POLL);
             let front = window_detector::is_aion2_foreground();
             front_since = if front { front_since.or(Some(Instant::now())) } else { None };
             let shown = window_detector::cursor_shown().unwrap_or(false);
-            if logged != Some((front, shown)) {
-                logged = Some((front, shown));
+            let alt = shown && window_detector::alt_held().unwrap_or(false);
+            if logged != Some((front, shown, alt)) {
+                logged = Some((front, shown, alt));
                 tracing::info!(
-                    "Game cursor: {} ({})",
+                    "Game cursor: {}{} ({})",
                     if shown { "shown" } else { "hidden" },
+                    if alt { ", Alt held" } else { "" },
                     if front { "the game in front" } else { "another window in front" }
                 );
             }
             let settled = front_since.is_some_and(|t| t.elapsed() >= SETTLE);
-            let open = settled && shown;
+            let open = settled && shown && !alt;
             if MENU_OPEN.swap(open, Ordering::Relaxed) != open {
                 tracing::info!("Game menus: {}", if open { "open, overlays hide" } else { "closed" });
                 on_change(open);
@@ -100,6 +104,10 @@ pub fn apply(app: &tauri::AppHandle) {
     let mut list = hidden().lock().unwrap_or_else(|p| p.into_inner());
     if hide {
         for window in crate::layout::pieces(app) {
+            // A plugin set to stay up for menus (Settings → Plugins).
+            if crate::plugins::shows_in_menus(app, window.label()) {
+                continue;
+            }
             crate::platform::window::hide_in_place(&window);
             list.push(window.label().to_string());
         }

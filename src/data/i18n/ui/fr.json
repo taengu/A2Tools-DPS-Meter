@@ -844,6 +844,7 @@
       "showMeter": "Afficher le compteur",
       "hideClosed": "Masquer quand AION2 est fermé",
       "hideUnfocused": "Masquer quand AION2 n'est pas au premier plan",
+      "hideInMenus": "Masquer quand les menus du jeu sont ouverts (avec le compteur)",
       "inDock": "Dans le dock des plugins (désactivé : sa propre fenêtre)",
       "search": "Rechercher",
       "noMatch": "Aucun plugin ne correspond.",

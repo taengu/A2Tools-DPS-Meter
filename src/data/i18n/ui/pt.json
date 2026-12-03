@@ -844,6 +844,7 @@
       "showMeter": "Mostrar o medidor",
       "hideClosed": "Ocultar enquanto o AION2 estiver fechado",
       "hideUnfocused": "Ocultar quando o AION2 não estiver em foco",
+      "hideInMenus": "Ocultar com menus do jogo abertos (junto com o medidor)",
       "inDock": "No dock de plugins (desligado: janela própria)",
       "search": "Pesquisar",
       "noMatch": "Nenhum plugin corresponde.",

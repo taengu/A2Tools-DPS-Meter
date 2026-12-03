@@ -142,6 +142,13 @@ pub fn cursor_shown() -> Option<bool> {
     Some(info.flags.0 & CURSOR_SHOWING.0 != 0)
 }
 
+/// Whether an Alt key is held now (`GetAsyncKeyState`): the game frees the
+/// cursor while it is, and `game_menus` doesn't count that as a menu.
+pub fn alt_held() -> Option<bool> {
+    use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_MENU};
+    Some(unsafe { GetAsyncKeyState(VK_MENU.0 as i32) } as u16 & 0x8000 != 0)
+}
+
 /// Windows that look like they might be the game (title or program mentions
 /// "aion"), for the log when none is recognised. Deliberately not every window:
 /// other titles (browser tabs above all) are none of the meter's business.

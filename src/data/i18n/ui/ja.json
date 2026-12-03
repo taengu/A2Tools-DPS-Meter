@@ -844,6 +844,7 @@
       "showMeter": "メーターを表示",
       "hideClosed": "AION2が閉じているときは隠す",
       "hideUnfocused": "AION2が非アクティブのとき隠す",
+      "hideInMenus": "ゲームのメニューを開いている間は隠す（メーターと一緒に）",
       "inDock": "プラグインドックに入れる（オフ：専用ウィンドウ）",
       "search": "検索",
       "noMatch": "一致するプラグインはありません。",

@@ -580,7 +580,8 @@
         if (!p.reviewed && p.path) details.push(el("div", "pluginAuthor", p.path));
         if (!p.error) {
           // Its windows and widgets hidden while AION2 is closed, or with the
-          // meter while AION2 isn't in front (off: an alert's icon stays up).
+          // meter while AION2 isn't in front (off: an alert's icon stays up),
+          // or while a game menu is open (when overlays hide for menus).
           const options = el("div", "pluginOptions");
           for (const [when, ids, key, text] of [
             ["closed", view.hideClosed, "settings.plugins.hideClosed", "Hide while AION2 is closed"],
@@ -588,6 +589,11 @@
           ]) {
             options.append(option(t(key, text), (ids || []).includes(p.id), (hide) => run(invoke("plugin_set_hide", { id: p.id, when, hide }))));
           }
+          options.append(option(
+            t("settings.plugins.hideInMenus", "Hide while game menus are open (with the meter)"),
+            !(view.showInMenus || []).includes(p.id),
+            (hide) => run(invoke("plugin_set_hide", { id: p.id, when: "menus", hide })),
+          ));
           // In the plugin dock with the others, or a window of its own.
           options.append(option(
             t("settings.plugins.inDock", "In the plugin dock (off: its own window)"),

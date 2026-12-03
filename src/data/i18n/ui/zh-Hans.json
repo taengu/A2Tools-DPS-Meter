@@ -844,6 +844,7 @@
       "showMeter": "显示统计",
       "hideClosed": "AION2 关闭时隐藏",
       "hideUnfocused": "AION2 不在前台时隐藏",
+      "hideInMenus": "游戏菜单打开时隐藏（与计量器一起）",
       "inDock": "放入插件停靠栏（关闭：单独窗口）",
       "search": "搜索",
       "noMatch": "没有匹配的插件。",
