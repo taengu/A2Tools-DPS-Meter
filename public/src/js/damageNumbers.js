@@ -38,6 +38,8 @@
     body.style.setProperty("--dn-color", o.color);
     body.style.setProperty("--dn-crit", o.critColor);
     body.style.setProperty("--dn-big", o.bigCritColor);
+    body.style.setProperty("--dn-back", o.backColor);
+    body.style.setProperty("--dn-front", o.frontColor);
     body.style.setProperty("--dn-icon", `${Math.round(o.size * 1.35)}px`);
     body.style.setProperty("--dn-tag", `${Math.max(10, Math.round(o.size * 0.58))}px`);
     root.setProperty("--dn-font", O.FONTS[o.font] || O.FONTS.meter);
@@ -81,12 +83,15 @@
 
   // ---- building a number --------------------------------------------------
 
+  // Back and front attacks first (as `position` shows them: a badge with
+  // "mark"), then the other hit labels.
+  const POSITION_TEXT = { back: "Back", front: "Front" };
   const tagsOf = (entry, tier) => {
-    const out = [];
+    const mark = o.position === "mark" ? " mark" : "";
+    const out = C.positionsOf(entry, o).map((p) => [p + mark, t(`damageNumbers.tags.${p}`, POSITION_TEXT[p])]);
     if (!o.tags) return out;
     if (entry.crit) out.push(["crit", t("damageNumbers.tags.crit", "Crit")]);
     if (entry.double) out.push(["double", t("damageNumbers.tags.double", "Double hit")]);
-    if (entry.back) out.push(["back", t("damageNumbers.tags.back", "Back")]);
     if (entry.perfect) out.push(["perfect", t("damageNumbers.tags.perfect", "Perfect")]);
     if (entry.hits > 1) out.push(["count", `×${entry.hits}`]);
     return out;
@@ -97,6 +102,8 @@
   const build = (entry, tier, fontPx, at) => {
     const el = document.createElement("div");
     el.className = `dn tier-${tier}${entry.dot ? " dot" : ""}${at.alignRight ? " alignRight" : ""}`;
+    // "mark": the icon edged in the back (or front) attack's colour too.
+    if (o.position === "mark") for (const p of C.positionsOf(entry, o)) el.classList.add(`pos-${p}`);
     el.style.fontSize = `${fontPx.toFixed(1)}px`;
     const face = document.createElement("div");
     face.className = "face";
@@ -192,7 +199,7 @@
     if (reduceMotion()) {
       // Still: each number at a resting point along the path, in turn.
       const slot = (startOnPath.slot = ((startOnPath.slot || 0) + 1) % o.count);
-      parts.el.style.transform = place(C.pathAt((slot + 0.5) / o.count, o));
+      parts.el.style.transform = place(C.pathAt((slot + 0.5) / o.count, o, entry));
       setTimeout(() => finish(parts.el), life);
       return;
     }
@@ -202,7 +209,7 @@
     const frames = [];
     for (let i = 0; i <= steps; i++) {
       const k = i / steps;
-      frames.push({ transform: place(C.pathAt(EASE(k), o)), opacity: k <= 0.7 ? 1 : 1 - (k - 0.7) / 0.3, offset: k });
+      frames.push({ transform: place(C.pathAt(EASE(k), o, entry)), opacity: k <= 0.7 ? 1 : 1 - (k - 0.7) / 0.3, offset: k });
     }
     const anim = parts.el.animate(frames, { ...timing(life), fill: "forwards" });
     anim.onfinish = () => finish(parts.el);
@@ -223,6 +230,7 @@
       single.entry.hits += entry.hits;
       single.entry.crit ||= entry.crit;
       single.entry.back ||= entry.back;
+      single.entry.front ||= entry.front;
       single.entry.perfect ||= entry.perfect;
       single.entry.double ||= entry.double;
       if (RANK[tier] > RANK[single.tier]) single.tier = tier;
@@ -412,17 +420,20 @@
     const heals = o.heals ? demoHeals() : [];
     if (heals.length && Math.random() < 0.25) {
       take([{ at: Date.now(), skill: heals[Math.floor(Math.random() * heals.length)], damage: Math.round(base * 0.8),
-        hits: 1, crit: false, back: false, perfect: false, double: false, dot: Math.random() < 0.3, heal: true }], true);
+        hits: 1, crit: false, back: false, front: false, perfect: false, double: false, dot: Math.random() < 0.3, heal: true }], true);
       demoTimer = setTimeout(demoStep, 220 + Math.random() * 260);
       return;
     }
+    // About a third from behind, a third from the front, the rest neither.
+    const side = Math.random();
     take([{
       at: Date.now(),
       skill: skills[Math.floor(Math.random() * skills.length)],
       damage: Math.round(big ? base * 6 : crit ? base * 1.8 : base),
       hits: Math.random() < 0.25 ? 2 + Math.floor(Math.random() * 6) : 1,
       crit,
-      back: Math.random() < 0.35,
+      back: side < 0.35,
+      front: side >= 0.35 && side < 0.7,
       perfect: Math.random() < 0.2,
       double: Math.random() < 0.12,
       dot: false,

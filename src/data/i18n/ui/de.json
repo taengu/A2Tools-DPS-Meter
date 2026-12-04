@@ -921,6 +921,15 @@
           "single": "Einzeln"
         }
       },
+      "motion": {
+        "label": "Bewegung",
+        "tip": "Von oben nach unten: Zahlen beginnen oben und fallen. Von unten nach oben: Sie beginnen unten und steigen. Aus der Mitte: Sie erscheinen auf halber Höhe, Schaden fällt, Heilung steigt.",
+        "options": {
+          "down": "Von oben nach unten",
+          "rise": "Von unten nach oben",
+          "middle": "Aus der Mitte"
+        }
+      },
       "side": {
         "label": "Bogen nach",
         "tip": "In welche Richtung sich der Bogen wölbt.",
@@ -954,6 +963,15 @@
       "tags": {
         "label": "Treffermarken",
         "tip": "Krit, Rücken, Perfekt, Doppeltreffer und die Trefferzahl unter jeder Zahl."
+      },
+      "position": {
+        "label": "Rücken- und Frontangriffe",
+        "tip": "Markieren: Rücken- und Frontangriffe als farbige Plaketten, das Skill-Symbol in derselben Farbe umrandet. Marken: farbig bei den anderen Treffermarken. Aus: nicht angezeigt.",
+        "options": {
+          "mark": "Markieren",
+          "tag": "Marken",
+          "off": "Aus"
+        }
       },
       "dps": {
         "label": "Dein DPS",
@@ -998,6 +1016,12 @@
       },
       "bigCritColor": {
         "label": "Farbe großer Krits"
+      },
+      "backColor": {
+        "label": "Farbe für Rückenangriffe"
+      },
+      "frontColor": {
+        "label": "Farbe für Frontangriffe"
       },
       "outline": {
         "label": "Umriss",
@@ -1324,6 +1348,7 @@
     "tags": {
       "crit": "Krit",
       "back": "Rücken",
+      "front": "Front",
       "perfect": "Perfekt",
       "double": "Doppeltreffer"
     }

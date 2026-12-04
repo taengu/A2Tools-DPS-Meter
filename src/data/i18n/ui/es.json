@@ -921,6 +921,15 @@
           "single": "Único"
         }
       },
+      "motion": {
+        "label": "Movimiento",
+        "tip": "De arriba abajo: los números empiezan arriba y caen. De abajo arriba: empiezan abajo y suben. Desde el centro: aparecen a media altura, el daño baja y la curación sube.",
+        "options": {
+          "down": "De arriba abajo",
+          "rise": "De abajo arriba",
+          "middle": "Desde el centro"
+        }
+      },
       "side": {
         "label": "Curva hacia",
         "tip": "Hacia dónde se curva el arco.",
@@ -954,6 +963,15 @@
       "tags": {
         "label": "Etiquetas de golpe",
         "tip": "Crítico, Espalda, Perfecto, Golpe doble y el número de golpes bajo cada número."
+      },
+      "position": {
+        "label": "Ataques por la espalda y de frente",
+        "tip": "Marcar: los ataques por la espalda y de frente como insignias de color, con el icono de la habilidad bordeado del mismo color. Etiquetas: en color junto a las demás etiquetas de golpe. Desactivado: no se muestran.",
+        "options": {
+          "mark": "Marcar",
+          "tag": "Etiquetas",
+          "off": "Desactivado"
+        }
       },
       "dps": {
         "label": "Tu DPS",
@@ -998,6 +1016,12 @@
       },
       "bigCritColor": {
         "label": "Color de crítico grande"
+      },
+      "backColor": {
+        "label": "Color de ataque por la espalda"
+      },
+      "frontColor": {
+        "label": "Color de ataque de frente"
       },
       "outline": {
         "label": "Contorno",
@@ -1324,6 +1348,7 @@
     "tags": {
       "crit": "Crítico",
       "back": "Espalda",
+      "front": "Frente",
       "perfect": "Perfecto",
       "double": "Golpe doble"
     }

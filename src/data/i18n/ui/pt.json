@@ -921,6 +921,15 @@
           "single": "Único"
         }
       },
+      "motion": {
+        "label": "Movimento",
+        "tip": "De cima para baixo: os números começam no alto e caem. De baixo para cima: começam embaixo e sobem. Do meio: aparecem a meia altura, o dano desce e a cura sobe.",
+        "options": {
+          "down": "De cima para baixo",
+          "rise": "De baixo para cima",
+          "middle": "Do meio"
+        }
+      },
       "side": {
         "label": "Curvar para",
         "tip": "Para que lado o arco se curva.",
@@ -954,6 +963,15 @@
       "tags": {
         "label": "Etiquetas de golpe",
         "tip": "Crítico, Costas, Perfeito, Golpe duplo e a contagem de golpes sob cada número."
+      },
+      "position": {
+        "label": "Ataques pelas costas e de frente",
+        "tip": "Marcar: ataques pelas costas e de frente como selos coloridos, com o ícone da habilidade contornado na mesma cor. Etiquetas: coloridas junto às outras etiquetas de golpe. Desligado: não mostrados.",
+        "options": {
+          "mark": "Marcar",
+          "tag": "Etiquetas",
+          "off": "Desligado"
+        }
       },
       "dps": {
         "label": "Seu DPS",
@@ -998,6 +1016,12 @@
       },
       "bigCritColor": {
         "label": "Cor do crítico grande"
+      },
+      "backColor": {
+        "label": "Cor do ataque pelas costas"
+      },
+      "frontColor": {
+        "label": "Cor do ataque de frente"
       },
       "outline": {
         "label": "Contorno",
@@ -1324,6 +1348,7 @@
     "tags": {
       "crit": "Crítico",
       "back": "Costas",
+      "front": "Frente",
       "perfect": "Perfeito",
       "double": "Golpe duplo"
     }

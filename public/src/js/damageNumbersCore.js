@@ -24,6 +24,7 @@
         hits: Math.max(1, Number(h.hits) || 1),
         crit: !!h.crit,
         back: !!h.back,
+        front: !!h.front,
         perfect: !!h.perfect,
         double: !!h.double,
         dot: !!h.dot,
@@ -45,6 +46,7 @@
       into.hits += entry.hits;
       into.crit ||= entry.crit;
       into.back ||= entry.back;
+      into.front ||= entry.front;
       into.perfect ||= entry.perfect;
       into.double ||= entry.double;
     }
@@ -136,6 +138,7 @@
         same.entry.hits += item.entry.hits;
         same.entry.crit ||= item.entry.crit;
         same.entry.back ||= item.entry.back;
+        same.entry.front ||= item.entry.front;
         same.entry.perfect ||= item.entry.perfect;
         same.entry.double ||= item.entry.double;
         if (RANK[item.tier] > RANK[same.tier]) same.tier = item.tier;
@@ -163,13 +166,28 @@
     }
   }
 
-  // Where an arc or column number is at t (0..1) of its life, from where it
-  // started: down by `distance`; an arc bulges out to `side` by `curve` and
-  // back.
-  const pathAt = (t, o) => {
+  // Where an arc or column number is at t (0..1) of its life, below the top
+  // of its track (`distance` tall), by `motion`: "down" from the top to the
+  // bottom, "rise" from the bottom to the top, "middle" from halfway, damage
+  // down and heals (`entry.heal`) up. An arc bulges out to `side` by
+  // `curve` and back.
+  const pathAt = (t, o, entry) => {
     const dir = o.side === "left" ? -1 : 1;
     const x = o.style === "arc" ? dir * o.curve * Math.sqrt(Math.max(0, Math.sin(Math.PI * t))) : 0;
-    return { x, y: o.distance * t };
+    const d = o.distance;
+    if (o.motion === "rise") return { x, y: d * (1 - t) };
+    if (o.motion === "middle") return { x, y: d / 2 + (entry?.heal ? -1 : 1) * (d / 2) * t };
+    return { x, y: d * t };
+  };
+
+  // An entry's back/front attack labels ("back", "front"), as `position`
+  // shows them: "mark" always, "tag" with the other hit labels, "off" never.
+  const positionsOf = (entry, o) => {
+    if (o.position === "off" || (o.position === "tag" && !o.tags)) return [];
+    const out = [];
+    if (entry.back) out.push("back");
+    if (entry.front) out.push("front");
+    return out;
   };
 
   // CSS's cubic-bezier(x1, y1, x2, y2) as a function of time (0..1): the
@@ -195,5 +213,5 @@
   // draws no more often than that, however fast the screen refreshes.
   const stepsFor = (ms, fps) => Math.max(2, Math.round((ms / 1000) * fps));
 
-  global.damageNumbersCore = { entriesOf, Tiers, Release, pathAt, median, cubicBezier, stepsFor };
+  global.damageNumbersCore = { entriesOf, Tiers, Release, pathAt, positionsOf, median, cubicBezier, stepsFor };
 })(typeof window !== "undefined" ? window : globalThis);

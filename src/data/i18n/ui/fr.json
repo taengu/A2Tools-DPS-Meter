@@ -921,6 +921,15 @@
           "single": "Unique"
         }
       },
+      "motion": {
+        "label": "Mouvement",
+        "tip": "De haut en bas : les chiffres partent du haut et tombent. De bas en haut : ils partent du bas et montent. Depuis le milieu : ils apparaissent à mi-hauteur, les dégâts descendent et les soins montent.",
+        "options": {
+          "down": "De haut en bas",
+          "rise": "De bas en haut",
+          "middle": "Depuis le milieu"
+        }
+      },
       "side": {
         "label": "Courbe vers",
         "tip": "De quel côté l’arc se bombe.",
@@ -954,6 +963,15 @@
       "tags": {
         "label": "Étiquettes de coup",
         "tip": "Critique, Dos, Parfait, Coup double et le nombre de coups sous chaque chiffre."
+      },
+      "position": {
+        "label": "Attaques de dos et de face",
+        "tip": "Marquer : les attaques de dos et de face en badges colorés, l'icône de la compétence bordée de la même couleur. Étiquettes : en couleur avec les autres étiquettes de coup. Désactivé : non affichées.",
+        "options": {
+          "mark": "Marquer",
+          "tag": "Étiquettes",
+          "off": "Désactivé"
+        }
       },
       "dps": {
         "label": "Vos DPS",
@@ -998,6 +1016,12 @@
       },
       "bigCritColor": {
         "label": "Couleur des gros critiques"
+      },
+      "backColor": {
+        "label": "Couleur des attaques de dos"
+      },
+      "frontColor": {
+        "label": "Couleur des attaques de face"
       },
       "outline": {
         "label": "Contour",
@@ -1324,6 +1348,7 @@
     "tags": {
       "crit": "Critique",
       "back": "Dos",
+      "front": "Face",
       "perfect": "Parfait",
       "double": "Coup double"
     }

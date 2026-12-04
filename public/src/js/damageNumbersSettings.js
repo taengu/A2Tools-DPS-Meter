@@ -21,6 +21,7 @@
     dot: ["Damage over time", "Show the ticks of damage-over-time skills, smaller and fainter."],
     heals: ["Show healing", "Your heals as green numbers too, shields and life drain included. Off by default."],
     style: ["Style", "Arc: numbers fall along a curve. Column: straight down. Single: one number at a time, in place."],
+    motion: ["Motion", "Top to bottom: numbers start at the top and fall. Bottom to top: they start low and rise. From the middle: they appear halfway, damage falling and healing rising."],
     side: ["Curve towards", "Which way an arc bulges."],
     distance: ["Distance", "How far a number travels in its life."],
     curve: ["Curve", "How far an arc bulges out."],
@@ -29,6 +30,7 @@
     icon: ["Skill icon", ""],
     name: ["Skill name", ""],
     tags: ["Hit labels", "Crit, Back, Perfect, Double hit and the hit count under each number."],
+    position: ["Back and front attacks", "Mark: back and front attacks as coloured badges, the skill icon edged in the same colour. Labels: in colour with the other hit labels. Off: not shown."],
     dps: ["Your DPS", "Your damage per second above the numbers, since your first hit after a pause."],
     numbers: ["Numbers", ""],
     look: ["Look", ""],
@@ -39,6 +41,8 @@
     color: ["Colour", ""],
     critColor: ["Crit colour", ""],
     bigCritColor: ["Big crit colour", ""],
+    backColor: ["Back attack colour", ""],
+    frontColor: ["Front attack colour", ""],
     outline: ["Outline", "A dark edge, so numbers read over bright effects."],
     effects: ["Effects", "The pop, shake and flash as numbers appear. Off: numbers just show and fade."],
     font: ["Font", ""],
@@ -46,6 +50,8 @@
   };
   const CHOICE_LABELS = {
     style: { arc: "Arc", column: "Column", single: "Single" },
+    motion: { down: "Top to bottom", rise: "Bottom to top", middle: "From the middle" },
+    position: { mark: "Mark", tag: "Labels", off: "Off" },
     side: { right: "Right", left: "Left" },
     numbers: { short: "Short (12.3K)", full: "Full (12,345)" },
     look: { classic: "Classic", clean: "Clean", neon: "Neon", ink: "Ink" },
@@ -59,8 +65,8 @@
   const UNITS = { distance: "px", curve: "px", size: "px", critSize: "%", bigCritSize: "%", bigCritTop: "%", duration: "s" };
   const TABS = {
     skills: ["merge", "dot", "heals", "hiddenList"],
-    display: ["style", "side", "distance", "curve", "count", "duration", "icon", "name", "tags", "dps", "numbers"],
-    appearance: ["look", "size", "critSize", "bigCritSize", "bigCritTop", "color", "critColor", "bigCritColor", "outline", "effects", "fps", "font"],
+    display: ["style", "motion", "side", "distance", "curve", "count", "duration", "icon", "name", "tags", "position", "dps", "numbers"],
+    appearance: ["look", "size", "critSize", "bigCritSize", "bigCritTop", "color", "critColor", "bigCritColor", "backColor", "frontColor", "outline", "effects", "fps", "font"],
   };
   // Shown only where they apply.
   const appliesTo = {
@@ -68,6 +74,9 @@
     curve: () => o.style === "arc",
     distance: () => o.style !== "single",
     count: () => o.style !== "single",
+    motion: () => o.style !== "single",
+    backColor: () => o.position !== "off",
+    frontColor: () => o.position !== "off",
   };
 
   const label = (key) => t(`${key}.label`, LABELS[key]?.[0] || key);

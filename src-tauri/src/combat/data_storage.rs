@@ -106,7 +106,11 @@ pub struct OwnHit {
     /// 1, or the hits a multi-hit landed.
     pub hits: u32,
     pub crit: bool,
+    /// Where the hit landed, from the damage record's angle byte: behind
+    /// the target (`back`) or in front of it (`front`); neither for a hit
+    /// the game gives no position.
     pub back: bool,
+    pub front: bool,
     pub perfect: bool,
     pub double: bool,
     pub dot: bool,
@@ -1363,6 +1367,7 @@ impl DataStorage {
             hits: 1 + pdp.multi_hit_count().max(0) as u32,
             crit: has(SpecialDamage::Critical),
             back: has(SpecialDamage::Back),
+            front: has(SpecialDamage::Frontal),
             perfect: has(SpecialDamage::Perfect),
             double: has(SpecialDamage::Double),
             dot: pdp.is_dot(),
@@ -1394,6 +1399,7 @@ impl DataStorage {
             hits: 1,
             crit: false,
             back: false,
+            front: false,
             perfect: false,
             double: false,
             dot: is_hot,

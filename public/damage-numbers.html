@@ -17,6 +17,8 @@
         --dn-crit: #ffd23f;
         --dn-big: #ff7a1a;
         --dn-heal: #5dff8a;
+        --dn-back: #ff4f9a;
+        --dn-front: #4fa8ff;
         --dn-edge: rgba(0, 0, 0, 0.92);
       }
       .dps {
@@ -93,7 +95,20 @@
       .tag { color: #f2f2f2; }
       .tag.crit { color: var(--dn-crit); }
       .tag.perfect { color: #7fe0ff; }
-      .tag.back { color: #f2f2f2; }
+      /* Back and front attacks: in their colours as labels; as badges with
+         position "mark", the icon edged in the same colour. */
+      .tag.back { color: var(--dn-back); }
+      .tag.front { color: var(--dn-front); }
+      .tag.mark {
+        color: #fff;
+        padding: 0 0.42em;
+        border-radius: 0.65em;
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.7);
+      }
+      .tag.back.mark { background: var(--dn-back); }
+      .tag.front.mark { background: var(--dn-front); }
+      .dn.pos-front .icon { box-shadow: 0 0 0 2px var(--dn-front), 0 0 7px 1px var(--dn-front), 0 2px 5px rgba(0, 0, 0, 0.7); }
+      .dn.pos-back .icon { box-shadow: 0 0 0 2px var(--dn-back), 0 0 7px 1px var(--dn-back), 0 2px 5px rgba(0, 0, 0, 0.7); }
       .tag.double { color: #ffa45c; }
       .tag.count { color: #f2f2f2; }
       .dn.dot .face { opacity: 0.85; }

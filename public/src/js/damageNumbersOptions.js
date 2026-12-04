@@ -13,6 +13,12 @@
 
   const CHOICES = {
     style: ["arc", "column", "single"],
+    // How an arc or column number travels: down from the top (as ever),
+    // up from the bottom, or out of the middle, damage down and heals up.
+    motion: ["down", "rise", "middle"],
+    // Back and front attacks: a coloured badge (and an edge on the icon),
+    // plain hit labels, or not shown.
+    position: ["mark", "tag", "off"],
     side: ["left", "right"],
     numbers: ["short", "full"],
     look: ["classic", "clean", "neon", "ink"],
@@ -42,6 +48,7 @@
     hidden: [],
     // Display
     style: "arc",
+    motion: "down",
     side: "right",
     distance: 280,
     curve: 50,
@@ -50,6 +57,7 @@
     icon: true,
     name: false,
     tags: true,
+    position: "mark",
     dps: false,
     numbers: "short",
     // Appearance
@@ -61,6 +69,8 @@
     color: "#ffffff",
     critColor: "#ffd23f",
     bigCritColor: "#ff7a1a",
+    backColor: "#ff4f9a",
+    frontColor: "#4fa8ff",
     outline: true,
     effects: "full",
     font: "meter",

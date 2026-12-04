@@ -128,3 +128,37 @@ test("heals show only when asked for, apart from damage, never as crits", () => 
   assert.equal(tiers.median(), 0, "heals do not count towards damage sizes");
   assert.ok(options.HEAL_FAMILIES.has(17090000) && !options.HEAL_FAMILIES.has(17010000));
 });
+
+test("motion: down from the top as before, rising from the bottom, or out of the middle, damage down and heals up", () => {
+  const { options, core } = load();
+  const o = options.normalize({ distance: 280 });
+  assert.equal(o.motion, "down", "down by default");
+  assert.equal(options.normalize({ motion: "sideways" }).motion, "down");
+  const y = (t, over, entry) => core.pathAt(t, { ...o, ...over }, entry).y;
+  assert.deepEqual([y(0), y(1)], [0, 280]);
+  assert.deepEqual([y(0, { motion: "rise" }), y(0.5, { motion: "rise" }), y(1, { motion: "rise" })], [280, 140, 0]);
+  const middle = { motion: "middle" };
+  assert.deepEqual([y(0, middle, {}), y(1, middle, {})], [140, 280], "damage from halfway down");
+  assert.deepEqual([y(0, middle, { heal: true }), y(1, middle, { heal: true })], [140, 0], "heals from halfway up");
+  assert.equal(Math.round(core.pathAt(0.5, { ...o, motion: "rise" }).x), 50, "an arc still bulges");
+});
+
+test("back and front attacks: badges by default, with the hit labels, or not at all", () => {
+  const { options, core } = load();
+  const o = options.normalize({});
+  assert.deepEqual([o.position, o.backColor, o.frontColor], ["mark", "#ff4f9a", "#4fa8ff"]);
+  assert.equal(options.normalize({ position: "x", backColor: "pink" }).backColor, "#ff4f9a");
+  assert.equal(options.normalize({ position: "x" }).position, "mark");
+  const merged = core.entriesOf([hit({ damage: 100, front: true }), hit({ damage: 100, back: true })], o);
+  assert.deepEqual([merged.length, merged[0].back, merged[0].front], [1, true, true], "a cast's hits keep both");
+  const apart = core.entriesOf([hit({ front: true }), hit({ skill: 11010001 })], o);
+  assert.deepEqual([apart[0].front, apart[0].back, apart[1].front], [true, false, false]);
+  const pos = (entry, over) => [...core.positionsOf(entry, { ...o, ...over })];
+  assert.deepEqual(pos({ back: true }), ["back"]);
+  assert.deepEqual(pos({ front: true }), ["front"]);
+  assert.deepEqual(pos({}), []);
+  assert.deepEqual(pos({ back: true }, { tags: false }), ["back"], "a badge shows without the hit labels");
+  assert.deepEqual(pos({ back: true }, { position: "tag" }), ["back"]);
+  assert.deepEqual(pos({ back: true }, { position: "tag", tags: false }), [], "labels go with the hit labels");
+  assert.deepEqual(pos({ back: true, front: true }, { position: "off" }), []);
+});

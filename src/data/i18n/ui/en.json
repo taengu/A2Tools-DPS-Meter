@@ -921,6 +921,15 @@
           "single": "Single"
         }
       },
+      "motion": {
+        "label": "Motion",
+        "tip": "Top to bottom: numbers start at the top and fall. Bottom to top: they start low and rise. From the middle: they appear halfway, damage falling and healing rising.",
+        "options": {
+          "down": "Top to bottom",
+          "rise": "Bottom to top",
+          "middle": "From the middle"
+        }
+      },
       "side": {
         "label": "Curve towards",
         "tip": "Which way an arc bulges.",
@@ -954,6 +963,15 @@
       "tags": {
         "label": "Hit labels",
         "tip": "Crit, Back, Perfect, Double hit and the hit count under each number."
+      },
+      "position": {
+        "label": "Back and front attacks",
+        "tip": "Mark: back and front attacks as coloured badges, the skill icon edged in the same colour. Labels: in colour with the other hit labels. Off: not shown.",
+        "options": {
+          "mark": "Mark",
+          "tag": "Labels",
+          "off": "Off"
+        }
       },
       "dps": {
         "label": "Your DPS",
@@ -998,6 +1016,12 @@
       },
       "bigCritColor": {
         "label": "Big crit colour"
+      },
+      "backColor": {
+        "label": "Back attack colour"
+      },
+      "frontColor": {
+        "label": "Front attack colour"
       },
       "outline": {
         "label": "Outline",
@@ -1324,6 +1348,7 @@
     "tags": {
       "crit": "Crit",
       "back": "Back",
+      "front": "Front",
       "perfect": "Perfect",
       "double": "Double hit"
     }
