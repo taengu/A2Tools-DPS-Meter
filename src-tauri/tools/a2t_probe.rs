@@ -193,7 +193,7 @@ fn main() -> ExitCode {
             let mut rows: Vec<_> = hist.into_iter().collect();
             rows.sort_by_key(|(_, (n, _))| std::cmp::Reverse(*n));
             println!("\n  opcode   packets      bytes   mean");
-            for (op, (n, bytes)) in rows.iter().take(40) {
+            for (op, (n, bytes)) in rows.iter().take(num("--limit").unwrap_or(40)) {
                 println!(
                     "  {:02X} {:02X}  {n:>8}  {bytes:>9}  {:>5}",
                     op[0],
