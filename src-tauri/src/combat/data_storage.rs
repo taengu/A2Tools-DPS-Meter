@@ -861,7 +861,8 @@ struct Inner {
     /// The time items added to each time entry (ms), by id (see
     /// `content_entry_at`): the Abyss zones' Rift Stone hours.
     content_added: std::collections::BTreeMap<u32, u64>,
-    /// The character's stacks in the bag and the personal warehouse, by
+    /// The character's stacks in the bag, the personal warehouse and the
+    /// Server Storage (shared, so the same at each of the server's logins), by
     /// instance (`capture::inventory`), and whether a login's list came: the
     /// list at each login, then each change. Odyle energy's owner.
     inventory: std::collections::BTreeMap<u32, crate::capture::inventory::Stack>,
@@ -2204,10 +2205,10 @@ impl DataStorage {
     }
 
     /// The character's items, a login's whole list (`whole`) or the stacks
-    /// that changed: a stack used up, or gone from the bag and the warehouse
-    /// (worn, sold), leaves.
+    /// that changed: a stack used up, or gone from the bag, the warehouse and
+    /// the Server Storage (worn, sold), leaves.
     pub fn set_inventory(&self, stacks: impl IntoIterator<Item = crate::capture::inventory::Stack>, whole: bool) {
-        use crate::capture::inventory::{BAG, WAREHOUSE};
+        use crate::capture::inventory::{BAG, SERVER_STORAGE, WAREHOUSE};
         let mut inner = self.inner.write();
         own_list(&mut inner, false);
         if whole {
@@ -2215,14 +2216,18 @@ impl DataStorage {
             inner.inventory_known = true;
         }
         for s in stacks {
-            if s.count == 0 || (s.place != BAG && s.place != WAREHOUSE) {
+            if s.count == 0 || ![BAG, WAREHOUSE, SERVER_STORAGE].contains(&s.place) {
                 inner.inventory.remove(&s.instance);
             } else {
                 inner.inventory.insert(s.instance, s);
             }
         }
         if whole {
-            tracing::info!("Items: {} stacks in the bag and warehouse", inner.inventory.len());
+            let shared = inner.inventory.values().filter(|s| s.place == SERVER_STORAGE).count();
+            tracing::info!(
+                "Items: {} stacks in the bag and warehouse, {shared} in the Server Storage",
+                inner.inventory.len() - shared
+            );
         }
     }
 

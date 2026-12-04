@@ -593,9 +593,11 @@ fn character(app: &tauri::AppHandle) -> Option<Value> {
             // What items (Rift Stones) added to a time entry, ms by id
             // (meter 2.1.7 on): the "Added Usage Time" beside the basic.
             "contentAdded": Some(list.added).filter(|a| theirs && !a.is_empty()),
-            // The bag's and personal warehouse's stacks (meter 2.1.7 on),
+            // The bag's and personal warehouse's stacks (meter 2.1.7 on), and
+            // the Server Storage's (place "server", shared by the server's
+            // characters: the same at each one's login; meter 2.1.12 on, #209),
             // from each login's list and each change since: `{ item, count,
-            // place: "bag" | "warehouse", expires }`, expires unix ms or
+            // place: "bag" | "warehouse" | "server", expires }`, expires unix ms or
             // null. Null until a login's list came. Only for plugins with
             // the "events:inventory" permission (pluginFrame.js takes it
             // out for the rest).
@@ -605,7 +607,11 @@ fn character(app: &tauri::AppHandle) -> Option<Value> {
                     .map(|st| serde_json::json!({
                         "item": st.item,
                         "count": st.count,
-                        "place": if st.place == crate::capture::inventory::WAREHOUSE { "warehouse" } else { "bag" },
+                        "place": match st.place {
+                            crate::capture::inventory::WAREHOUSE => "warehouse",
+                            crate::capture::inventory::SERVER_STORAGE => "server",
+                            _ => "bag",
+                        },
                         "expires": st.expires,
                     }))
                     .collect::<Vec<_>>()

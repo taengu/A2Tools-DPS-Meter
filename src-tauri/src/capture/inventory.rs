@@ -30,7 +30,8 @@ pub struct Stack {
     pub instance: u32,
     pub item: u32,
     pub count: u64,
-    /// `01` the bag, `0F` the personal warehouse; others as the game sends.
+    /// `01` the bag, `0F` the personal warehouse, `02` the Server Storage
+    /// (shared by the server's characters); others as the game sends.
     pub place: u8,
     /// When it disappears (unix ms), for an item that ends.
     pub expires: Option<i64>,
@@ -38,6 +39,9 @@ pub struct Stack {
 
 pub const BAG: u8 = 0x01;
 pub const WAREHOUSE: u8 = 0x0F;
+/// The Server Storage: the same stacks at each of the server's characters'
+/// logins (#209: 69 stacks, as its window counted them, for two characters).
+pub const SERVER_STORAGE: u8 = 0x02;
 
 fn read_u32(b: &[u8], at: usize) -> Option<u32> {
     Some(u32::from_le_bytes(b.get(at..at + 4)?.try_into().ok()?))
@@ -224,6 +228,22 @@ mod tests {
         assert_eq!(ends, Some(1_797_408_000_000), "ends 16 December 2026");
         assert_eq!(stacks.iter().find(|s| s.item == 532_000_014).and_then(|s| s.expires), None);
         assert_eq!(of(503_700_033, WAREHOUSE), 34, "Unknown Fissure tickets");
+    }
+
+    /// #209: the Server Storage (`02`) is kept beside the bag and the
+    /// warehouse; places the meter doesn't know still are not.
+    #[test]
+    fn the_server_storage_is_kept() {
+        use crate::combat::data_storage::DataStorage;
+        let stack = |instance, place| Stack { instance, item: 630_610_002, count: 3, place, expires: None };
+        let storage = DataStorage::new();
+        storage.set_inventory([stack(1, BAG), stack(2, SERVER_STORAGE), stack(3, 0x07)], true);
+        let mut kept: Vec<_> = storage.entry_list().inventory.expect("a login's list").iter().map(|s| (s.instance, s.place)).collect();
+        kept.sort();
+        assert_eq!(kept, [(1, BAG), (2, SERVER_STORAGE)]);
+        // Taken out: a change with none left.
+        storage.set_inventory([Stack { count: 0, ..stack(2, SERVER_STORAGE) }], false);
+        assert_eq!(storage.entry_list().inventory.unwrap().len(), 1);
     }
 
     #[test]

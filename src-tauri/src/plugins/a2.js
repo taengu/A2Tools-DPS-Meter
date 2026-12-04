@@ -41,6 +41,9 @@
 //                                              Outer Abyss), and with the "events:inventory" permission
 //                                              inventory: the bag's and personal warehouse's stacks,
 //                                              [{ item, count, place: "bag" | "warehouse", expires }]
+//                                              (meter 2.1.12 on, also the Server Storage's: place
+//                                              "server", shared by the server's characters, so the same
+//                                              stacks come with each of them)
 //                                              (expires unix ms, or null for an item that doesn't end),
 //                                              from each login and each change since; null until a login
 //                                              Meter 2.1.9 on: membershipEnds, when the account's
