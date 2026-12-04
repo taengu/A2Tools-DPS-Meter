@@ -9,6 +9,7 @@
   const name = window.__A2_WIDGET__;
   let frame = null;
   let ready = false;
+  let lastSeq = 0;
   const queue = [];
   const send = (msg) => frame?.contentWindow?.postMessage({ a2: 1, ...msg }, "*");
   const deliver = (event, data) => {
@@ -57,6 +58,12 @@
   current.listen("plugin-event", (event) => {
     const payload = event.payload || {};
     if (payload.plugin !== id || typeof payload.event !== "string") return;
+    // The plugin's messages are numbered: one already heard from hello
+    // (below) isn't delivered twice, nor an older one after it.
+    if (payload.event === "widget" && typeof payload.seq === "number") {
+      if (payload.seq <= lastSeq) return;
+      lastSeq = payload.seq;
+    }
     if (payload.event === "widget" || payload.event === "locked" || payload.event === "language" || payload.event === "clock") {
       deliver(payload.event, payload.data);
     }
@@ -90,6 +97,13 @@
     deliver("locked", !!hello.locked);
     if (hello.layout) deliver("layout", { editing: true });
     if (hello.clock) deliver("clock", hello.clock);
+    // What the plugin sent before this page was listening (it sends straight
+    // after opening the widget), unless a newer one came since.
+    const last = hello.last;
+    if (typeof last?.seq === "number" && last.seq > lastSeq) {
+      lastSeq = last.seq;
+      deliver("widget", last.data);
+    }
     frame = document.createElement("iframe");
     frame.setAttribute("sandbox", "allow-scripts");
     // Copying text on a click (Event Timers' double right-click on an icon);

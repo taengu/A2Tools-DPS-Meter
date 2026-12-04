@@ -88,6 +88,21 @@ fn closed() -> &'static Mutex<std::collections::HashSet<String>> {
     CLOSED.get_or_init(Mutex::default)
 }
 
+/// The last thing each widget's plugin sent it, numbered. A widget just
+/// opened isn't listening yet when its plugin sends straight after `open`
+/// (Roster's energy alert came up empty, with its chime), so its page hears
+/// it from `plugin_widget_hello`; the number keeps an older copy from
+/// replacing a newer one heard as an event.
+fn last_sent() -> &'static Mutex<HashMap<String, (u64, Value)>> {
+    static LAST: std::sync::OnceLock<Mutex<HashMap<String, (u64, Value)>>> = std::sync::OnceLock::new();
+    LAST.get_or_init(Mutex::default)
+}
+
+fn next_seq() -> u64 {
+    static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+    SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+}
+
 /// Whether the widget window `label` is one its plugin closed.
 pub fn is_closed(label: &str) -> bool {
     closed().lock().unwrap_or_else(|p| p.into_inner()).contains(label)
@@ -253,6 +268,8 @@ fn open(app: &tauri::AppHandle, id: &str, name: &str, width: f64, height: f64) -
         let _ = spare.destroy();
     }
     let plugin_name = host(&app)?.with(&id, |l| l.manifest.name.clone()).ok_or("no such plugin")?;
+    // A new page: what an earlier one of this name was sent isn't its.
+    last_sent().lock().unwrap_or_else(|p| p.into_inner()).remove(&label(&id, &name));
     let script = format!(
         "window.__A2_PLUGIN_ID__ = {}; window.__A2_WIDGET__ = {};",
         serde_json::to_string(&id).unwrap_or_default(),
@@ -548,7 +565,9 @@ pub fn plugin_widget_send(app: tauri::AppHandle, window: tauri::WebviewWindow, p
     if data.to_string().len() > MAX_MESSAGE {
         return Err("message too large".into());
     }
-    let event = serde_json::json!({ "plugin": id, "event": "widget", "data": data });
+    let seq = next_seq();
+    last_sent().lock().unwrap_or_else(|p| p.into_inner()).insert(label(&id, &name), (seq, data.clone()));
+    let event = serde_json::json!({ "plugin": id, "event": "widget", "data": data, "seq": seq });
     // Its copy in OBS too (stream_overlay), kept for one that opens later.
     #[cfg(feature = "online")]
     crate::stream_overlay::bus::publish(Some(&label(&id, &name)), "plugin-event", &event.to_string(), true);
@@ -610,9 +629,12 @@ pub fn plugin_widget_hello(app: tauri::AppHandle, window: tauri::WebviewWindow) 
     let layout = crate::layout::editing();
     let language = app.try_state::<AppState>().and_then(|s| s.settings.get("dpsMeter.language")).unwrap_or_else(|| "en".into());
     let plugin_name = host(&app).ok().and_then(|h| h.with(&id, |l| l.manifest.name.clone())).unwrap_or_else(|| id.clone());
+    let last = last_sent().lock().unwrap_or_else(|p| p.into_inner()).get(window.label()).cloned();
+    let (seq, data) = last.map_or((Value::Null, Value::Null), |(seq, data)| (seq.into(), data));
     Ok(serde_json::json!({ "plugin": id, "name": name, "locked": locked, "language": language,
                            "layout": layout, "pluginName": plugin_name,
-                           "clock": crate::server_clock::event() }))
+                           "clock": crate::server_clock::event(),
+                           "last": { "seq": seq, "data": data } }))
 }
 
 /// A widget's message to its plugin's main window, heard there as a
