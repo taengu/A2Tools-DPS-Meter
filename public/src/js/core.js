@@ -3656,6 +3656,21 @@ class DpsApp {
       this.hideForGameMenusCheckbox.addEventListener("change", (event) => {
         this.safeSetSetting(this.storageKeys.hideForGameMenus, String(!!event.target?.checked));
       });
+      // Holding Alt can't be seen when the game runs as administrator and
+      // the meter doesn't (game_menus.rs): say so, with what fixes it. Known
+      // once the game has been in front, so asked again on each look.
+      const altHint = document.querySelector(".gameMenusAltHint");
+      const altInvoke = window.__TAURI__?.core?.invoke;
+      if (altHint && altInvoke) {
+        const checkAlt = () => {
+          altInvoke("game_menus_alt_readable")
+            .then((readable) => { altHint.hidden = readable !== false; })
+            .catch(() => {});
+        };
+        checkAlt();
+        window.addEventListener("focus", checkAlt);
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) checkAlt(); });
+      }
     }
     // Close the meter once AION2 has closed (the same loop).
     this.closeWithGameCheckbox = document.querySelector(".closeWithGameCheckbox");

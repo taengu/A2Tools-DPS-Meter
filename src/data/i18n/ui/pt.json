@@ -448,6 +448,7 @@
     "autoHideMeter": "Ocultar quando o AION2 não estiver em foco",
     "hideWhenGameClosed": "Ocultar o medidor enquanto o AION2 estiver fechado",
     "hideForGameMenus": "Ocultar sobreposições com menus do jogo abertos",
+    "hideForGameMenusAlt": "Aqui não dá para distinguir Alt pressionado de um menu: o jogo roda como administrador e o medidor não, então o Windows esconde a tecla Alt dele. Ative “Executar como administrador” (em Avançado) para que Alt mantenha as sobreposições visíveis.",
     "closeWithGame": "Fechar o medidor quando o AION2 fechar",
     "hideWhenSolo": "Mostrar só em grupo",
     "hideOutOfCombat": {
@@ -773,7 +774,7 @@
       "showMeter": "Desligado: só os seus plugins aparecem. O medidor continua registrando combates e enviando em segundo plano. Mostre-o de novo aqui, com o atalho de mostrar/ocultar ou com o botão do medidor numa janela de plugin.",
       "clearOnZone": "Quando o último combate sai do medidor após a mudança de zona. Todo combate fica no Histórico de qualquer forma.",
       "hideWhenGameClosed": "O medidor se oculta enquanto o jogo não está aberto e volta quando ele inicia.",
-      "hideForGameMenus": "O medidor e todas as sobreposições se ocultam enquanto um menu do jogo, o inventário ou o mapa está aberto, e voltam ao fechar. Segurar Alt para o cursor também as oculta.",
+      "hideForGameMenus": "O medidor e todas as sobreposições se ocultam enquanto um menu do jogo, o inventário ou o mapa está aberto, e voltam ao fechar. Segurar Alt para o cursor as mantém visíveis para clicar.",
       "closeWithGame": "O medidor fecha sozinho cerca de 10 segundos depois que o AION2 fecha. Aberto antes do jogo, ele espera o jogo.",
       "hidePins": "O atalho acima oculta também os ícones e pinos dos plugins, além das janelas e do dock. Os novos continuam ocultos até ao próximo toque.",
       "hideWhenSolo": "O medidor se oculta enquanto você não está em um grupo e volta quando você entra em um. O atalho de mostrar/ocultar ainda o exibe.",

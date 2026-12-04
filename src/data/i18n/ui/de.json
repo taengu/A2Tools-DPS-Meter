@@ -448,6 +448,7 @@
     "autoHideMeter": "Ausblenden, wenn AION2 nicht im Vordergrund ist",
     "hideWhenGameClosed": "Meter ausblenden, wenn AION2 geschlossen ist",
     "hideForGameMenus": "Overlays bei offenen Spielmenüs ausblenden",
+    "hideForGameMenusAlt": "Gehaltenes Alt ist hier nicht von einem Menü zu unterscheiden: Das Spiel läuft als Administrator, das Meter nicht, daher verbirgt Windows die Alt-Taste vor ihm. Aktiviere „Als Administrator ausführen“ (unter Erweitert), damit Alt die Overlays stehen lässt.",
     "closeWithGame": "Meter mit AION2 schließen",
     "hideWhenSolo": "Nur in einer Gruppe anzeigen",
     "hideOutOfCombat": {
@@ -773,7 +774,7 @@
       "showMeter": "Aus: Nur deine Plugins sind zu sehen. Das Meter liest im Hintergrund weiter Kämpfe mit und lädt hoch. Zurückholen kannst du es hier, mit dem Ein-/Ausblenden-Hotkey oder mit dem Meter-Knopf an einem Plugin-Fenster.",
       "clearOnZone": "Wann der letzte Kampf nach einem Zonenwechsel aus dem Meter verschwindet. Jeder Kampf bleibt so oder so im Verlauf.",
       "hideWhenGameClosed": "Das Meter wird ausgeblendet, solange das Spiel nicht läuft, und erscheint wieder, wenn es startet.",
-      "hideForGameMenus": "Das Meter und alle Overlays verschwinden, solange ein Spielmenü, das Inventar oder die Karte offen ist, und kommen beim Schließen zurück. Alt für den Mauszeiger halten blendet sie ebenfalls aus.",
+      "hideForGameMenus": "Das Meter und alle Overlays verschwinden, solange ein Spielmenü, das Inventar oder die Karte offen ist, und kommen beim Schließen zurück. Alt für den Mauszeiger halten lässt sie zum Anklicken stehen.",
       "closeWithGame": "Das Meter schließt sich etwa 10 Sekunden nach AION2 selbst. Vor dem Spiel gestartet, wartet es auf das Spiel.",
       "hidePins": "Das Tastenkürzel oben blendet neben den Plugin-Fenstern und dem Dock auch die Plugin-Symbole und -Pins aus. Neue bleiben bis zum nächsten Drücken verborgen.",
       "hideWhenSolo": "Das Meter wird ausgeblendet, solange du in keiner Gruppe bist, und erscheint wieder, wenn du einer beitrittst. Die Tastenkombination zum Ein-/Ausblenden holt es trotzdem hervor.",

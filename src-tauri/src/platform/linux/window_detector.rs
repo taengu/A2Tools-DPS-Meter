@@ -49,6 +49,12 @@ pub fn alt_held() -> Option<bool> {
     super::game_cursor::alt_held()
 }
 
+/// Whether `alt_held` can see Alt while the game is in front: the X server
+/// tells every client, whatever its rights, so yes once it can be read at all.
+pub fn alt_readable() -> Option<bool> {
+    alt_held().map(|_| true)
+}
+
 /// Which window has focus, as KWin reports it (see `focus`). Elsewhere it is
 /// not knowable on Wayland and not wired up for X11, so the game is reported
 /// as focused: auto-hide then never hides the meter, rather than always.

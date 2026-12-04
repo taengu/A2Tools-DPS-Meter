@@ -741,12 +741,13 @@
                     </span>
                   </label>
                   <label class="settingsToggle">
-                    <span class="settingsToggleLabel settingsLabel" data-i18n="settings.hideForGameMenus" title="The meter and every overlay hide while a game menu, the inventory or the map is open, and come back when it closes. Holding Alt for the cursor hides them too." data-i18n-title="settings.tips.hideForGameMenus">Hide overlays while game menus are open</span>
+                    <span class="settingsToggleLabel settingsLabel" data-i18n="settings.hideForGameMenus" title="The meter and every overlay hide while a game menu, the inventory or the map is open, and come back when it closes. Holding Alt for the cursor keeps them up, to click." data-i18n-title="settings.tips.hideForGameMenus">Hide overlays while game menus are open</span>
                     <span class="settingsToggleControl">
                       <input type="checkbox" class="hideForGameMenusCheckbox" />
                       <span class="settingsToggleTrack" aria-hidden="true"></span>
                     </span>
                   </label>
+                  <div class="settingsHint gameMenusAltHint" hidden data-i18n="settings.hideForGameMenusAlt">Holding Alt can't be told from a menu here: the game runs as administrator and the meter doesn't, so Windows hides the Alt key from it. Turn on Run as administrator (under Advanced) for Alt to keep the overlays up.</div>
                   <label class="settingsToggle">
                     <span class="settingsToggleLabel settingsLabel" data-i18n="settings.closeWithGame" title="The meter closes itself about 10 seconds after AION2 closes. Started before the game, it waits for it." data-i18n-title="settings.tips.closeWithGame">Close the meter when AION2 closes</span>
                     <span class="settingsToggleControl">

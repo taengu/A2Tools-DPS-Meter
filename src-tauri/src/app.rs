@@ -5311,6 +5311,7 @@ pub fn run() {
             crate::damage_numbers::damage_numbers_class,
             crate::damage_numbers::damage_numbers_preview,
             crate::layout::layout_edit_start,
+            crate::game_menus::game_menus_alt_readable,
             crate::layout::layout_edit_stop,
             crate::layout::layout_options,
             crate::layout::layout_set_options,

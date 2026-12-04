@@ -149,6 +149,49 @@ pub fn alt_held() -> Option<bool> {
     Some(unsafe { GetAsyncKeyState(VK_MENU.0 as i32) } as u16 & 0x8000 != 0)
 }
 
+/// Whether `alt_held` can see Alt while the game is in front. Windows hides
+/// which keys are held from a program while one with more rights has focus,
+/// and the game runs as administrator: a meter that doesn't reads Alt as never
+/// held (2026-12-04, report ZEC96N: the cursor shown and hidden once a second
+/// with Alt held, "Alt held" only once another window was in front). `None`
+/// with no game window. A game whose rights can't be read counts as elevated:
+/// a program without them can't read an elevated one's.
+pub fn alt_readable() -> Option<bool> {
+    if super::admin::is_admin() {
+        return Some(true);
+    }
+    let pid = game_pid()?;
+    Some(process_elevated(pid) == Some(false))
+}
+
+/// Whether process `pid` runs elevated; `None` if its token can't be read.
+fn process_elevated(pid: u32) -> Option<bool> {
+    use windows::Win32::Foundation::HANDLE;
+    use windows::Win32::Security::{GetTokenInformation, TokenElevation, TOKEN_ELEVATION, TOKEN_QUERY};
+    use windows::Win32::System::Threading::{OpenProcess, OpenProcessToken, PROCESS_QUERY_LIMITED_INFORMATION};
+    unsafe {
+        let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid).ok()?;
+        let mut token = HANDLE::default();
+        let opened = OpenProcessToken(process, TOKEN_QUERY, &mut token).is_ok();
+        let _ = CloseHandle(process);
+        if !opened {
+            return None;
+        }
+        let mut elevation = TOKEN_ELEVATION::default();
+        let mut size = 0u32;
+        let read = GetTokenInformation(
+            token,
+            TokenElevation,
+            Some(&mut elevation as *mut _ as *mut _),
+            std::mem::size_of::<TOKEN_ELEVATION>() as u32,
+            &mut size,
+        )
+        .is_ok();
+        let _ = CloseHandle(token);
+        read.then_some(elevation.TokenIsElevated != 0)
+    }
+}
+
 /// Windows that look like they might be the game (title or program mentions
 /// "aion"), for the log when none is recognised. Deliberately not every window:
 /// other titles (browser tabs above all) are none of the meter's business.

@@ -12,7 +12,7 @@
 //! Each change is logged ("Game cursor: ..."), which is how this was checked
 //! against the real game before overlays were hidden by it.
 
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -29,6 +29,27 @@ const POLL: Duration = Duration::from_millis(100);
 const SETTLE: Duration = Duration::from_millis(300);
 
 static MENU_OPEN: AtomicBool = AtomicBool::new(false);
+/// Whether Alt can be read while the game is in front, as last looked at
+/// (`window_detector::alt_readable`): 0 not known, 1 yes, 2 no.
+static ALT_READABLE: AtomicU8 = AtomicU8::new(0);
+
+/// Whether holding Alt can be told from a menu here: `Some(false)` on
+/// Windows when the game runs as administrator and the meter doesn't, so
+/// Settings says Run as administrator is needed for it. `None` until the
+/// game has been in front once.
+pub fn alt_readable() -> Option<bool> {
+    match ALT_READABLE.load(Ordering::Relaxed) {
+        1 => Some(true),
+        2 => Some(false),
+        _ => None,
+    }
+}
+
+/// For Settings: `alt_readable`.
+#[tauri::command]
+pub fn game_menus_alt_readable() -> Option<bool> {
+    alt_readable()
+}
 
 /// Whether a game menu is open now (the game in front, its cursor showing).
 pub fn menu_open() -> bool {
@@ -52,6 +73,21 @@ pub fn start(on_change: impl Fn(bool) + Send + 'static) {
         loop {
             std::thread::sleep(POLL);
             let front = window_detector::is_aion2_foreground();
+            // Each time the game comes to the front (it may have been
+            // started again, as administrator or not).
+            if front && front_since.is_none() {
+                let readable = window_detector::alt_readable();
+                let code = match readable {
+                    Some(true) => 1,
+                    Some(false) => 2,
+                    None => 0,
+                };
+                if ALT_READABLE.swap(code, Ordering::Relaxed) != code && readable == Some(false) {
+                    tracing::info!(
+                        "Game menus: Alt can't be read while the game is in front (it runs as administrator,                          the meter doesn't), so holding Alt hides overlays like a menu; Run as administrator fixes it"
+                    );
+                }
+            }
             front_since = if front { front_since.or(Some(Instant::now())) } else { None };
             let shown = window_detector::cursor_shown().unwrap_or(false);
             let alt = shown && window_detector::alt_held().unwrap_or(false);

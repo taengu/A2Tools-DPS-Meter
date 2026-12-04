@@ -21,6 +21,11 @@ pub fn alt_held() -> Option<bool> {
     None
 }
 
+/// Whether `alt_held` can see Alt while the game is in front: not known here.
+pub fn alt_readable() -> Option<bool> {
+    None
+}
+
 /// Whether the mouse cursor is showing: not known here.
 pub fn cursor_shown() -> Option<bool> {
     None
