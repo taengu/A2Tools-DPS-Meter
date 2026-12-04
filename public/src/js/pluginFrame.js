@@ -213,9 +213,17 @@
     };
     window.addEventListener("message", onMessage);
 
+    // The game menu last told: sent to every plugin window at once, each
+    // window hears it as often as there are windows, so a repeat is dropped.
+    let gameMenu;
     // A "plugin-event" for this plugin (the page has checked it is).
     const receive = (payload) => {
       if (typeof payload?.event !== "string") return;
+      if (payload.event === "gameMenu") {
+        const open = typeof payload.data?.open === "boolean" ? payload.data.open : null;
+        if (open === gameMenu) return;
+        gameMenu = open;
+      }
       // Sent to this plugin's widgets, not to its window.
       if (payload.event === "widget" || payload.event === "locked") return;
       if ((payload.event === "widget-message" || payload.event === "widget-moved") && !allowed("widgets")) return;
@@ -229,6 +237,11 @@
       const out = [["language", hello.language || "en"], ["theme", hello.theme], ["compact", compact]];
       if (hello.character && allowed("events:character")) out.push(["character", ownCharacter(hello.character)]);
       if (typeof hello.game === "boolean") out.push(["game", { running: hello.game }]);
+      // A game menu open, null while not known (meter 2.1.12 on).
+      if ("gameMenu" in hello) {
+        gameMenu = typeof hello.gameMenu === "boolean" ? hello.gameMenu : null;
+        out.push(["gameMenu", { open: gameMenu }]);
+      }
       // Its window (or dock tab) shown or hidden (meter 2.0.77 on).
       if (typeof hello.visible === "boolean") out.push(["visible", hello.visible]);
       // The ping to the game server (meter 2.0.73 on); null until it is known.

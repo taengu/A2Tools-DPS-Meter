@@ -53,6 +53,8 @@
     }
   });
 
+  // The game menu last delivered (`undefined` before the first).
+  let gameMenu;
   // Only events sent to this window: a plain `listen` hears every window's.
   const current = window.__TAURI__.webviewWindow.getCurrentWebviewWindow();
   current.listen("plugin-event", (event) => {
@@ -63,6 +65,15 @@
     if (payload.event === "widget" && typeof payload.seq === "number") {
       if (payload.seq <= lastSeq) return;
       lastSeq = payload.seq;
+    }
+    // A game menu: a repeat (each of the plugin's widgets is sent it) dropped.
+    if (payload.event === "gameMenu") {
+      const open = typeof payload.data?.open === "boolean" ? payload.data.open : null;
+      if (open !== gameMenu) {
+        gameMenu = open;
+        deliver("gameMenu", { open });
+      }
+      return;
     }
     if (payload.event === "widget" || payload.event === "locked" || payload.event === "language" || payload.event === "clock") {
       deliver(payload.event, payload.data);
@@ -97,6 +108,10 @@
     deliver("locked", !!hello.locked);
     if (hello.layout) deliver("layout", { editing: true });
     if (hello.clock) deliver("clock", hello.clock);
+    if ("gameMenu" in hello) {
+      gameMenu = typeof hello.gameMenu === "boolean" ? hello.gameMenu : null;
+      deliver("gameMenu", { open: gameMenu });
+    }
     // What the plugin sent before this page was listening (it sends straight
     // after opening the widget), unless a newer one came since.
     const last = hello.last;

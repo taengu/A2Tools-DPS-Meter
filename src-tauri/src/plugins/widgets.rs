@@ -634,6 +634,7 @@ pub fn plugin_widget_hello(app: tauri::AppHandle, window: tauri::WebviewWindow) 
     Ok(serde_json::json!({ "plugin": id, "name": name, "locked": locked, "language": language,
                            "layout": layout, "pluginName": plugin_name,
                            "clock": crate::server_clock::event(),
+                           "gameMenu": crate::game_menus::for_plugins(),
                            "last": { "seq": seq, "data": data } }))
 }
 

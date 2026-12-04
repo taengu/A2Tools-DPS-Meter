@@ -2521,6 +2521,7 @@ pub fn plugin_hello(app: tauri::AppHandle, window: tauri::WebviewWindow, plugin:
         "visible": window_shown(&app, &id),
         "reviewed": reviewed,
         "game": crate::platform::window_detector::find_aion2_window(),
+        "gameMenu": crate::game_menus::for_plugins(),
         "ping": app.try_state::<AppState>().and_then(|s| s.ping_tracker.current_ping_ms()),
         "abyssPairing": crate::capture::matchup::latest().map(|m| m.to_json()),
         "supplyBoards": app.try_state::<AppState>()
@@ -2650,6 +2651,20 @@ fn emit_plugins(app: &tauri::AppHandle, id: &str, events: Vec<Value>) {
 /// The window a plugin's page runs in: the dock, or its own.
 fn plugin_target(app: &tauri::AppHandle, id: &str) -> String {
     if dock::docks(app, id) { dock::LABEL.to_string() } else { format!("plugin-{id}") }
+}
+
+/// A game menu open or not, as `game_menus::for_plugins` says: to every
+/// plugin and widget (public game state, no permission; meter 2.1.12 on).
+pub fn tell_game_menu(app: &tauri::AppHandle, open: Option<bool>) {
+    let data = serde_json::json!({ "open": open });
+    broadcast(app, "gameMenu", data.clone());
+    // A widget hears its own plugin's events only.
+    for (label, window) in app.webview_windows() {
+        if let Some((id, _)) = widgets::parse_label(&label) {
+            let event = serde_json::json!({ "plugin": id, "event": "gameMenu", "data": data });
+            let _ = window.emit("plugin-event", event);
+        }
+    }
 }
 
 /// Tell every open plugin window something every plugin may know, such as the

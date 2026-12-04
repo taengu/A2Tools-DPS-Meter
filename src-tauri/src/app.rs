@@ -4575,10 +4575,14 @@ pub fn run() {
             // (a player's meter quit silently on a menu hide, WCXMXN, and
             // tao's event queue was found overwritten, 2026-12-04).
             let menus_app = app.handle().clone();
-            crate::game_menus::start(move |_| {
-                let on_ui = menus_app.clone();
-                let _ = menus_app.run_on_main_thread(move || crate::game_menus::apply(&on_ui));
-            });
+            let plugins_app = app.handle().clone();
+            crate::game_menus::start(
+                move |_| {
+                    let on_ui = menus_app.clone();
+                    let _ = menus_app.run_on_main_thread(move || crate::game_menus::apply(&on_ui));
+                },
+                move |open| crate::plugins::tell_game_menu(&plugins_app, open),
+            );
 
             // On KDE, a KWin rule keeps the meter above a borderless game
             // (see platform::kwin_rules). Checked at every start and put back

@@ -29,6 +29,25 @@ const POLL: Duration = Duration::from_millis(100);
 const SETTLE: Duration = Duration::from_millis(300);
 
 static MENU_OPEN: AtomicBool = AtomicBool::new(false);
+/// What plugins were last told (the "gameMenu" event): 0 not known (the game
+/// not in front, or Alt held), 1 no menu, 2 a menu open.
+static FOR_PLUGINS: AtomicU8 = AtomicU8::new(0);
+/// How long a menu state holds before plugins hear it: the cursor flickers
+/// for a frame or two as the game changes screens.
+const PLUGIN_DEBOUNCE: Duration = Duration::from_millis(250);
+
+/// A game menu as plugins hear it ("gameMenu", meter 2.1.12 on): `Some(true)`
+/// with one open (the game's cursor showing, the game in front: typing in
+/// chat counts too), `Some(false)` without, `None` while not known (the game
+/// not in front, or Alt held for a free cursor). Read-only, whatever the
+/// "Hide overlays for game menus" setting.
+pub fn for_plugins() -> Option<bool> {
+    match FOR_PLUGINS.load(Ordering::Relaxed) {
+        1 => Some(false),
+        2 => Some(true),
+        _ => None,
+    }
+}
 /// Whether Alt can be read while the game is in front, as last looked at
 /// (`window_detector::alt_readable`): 0 not known, 1 yes, 2 no.
 static ALT_READABLE: AtomicU8 = AtomicU8::new(0);
@@ -57,7 +76,8 @@ pub fn menu_open() -> bool {
 }
 
 /// Start watching, once. `on_change` hears each change of `menu_open`.
-pub fn start(on_change: impl Fn(bool) + Send + 'static) {
+/// `on_plugins` hears `for_plugins` each time it changes.
+pub fn start(on_change: impl Fn(bool) + Send + 'static, on_plugins: impl Fn(Option<bool>) + Send + 'static) {
     static STARTED: AtomicBool = AtomicBool::new(false);
     if STARTED.swap(true, Ordering::SeqCst) {
         return;
@@ -70,6 +90,8 @@ pub fn start(on_change: impl Fn(bool) + Send + 'static) {
     let _ = std::thread::Builder::new().name("game-menus".into()).spawn(move || {
         let mut front_since: Option<Instant> = None;
         let mut logged: Option<(bool, bool, bool)> = None;
+        // The plugins' state seen now, and since when.
+        let mut seen: (Option<bool>, Instant) = (None, Instant::now());
         loop {
             std::thread::sleep(POLL);
             let front = window_detector::is_aion2_foreground();
@@ -105,6 +127,18 @@ pub fn start(on_change: impl Fn(bool) + Send + 'static) {
             if MENU_OPEN.swap(open, Ordering::Relaxed) != open {
                 tracing::info!("Game menus: {}", if open { "open, overlays hide" } else { "closed" });
                 on_change(open);
+            }
+            let state = (settled && !alt).then_some(shown);
+            if state != seen.0 {
+                seen = (state, Instant::now());
+            }
+            let code = match state {
+                None => 0,
+                Some(false) => 1,
+                Some(true) => 2,
+            };
+            if seen.1.elapsed() >= PLUGIN_DEBOUNCE && FOR_PLUGINS.swap(code, Ordering::Relaxed) != code {
+                on_plugins(state);
             }
         }
     });
