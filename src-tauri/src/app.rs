@@ -4569,8 +4569,16 @@ pub fn run() {
             }
             // Game menus (the cursor while the game is in front): the
             // overlays hide while one is open, when Settings says so.
+            // Shown and hidden on the UI thread: from the polling thread each
+            // ShowWindow reached tao as a message sent across threads, run
+            // wherever the UI thread next waited, inside tao's own work too
+            // (a player's meter quit silently on a menu hide, WCXMXN, and
+            // tao's event queue was found overwritten, 2026-12-04).
             let menus_app = app.handle().clone();
-            crate::game_menus::start(move |_| crate::game_menus::apply(&menus_app));
+            crate::game_menus::start(move |_| {
+                let on_ui = menus_app.clone();
+                let _ = menus_app.run_on_main_thread(move || crate::game_menus::apply(&on_ui));
+            });
 
             // On KDE, a KWin rule keeps the meter above a borderless game
             // (see platform::kwin_rules). Checked at every start and put back
