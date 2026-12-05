@@ -769,6 +769,7 @@ impl PluginHost {
                 let mut kda_seq = 0u64;
                 let mut stats_seq = 0u64;
                 let mut sheets_seq = 0u64;
+                let mut second_told = Instant::now();
                 loop {
                     // Woken by each queued event; the timeout lets settling
                     // events go once their wait is over.
@@ -794,6 +795,16 @@ impl PluginHost {
                         ready
                     };
                     host.flush(&app, ready);
+                    // Once a second to every plugin page, "second": a page's
+                    // own timers stop where the web engine thinks it hidden,
+                    // as the dock always is on Linux (never shown), and
+                    // Event Timers' countdowns froze after an alt-tab or a
+                    // character change (#205, GNOME). A clock driven from
+                    // here keeps going.
+                    if second_told.elapsed() >= Duration::from_secs(1) {
+                        second_told = Instant::now();
+                        broadcast(&app, "second", serde_json::json!(crate::clock::now_ms()));
+                    }
                     // The character as the meter learns it (a login, a switch,
                     // or the meter starting mid-game): open plugins hear it then,
                     // not only when their window opens.

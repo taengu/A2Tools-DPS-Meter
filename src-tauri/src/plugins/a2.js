@@ -126,7 +126,11 @@
 //                                              (meter 2.1.12 on). Read from the game's mouse cursor, so
 //                                              typing in chat counts as a menu too. No permission; heard
 //                                              whatever the meter's "Hide overlays for game menus" says
-//   a2.on("ping", ({ ms, jitter }) => ...)     the ping to the game server in ms (null while not known),
+//   a2.on("second", (ms) => ...)               about every second, the meter's time in ms (meter 2.1.13 on).
+//                                              A page's own timers can stop while the web engine thinks it
+//                                              hidden (a docked plugin on Linux): a clock driven by this
+//                                              keeps going. No permission
+//   a2.on("ping",({ ms, jitter }) => ...)     the ping to the game server in ms (null while not known),
 //                                              at start and at each reading, about every 10 s (meter 2.0.73 on);
 //                                              jitter: the mean change between recent readings in ms, to 0.1
 //                                              (null until three readings; meter 2.0.99 on)
