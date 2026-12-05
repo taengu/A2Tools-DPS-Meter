@@ -123,6 +123,14 @@ pub struct OwnHit {
     pub incoming: bool,
 }
 
+/// Whether a heal on you from someone else is one to show: a player's skill
+/// (11-19M) healing more than 1 HP. A replay of a real fight (2026-12-06,
+/// a Cleric in a party) also gave a boss's skills (1604521, 1604531) as heals
+/// on the player, and buffs as heals of 1 HP.
+fn incoming_heal_shown(skill: i32, amount: i64) -> bool {
+    (11_000_000..=19_999_999).contains(&skill) && amount > 1
+}
+
 /// At most this many hits wait for Damage Numbers to take them.
 const OWN_HITS_KEPT: usize = 512;
 
@@ -1404,7 +1412,10 @@ impl DataStorage {
         let Some(me) = inner.local_player_id else { return };
         if i64::from(summon_resolver::resolve(actor, &inner.summon_storage)) != me {
             // Another's heal on you: the incoming side.
-            if target != 0 && i64::from(summon_resolver::resolve(target, &inner.summon_storage)) == me {
+            if target != 0
+                && incoming_heal_shown(skill, amount)
+                && i64::from(summon_resolver::resolve(target, &inner.summon_storage)) == me
+            {
                 self.keep_own_hit(OwnHit {
                     at,
                     skill,
@@ -1456,6 +1467,9 @@ impl DataStorage {
         let actor = summon_resolver::resolve(pdp.actor_id(), &inner.summon_storage);
         let target = summon_resolver::resolve(pdp.target_id(), &inner.summon_storage);
         if i64::from(target) != me || i64::from(actor) == me {
+            return;
+        }
+        if heal && !incoming_heal_shown(pdp.skill_code(), i64::from(pdp.total_damage())) {
             return;
         }
         let has = |s: SpecialDamage| pdp.specials().contains(&s);
