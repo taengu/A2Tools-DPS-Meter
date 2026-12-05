@@ -1150,10 +1150,35 @@
       },
       "incomingHeals": {
         "label": "Soins sur vous",
-        "tip": "Les soins des autres sur vous de ce côté aussi, en vert."
+        "tip": "Les soins des membres du groupe sur vous, en vert."
       },
       "incomingColor": {
         "label": "Couleur des dégâts subis"
+      },
+      "incomingHits": {
+        "label": "Coups sur vous",
+        "tip": "Les coups des monstres et des joueurs."
+      },
+      "incomingDots": {
+        "label": "Dégâts sur la durée sur vous",
+        "tip": "Chaque tick de poison, saignement et autres, ou additionnés comme le dit « Sur la durée, afficher toutes les »."
+      },
+      "incomingHots": {
+        "label": "Soins sur la durée sur vous",
+        "tip": "Les soins sur la durée des membres du groupe sur vous, en vert."
+      },
+      "hots": {
+        "label": "Vos soins sur la durée",
+        "tip": "Les ticks de vos soins sur la durée, avec vos soins."
+      },
+      "potions": {
+        "label": "Potions et nourriture",
+        "tip": "Les soins de vos potions, sérums et plats, en vert : du côté pour vous quand il est affiché."
+      },
+      "groups": {
+        "yours": "Vos nombres",
+        "onYou": "Sur vous",
+        "combine": "Additionner et masquer"
       }
     },
     "backup": {

@@ -13,10 +13,7 @@
     const byKey = new Map();
     for (const h of hits || []) {
       if (!h || !(Number(h.damage) > 0)) continue;
-      if (h.incoming && !(o.incoming && o.style !== "single")) continue;
-      if (h.incoming && h.heal && !o.incomingHeals) continue;
-      if (h.heal && !h.incoming && !o.heals) continue;
-      if (h.dot && !o.dot && !h.heal) continue;
+      if (!shown(h, o)) continue;
       const fam = opts().family(h.skill);
       if (hidden.has(fam)) continue;
       const entry = {
@@ -33,7 +30,9 @@
         double: !!h.double,
         dot: !!h.dot,
         heal: !!h.heal,
-        incoming: !!h.incoming,
+        // A potion or food goes on the side for you, when it shows.
+        incoming: !!h.incoming || (!!h.item && twoSided(o)),
+        item: !!h.item,
         at: Number(h.at) || 0,
       };
       if (!o.merge) {
@@ -50,6 +49,22 @@
       addInto(into, entry);
     }
     return out;
+  };
+
+  // Both sides drawn: yours, and the one for hits and heals on you.
+  const twoSided = (o) => !!o.incoming && o.style !== "single";
+
+  // Whether a hit or heal is one the options show: each kind has its own
+  // switch, yours and on you, direct and over time, and potions.
+  const shown = (h, o) => {
+    if (h.item) return !!o.potions;
+    if (h.incoming) {
+      if (!twoSided(o)) return false;
+      if (h.heal) return h.dot ? !!o.incomingHots : !!o.incomingHeals;
+      return h.dot ? !!o.incomingDots : !!o.incomingHits;
+    }
+    if (h.heal) return !!o.heals && (!h.dot || !!o.hots);
+    return !h.dot || !!o.dot;
   };
 
   // What entries add up by: the skill, heal or hit, tick or direct, and
@@ -273,5 +288,5 @@
   // draws no more often than that, however fast the screen refreshes.
   const stepsFor = (ms, fps) => Math.max(2, Math.round((ms / 1000) * fps));
 
-  global.damageNumbersCore = { entriesOf, addInto, passes, Hold, Tiers, Release, pathAt, positionsOf, median, cubicBezier, stepsFor };
+  global.damageNumbersCore = { entriesOf, shown, twoSided, addInto, passes, Hold, Tiers, Release, pathAt, positionsOf, median, cubicBezier, stepsFor };
 })(typeof window !== "undefined" ? window : globalThis);

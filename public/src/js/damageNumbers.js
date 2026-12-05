@@ -144,9 +144,9 @@
     value.className = "value";
     value.textContent = (entry.heal ? "+" : entry.incoming ? "-" : "") + O.formatDamage(entry.damage, o.numbers, o.decimals) + (tier === "big" && o.look === "ink" ? "!" : "");
     face.appendChild(value);
-    // A monster's skill has no icon: none on the incoming side but a player's.
+    // A monster's skill or a potion has no icon: only a player's skill's.
     const playerSkill = entry.family >= 11e6 && entry.family < 20e6;
-    if (o.icon && (!entry.incoming || playerSkill)) {
+    if (o.icon && ((!entry.incoming && !entry.item) || playerSkill)) {
       const img = document.createElement("img");
       img.className = "icon";
       img.alt = "";
@@ -164,7 +164,7 @@
     }
     const line = document.createElement("div");
     line.className = "line";
-    if (o.name && (!entry.incoming || playerSkill)) {
+    if (o.name && ((!entry.incoming && !entry.item) || playerSkill)) {
       const name = skillName(entry.family);
       if (name) {
         const n = document.createElement("span");
@@ -356,7 +356,7 @@
   const take = (hits, sample = false) => {
     const now = performance.now();
     for (const entry of C.entriesOf(hits, o)) {
-      if (!sample && !entry.incoming) {
+      if (!sample && !entry.incoming && !entry.item) {
         if (!seen.has(entry.family)) seenDirty = true;
         seen.set(entry.family, Date.now());
       }

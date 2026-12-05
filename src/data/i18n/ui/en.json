@@ -1150,10 +1150,35 @@
       },
       "incomingHeals": {
         "label": "Heals on you",
-        "tip": "Others' heals on you on that side too, in green."
+        "tip": "Party members' heals on you, in green."
       },
       "incomingColor": {
         "label": "Damage taken colour"
+      },
+      "incomingHits": {
+        "label": "Hits on you",
+        "tip": "Monsters' and players' hits."
+      },
+      "incomingDots": {
+        "label": "Damage over time on you",
+        "tip": "Each tick of poison, bleeding and the like, or added up as \"Over time, show every\" says."
+      },
+      "incomingHots": {
+        "label": "Heals over time on you",
+        "tip": "Party members' heals over time on you, in green."
+      },
+      "hots": {
+        "label": "Your heals over time",
+        "tip": "The ticks of your heals over time, with your heals."
+      },
+      "potions": {
+        "label": "Potions and food",
+        "tip": "Your potions', serums' and food's healing, in green: on the side for you when it shows."
+      },
+      "groups": {
+        "yours": "Your numbers",
+        "onYou": "On you",
+        "combine": "Adding up and hiding"
       }
     },
     "backup": {

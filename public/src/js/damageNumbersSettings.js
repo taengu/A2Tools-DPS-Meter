@@ -59,7 +59,12 @@
     shadow: ["Shadow", "A soft shadow under each number, its icon and labels."],
     critFont: ["Crit font", "Crits in another font, or the same as the other numbers."],
     incoming: ["Damage and healing on you", "Hits you take and heals others give you, along a second arc on the other side, curving the other way."],
-    incomingHeals: ["Heals on you", "Others' heals on you on that side too, in green."],
+    incomingHits: ["Hits on you", "Monsters' and players' hits."],
+    incomingDots: ["Damage over time on you", "Each tick of poison, bleeding and the like, or added up as \"Over time, show every\" says."],
+    incomingHeals: ["Heals on you", "Party members' heals on you, in green."],
+    incomingHots: ["Heals over time on you", "Party members' heals over time on you, in green."],
+    hots: ["Your heals over time", "The ticks of your heals over time, with your heals."],
+    potions: ["Potions and food", "Your potions', serums' and food's healing, in green: on the side for you when it shows."],
     incomingColor: ["Damage taken colour", ""],
   };
   const CHOICE_LABELS = {
@@ -87,7 +92,8 @@
   CHOICE_LABELS.critFont = { same: "Same", ...CHOICE_LABELS.font };
   const UNITS = { distance: "px", curve: "px", size: "px", critSize: "%", bigCritSize: "%", bigCritTop: "%", duration: "s", opacity: "%" };
   const TABS = {
-    skills: ["merge", "mergeWindow", "dot", "dotEvery", "heals", "incoming", "incomingHeals", "minDamage", "minHeal", "hiddenList"],
+    skills: ["#yours", "dot", "heals", "hots", "potions", "#onYou", "incoming", "incomingHits", "incomingDots", "incomingHeals", "incomingHots",
+      "#combine", "merge", "mergeWindow", "dotEvery", "minDamage", "minHeal", "hiddenList"],
     display: ["style", "motion", "side", "distance", "curve", "count", "duration", "sticky", "icon", "iconSide", "name", "tags", "position", "dps", "numbers", "decimals"],
     appearance: ["look", "size", "critSize", "bigCritSize", "bigCritTop", "color", "critColor", "bigCritColor", "backColor", "frontColor", "incomingColor", "opacity", "outline", "outlineWeight", "shadow", "effects", "fps", "font", "critFont"],
   };
@@ -101,15 +107,30 @@
     backColor: () => o.position !== "off",
     frontColor: () => o.position !== "off",
     mergeWindow: () => o.merge,
-    dotEvery: () => o.dot || o.heals,
-    minHeal: () => o.heals || (o.incoming && o.incomingHeals),
+    dotEvery: () => o.dot || (o.heals && o.hots) || (onYou() && (o.incomingDots || o.incomingHots)),
+    minHeal: () => o.heals || o.potions || (onYou() && (o.incomingHeals || o.incomingHots)),
+    hots: () => o.heals,
+    "#onYou": () => o.style !== "single",
     incoming: () => o.style !== "single",
-    incomingHeals: () => o.incoming && o.style !== "single",
+    incomingHits: () => onYou(),
+    incomingDots: () => onYou(),
+    incomingHeals: () => onYou(),
+    incomingHots: () => onYou(),
     incomingColor: () => o.incoming && o.style !== "single",
     sticky: () => o.style !== "single",
     iconSide: () => o.icon,
     decimals: () => o.numbers === "short",
     outlineWeight: () => o.outline,
+  };
+
+  const onYou = () => o.incoming && o.style !== "single";
+  // Headings between the Skills tab's groups.
+  const HEADINGS = { "#yours": ["groups.yours", "Your numbers"], "#onYou": ["groups.onYou", "On you"], "#combine": ["groups.combine", "Adding up and hiding"] };
+  const headingRow = (key) => {
+    const h = document.createElement("div");
+    h.className = "dnSkillGroup dnGroupHead";
+    h.textContent = t(HEADINGS[key][0], HEADINGS[key][1]);
+    return h;
   };
 
   const label = (key) => t(`${key}.label`, LABELS[key]?.[0] || key);
@@ -148,7 +169,7 @@
     return row;
   };
   // Toggles other rows depend on (appliesTo).
-  const DEPENDS = new Set(["merge", "dot", "heals", "icon", "outline", "incoming", "incomingHeals"]);
+  const DEPENDS = new Set(["merge", "dot", "heals", "hots", "potions", "icon", "outline", "incoming", "incomingDots", "incomingHeals", "incomingHots"]);
 
   const choiceRow = (key) => {
     const row = document.createElement("div");
@@ -407,6 +428,7 @@
   const rowFor = (key) => {
     if (key === "hiddenList") return hiddenList();
     if (appliesTo[key] && !appliesTo[key]()) return null;
+    if (HEADINGS[key]) return headingRow(key);
     if (O.CHOICES[key]) return choiceRow(key);
     if (O.RANGES[key]) return rangeRow(key);
     if (typeof O.DEFAULTS[key] === "boolean") return toggleRow(key);

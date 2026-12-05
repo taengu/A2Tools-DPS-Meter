@@ -210,3 +210,30 @@ test("hits on you show only with the incoming side on, kept apart from your own"
   assert.equal(core.entriesOf(batch, options.normalize({ incoming: true, incomingHeals: false })).length, 2);
   assert.equal(core.entriesOf(batch, options.normalize({ incoming: true, style: "single" })).length, 1, "single has one side");
 });
+
+test("each kind has its own switch: yours, on you, direct and over time, and potions", () => {
+  const { options, core } = load();
+  const o = (over) => options.normalize({ incoming: true, heals: true, dot: true, potions: true, ...over });
+  const kinds = {
+    hit: hit(),
+    tick: hit({ dot: true }),
+    heal: hit({ heal: true }),
+    hot: hit({ heal: true, dot: true }),
+    potion: hit({ skill: 2011102, heal: true, dot: true, item: true }),
+    inHit: hit({ skill: 1604425, incoming: true }),
+    inTick: hit({ skill: 1200016, incoming: true, dot: true }),
+    inHeal: hit({ skill: 18120010, incoming: true, heal: true }),
+    inHot: hit({ skill: 18730002, incoming: true, heal: true, dot: true }),
+  };
+  const showing = (opts) => Object.keys(kinds).filter((k) => core.shown(kinds[k], opts));
+  assert.deepEqual(showing(o({})), Object.keys(kinds), "everything on");
+  assert.deepEqual(showing(options.normalize({})), ["hit"], "defaults: your direct hits only");
+  assert.ok(!showing(o({ hots: false })).includes("hot"));
+  assert.ok(!showing(o({ incomingDots: false })).includes("inTick"));
+  assert.ok(!showing(o({ incomingHits: false })).includes("inHit"));
+  assert.ok(!showing(o({ incomingHots: false })).includes("inHot"));
+  assert.ok(!showing(o({ potions: false })).includes("potion"));
+  // A potion goes on the side for you when it shows, else on yours.
+  assert.equal(core.entriesOf([kinds.potion], o({}))[0].incoming, true);
+  assert.equal(core.entriesOf([kinds.potion], o({ incoming: false }))[0].incoming, false);
+});

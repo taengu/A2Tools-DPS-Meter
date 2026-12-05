@@ -1150,10 +1150,35 @@
       },
       "incomingHeals": {
         "label": "Heilungen an dir",
-        "tip": "Heilungen anderer an dir ebenfalls auf dieser Seite, in Grün."
+        "tip": "Heilungen von Gruppenmitgliedern an dir, in Grün."
       },
       "incomingColor": {
         "label": "Farbe erlittener Schaden"
+      },
+      "incomingHits": {
+        "label": "Treffer an dir",
+        "tip": "Treffer von Monstern und Spielern."
+      },
+      "incomingDots": {
+        "label": "Schaden über Zeit an dir",
+        "tip": "Jeder Tick von Gift, Blutung und Ähnlichem, oder addiert wie bei „Über Zeit, zeigen alle“."
+      },
+      "incomingHots": {
+        "label": "Heilung über Zeit an dir",
+        "tip": "Heilung über Zeit von Gruppenmitgliedern an dir, in Grün."
+      },
+      "hots": {
+        "label": "Deine Heilung über Zeit",
+        "tip": "Die Ticks deiner Heilung über Zeit, mit deinen Heilungen."
+      },
+      "potions": {
+        "label": "Tränke und Essen",
+        "tip": "Heilung deiner Tränke, Seren und Speisen, in Grün: auf der Seite für dich, wenn sie angezeigt wird."
+      },
+      "groups": {
+        "yours": "Deine Zahlen",
+        "onYou": "An dir",
+        "combine": "Addieren und ausblenden"
       }
     },
     "backup": {

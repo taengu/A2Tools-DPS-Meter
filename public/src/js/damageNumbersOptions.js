@@ -64,6 +64,10 @@
     dot: false,
     // Your heals as numbers too (green, with a +): off unless asked for.
     heals: false,
+    // Your heals over time (with heals on), and potions and food, which go
+    // on the side for you when it shows.
+    hots: true,
+    potions: false,
     hidden: [],
     minDamage: "0",
     minHeal: "0",
@@ -110,7 +114,10 @@
     // Hits and heals on you, from others, along a second arc or column on
     // the other side (MSBT's Incoming area).
     incoming: false,
+    incomingHits: true,
+    incomingDots: true,
     incomingHeals: true,
+    incomingHots: true,
     incomingColor: "#ff5a5a",
   };
   const FONTS = {

@@ -92,8 +92,25 @@ fn incoming_hits_from_a_real_capture() {
         *own_classes.entry(h.skill / 1_000_000).or_default() += 1;
     }
     eprintln!("your hits and heals by skill class prefix: {own_classes:?}");
+    let mut own_heals: BTreeMap<i32, (usize, i64, usize)> = BTreeMap::new();
+    for h in all.iter().filter(|h| !h.incoming && h.heal) {
+        let e = own_heals.entry(h.skill).or_default();
+        e.0 += 1;
+        e.1 += h.damage;
+        if h.dot {
+            e.2 += 1;
+        }
+    }
+    eprintln!("your heals by skill (count, total, over time):");
+    for (skill, (n, total, hot)) in &own_heals {
+        eprintln!("  {skill}: {n} {total} {hot}");
+    }
     let biggest = taken.iter().max_by_key(|h| h.damage);
     eprintln!("biggest hit on you: {biggest:?}");
+    for h in taken.iter().filter(|h| h.dot) {
+        eprintln!("  tick on you {} {} at {}", h.skill, h.damage, h.at);
+    }
+    eprintln!("your item heals: {}", all.iter().filter(|h| h.item).count());
     for h in taken.iter().take(5) {
         eprintln!("  e.g. {h:?}");
     }

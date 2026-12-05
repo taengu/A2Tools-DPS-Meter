@@ -947,6 +947,14 @@ impl StreamProcessor {
 
         if !self.dot_damage_skill_ids.contains(&skill_code) {
             tracing::trace!("DOT: skill {} not in dot_ids (set size={})", skill_code, self.dot_damage_skill_ids.len());
+            // A monster's tick on you still shows in Floating Numbers.
+            self.data_storage.note_incoming_dot(
+                actor_info.value,
+                target_info.value,
+                skill_code,
+                amount_info.value as i64,
+                self.override_timestamp.unwrap_or_else(crate::clock::now_ms),
+            );
             return;
         }
 

@@ -1150,10 +1150,35 @@
       },
       "incomingHeals": {
         "label": "Curas em você",
-        "tip": "As curas de outros em você também desse lado, em verde."
+        "tip": "Curas de membros do grupo em você, em verde."
       },
       "incomingColor": {
         "label": "Cor do dano sofrido"
+      },
+      "incomingHits": {
+        "label": "Acertos em você",
+        "tip": "Acertos de monstros e jogadores."
+      },
+      "incomingDots": {
+        "label": "Dano ao longo do tempo em você",
+        "tip": "Cada tique de veneno, sangramento e afins, ou somados como diz «Ao longo do tempo, mostrar a cada»."
+      },
+      "incomingHots": {
+        "label": "Cura ao longo do tempo em você",
+        "tip": "Curas ao longo do tempo de membros do grupo em você, em verde."
+      },
+      "hots": {
+        "label": "Sua cura ao longo do tempo",
+        "tip": "Os tiques das suas curas ao longo do tempo, com suas curas."
+      },
+      "potions": {
+        "label": "Poções e comida",
+        "tip": "A cura das suas poções, soros e comida, em verde: no lado para você quando ele aparece."
+      },
+      "groups": {
+        "yours": "Seus números",
+        "onYou": "Em você",
+        "combine": "Somar e ocultar"
       }
     },
     "backup": {

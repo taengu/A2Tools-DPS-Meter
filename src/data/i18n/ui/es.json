@@ -1150,10 +1150,35 @@
       },
       "incomingHeals": {
         "label": "Curaciones sobre ti",
-        "tip": "Las curaciones de otros sobre ti también en ese lado, en verde."
+        "tip": "Curaciones de miembros del grupo sobre ti, en verde."
       },
       "incomingColor": {
         "label": "Color del daño recibido"
+      },
+      "incomingHits": {
+        "label": "Golpes sobre ti",
+        "tip": "Golpes de monstruos y jugadores."
+      },
+      "incomingDots": {
+        "label": "Daño en el tiempo sobre ti",
+        "tip": "Cada tic de veneno, sangrado y similares, o sumados según «Con el tiempo, mostrar cada»."
+      },
+      "incomingHots": {
+        "label": "Curación en el tiempo sobre ti",
+        "tip": "Curaciones en el tiempo de miembros del grupo sobre ti, en verde."
+      },
+      "hots": {
+        "label": "Tu curación en el tiempo",
+        "tip": "Los tics de tus curaciones en el tiempo, con tus curaciones."
+      },
+      "potions": {
+        "label": "Pociones y comida",
+        "tip": "La curación de tus pociones, sueros y comida, en verde: en el lado para ti cuando se muestra."
+      },
+      "groups": {
+        "yours": "Tus números",
+        "onYou": "Sobre ti",
+        "combine": "Sumar y ocultar"
       }
     },
     "backup": {
