@@ -28,6 +28,24 @@
     // in the game's frame time, most of all where WebKitGTK composites in
     // software).
     fps: ["30", "60", "15"],
+    // Hits (after merging) below this much damage, or heals below this
+    // much healing, not shown. "0": all.
+    minDamage: ["0", "1000", "5000", "10000", "50000", "100000"],
+    minHeal: ["0", "500", "2000", "10000"],
+    // How long a skill's hits are gathered into one number (ms): "0" those
+    // that land together, as ever; longer adds a multi-hit skill's hits.
+    mergeWindow: ["0", "250", "500", "1000"],
+    // Damage (and healing) over time as one number every so many seconds,
+    // or each tick ("0").
+    dotEvery: ["0", "2", "3", "5"],
+    // Decimals of a short number (12K, 12.3K, 12.34K); "auto" as the game.
+    decimals: ["auto", "0", "1", "2"],
+    // Which side of the number the icon is on; "auto": after it, before it
+    // where numbers line up on the right.
+    iconSide: ["auto", "left", "right"],
+    outlineWeight: ["thin", "thick"],
+    // The crits' font: the numbers' own ("same"), or another.
+    critFont: ["same", "meter", "bahnschrift", "impact", "arialBlack", "segoeBlack", "trebuchet", "georgia", "consolas"],
   };
   const RANGES = {
     distance: [120, 600, 10],
@@ -38,6 +56,7 @@
     critSize: [100, 250, 5],
     bigCritSize: [100, 400, 10],
     bigCritTop: [1, 50, 1],
+    opacity: [30, 100, 5],
   };
   const DEFAULTS = {
     // Skills
@@ -46,6 +65,10 @@
     // Your heals as numbers too (green, with a +): off unless asked for.
     heals: false,
     hidden: [],
+    minDamage: "0",
+    minHeal: "0",
+    mergeWindow: "0",
+    dotEvery: "0",
     // Display
     style: "arc",
     motion: "down",
@@ -60,6 +83,11 @@
     position: "mark",
     dps: false,
     numbers: "short",
+    decimals: "auto",
+    iconSide: "auto",
+    // Crits pop and stay in one spot instead of travelling (as MSBT's
+    // sticky crits).
+    sticky: false,
     // Appearance
     look: "classic",
     size: 26,
@@ -72,9 +100,18 @@
     backColor: "#ff4f9a",
     frontColor: "#4fa8ff",
     outline: true,
+    outlineWeight: "thin",
+    shadow: false,
+    opacity: 100,
     effects: "full",
     font: "meter",
+    critFont: "same",
     fps: "30",
+    // Hits and heals on you, from others, along a second arc or column on
+    // the other side (MSBT's Incoming area).
+    incoming: false,
+    incomingHeals: true,
+    incomingColor: "#ff5a5a",
   };
   const FONTS = {
     meter: '"Rajdhani", "Bahnschrift", "Segoe UI", system-ui, sans-serif',
@@ -138,9 +175,17 @@
   };
 
   // 12345 -> "12.3K", 1234567 -> "1.23M" (short), or grouped digits (full).
-  const formatDamage = (n, mode) => {
+  // `decimals` "0", "1" or "2" fixes a short number's decimals.
+  const formatDamage = (n, mode, decimals = "auto") => {
     const v = Math.max(0, Math.round(Number(n) || 0));
     if (mode === "full") return v.toLocaleString();
+    const d = Number(decimals);
+    if (decimals !== "auto" && Number.isInteger(d) && d >= 0 && d <= 2) {
+      if (v >= 1e9) return `${(v / 1e9).toFixed(d)}B`;
+      if (v >= 1e6) return `${(v / 1e6).toFixed(d)}M`;
+      if (v >= 1e3) return `${(v / 1e3).toFixed(d)}K`;
+      return String(v);
+    }
     if (v >= 1e9) return `${(v / 1e9).toFixed(v >= 1e10 ? 1 : 2)}B`;
     if (v >= 1e6) return `${(v / 1e6).toFixed(v >= 1e7 ? 1 : 2)}M`;
     if (v >= 1e3) return `${(v / 1e3).toFixed(1)}K`;

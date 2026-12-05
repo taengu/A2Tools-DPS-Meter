@@ -17,6 +17,18 @@
   let o = O.normalize(null);
   const tiers = new C.Tiers();
   const release = new C.Release(3);
+  // The incoming side's own (hits and heals on you): ranked and paced apart.
+  const tiersIn = new C.Tiers();
+  const releaseIn = new C.Release(3);
+  const tiersFor = (entry) => (entry.incoming ? tiersIn : tiers);
+  const releaseFor = (entry) => (entry.incoming ? releaseIn : release);
+  // Two sides: yours on `side`, those on you mirrored on the other.
+  const twoSides = () => o.incoming && o.style !== "single";
+  const mirrored = (side) => (side === "left" ? "right" : "left");
+  // The options a number moves by: the incoming side's arc bulges the other way.
+  const laneOf = (entry) => (entry?.incoming ? { ...o, side: mirrored(o.side) } : o);
+  // Hits gathered for the merge window or a DoT's summary (Hold).
+  const hold = new C.Hold();
   const live = new Set();
   let single = null; // { el, family, at } in single mode
   const seen = new Map(); // family -> last seen (ms), for Settings' list
@@ -40,13 +52,20 @@
     body.style.setProperty("--dn-big", o.bigCritColor);
     body.style.setProperty("--dn-back", o.backColor);
     body.style.setProperty("--dn-front", o.frontColor);
+    body.style.setProperty("--dn-in", o.incomingColor);
     body.style.setProperty("--dn-icon", `${Math.round(o.size * 1.35)}px`);
     body.style.setProperty("--dn-tag", `${Math.max(10, Math.round(o.size * 0.58))}px`);
     root.setProperty("--dn-font", O.FONTS[o.font] || O.FONTS.meter);
+    if (o.critFont !== "same" && O.FONTS[o.critFont]) root.setProperty("--dn-crit-font", O.FONTS[o.critFont]);
+    else root.removeProperty("--dn-crit-font");
+    body.style.setProperty("--dn-opacity", String(o.opacity / 100));
     for (const look of O.CHOICES.look) body.classList.toggle(`look-${look}`, o.look === look);
     body.classList.toggle("outline", !!o.outline);
+    body.classList.toggle("outlineThick", !!o.outline && o.outlineWeight === "thick");
+    body.classList.toggle("shadow", !!o.shadow);
     body.classList.toggle("showDps", !!o.dps);
     if (o.style === "single" && single === null) release.clear();
+    if (!twoSides()) releaseIn.clear();
     fit();
   };
 
@@ -58,7 +77,8 @@
     const top = o.dps ? 26 : 8;
     if (o.style === "single") return { width: Math.ceil(text + 40), height: Math.ceil(top + big * 2.6 + 24) };
     const curve = o.style === "arc" ? o.curve : 0;
-    return { width: Math.ceil(text + curve + 40), height: Math.ceil(top + o.distance + big * 2.4 + 16) };
+    const lane = text + curve + 40;
+    return { width: Math.ceil(twoSides() ? lane * 2 : lane), height: Math.ceil(top + o.distance + big * 2.4 + 16) };
   };
 
   let lastFit = "";
@@ -72,12 +92,15 @@
 
   // Where a number starts: arc and column from the top, on the side away
   // from where an arc bulges; single in the middle.
-  const origin = () => {
+  // With both sides, each starts by the middle and bulges outward: yours
+  // to `side`, those on you to the other.
+  const origin = (entry) => {
     const s = { width: window.innerWidth || size().width, height: window.innerHeight || size().height };
     const top = o.dps ? 26 : 8;
     if (o.style === "single") return { x: s.width / 2, y: s.height / 2, center: true };
-    const right = o.side !== "left";
+    const right = laneOf(entry).side !== "left";
     const pad = 16;
+    if (twoSides()) return { x: s.width / 2 + (right ? pad : -pad), y: top, alignRight: !right };
     return { x: right ? pad : s.width - pad, y: top, alignRight: !right };
   };
 
@@ -93,7 +116,12 @@
     if (entry.crit) out.push(["crit", t("damageNumbers.tags.crit", "Crit")]);
     if (entry.double) out.push(["double", t("damageNumbers.tags.double", "Double hit")]);
     if (entry.perfect) out.push(["perfect", t("damageNumbers.tags.perfect", "Perfect")]);
-    if (entry.hits > 1) out.push(["count", `×${entry.hits}`]);
+    // The hits a number adds up, and how many of them crit (MSBT's
+    // "[N Hits, M Crits]").
+    if (entry.hits > 1) {
+      const crits = entry.crits > 0 ? ` · ${t("damageNumbers.tags.crits", "{n} crit").replace("{n}", entry.crits)}` : "";
+      out.push(["count", `×${entry.hits}${crits}`]);
+    }
     return out;
   };
 
@@ -101,7 +129,7 @@
 
   const build = (entry, tier, fontPx, at) => {
     const el = document.createElement("div");
-    el.className = `dn tier-${tier}${entry.dot ? " dot" : ""}${at.alignRight ? " alignRight" : ""}`;
+    el.className = `dn tier-${tier}${entry.dot ? " dot" : ""}${entry.incoming ? " incoming" : ""}${at.alignRight ? " alignRight" : ""}`;
     // "mark": the icon edged in the back (or front) attack's colour too.
     if (o.position === "mark") for (const p of C.positionsOf(entry, o)) el.classList.add(`pos-${p}`);
     el.style.fontSize = `${fontPx.toFixed(1)}px`;
@@ -114,16 +142,21 @@
     }
     const value = document.createElement("span");
     value.className = "value";
-    value.textContent = (entry.heal ? "+" : "") + O.formatDamage(entry.damage, o.numbers) + (tier === "big" && o.look === "ink" ? "!" : "");
+    value.textContent = (entry.heal ? "+" : entry.incoming ? "-" : "") + O.formatDamage(entry.damage, o.numbers, o.decimals) + (tier === "big" && o.look === "ink" ? "!" : "");
     face.appendChild(value);
-    if (o.icon) {
+    // A monster's skill has no icon: none on the incoming side but a player's.
+    const playerSkill = entry.family >= 11e6 && entry.family < 20e6;
+    if (o.icon && (!entry.incoming || playerSkill)) {
       const img = document.createElement("img");
       img.className = "icon";
       img.alt = "";
       img.referrerPolicy = "no-referrer";
       img.addEventListener("error", () => window.skillIcons?.handleImgError?.(img));
       window.skillIcons?.applyIconToImage?.(img, { code: entry.family });
-      if (at.alignRight) {
+      // Before the number where chosen, or where numbers line up on the
+      // right ("auto").
+      const iconFirst = o.iconSide === "left" || (o.iconSide === "auto" && at.alignRight);
+      if (iconFirst) {
         img.style.gridColumn = "1";
         value.style.gridColumn = "2";
       }
@@ -131,7 +164,7 @@
     }
     const line = document.createElement("div");
     line.className = "line";
-    if (o.name) {
+    if (o.name && (!entry.incoming || playerSkill)) {
       const name = skillName(entry.family);
       if (name) {
         const n = document.createElement("span");
@@ -189,17 +222,45 @@
 
   const startOnPath = (item) => {
     const { entry, tier } = item;
-    const at = origin();
-    const parts = build(entry, tier, tiers.sizeOf(entry, tier, o), at);
+    const at = origin(entry);
+    const lane = laneOf(entry);
+    const parts = build(entry, tier, tiersFor(entry).sizeOf(entry, tier, o), at);
     body.appendChild(parts.el);
     live.add(parts.el);
     const life = o.duration * 1000 * (tier === "big" ? 1.3 : 1);
     const shift = at.alignRight ? "translateX(-100%)" : "";
     const place = (p) => `translate(${(at.x + p.x).toFixed(1)}px, ${(at.y + p.y).toFixed(1)}px) ${shift}`;
+    // Sticky crits: a crit pops near the top of the path and stays there,
+    // each next one a little lower or aside, then fades.
+    if (o.sticky && (tier === "crit" || tier === "big")) {
+      // Three spots a crit's height apart, per side; a new crit takes the
+      // oldest spot, its last one fading at once.
+      const spots = (stickySpots[entry.incoming ? 1 : 0] ||= { next: 0, els: [] });
+      const slot = spots.next;
+      spots.next = (slot + 1) % 3;
+      const old = spots.els[slot];
+      if (old && live.has(old)) {
+        if (reduceMotion()) finish(old);
+        else old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: "forwards" }).onfinish = () => finish(old);
+      }
+      spots.els[slot] = parts.el;
+      const step = (o.size * o.critSize) / 100 * 1.7;
+      const p = C.pathAt(0.12, lane, entry);
+      parts.el.style.transform = place({ x: p.x, y: p.y + slot * step });
+      if (reduceMotion()) {
+        setTimeout(() => finish(parts.el), life);
+        return;
+      }
+      const anim = parts.el.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: 0.75 }, { opacity: 0, offset: 1 }],
+        { ...timing(life), fill: "forwards" });
+      anim.onfinish = () => finish(parts.el);
+      pop(parts, tier);
+      return;
+    }
     if (reduceMotion()) {
       // Still: each number at a resting point along the path, in turn.
       const slot = (startOnPath.slot = ((startOnPath.slot || 0) + 1) % o.count);
-      parts.el.style.transform = place(C.pathAt((slot + 0.5) / o.count, o, entry));
+      parts.el.style.transform = place(C.pathAt((slot + 0.5) / o.count, lane, entry));
       setTimeout(() => finish(parts.el), life);
       return;
     }
@@ -209,12 +270,15 @@
     const frames = [];
     for (let i = 0; i <= steps; i++) {
       const k = i / steps;
-      frames.push({ transform: place(C.pathAt(EASE(k), o, entry)), opacity: k <= 0.7 ? 1 : 1 - (k - 0.7) / 0.3, offset: k });
+      frames.push({ transform: place(C.pathAt(EASE(k), lane, entry)), opacity: k <= 0.7 ? 1 : 1 - (k - 0.7) / 0.3, offset: k });
     }
     const anim = parts.el.animate(frames, { ...timing(life), fill: "forwards" });
     anim.onfinish = () => finish(parts.el);
     pop(parts, tier);
   };
+
+  // Sticky crits' spots, yours [0] and those on you [1].
+  const stickySpots = [];
 
   const finish = (el) => {
     live.delete(el);
@@ -249,7 +313,7 @@
       else old.animate([{ opacity: 1, transform: old.style.transform }, { opacity: 0, transform: `${old.style.transform} scale(1.2)` }],
         { duration: 120, fill: "forwards" }).onfinish = () => finish(old);
     }
-    const at = origin();
+    const at = origin(entry);
     const parts = build(entry, tier, tiers.sizeOf(entry, tier, o), at);
     parts.el.style.transform = `translate(${at.x}px, ${at.y}px) translate(-50%, -50%)`;
     body.appendChild(parts.el);
@@ -282,7 +346,7 @@
       return;
     }
     const secs = Math.max(1, (dps.last - dps.first) / 1000);
-    const text = `${t("damageNumbers.dps", "DPS")} ${O.formatDamage(dps.total / secs, "short")}`;
+    const text = `${t("damageNumbers.dps", "DPS")} ${O.formatDamage(dps.total / secs, "short", o.decimals)}`;
     if (dpsEl.textContent !== text) dpsEl.textContent = text;
   };
 
@@ -292,20 +356,45 @@
   const take = (hits, sample = false) => {
     const now = performance.now();
     for (const entry of C.entriesOf(hits, o)) {
-      if (!sample) {
+      if (!sample && !entry.incoming) {
         if (!seen.has(entry.family)) seenDirty = true;
         seen.set(entry.family, Date.now());
       }
-      const tier = entry.heal ? "heal" : entry.crit && !entry.dot ? tiers.tierOf(entry, o) : "normal";
-      tiers.note(entry);
-      noteDps(entry, now);
-      if (o.style === "single") showSingle(entry, tier, now);
-      else {
-        const item = release.offer({ entry, tier }, now, o);
-        if (item) startOnPath(item);
-      }
+      if (!entry.incoming) noteDps(entry, now);
+      const ready = hold.offer(entry, now, o);
+      if (ready) show(ready, now);
     }
     wake();
+    holdLater();
+  };
+
+  // An entry shown, as its tier says: unless below the amounts to show
+  // (minDamage, minHeal), which still count towards the big-crit ranking.
+  const show = (entry, now) => {
+    const ranks = tiersFor(entry);
+    const tier = entry.heal ? "heal" : entry.crit && !entry.dot ? ranks.tierOf(entry, o) : "normal";
+    ranks.note(entry);
+    if (!C.passes(entry, o)) return;
+    if (o.style === "single") showSingle(entry, tier, now);
+    else {
+      const item = releaseFor(entry).offer({ entry, tier }, now, o);
+      if (item) startOnPath(item);
+    }
+  };
+
+  // Held entries shown as their time comes.
+  let holdTimer = null;
+  const holdLater = () => {
+    if (holdTimer) return;
+    const at = hold.nextAt();
+    if (at === null) return;
+    holdTimer = setTimeout(() => {
+      holdTimer = null;
+      const now = performance.now();
+      for (const entry of hold.due(now)) show(entry, now);
+      wake();
+      holdLater();
+    }, Math.max(0, at - performance.now()));
   };
 
   // Waiting numbers start as their turn comes.
@@ -313,14 +402,16 @@
   let ticking = false;
   const tick = () => {
     if (o.style !== "single") {
-      const item = release.next(performance.now(), o);
-      if (item) startOnPath(item);
+      for (const r of [release, releaseIn]) {
+        const item = r.next(performance.now(), o);
+        if (item) startOnPath(item);
+      }
     }
-    if (release.queue.length && o.style !== "single") requestAnimationFrame(tick);
+    if ((release.queue.length || releaseIn.queue.length) && o.style !== "single") requestAnimationFrame(tick);
     else ticking = false;
   };
   const wake = () => {
-    if (ticking || !release.queue.length) return;
+    if (ticking || !(release.queue.length || releaseIn.queue.length)) return;
     ticking = true;
     requestAnimationFrame(tick);
   };
@@ -421,6 +512,16 @@
     if (heals.length && Math.random() < 0.25) {
       take([{ at: Date.now(), skill: heals[Math.floor(Math.random() * heals.length)], damage: Math.round(base * 0.8),
         hits: 1, crit: false, back: false, front: false, perfect: false, double: false, dot: Math.random() < 0.3, heal: true }], true);
+      demoTimer = setTimeout(demoStep, 220 + Math.random() * 260);
+      return;
+    }
+    // With the incoming side on, one sample in four lands on you: a
+    // monster's hit, now and then a heal.
+    if (twoSides() && Math.random() < 0.25) {
+      const heal = o.incomingHeals && Math.random() < 0.3;
+      take([{ at: Date.now(), skill: heal ? (demoHeals()[0] || 17090000) : 2100010, damage: Math.round(base * (heal ? 0.6 : 0.4)),
+        hits: 1, crit: !heal && Math.random() < 0.2, back: false, front: false, perfect: false, double: false, dot: false,
+        heal, incoming: true }], true);
       demoTimer = setTimeout(demoStep, 220 + Math.random() * 260);
       return;
     }

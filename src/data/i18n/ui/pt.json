@@ -1055,6 +1055,105 @@
       "heals": {
         "label": "Mostrar cura",
         "tip": "Também suas curas como números verdes, escudos e roubo de vida incluídos. Desligado por padrão."
+      },
+      "minDamage": {
+        "label": "Ocultar dano abaixo de",
+        "tip": "Números menores não são mostrados (depois de somar os acertos de uma habilidade).",
+        "options": {
+          "0": "Mostrar tudo",
+          "1000": "1K",
+          "5000": "5K",
+          "10000": "10K",
+          "50000": "50K",
+          "100000": "100K"
+        }
+      },
+      "minHeal": {
+        "label": "Ocultar cura abaixo de",
+        "tip": "Curas menores não são mostradas.",
+        "options": {
+          "0": "Mostrar tudo",
+          "500": "500",
+          "2000": "2K",
+          "10000": "10K"
+        }
+      },
+      "mergeWindow": {
+        "label": "Juntar acertos por",
+        "tip": "Juntos: os acertos de uma habilidade que caem ao mesmo tempo formam um número. Mais tempo: os acertos nesse tempo também, e uma habilidade de vários acertos mostra um total.",
+        "options": {
+          "0": "Juntos",
+          "250": "0.25 s",
+          "500": "0.5 s",
+          "1000": "1 s"
+        }
+      },
+      "dotEvery": {
+        "label": "Ao longo do tempo, mostrar a cada",
+        "tip": "Cada tique, ou os tiques de uma habilidade de dano ou cura ao longo do tempo somados e mostrados a cada poucos segundos.",
+        "options": {
+          "0": "Cada tique",
+          "2": "2 s",
+          "3": "3 s",
+          "5": "5 s"
+        }
+      },
+      "sticky": {
+        "label": "Críticos fixos",
+        "tip": "Os críticos aparecem no alto, ficam parados e somem, em vez de se deslocar."
+      },
+      "iconSide": {
+        "label": "Lado do ícone",
+        "tip": "De que lado do número fica o ícone da habilidade. Auto: depois, antes quando os números se alinham à direita.",
+        "options": {
+          "auto": "Auto",
+          "left": "Esquerda",
+          "right": "Direita"
+        }
+      },
+      "decimals": {
+        "label": "Casas decimais",
+        "tip": "Quantas casas decimais os números curtos têm. Auto: como o jogo mostra.",
+        "options": {
+          "auto": "Auto",
+          "0": "12K",
+          "1": "12.3K",
+          "2": "12.34K"
+        }
+      },
+      "opacity": {
+        "label": "Opacidade",
+        "tip": "O quão sólidos são os números: menos deixa ver mais do jogo."
+      },
+      "outlineWeight": {
+        "label": "Espessura do contorno",
+        "options": {
+          "thin": "Fino",
+          "thick": "Grosso"
+        }
+      },
+      "shadow": {
+        "label": "Sombra",
+        "tip": "Uma sombra suave sob cada número, seu ícone e rótulos."
+      },
+      "critFont": {
+        "label": "Fonte dos críticos",
+        "tip": "Críticos em outra fonte, ou na mesma dos outros números.",
+        "options": {
+          "same": "Igual",
+          "meter": "Medidor"
+        }
+      },
+      "incoming": {
+        "label": "Dano e cura em você",
+        "tip": "Os acertos que você sofre e as curas que outros lhe dão, num segundo arco do outro lado, curvado ao contrário."
+      },
+      "incomingHeals": {
+        "label": "Curas em você",
+        "tip": "As curas de outros em você também desse lado, em verde."
+      },
+      "incomingColor": {
+        "label": "Cor do dano sofrido"
       }
     },
     "backup": {
@@ -1351,7 +1450,8 @@
       "back": "Costas",
       "front": "Frente",
       "perfect": "Perfeito",
-      "double": "Golpe duplo"
+      "double": "Golpe duplo",
+      "crits": "{n} crít."
     }
   },
   "fpPin": {

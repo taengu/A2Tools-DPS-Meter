@@ -1055,6 +1055,105 @@
       "heals": {
         "label": "Show healing",
         "tip": "Your heals as green numbers too, shields and life drain included. Off by default."
+      },
+      "minDamage": {
+        "label": "Hide damage below",
+        "tip": "Numbers smaller than this aren't shown (after a skill's hits add up).",
+        "options": {
+          "0": "Show all",
+          "1000": "1K",
+          "5000": "5K",
+          "10000": "10K",
+          "50000": "50K",
+          "100000": "100K"
+        }
+      },
+      "minHeal": {
+        "label": "Hide healing below",
+        "tip": "Heals smaller than this aren't shown.",
+        "options": {
+          "0": "Show all",
+          "500": "500",
+          "2000": "2K",
+          "10000": "10K"
+        }
+      },
+      "mergeWindow": {
+        "label": "Gather hits for",
+        "tip": "Together: a skill's hits that land at once make one number. Longer: its hits within that time do too, so a multi-hit skill shows one total.",
+        "options": {
+          "0": "Together",
+          "250": "0.25 s",
+          "500": "0.5 s",
+          "1000": "1 s"
+        }
+      },
+      "dotEvery": {
+        "label": "Over time, show every",
+        "tip": "Each tick, or the ticks of a damage- or healing-over-time skill added up and shown every few seconds.",
+        "options": {
+          "0": "Each tick",
+          "2": "2 s",
+          "3": "3 s",
+          "5": "5 s"
+        }
+      },
+      "sticky": {
+        "label": "Sticky crits",
+        "tip": "Crits pop near the top and stay in place, then fade, instead of travelling."
+      },
+      "iconSide": {
+        "label": "Icon side",
+        "tip": "Which side of the number the skill icon is on. Auto: after it, before it when numbers line up on the right.",
+        "options": {
+          "auto": "Auto",
+          "left": "Left",
+          "right": "Right"
+        }
+      },
+      "decimals": {
+        "label": "Decimals",
+        "tip": "How many decimals short numbers have. Auto: as the game shows them.",
+        "options": {
+          "auto": "Auto",
+          "0": "12K",
+          "1": "12.3K",
+          "2": "12.34K"
+        }
+      },
+      "opacity": {
+        "label": "Opacity",
+        "tip": "How solid the numbers are: lower lets more of the game show through."
+      },
+      "outlineWeight": {
+        "label": "Outline weight",
+        "options": {
+          "thin": "Thin",
+          "thick": "Thick"
+        }
+      },
+      "shadow": {
+        "label": "Shadow",
+        "tip": "A soft shadow under each number, its icon and labels."
+      },
+      "critFont": {
+        "label": "Crit font",
+        "tip": "Crits in another font, or the same as the other numbers.",
+        "options": {
+          "same": "Same",
+          "meter": "Meter"
+        }
+      },
+      "incoming": {
+        "label": "Damage and healing on you",
+        "tip": "Hits you take and heals others give you, along a second arc on the other side, curving the other way."
+      },
+      "incomingHeals": {
+        "label": "Heals on you",
+        "tip": "Others' heals on you on that side too, in green."
+      },
+      "incomingColor": {
+        "label": "Damage taken colour"
       }
     },
     "backup": {
@@ -1351,7 +1450,8 @@
       "back": "Back",
       "front": "Front",
       "perfect": "Perfect",
-      "double": "Double hit"
+      "double": "Double hit",
+      "crits": "{n} crit"
     }
   },
   "fpPin": {

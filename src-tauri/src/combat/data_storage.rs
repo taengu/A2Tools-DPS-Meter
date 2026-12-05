@@ -118,6 +118,9 @@ pub struct OwnHit {
     /// A heal of yours (or your summon's), not damage: `damage` is the HP
     /// healed, `dot` a heal over time; no target, crit or labels.
     pub heal: bool,
+    /// On you, from someone else: a monster's or player's hit (`heal` false)
+    /// or another's heal (`heal` true), for Floating Numbers' incoming side.
+    pub incoming: bool,
 }
 
 /// At most this many hits wait for Damage Numbers to take them.
@@ -1382,6 +1385,7 @@ impl DataStorage {
             dot: pdp.is_dot(),
             target: pdp.target_id(),
             heal: false,
+            incoming: false,
         };
         let mut hits = self.own_hits.lock();
         // Nobody took them (the window closed in between): the newest only.
@@ -1393,12 +1397,30 @@ impl DataStorage {
 
     /// Keep a heal for Damage Numbers if it is yours (or your summon's). Not
     /// passive HP regeneration (`PASSIVE_REGEN_SKILL`), which everyone has.
-    fn capture_own_heal(&self, inner: &Inner, actor: i32, skill: i32, amount: i64, is_hot: bool, at: i64) {
+    fn capture_own_heal(&self, inner: &Inner, actor: i32, target: i32, skill: i32, amount: i64, is_hot: bool, at: i64) {
         if !self.own_hits_wanted.load(Ordering::Relaxed) || skill == PASSIVE_REGEN_SKILL {
             return;
         }
         let Some(me) = inner.local_player_id else { return };
         if i64::from(summon_resolver::resolve(actor, &inner.summon_storage)) != me {
+            // Another's heal on you: the incoming side.
+            if target != 0 && i64::from(summon_resolver::resolve(target, &inner.summon_storage)) == me {
+                self.keep_own_hit(OwnHit {
+                    at,
+                    skill,
+                    damage: amount,
+                    hits: 1,
+                    crit: false,
+                    back: false,
+                    front: false,
+                    perfect: false,
+                    double: false,
+                    dot: is_hot,
+                    target,
+                    heal: true,
+                    incoming: true,
+                });
+            }
             return;
         }
         let hit = OwnHit {
@@ -1414,7 +1436,47 @@ impl DataStorage {
             dot: is_hot,
             target: 0,
             heal: true,
+            incoming: false,
         };
+        let mut hits = self.own_hits.lock();
+        if hits.len() >= OWN_HITS_KEPT {
+            hits.drain(..OWN_HITS_KEPT / 2);
+        }
+        hits.push(hit);
+    }
+
+    /// Keep a hit on you from someone else (a monster, a player) for
+    /// Floating Numbers' incoming side: `heal` for another player's heal or
+    /// buff that the game sends as a hit (`is_friendly_action`).
+    fn capture_incoming(&self, inner: &Inner, pdp: &ParsedDamagePacket, heal: bool) {
+        if !self.own_hits_wanted.load(Ordering::Relaxed) || pdp.total_damage() <= 0 {
+            return;
+        }
+        let Some(me) = inner.local_player_id else { return };
+        let actor = summon_resolver::resolve(pdp.actor_id(), &inner.summon_storage);
+        let target = summon_resolver::resolve(pdp.target_id(), &inner.summon_storage);
+        if i64::from(target) != me || i64::from(actor) == me {
+            return;
+        }
+        let has = |s: SpecialDamage| pdp.specials().contains(&s);
+        self.keep_own_hit(OwnHit {
+            at: pdp.timestamp(),
+            skill: pdp.skill_code(),
+            damage: i64::from(pdp.total_damage()),
+            hits: 1 + pdp.multi_hit_count().max(0) as u32,
+            crit: !heal && has(SpecialDamage::Critical),
+            back: !heal && has(SpecialDamage::Back),
+            front: !heal && has(SpecialDamage::Frontal),
+            perfect: false,
+            double: false,
+            dot: pdp.is_dot(),
+            target: pdp.target_id(),
+            heal,
+            incoming: true,
+        });
+    }
+
+    fn keep_own_hit(&self, hit: OwnHit) {
         let mut hits = self.own_hits.lock();
         if hits.len() >= OWN_HITS_KEPT {
             hits.drain(..OWN_HITS_KEPT / 2);
@@ -2496,6 +2558,7 @@ impl DataStorage {
         {
             // Track damage received on the player target
             let resolved_target = summon_resolver::resolve(target_id, &inner.summon_storage);
+            self.capture_incoming(&inner, &pdp, false);
             if inner.known_player_ids.contains(&resolved_target) {
                 let dmg = pdp.total_damage() as i64;
                 if let Some(actor_data) = fight_of(&mut inner, resolved_target, Some(actor_id)) {
@@ -2539,6 +2602,10 @@ impl DataStorage {
 
         // Party healing: player-on-player damage is actually healing/buffs
         if is_friendly_action(&inner, actor_id, target_id) {
+            // On you: a party member's heal or buff; another player's (an
+            // enemy in PvP) a hit.
+            let healer = summon_resolver::resolve(actor_id, &inner.summon_storage);
+            self.capture_incoming(&inner, &pdp, in_party(&inner, healer));
             let heal_amount = pdp.total_damage();
             if heal_amount > 0 {
                 if let Some(actor_data) = fight_of(&mut inner, actor_id, None) {
@@ -2630,6 +2697,7 @@ impl DataStorage {
             }
         }
         self.capture_own_hit(&inner, &pdp, resolved);
+        self.capture_incoming(&inner, &pdp, false);
         if inner.training_dummy_ids.contains(&target_id) {
             let key = (target_id, actor_id);
             if pdp.is_dot() {
@@ -3908,11 +3976,17 @@ impl DataStorage {
     /// Record a heal tick done by `actor_id` with `skill_code` (is_hot marks a HoT).
     /// Keyed by the healer so "healing done" can be shown per player. Self-heals count.
     pub fn append_heal(&self, actor_id: i32, skill_code: i32, amount: i64, is_hot: bool, timestamp: i64) {
+        self.append_heal_on(actor_id, 0, skill_code, amount, is_hot, timestamp);
+    }
+
+    /// `append_heal` with whom it healed (`target_id`, 0 unknown): another's
+    /// heal on you shows on Floating Numbers' incoming side.
+    pub fn append_heal_on(&self, actor_id: i32, target_id: i32, skill_code: i32, amount: i64, is_hot: bool, timestamp: i64) {
         if amount <= 0 || !self.is_plausible_entity_id(actor_id) {
             return;
         }
         let mut inner = self.inner.write();
-        self.capture_own_heal(&inner, actor_id, skill_code, amount, is_hot, timestamp);
+        self.capture_own_heal(&inner, actor_id, target_id, skill_code, amount, is_hot, timestamp);
         let e = inner
             .heal_storage
             .entry(actor_id)
@@ -5507,6 +5581,12 @@ mod tests {
         let heals = s.take_own_hits();
         assert_eq!(heals.len(), 2);
         assert!(heals.iter().all(|h| h.heal) && heals[0].dot && heals[0].damage == 800);
+        // On you: a monster's hit and another player's heal, as incoming.
+        s.append_heal_on(2000, 1454, 17090000, 640, true, 2_700);
+        s.append_heal_on(2000, 3000, 17090000, 640, true, 2_710);
+        let incoming = s.take_own_hits();
+        assert_eq!(incoming.len(), 1, "only the heal on you");
+        assert!(incoming[0].incoming && incoming[0].heal && incoming[0].damage == 640);
         s.want_own_hits(false);
         s.append_damage(hit(1454, 500, 3_000, 100, false));
         assert!(s.take_own_hits().is_empty());

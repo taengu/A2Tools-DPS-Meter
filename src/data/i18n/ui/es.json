@@ -1055,6 +1055,105 @@
       "heals": {
         "label": "Mostrar curación",
         "tip": "También tus curaciones como números verdes, escudos y robo de vida incluidos. Desactivado por defecto."
+      },
+      "minDamage": {
+        "label": "Ocultar daño menor que",
+        "tip": "No se muestran los números menores (tras sumar los golpes de una habilidad).",
+        "options": {
+          "0": "Mostrar todo",
+          "1000": "1K",
+          "5000": "5K",
+          "10000": "10K",
+          "50000": "50K",
+          "100000": "100K"
+        }
+      },
+      "minHeal": {
+        "label": "Ocultar curación menor que",
+        "tip": "No se muestran las curaciones menores.",
+        "options": {
+          "0": "Mostrar todo",
+          "500": "500",
+          "2000": "2K",
+          "10000": "10K"
+        }
+      },
+      "mergeWindow": {
+        "label": "Reunir golpes durante",
+        "tip": "Juntos: los golpes de una habilidad que caen a la vez forman un número. Más tiempo: también sus golpes en ese tiempo, y una habilidad de varios golpes muestra un total.",
+        "options": {
+          "0": "Juntos",
+          "250": "0.25 s",
+          "500": "0.5 s",
+          "1000": "1 s"
+        }
+      },
+      "dotEvery": {
+        "label": "Con el tiempo, mostrar cada",
+        "tip": "Cada tic, o los tics de una habilidad de daño o curación en el tiempo sumados y mostrados cada pocos segundos.",
+        "options": {
+          "0": "Cada tic",
+          "2": "2 s",
+          "3": "3 s",
+          "5": "5 s"
+        }
+      },
+      "sticky": {
+        "label": "Críticos fijos",
+        "tip": "Los críticos aparecen arriba, se quedan quietos y se desvanecen, en lugar de desplazarse."
+      },
+      "iconSide": {
+        "label": "Lado del icono",
+        "tip": "A qué lado del número va el icono de la habilidad. Auto: detrás, delante cuando los números se alinean a la derecha.",
+        "options": {
+          "auto": "Auto",
+          "left": "Izquierda",
+          "right": "Derecha"
+        }
+      },
+      "decimals": {
+        "label": "Decimales",
+        "tip": "Cuántos decimales tienen los números cortos. Auto: como los muestra el juego.",
+        "options": {
+          "auto": "Auto",
+          "0": "12K",
+          "1": "12.3K",
+          "2": "12.34K"
+        }
+      },
+      "opacity": {
+        "label": "Opacidad",
+        "tip": "Lo sólidos que son los números: menos deja ver más el juego."
+      },
+      "outlineWeight": {
+        "label": "Grosor del contorno",
+        "options": {
+          "thin": "Fino",
+          "thick": "Grueso"
+        }
+      },
+      "shadow": {
+        "label": "Sombra",
+        "tip": "Una sombra suave bajo cada número, su icono y sus etiquetas."
+      },
+      "critFont": {
+        "label": "Fuente de críticos",
+        "tip": "Críticos en otra fuente, o la misma que los demás números.",
+        "options": {
+          "same": "Igual",
+          "meter": "Medidor"
+        }
+      },
+      "incoming": {
+        "label": "Daño y curación sobre ti",
+        "tip": "Los golpes que recibes y las curaciones que otros te dan, en un segundo arco al otro lado, curvado al revés."
+      },
+      "incomingHeals": {
+        "label": "Curaciones sobre ti",
+        "tip": "Las curaciones de otros sobre ti también en ese lado, en verde."
+      },
+      "incomingColor": {
+        "label": "Color del daño recibido"
       }
     },
     "backup": {
@@ -1351,7 +1450,8 @@
       "back": "Espalda",
       "front": "Frente",
       "perfect": "Perfecto",
-      "double": "Golpe doble"
+      "double": "Golpe doble",
+      "crits": "{n} crít."
     }
   },
   "fpPin": {

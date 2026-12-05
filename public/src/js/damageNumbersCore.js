@@ -13,7 +13,9 @@
     const byKey = new Map();
     for (const h of hits || []) {
       if (!h || !(Number(h.damage) > 0)) continue;
-      if (h.heal && !o.heals) continue;
+      if (h.incoming && !(o.incoming && o.style !== "single")) continue;
+      if (h.incoming && h.heal && !o.incomingHeals) continue;
+      if (h.heal && !h.incoming && !o.heals) continue;
       if (h.dot && !o.dot && !h.heal) continue;
       const fam = opts().family(h.skill);
       if (hidden.has(fam)) continue;
@@ -23,35 +25,100 @@
         damage: Number(h.damage),
         hits: Math.max(1, Number(h.hits) || 1),
         crit: !!h.crit,
+        // How many of its records crit, for the hit count's "2 crit".
+        crits: h.crit ? 1 : 0,
         back: !!h.back,
         front: !!h.front,
         perfect: !!h.perfect,
         double: !!h.double,
         dot: !!h.dot,
         heal: !!h.heal,
+        incoming: !!h.incoming,
         at: Number(h.at) || 0,
       };
       if (!o.merge) {
         out.push(entry);
         continue;
       }
-      const key = `${fam}:${entry.heal ? "heal" : "hit"}:${entry.dot ? "tick" : "direct"}`;
+      const key = keyOf(entry);
       const into = byKey.get(key);
       if (!into) {
         byKey.set(key, entry);
         out.push(entry);
         continue;
       }
-      into.damage += entry.damage;
-      into.hits += entry.hits;
-      into.crit ||= entry.crit;
-      into.back ||= entry.back;
-      into.front ||= entry.front;
-      into.perfect ||= entry.perfect;
-      into.double ||= entry.double;
+      addInto(into, entry);
     }
     return out;
   };
+
+  // What entries add up by: the skill, heal or hit, tick or direct, and
+  // whether it landed on you.
+  const keyOf = (entry) =>
+    `${entry.family}:${entry.heal ? "heal" : "hit"}:${entry.dot ? "tick" : "direct"}${entry.incoming ? ":in" : ""}`;
+
+  // One entry's hits added to another's.
+  const addInto = (into, entry) => {
+    into.damage += entry.damage;
+    into.hits += entry.hits;
+    into.crits = (into.crits || 0) + (entry.crits || 0);
+    into.crit ||= entry.crit;
+    into.back ||= entry.back;
+    into.front ||= entry.front;
+    into.perfect ||= entry.perfect;
+    into.double ||= entry.double;
+  };
+
+  // Whether an entry is big enough to show (minDamage, minHeal).
+  const passes = (entry, o) => entry.damage >= (Number(entry.heal ? o.minHeal : o.minDamage) || 0);
+
+  // Entries gathered before they show: a skill's hits for `mergeWindow` ms
+  // (with merging on), its ticks over time for `dotEvery` seconds; each
+  // shown once its time is up, its hits added up. Others pass at once.
+  class Hold {
+    constructor() {
+      this.held = new Map();
+    }
+
+    msFor(entry, o) {
+      if (entry.dot) return Number(o.dotEvery) * 1000 || 0;
+      return o.merge ? Number(o.mergeWindow) || 0 : 0;
+    }
+
+    // The entry back when it shows now, else null (held, or added to one held).
+    offer(entry, now, o) {
+      const ms = this.msFor(entry, o);
+      if (!ms) return entry;
+      const key = keyOf(entry);
+      const into = this.held.get(key);
+      if (into) addInto(into.entry, entry);
+      else this.held.set(key, { entry: { ...entry }, until: now + ms });
+      return null;
+    }
+
+    // Those whose time is up, in the order they were first held.
+    due(now) {
+      const out = [];
+      for (const [key, item] of this.held) {
+        if (now >= item.until) {
+          out.push(item.entry);
+          this.held.delete(key);
+        }
+      }
+      return out;
+    }
+
+    // When the next one is due, or null.
+    nextAt() {
+      let at = null;
+      for (const item of this.held.values()) if (at === null || item.until < at) at = item.until;
+      return at;
+    }
+
+    clear() {
+      this.held.clear();
+    }
+  }
 
   const median = (values) => {
     if (!values.length) return 0;
@@ -131,16 +198,9 @@
         this.lastAt = now;
         return item;
       }
-      const same = this.queue.find((q) => q.entry.family === item.entry.family && q.entry.dot === item.entry.dot
-        && q.entry.heal === item.entry.heal);
+      const same = this.queue.find((q) => keyOf(q.entry) === keyOf(item.entry));
       if (same) {
-        same.entry.damage += item.entry.damage;
-        same.entry.hits += item.entry.hits;
-        same.entry.crit ||= item.entry.crit;
-        same.entry.back ||= item.entry.back;
-        same.entry.front ||= item.entry.front;
-        same.entry.perfect ||= item.entry.perfect;
-        same.entry.double ||= item.entry.double;
+        addInto(same.entry, item.entry);
         if (RANK[item.tier] > RANK[same.tier]) same.tier = item.tier;
         return null;
       }
@@ -213,5 +273,5 @@
   // draws no more often than that, however fast the screen refreshes.
   const stepsFor = (ms, fps) => Math.max(2, Math.round((ms / 1000) * fps));
 
-  global.damageNumbersCore = { entriesOf, Tiers, Release, pathAt, positionsOf, median, cubicBezier, stepsFor };
+  global.damageNumbersCore = { entriesOf, addInto, passes, Hold, Tiers, Release, pathAt, positionsOf, median, cubicBezier, stepsFor };
 })(typeof window !== "undefined" ? window : globalThis);

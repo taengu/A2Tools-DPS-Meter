@@ -1055,6 +1055,105 @@
       "heals": {
         "label": "Afficher les soins",
         "tip": "Vos soins aussi en chiffres verts, boucliers et vol de vie compris. Désactivé par défaut."
+      },
+      "minDamage": {
+        "label": "Masquer les dégâts sous",
+        "tip": "Les nombres plus petits ne sont pas affichés (une fois les coups d'une compétence additionnés).",
+        "options": {
+          "0": "Tout afficher",
+          "1000": "1K",
+          "5000": "5K",
+          "10000": "10K",
+          "50000": "50K",
+          "100000": "100K"
+        }
+      },
+      "minHeal": {
+        "label": "Masquer les soins sous",
+        "tip": "Les soins plus petits ne sont pas affichés.",
+        "options": {
+          "0": "Tout afficher",
+          "500": "500",
+          "2000": "2K",
+          "10000": "10K"
+        }
+      },
+      "mergeWindow": {
+        "label": "Regrouper les coups pendant",
+        "tip": "Ensemble : les coups d'une compétence qui tombent en même temps font un nombre. Plus long : ses coups dans ce délai aussi, une compétence à coups multiples affiche un total.",
+        "options": {
+          "0": "Ensemble",
+          "250": "0.25 s",
+          "500": "0.5 s",
+          "1000": "1 s"
+        }
+      },
+      "dotEvery": {
+        "label": "Sur la durée, afficher toutes les",
+        "tip": "Chaque tick, ou les ticks d'une compétence de dégâts ou de soin sur la durée additionnés et affichés toutes les quelques secondes.",
+        "options": {
+          "0": "Chaque tick",
+          "2": "2 s",
+          "3": "3 s",
+          "5": "5 s"
+        }
+      },
+      "sticky": {
+        "label": "Critiques fixes",
+        "tip": "Les critiques apparaissent en haut, restent sur place puis s'estompent, au lieu de se déplacer."
+      },
+      "iconSide": {
+        "label": "Côté de l'icône",
+        "tip": "De quel côté du nombre se trouve l'icône de la compétence. Auto : après, avant quand les nombres s'alignent à droite.",
+        "options": {
+          "auto": "Auto",
+          "left": "Gauche",
+          "right": "Droite"
+        }
+      },
+      "decimals": {
+        "label": "Décimales",
+        "tip": "Combien de décimales ont les nombres courts. Auto : comme dans le jeu.",
+        "options": {
+          "auto": "Auto",
+          "0": "12K",
+          "1": "12.3K",
+          "2": "12.34K"
+        }
+      },
+      "opacity": {
+        "label": "Opacité",
+        "tip": "L'opacité des nombres : moins laisse voir davantage le jeu."
+      },
+      "outlineWeight": {
+        "label": "Épaisseur du contour",
+        "options": {
+          "thin": "Fin",
+          "thick": "Épais"
+        }
+      },
+      "shadow": {
+        "label": "Ombre",
+        "tip": "Une ombre douce sous chaque nombre, son icône et ses étiquettes."
+      },
+      "critFont": {
+        "label": "Police des critiques",
+        "tip": "Les critiques dans une autre police, ou la même que les autres nombres.",
+        "options": {
+          "same": "Identique",
+          "meter": "Compteur"
+        }
+      },
+      "incoming": {
+        "label": "Dégâts et soins sur vous",
+        "tip": "Les coups que vous subissez et les soins que les autres vous donnent, sur un second arc de l'autre côté, courbé dans l'autre sens."
+      },
+      "incomingHeals": {
+        "label": "Soins sur vous",
+        "tip": "Les soins des autres sur vous de ce côté aussi, en vert."
+      },
+      "incomingColor": {
+        "label": "Couleur des dégâts subis"
       }
     },
     "backup": {
@@ -1351,7 +1450,8 @@
       "back": "Dos",
       "front": "Face",
       "perfect": "Parfait",
-      "double": "Coup double"
+      "double": "Coup double",
+      "crits": "{n} crit."
     }
   },
   "fpPin": {

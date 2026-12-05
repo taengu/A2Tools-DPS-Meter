@@ -1055,6 +1055,105 @@
       "heals": {
         "label": "Heilung anzeigen",
         "tip": "Auch deine Heilungen als grüne Zahlen, Schilde und Lebensentzug eingeschlossen. Standardmäßig aus."
+      },
+      "minDamage": {
+        "label": "Schaden ausblenden unter",
+        "tip": "Kleinere Zahlen werden nicht gezeigt (nachdem die Treffer einer Fertigkeit addiert sind).",
+        "options": {
+          "0": "Alle zeigen",
+          "1000": "1K",
+          "5000": "5K",
+          "10000": "10K",
+          "50000": "50K",
+          "100000": "100K"
+        }
+      },
+      "minHeal": {
+        "label": "Heilung ausblenden unter",
+        "tip": "Kleinere Heilungen werden nicht gezeigt.",
+        "options": {
+          "0": "Alle zeigen",
+          "500": "500",
+          "2000": "2K",
+          "10000": "10K"
+        }
+      },
+      "mergeWindow": {
+        "label": "Treffer sammeln für",
+        "tip": "Zusammen: gleichzeitige Treffer einer Fertigkeit ergeben eine Zahl. Länger: auch ihre Treffer in dieser Zeit, sodass eine Mehrfachtreffer-Fertigkeit eine Summe zeigt.",
+        "options": {
+          "0": "Zusammen",
+          "250": "0.25 s",
+          "500": "0.5 s",
+          "1000": "1 s"
+        }
+      },
+      "dotEvery": {
+        "label": "Über Zeit, zeigen alle",
+        "tip": "Jeder Tick, oder die Ticks einer Schaden- oder Heilung-über-Zeit-Fertigkeit addiert und alle paar Sekunden gezeigt.",
+        "options": {
+          "0": "Jeder Tick",
+          "2": "2 s",
+          "3": "3 s",
+          "5": "5 s"
+        }
+      },
+      "sticky": {
+        "label": "Haftende Krits",
+        "tip": "Krits erscheinen oben, bleiben stehen und verblassen, statt zu wandern."
+      },
+      "iconSide": {
+        "label": "Symbolseite",
+        "tip": "Auf welcher Seite der Zahl das Fertigkeitssymbol steht. Auto: danach, davor wenn die Zahlen rechts ausgerichtet sind.",
+        "options": {
+          "auto": "Auto",
+          "left": "Links",
+          "right": "Rechts"
+        }
+      },
+      "decimals": {
+        "label": "Nachkommastellen",
+        "tip": "Wie viele Nachkommastellen kurze Zahlen haben. Auto: wie im Spiel.",
+        "options": {
+          "auto": "Auto",
+          "0": "12K",
+          "1": "12.3K",
+          "2": "12.34K"
+        }
+      },
+      "opacity": {
+        "label": "Deckkraft",
+        "tip": "Wie deckend die Zahlen sind: weniger lässt mehr vom Spiel durchscheinen."
+      },
+      "outlineWeight": {
+        "label": "Konturstärke",
+        "options": {
+          "thin": "Dünn",
+          "thick": "Dick"
+        }
+      },
+      "shadow": {
+        "label": "Schatten",
+        "tip": "Ein weicher Schatten unter jeder Zahl, ihrem Symbol und ihren Labels."
+      },
+      "critFont": {
+        "label": "Krit-Schrift",
+        "tip": "Krits in einer anderen Schrift oder in derselben wie die anderen Zahlen.",
+        "options": {
+          "same": "Gleich",
+          "meter": "Meter"
+        }
+      },
+      "incoming": {
+        "label": "Schaden und Heilung an dir",
+        "tip": "Treffer, die du erleidest, und Heilungen anderer an dir, auf einem zweiten Bogen auf der anderen Seite, andersherum gebogen."
+      },
+      "incomingHeals": {
+        "label": "Heilungen an dir",
+        "tip": "Heilungen anderer an dir ebenfalls auf dieser Seite, in Grün."
+      },
+      "incomingColor": {
+        "label": "Farbe erlittener Schaden"
       }
     },
     "backup": {
@@ -1351,7 +1450,8 @@
       "back": "Rücken",
       "front": "Front",
       "perfect": "Perfekt",
-      "double": "Doppeltreffer"
+      "double": "Doppeltreffer",
+      "crits": "{n} Krit"
     }
   },
   "fpPin": {

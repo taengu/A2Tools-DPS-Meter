@@ -47,6 +47,20 @@
     effects: ["Effects", "The pop, shake and flash as numbers appear. Off: numbers just show and fade."],
     font: ["Font", ""],
     fps: ["Animation frame rate", "Lower uses less CPU and GPU while numbers move, in bigger steps."],
+    minDamage: ["Hide damage below", "Numbers smaller than this aren't shown (after a skill's hits add up)."],
+    minHeal: ["Hide healing below", "Heals smaller than this aren't shown."],
+    mergeWindow: ["Gather hits for", "Together: a skill's hits that land at once make one number. Longer: its hits within that time do too, so a multi-hit skill shows one total."],
+    dotEvery: ["Over time, show every", "Each tick, or the ticks of a damage- or healing-over-time skill added up and shown every few seconds."],
+    sticky: ["Sticky crits", "Crits pop near the top and stay in place, then fade, instead of travelling."],
+    iconSide: ["Icon side", "Which side of the number the skill icon is on. Auto: after it, before it when numbers line up on the right."],
+    decimals: ["Decimals", "How many decimals short numbers have. Auto: as the game shows them."],
+    opacity: ["Opacity", "How solid the numbers are: lower lets more of the game show through."],
+    outlineWeight: ["Outline weight", ""],
+    shadow: ["Shadow", "A soft shadow under each number, its icon and labels."],
+    critFont: ["Crit font", "Crits in another font, or the same as the other numbers."],
+    incoming: ["Damage and healing on you", "Hits you take and heals others give you, along a second arc on the other side, curving the other way."],
+    incomingHeals: ["Heals on you", "Others' heals on you on that side too, in green."],
+    incomingColor: ["Damage taken colour", ""],
   };
   const CHOICE_LABELS = {
     style: { arc: "Arc", column: "Column", single: "Single" },
@@ -57,16 +71,25 @@
     look: { classic: "Classic", clean: "Clean", neon: "Neon", ink: "Ink" },
     effects: { full: "Full", subtle: "Subtle", off: "Off" },
     fps: { 15: "15 fps", 30: "30 fps", 60: "60 fps" },
+    minDamage: { 0: "Show all", 1000: "1K", 5000: "5K", 10000: "10K", 50000: "50K", 100000: "100K" },
+    minHeal: { 0: "Show all", 500: "500", 2000: "2K", 10000: "10K" },
+    mergeWindow: { 0: "Together", 250: "0.25 s", 500: "0.5 s", 1000: "1 s" },
+    dotEvery: { 0: "Each tick", 2: "2 s", 3: "3 s", 5: "5 s" },
+    iconSide: { auto: "Auto", left: "Left", right: "Right" },
+    decimals: { auto: "Auto", 0: "12K", 1: "12.3K", 2: "12.34K" },
+    outlineWeight: { thin: "Thin", thick: "Thick" },
     font: {
       meter: "Meter", bahnschrift: "Bahnschrift", impact: "Impact", arialBlack: "Arial Black",
       segoeBlack: "Segoe UI Black", trebuchet: "Trebuchet", georgia: "Georgia", consolas: "Consolas",
     },
   };
-  const UNITS = { distance: "px", curve: "px", size: "px", critSize: "%", bigCritSize: "%", bigCritTop: "%", duration: "s" };
+  // The crit font's choices: "Same" and the fonts, by the fonts' names.
+  CHOICE_LABELS.critFont = { same: "Same", ...CHOICE_LABELS.font };
+  const UNITS = { distance: "px", curve: "px", size: "px", critSize: "%", bigCritSize: "%", bigCritTop: "%", duration: "s", opacity: "%" };
   const TABS = {
-    skills: ["merge", "dot", "heals", "hiddenList"],
-    display: ["style", "motion", "side", "distance", "curve", "count", "duration", "icon", "name", "tags", "position", "dps", "numbers"],
-    appearance: ["look", "size", "critSize", "bigCritSize", "bigCritTop", "color", "critColor", "bigCritColor", "backColor", "frontColor", "outline", "effects", "fps", "font"],
+    skills: ["merge", "mergeWindow", "dot", "dotEvery", "heals", "incoming", "incomingHeals", "minDamage", "minHeal", "hiddenList"],
+    display: ["style", "motion", "side", "distance", "curve", "count", "duration", "sticky", "icon", "iconSide", "name", "tags", "position", "dps", "numbers", "decimals"],
+    appearance: ["look", "size", "critSize", "bigCritSize", "bigCritTop", "color", "critColor", "bigCritColor", "backColor", "frontColor", "incomingColor", "opacity", "outline", "outlineWeight", "shadow", "effects", "fps", "font", "critFont"],
   };
   // Shown only where they apply.
   const appliesTo = {
@@ -77,6 +100,16 @@
     motion: () => o.style !== "single",
     backColor: () => o.position !== "off",
     frontColor: () => o.position !== "off",
+    mergeWindow: () => o.merge,
+    dotEvery: () => o.dot || o.heals,
+    minHeal: () => o.heals || (o.incoming && o.incomingHeals),
+    incoming: () => o.style !== "single",
+    incomingHeals: () => o.incoming && o.style !== "single",
+    incomingColor: () => o.incoming && o.style !== "single",
+    sticky: () => o.style !== "single",
+    iconSide: () => o.icon,
+    decimals: () => o.numbers === "short",
+    outlineWeight: () => o.outline,
   };
 
   const label = (key) => t(`${key}.label`, LABELS[key]?.[0] || key);
@@ -104,6 +137,8 @@
     box.addEventListener("change", () => {
       o[key] = box.checked;
       save();
+      // Rows shown only with this one on (or off) come and go.
+      if (DEPENDS.has(key)) render();
     });
     const track = document.createElement("span");
     track.className = "settingsToggleTrack";
@@ -112,6 +147,8 @@
     row.append(text, control);
     return row;
   };
+  // Toggles other rows depend on (appliesTo).
+  const DEPENDS = new Set(["merge", "dot", "heals", "icon", "outline", "incoming", "incomingHeals"]);
 
   const choiceRow = (key) => {
     const row = document.createElement("div");
@@ -127,7 +164,7 @@
       btn.setAttribute("aria-checked", String(o[key] === value));
       btn.classList.toggle("isActive", o[key] === value);
       btn.textContent = t(`${key}.options.${value}`, CHOICE_LABELS[key]?.[value] || value);
-      if (key === "font") btn.style.fontFamily = O.FONTS[value];
+      if (key === "font" || (key === "critFont" && value !== "same")) btn.style.fontFamily = O.FONTS[value];
       btn.addEventListener("click", () => {
         o[key] = value;
         save();
