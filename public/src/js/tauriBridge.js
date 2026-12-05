@@ -1569,7 +1569,11 @@
   if (window.A2_VIEW !== "main" && isLinux) {
     const MIN_SIZE = { settings: [520, 420], history: [480, 360], details: [520, 360] };
     const [minW, minH] = MIN_SIZE[window.A2_VIEW] || [480, 360];
-    const EDGE = 6;
+    // tao's own band, which hands the resize to the window manager at the
+    // press itself. A wider band here (6) left a 1 px strip where the page
+    // started it, after a repaint: a fast pull lost its start there, 40 of
+    // 100 px on the KDE VM ("need to pull slowly", Catson, 2026-12-06).
+    const EDGE = 5;
 
     const style = document.createElement("style");
     style.textContent = [

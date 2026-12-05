@@ -91,32 +91,56 @@ pub fn resizable_edges(window: &tauri::WebviewWindow, min: tauri::LogicalSize<f6
                 }
             }
         };
-        // Where the pointer is, read ten times a second: tao's band passes no
-        // motion on to other handlers. Pinned again only once the pointer is
-        // back inside, not on its leaving: the window manager's resize takes
-        // the pointer, and pinning then ended the resize as it began.
+        // Where the pointer is, read every 30 ms: tao's band passes no motion
+        // on to other handlers. Pinned again only once the pointer is back
+        // inside, not on its leaving: the window manager's resize takes the
+        // pointer, and pinning then ended the resize as it began. (Every
+        // 100 ms, a quick grab came before the pointer was seen in the band,
+        // and the window stayed pinned for the whole drag: "need to pull
+        // slowly", Catson, 2026-12-06.)
+        let unpinned_now = unpinned.clone();
+        // Looks since the button came up: pinned again only after 10 (300
+        // ms), once the window manager's last size has reached the window;
+        // pinned at once, it kept the size of a moment before and the edge
+        // stopped 15 px short of a fast pull.
+        let released = std::cell::Cell::new(0u32);
         let weak = gtk_window.downgrade();
-        glib::timeout_add_local(std::time::Duration::from_millis(100), move || {
+        glib::timeout_add_local(std::time::Duration::from_millis(30), move || {
             let Some(w) = weak.upgrade() else { return glib::ControlFlow::Break };
             let Some(surface) = w.window() else { return glib::ControlFlow::Continue };
             let Some(pointer) = w.display().default_seat().and_then(|seat| seat.pointer()) else {
                 return glib::ControlFlow::Continue;
             };
             let (_, x, y, held) = surface.device_position(&pointer);
+            let (width, height) = (surface.width(), surface.height());
+            let band = surface.scale_factor() * 5 + 1;
+            let in_band = |x: i32, y: i32| {
+                !w.is_maximized()
+                    && x >= 0 && y >= 0 && x < width && y < height
+                    && (x < band || y < band || x >= width - band || y >= height - band)
+            };
             // A button held: a resize (or a drag) under way, the position
-            // stale while the window manager has the pointer. It ends pinned
-            // at its new size, on the next look after the release.
+            // stale while the window manager has the pointer (where it was
+            // pressed). Pressed in the band while still pinned, the resize
+            // began before a look saw the pointer there: unpinned now, so the
+            // window manager can follow it. It ends pinned at its new size, on
+            // the next look after the release.
             if held.contains(gdk::ModifierType::BUTTON1_MASK) {
+                released.set(0);
+                if !unpinned_now.get() && in_band(x, y) {
+                    set(&w, true);
+                }
                 return glib::ControlFlow::Continue;
             }
-            let (width, height) = (surface.width(), surface.height());
+            released.set(released.get().saturating_add(1));
             let inside = x >= 0 && y >= 0 && x < width && y < height;
             if !inside {
                 return glib::ControlFlow::Continue;
             }
-            let band = surface.scale_factor() * 5 + 1;
-            let edge = !w.is_maximized() && (x < band || y < band || x >= width - band || y >= height - band);
-            set(&w, edge);
+            let edge = in_band(x, y);
+            if edge || released.get() >= 10 {
+                set(&w, edge);
+            }
             glib::ControlFlow::Continue
         });
     });
