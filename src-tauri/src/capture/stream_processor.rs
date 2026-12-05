@@ -5183,6 +5183,13 @@ mod tests {
         p.parse_perfect_packet(&hex("13abfff908020000000000a025260000000000"));
         assert_eq!(storage.abyss_points_at(now + 5_000), Some((132_456, 2_500_000)));
         assert_eq!(storage.abyss_points_at(now + 8_000), Some((133_369, 2_500_000)));
+        // The next gain's hold keeps the last gain, not the login's points: the
+        // dip back to them after each kill counted the zone's AP again in
+        // Shugo's Ledger, each time (1.16M "gained" in 40 min, HappyDon).
+        p.set_override_timestamp(Some(now + 10_000));
+        p.parse_perfect_packet(&hex("13abff700b020000000000a025260000000000"));
+        assert_eq!(storage.abyss_points_at(now + 11_000), Some((133_369, 2_500_000)));
+        assert_eq!(storage.abyss_points_at(now + 13_000), Some((134_000, 2_500_000)));
     }
 
     /// The Abyss Points as the game sent them on 2026-11-02 (132,456, then

@@ -2332,6 +2332,13 @@ impl DataStorage {
     pub fn set_abyss_points(&self, points: u64, limit: u64, at: i64) {
         let mut inner = self.inner.write();
         tracing::debug!("Abyss Points: {points} of {limit}");
+        // The last one, past its hold, was the character's: kept as theirs,
+        // so this one's hold shows it rather than the points of the last self
+        // record (the login's). The value dropped back to those for 3 s after
+        // every kill, and Shugo's Ledger counted the climb back each time.
+        if let Some(last) = inner.login_abyss_points.filter(|(_, _, seen)| at - seen >= ABYSS_POINTS_HOLD_MS) {
+            inner.abyss_points = Some(last);
+        }
         inner.login_abyss_points = Some((points, limit, at));
     }
 
