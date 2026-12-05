@@ -377,6 +377,10 @@ impl StreamProcessor {
         if let Some(reading) = crate::capture::flight_power::parse(packet) {
             self.data_storage.note_flight_power(reading);
         }
+        // Your HP and its maximum, after a whole resource sheet's entries.
+        for entry in crate::capture::flight_power::hp_entries(packet) {
+            self.data_storage.note_hp_tail(entry);
+        }
         // The Black Cloud Merchant's stock, as a tab of the shop is opened.
         if let Some(market) = crate::capture::black_market::parse(packet) {
             self.data_storage.note_black_market(market);

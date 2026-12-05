@@ -759,6 +759,12 @@ struct Inner {
     /// death. The game sends no `42 36` death for a player (Ultimate Berk,
     /// 2026-10-11: 184 monster deaths, not one of the four that died).
     last_hp: HashMap<i32, i32>,
+    /// Each player's maximum HP, as the game last said
+    /// (`flight_power::hp_entries`).
+    hp_max: HashMap<i32, i32>,
+    /// Entities whose HP is only their maximum yet (at login no HP comes
+    /// before it): it rises with the maximum as that is worked out.
+    hp_from_max: HashSet<i32>,
     /// Linked summons that left the world (`42 36` flag 7). Their damage over
     /// time ticks on, but the game's Damage Analyzer counts no tick after the
     /// spirit is gone, so the meter does not either. Kept through a reset, like
@@ -994,6 +1000,8 @@ impl DataStorage {
                 boss_events: VecDeque::new(),
                 a2tools_users: HashSet::new(),
                 last_hp: HashMap::new(),
+                hp_max: HashMap::new(),
+                hp_from_max: HashSet::new(),
                 despawned_summon_ids: HashSet::new(),
                 boss_entity_ids: HashSet::new(),
                 training_dummy_ids: HashSet::new(),
@@ -2808,6 +2816,7 @@ impl DataStorage {
     /// coming back up (revived) arms the next one.
     pub fn note_hp(&self, entity_id: i32, hp: i32) {
         let mut inner = self.inner.write();
+        inner.hp_from_max.remove(&entity_id);
         let before = inner.last_hp.insert(entity_id, hp);
         if hp == 0 && before.is_some_and(|b| b > 0) {
             inner.death_log.push_back((entity_id, now_ms(), None));
@@ -2819,6 +2828,42 @@ impl DataStorage {
             if let Some(death) = inner.death_log.iter_mut().rev().find(|d| d.0 == entity_id && d.2.is_none()) {
                 death.2 = Some(now);
             }
+        }
+    }
+
+    /// The last HP read for an entity (`note_hp`): players, yours included.
+    pub fn last_hp_of(&self, entity_id: i32) -> Option<i32> {
+        self.inner.read().last_hp.get(&entity_id).copied()
+    }
+
+    /// Your HP and its maximum: the HP as last read (the live HP records in
+    /// combat packets, `StreamProcessor::scan_for_entity_hp`, or a resource
+    /// sheet's tail), the maximum as the sheet last said; None until known.
+    /// The resource entries never carry the HP: their first one is the mana.
+    pub fn own_hp(&self) -> Option<(i32, Option<i32>)> {
+        let inner = self.inner.read();
+        let me = i32::try_from(inner.local_player_id?).ok()?;
+        let hp = *inner.last_hp.get(&me)?;
+        Some((hp, inner.hp_max.get(&me).copied()))
+    }
+
+    /// An HP entry of a `00 8D` (`flight_power::hp_entries`): the maximum or
+    /// the HP now.
+    pub fn note_hp_tail(&self, tail: crate::capture::flight_power::HpTail) {
+        let Ok(hp) = i32::try_from(tail.hp) else { return };
+        if tail.max {
+            let mut inner = self.inner.write();
+            inner.hp_max.insert(tail.entity, hp);
+            // At login it comes before any HP, rising as it is worked out
+            // (14552 ... 19604): you are full then, so the HP goes with it
+            // until an HP comes. After that the game sends the HP itself
+            // (a gear swap back to more: the HP stayed and refilled).
+            if !inner.last_hp.contains_key(&tail.entity) || inner.hp_from_max.contains(&tail.entity) {
+                inner.last_hp.insert(tail.entity, hp);
+                inner.hp_from_max.insert(tail.entity);
+            }
+        } else {
+            self.note_hp(tail.entity, hp);
         }
     }
 
@@ -4827,6 +4872,31 @@ pub struct OwnSkills {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Your HP from the resource sheets' tails: at login the maximum rises as
+    /// it is worked out and you are full with it; a hit then lowers the HP,
+    /// not the maximum (the capture of 2026-12-05).
+    #[test]
+    fn your_hp_and_its_maximum_from_the_sheets() {
+        use crate::capture::flight_power::HpTail;
+        let s = DataStorage::new();
+        s.set_local_identity_from_game(387, Some("Main".into()));
+        assert_eq!(s.own_hp(), None);
+        for max in [14531, 15763, 18738, 19580] {
+            s.note_hp_tail(HpTail { entity: 387, max: true, hp: max });
+        }
+        assert_eq!(s.own_hp(), Some((19580, Some(19580))));
+        s.note_hp_tail(HpTail { entity: 387, max: false, hp: 19422 });
+        assert_eq!(s.own_hp(), Some((19422, Some(19580))));
+        // A maximum while hurt leaves the HP as it is; so does one after a
+        // gear swap, the game sending the HP as it refills.
+        s.note_hp_tail(HpTail { entity: 387, max: true, hp: 20000 });
+        assert_eq!(s.own_hp(), Some((19422, Some(20000))));
+        s.note_hp_tail(HpTail { entity: 387, max: false, hp: 19418 });
+        s.note_hp_tail(HpTail { entity: 387, max: true, hp: 19418 });
+        s.note_hp_tail(HpTail { entity: 387, max: true, hp: 19604 });
+        assert_eq!(s.own_hp(), Some((19418, Some(19604))));
+    }
 
     /// Your party's members are told by the roster's names, so a heal on one
     /// is no hit on an enemy (an assist counts only those).

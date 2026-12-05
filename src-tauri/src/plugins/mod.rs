@@ -770,6 +770,7 @@ impl PluginHost {
                 let mut stats_seq = 0u64;
                 let mut sheets_seq = 0u64;
                 let mut second_told = Instant::now();
+                let mut hp_told: Option<Option<(i32, Option<i32>)>> = None;
                 loop {
                     // Woken by each queued event; the timeout lets settling
                     // events go once their wait is over.
@@ -812,6 +813,14 @@ impl PluginHost {
                     if now != told {
                         host.tell_character(&app, now.clone());
                         told = now;
+                    }
+                    // Your HP as it changes, to plugins with events:character
+                    // (Cooldowns' HP bar showed the mana: the game's resource
+                    // records never carry your HP, #205).
+                    let hp = app.try_state::<AppState>().and_then(|s| s.data_storage.own_hp());
+                    if hp_told != Some(hp) {
+                        hp_told = Some(hp);
+                        host.tell_permitted(&app, "events:character", "hp", hp.map_or_else(|| serde_json::json!({ "hp": null, "max": null }), hp_event));
                     }
                     // A map the player opened: its field bosses, to plugins
                     // with feed:boss-timers at once (the shared feed lags).
@@ -2539,6 +2548,12 @@ pub fn plugin_hello(app: tauri::AppHandle, window: tauri::WebviewWindow, plugin:
         "reviewed": reviewed,
         "game": crate::platform::window_detector::find_aion2_window(),
         "gameMenu": crate::game_menus::for_plugins(),
+        // Your HP now (meter 2.1.13 on), with events:character.
+        "hp": if manifest.permissions.iter().any(|p| p == "events:character") {
+            app.try_state::<AppState>().and_then(|s| s.data_storage.own_hp()).map(hp_event)
+        } else {
+            None
+        },
         "ping": app.try_state::<AppState>().and_then(|s| s.ping_tracker.current_ping_ms()),
         "abyssPairing": crate::capture::matchup::latest().map(|m| m.to_json()),
         "supplyBoards": app.try_state::<AppState>()
@@ -2682,6 +2697,12 @@ pub fn tell_game_menu(app: &tauri::AppHandle, open: Option<bool>) {
             let _ = window.emit("plugin-event", event);
         }
     }
+}
+
+/// Your HP and its maximum for plugins: `{ hp, max }`, max null until the
+/// game has said it.
+fn hp_event((hp, max): (i32, Option<i32>)) -> Value {
+    serde_json::json!({ "hp": hp, "max": max })
 }
 
 /// Tell every open plugin window something every plugin may know, such as the

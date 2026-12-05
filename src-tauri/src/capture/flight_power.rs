@@ -38,6 +38,68 @@ const READINGS_PER_S: u32 = 10;
 /// second of 2500s): taken off FP, not the way of flying it returns to.
 const ONE_OFF: u32 = 2_000;
 
+/// An entity's HP in a `00 8D`: a list `<n u8> (<kind u8> <value u64>)*`,
+/// kind 0 the HP now and 7 its maximum. Head 2 is that list alone (the HP
+/// as it changes, the maximum as gear changes it: 19604 to 19418 and back
+/// on a swap, each with the HP); a whole sheet (head 3) has it after its
+/// entries, with the maximum as it is worked out at login (14552, 15786,
+/// 18761, then 19604, the full HP the game showed). The resource entries
+/// never hold the HP: the first one is the mana, with its maximum 8.
+/// (The user's captures of 2026-11-17 and 2026-12-05.)
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HpTail {
+    pub entity: i32,
+    pub max: bool,
+    pub hp: u32,
+}
+
+/// The HP entries of a `00 8D` (head 2, or a head 3 sheet's tail).
+pub fn hp_entries(packet: &[u8]) -> Vec<HpTail> {
+    hp_list(packet).unwrap_or_default()
+}
+
+fn hp_list(packet: &[u8]) -> Option<Vec<HpTail>> {
+    let len = read_varint(packet, 0);
+    if len.length <= 0 {
+        return None;
+    }
+    let at = len.length as usize;
+    if packet.get(at..at + 2)? != [0x00, 0x8D] {
+        return None;
+    }
+    let entity = read_varint(packet, at + 2);
+    if entity.length <= 0 || !(1..=9_999_999).contains(&entity.value) {
+        return None;
+    }
+    let i = at + 2 + entity.length as usize;
+    let list = match *packet.get(i)? {
+        2 => packet.get(i + 1..)?,
+        3 => {
+            let count = *packet.get(i + 1)? as usize;
+            if count == 0 || count > 14 {
+                return None;
+            }
+            packet.get(i + 2 + count * 5..)?
+        }
+        _ => return None,
+    };
+    let n = *list.first()? as usize;
+    if n == 0 || n > 4 || list.len() != 1 + n * 9 {
+        return None;
+    }
+    let mut out = Vec::with_capacity(n);
+    for e in list[1..].chunks_exact(9) {
+        let value = u64::from_le_bytes(e[1..9].try_into().ok()?);
+        let hp = u32::try_from(value).ok()?;
+        match e[0] {
+            0 => out.push(HpTail { entity: entity.value, max: false, hp }),
+            7 if hp > 0 => out.push(HpTail { entity: entity.value, max: true, hp }),
+            _ => return None,
+        }
+    }
+    Some(out)
+}
+
 /// What one `00 8D` says about an entity's flight power.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Reading {
@@ -210,6 +272,15 @@ mod tests {
         let sheet = hex("2D008DDD6C030508E90800000AB4D601000BF04902000CA08601000D2F9C09000107D132000000000000");
         assert_eq!(parse(&sheet), Some(Reading { entity: 13917, current: None, max: Some(629_807) }));
         assert_eq!(parse(&hex("19008DDD6C030108680A000001070F37000000000000")), None, "HP_Max only");
+        // Its tail: the maximum HP (14095).
+        assert_eq!(hp_entries(&hex("19008DDD6C030108680A000001070F37000000000000")), vec![HpTail { entity: 13917, max: true, hp: 14095 }]);
+        // A gear swap: the HP and the maximum, 19418, then the maximum back
+        // to 19604 alone (the user's capture, 2026-12-05).
+        let me = |max, hp| HpTail { entity: 11676, max, hp };
+        assert_eq!(hp_entries(&hex("17008D9C5B020200DA4B00000000000007DA4B000000000000")), vec![me(false, 19418), me(true, 19418)]);
+        assert_eq!(hp_entries(&hex("0E008D9C5B020107944C000000000000")), vec![me(true, 19604)]);
+        // Resources alone (head 1): none.
+        assert_eq!(hp_entries(&hex("0B008D9C5B01010610EB0900")), vec![]);
         // HP only: nothing for the timer.
         assert_eq!(parse(&hex("0F008D9579010101E8030000")), None);
         // Not a resource packet.

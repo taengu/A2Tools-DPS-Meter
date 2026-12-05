@@ -242,6 +242,8 @@
         gameMenu = typeof hello.gameMenu === "boolean" ? hello.gameMenu : null;
         out.push(["gameMenu", { open: gameMenu }]);
       }
+      // Your HP (meter 2.1.13 on), null until the meter has read it.
+      if ("hp" in hello && allowed("events:character")) out.push(["hp", hello.hp && typeof hello.hp === "object" ? hello.hp : { hp: null, max: null }]);
       // Its window (or dock tab) shown or hidden (meter 2.0.77 on).
       if (typeof hello.visible === "boolean") out.push(["visible", hello.visible]);
       // The ping to the game server (meter 2.0.73 on); null until it is known.

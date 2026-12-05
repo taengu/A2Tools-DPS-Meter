@@ -126,6 +126,10 @@
 //                                              (meter 2.1.12 on). Read from the game's mouse cursor, so
 //                                              typing in chat counts as a menu too. No permission; heard
 //                                              whatever the meter's "Hide overlays for game menus" says
+//   a2.on("hp", ({ hp, max }) => ...)         your HP and its maximum, at start and as they change
+//                                              (permission "events:character", meter 2.1.13 on); each
+//                                              null until the game has sent it (the maximum comes at
+//                                              login and when it changes)
 //   a2.on("second", (ms) => ...)               about every second, the meter's time in ms (meter 2.1.13 on).
 //                                              A page's own timers can stop while the web engine thinks it
 //                                              hidden (a docked plugin on Linux): a clock driven by this
