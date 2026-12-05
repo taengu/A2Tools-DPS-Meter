@@ -413,8 +413,25 @@
       // the event is enough
     }
   });
-  root.querySelector(".dnPlace")?.addEventListener("click", () => {
-    window.__TAURI__?.core?.invoke?.("layout_edit_start").catch(() => {});
+  // The layout editor; where the desktop places the windows itself (native
+  // Wayland but KDE's) it is refused, and the button says so rather than
+  // doing nothing.
+  const place = root.querySelector(".dnPlace");
+  place?.addEventListener("click", () => {
+    Promise.resolve(window.__TAURI__?.core?.invoke?.("layout_edit_start")).catch(() => {
+      const why = i18n?.t?.("settings.editLayoutUnsupported",
+        "This desktop places the meter's windows itself, so the layout can't be edited here.")
+        ?? "This desktop places the meter's windows itself, so the layout can't be edited here.";
+      place.disabled = true;
+      place.title = why;
+      let note = place.parentElement?.querySelector(".dnPlaceNote");
+      if (!note && place.parentElement) {
+        note = document.createElement("div");
+        note.className = "dnPlaceNote settingsHint";
+        place.insertAdjacentElement("afterend", note);
+      }
+      if (note) note.textContent = why;
+    });
   });
   root.querySelector(".dnReset")?.addEventListener("click", () => {
     const hidden = o.hidden;

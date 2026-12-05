@@ -323,6 +323,8 @@ pub(crate) fn note_window_title(title: &str, label: &str) {
 fn save_window_place(app: &tauri::AppHandle, title: &str, (x, y, w, h): (i32, i32, i32, i32)) {
     let (Some(label), Some(state)) = (window_titled(app, title), app.try_state::<AppState>()) else { return };
     state.settings.set(&format!("window.{label}.placed"), &format!("{x},{y},{w},{h}"));
+    // Editing the layout: a piece dropped snaps into place.
+    crate::layout::note_dropped(app, &label);
 }
 
 /// Where window `label` goes when the meter places its own windows (X11, or

@@ -128,6 +128,7 @@ function moveTo(caption, x, y) {
         if (!mine(w) || String(w.caption) !== caption) continue;
         var g = w.frameGeometry;
         w.frameGeometry = { x: x, y: y, width: g.width, height: g.height };
+        remember(w);
     }
 }
 // The meter answers "Moves" once it has one: "x,y,title"; "" after a while.
@@ -203,6 +204,8 @@ function place(w) {
                 held = true;
                 w.frameGeometry = { x: x, y: y, width: now.width, height: now.height };
                 held = false;
+                // Kept where it was moved (the layout editor reads it back).
+                remember(w);
             };
         }
         w.frameGeometryChanged.connect(function () {

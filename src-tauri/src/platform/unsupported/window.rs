@@ -107,6 +107,16 @@ pub fn places_own_windows() -> bool {
     true
 }
 
+/// The layout editor works here: the meter places its own windows.
+pub fn layout_editable() -> bool {
+    true
+}
+
+/// The meter knows and sets its own windows' places here (KDE Wayland asks KWin).
+pub fn window_manager_places_windows() -> bool {
+    false
+}
+
 /// Where a window is, when the window cannot say: never here, its own
 /// position is right.
 pub fn known_position(_window: &tauri::WebviewWindow) -> Option<(i32, i32)> {

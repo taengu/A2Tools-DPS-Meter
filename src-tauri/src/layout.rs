@@ -11,9 +11,12 @@
 //! shows only on an alert can show a stand-in to place.
 //!
 //! The bar with Done and Cancel is a window of its own (`layout-bar.html`),
-//! at the top of the meter's screen. Only where the meter places its own
-//! windows (`places_own_windows`): elsewhere (KDE Wayland) the window manager
-//! keeps them, and Cancel could not put them back.
+//! at the top of the meter's screen. Where the meter places its own windows
+//! (Windows, X11, XWayland), and on KDE Wayland, where KWin keeps them: there
+//! a window's own position says nothing, so each piece's place is the one
+//! KWin reported, a piece snaps once KWin says it was dropped (`note_dropped`)
+//! and moves go through KWin (`layout_editable`). Not on native Wayland
+//! elsewhere, where Cancel could not put them back.
 
 use std::collections::HashSet;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -90,9 +93,36 @@ pub fn on_screen(app: &tauri::AppHandle) -> (Option<(i32, i32, i32, i32)>, Vec<(
 }
 
 fn rect_of(window: &tauri::WebviewWindow) -> Option<(i32, i32, i32, i32)> {
-    let at = window.outer_position().ok()?;
+    let (x, y) = position_of(window)?;
     let size = window.outer_size().ok()?;
-    Some((at.x, at.y, size.width as i32, size.height as i32))
+    Some((x, y, size.width as i32, size.height as i32))
+}
+
+/// Where a window is (physical px): as the window manager kept it where it
+/// keeps them (KDE Wayland: the window itself says 0,0, and one never moved
+/// there has no place known), else as the window says.
+fn position_of(window: &tauri::WebviewWindow) -> Option<(i32, i32)> {
+    if let Some(at) = crate::platform::window::known_position(window) {
+        return Some(at);
+    }
+    if crate::platform::window::window_manager_places_windows() {
+        return None;
+    }
+    window.outer_position().ok().map(|at| (at.x, at.y))
+}
+
+/// Move a piece: through the window manager where it keeps the places (KDE
+/// Wayland), else itself. Not when it is there already in the window
+/// manager's units: at 150 % a place in pixels rounds back to the same one,
+/// and each move KWin makes is reported back as a drop.
+fn move_piece(window: &tauri::WebviewWindow, from: (i32, i32), to: (i32, i32)) {
+    use crate::platform::window::{move_through_window_manager, window_manager_place};
+    if window_manager_place(window, to.0, to.1) == window_manager_place(window, from.0, from.1) {
+        return;
+    }
+    if !move_through_window_manager(window, to.0, to.1) {
+        let _ = window.set_position(tauri::PhysicalPosition::new(to.0, to.1));
+    }
 }
 
 /// Every piece's lock as editing says: all unlocked while editing, each as
@@ -147,7 +177,7 @@ pub fn toggle(app: &tauri::AppHandle) {
 }
 
 async fn start(app: tauri::AppHandle) -> Result<(), String> {
-    if !crate::platform::window::places_own_windows() {
+    if !crate::platform::window::layout_editable() {
         return Err("this desktop places the meter's windows itself".into());
     }
     if EDITING.swap(true, Ordering::Relaxed) {
@@ -160,7 +190,7 @@ async fn start(app: tauri::AppHandle) -> Result<(), String> {
     crate::plugins::widgets::show_stand_ins(&app);
     let places: Vec<_> = pieces(&app)
         .iter()
-        .filter_map(|w| rect_of(w).map(|(x, y, _, _)| (w.label().to_string(), x, y)))
+        .filter_map(|w| position_of(w).map(|(x, y)| (w.label().to_string(), x, y)))
         .collect();
     tracing::info!("Layout: editing {} pieces", places.len());
     *before().lock().unwrap_or_else(|p| p.into_inner()) = places;
@@ -191,7 +221,9 @@ pub fn stop(app: &tauri::AppHandle, keep: bool) {
     if !keep {
         for (label, x, y) in places {
             if let Some(window) = app.get_webview_window(&label) {
-                let _ = window.set_position(tauri::PhysicalPosition::new(x, y));
+                // Moved since: from where it is now (it may be there already).
+                let now = position_of(&window).unwrap_or((i32::MIN, i32::MIN));
+                move_piece(&window, now, (x, y));
             }
         }
     }
@@ -286,6 +318,13 @@ fn open_bar(app: &tauri::AppHandle) -> Result<(), String> {
             &pieces,
         );
         let _ = bar.set_position(tauri::PhysicalPosition::new(x, y));
+        // Where KWin keeps the places, it puts the bar there as it appears.
+        if crate::platform::window::window_manager_places_windows()
+            && let Some(state) = app.try_state::<AppState>()
+        {
+            let (x, y) = crate::platform::window::window_manager_place(&bar, x, y);
+            state.settings.set(&format!("window.{BAR_LABEL}.placed"), &format!("{x},{y},0,0"));
+        }
     }
     crate::platform::window::show_on_top_without_focus(&bar);
     Ok(())
@@ -312,7 +351,9 @@ fn bar_place(area: (i32, i32, i32, i32), size: (i32, i32), gap: i32, pieces: &[(
 
 /// A piece moved while editing: once it is let go, it snaps.
 pub fn note_moved(app: &tauri::AppHandle, label: &str) {
-    if !editing() || !is_piece(label) {
+    // Where the window manager keeps the places, it says when a piece is
+    // dropped (`note_dropped`); the window's own moves say nothing there.
+    if !editing() || !is_piece(label) || crate::platform::window::window_manager_places_windows() {
         return;
     }
     // One watch per piece: a drag sends many moves.
@@ -355,6 +396,19 @@ pub fn note_moved(app: &tauri::AppHandle, label: &str) {
     });
 }
 
+/// The window manager says where a piece was dropped (KDE Wayland: KWin
+/// reports a window's place after the player moves it, or KWin does): it
+/// snaps from there.
+pub fn note_dropped(app: &tauri::AppHandle, label: &str) {
+    if !editing() || !is_piece(label) || !crate::platform::window::window_manager_places_windows() {
+        return;
+    }
+    // Not one that went away: KWin reports a window's place as it hides.
+    if let Some(window) = app.get_webview_window(label).filter(|w| w.is_visible().unwrap_or(false)) {
+        snap_window(app, &window);
+    }
+}
+
 fn snap_window(app: &tauri::AppHandle, window: &tauri::WebviewWindow) {
     let (snap_on, grid) = options(app);
     if !snap_on && grid == 0 {
@@ -380,7 +434,7 @@ fn snap_window(app: &tauri::AppHandle, window: &tauri::WebviewWindow) {
     let (x, y) = snap(rect, &others, &screens, reach, grid as i32);
     if (x, y) != (rect.0, rect.1) {
         tracing::debug!("Layout: {} snapped {},{} -> {x},{y}", window.label(), rect.0, rect.1);
-        let _ = window.set_position(tauri::PhysicalPosition::new(x, y));
+        move_piece(window, (rect.0, rect.1), (x, y));
     }
 }
 

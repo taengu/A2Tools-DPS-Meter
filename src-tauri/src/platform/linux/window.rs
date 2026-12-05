@@ -658,6 +658,21 @@ pub fn move_through_window_manager(window: &tauri::WebviewWindow, x: i32, y: i32
     window.title().is_ok_and(|title| super::focus::move_window(&title, x, y))
 }
 
+/// Whether the layout editor can arrange the meter's windows: where the meter
+/// places them itself (X11, XWayland), or KWin moves them and says where each
+/// was dropped (KDE Wayland, the script running). Not on native Wayland
+/// elsewhere: no app can read or set its windows' places there.
+pub fn layout_editable() -> bool {
+    on_x11() || super::focus::kwin_places_windows()
+}
+
+/// Whether the window manager keeps the meter's windows' places and reports
+/// each one dropped (KDE Wayland): their own positions say nothing then
+/// (`known_position`), and moves go through it.
+pub fn window_manager_places_windows() -> bool {
+    super::focus::kwin_places_windows()
+}
+
 /// Whether `hide_in_place` has this window hidden.
 pub fn is_hidden_in_place(window: &tauri::WebviewWindow) -> bool {
     hidden_in_place().lock().unwrap_or_else(|p| p.into_inner()).contains_key(window.label())
