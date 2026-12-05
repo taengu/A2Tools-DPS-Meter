@@ -1053,7 +1053,7 @@
         }
       },
       "heals": {
-        "label": "Mostrar curación",
+        "label": "Tus curaciones",
         "tip": "También tus curaciones como números verdes, escudos y robo de vida incluidos. Desactivado por defecto."
       },
       "minDamage": {

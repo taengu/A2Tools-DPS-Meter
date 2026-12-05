@@ -1053,7 +1053,7 @@
         }
       },
       "heals": {
-        "label": "Mostrar cura",
+        "label": "Suas curas",
         "tip": "Também suas curas como números verdes, escudos e roubo de vida incluídos. Desligado por padrão."
       },
       "minDamage": {

@@ -1053,7 +1053,7 @@
         }
       },
       "heals": {
-        "label": "Show healing",
+        "label": "Your heals",
         "tip": "Your heals as green numbers too, shields and life drain included. Off by default."
       },
       "minDamage": {

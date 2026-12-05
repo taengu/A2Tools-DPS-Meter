@@ -1053,7 +1053,7 @@
         }
       },
       "heals": {
-        "label": "Afficher les soins",
+        "label": "Vos soins",
         "tip": "Vos soins aussi en chiffres verts, boucliers et vol de vie compris. Désactivé par défaut."
       },
       "minDamage": {

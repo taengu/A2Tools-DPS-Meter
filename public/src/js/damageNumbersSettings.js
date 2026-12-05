@@ -19,7 +19,7 @@
   const LABELS = {
     merge: ["One number per cast", "A skill's hits that land together show as one number."],
     dot: ["Damage over time", "Show the ticks of damage-over-time skills, smaller and fainter."],
-    heals: ["Show healing", "Your heals as green numbers too, shields and life drain included. Off by default."],
+    heals: ["Your heals", "Your heals as green numbers too, shields and life drain included. Off by default."],
     style: ["Style", "Arc: numbers fall along a curve. Column: straight down. Single: one number at a time, in place."],
     motion: ["Motion", "Top to bottom: numbers start at the top and fall. Bottom to top: they start low and rise. From the middle: they appear halfway, damage falling and healing rising."],
     side: ["Curve towards", "Which way an arc bulges."],

@@ -1053,7 +1053,7 @@
         }
       },
       "heals": {
-        "label": "Heilung anzeigen",
+        "label": "Deine Heilungen",
         "tip": "Auch deine Heilungen als grüne Zahlen, Schilde und Lebensentzug eingeschlossen. Standardmäßig aus."
       },
       "minDamage": {
