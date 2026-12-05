@@ -370,16 +370,21 @@ fn grab_x11(
         (x.XkbSetDetectableAutoRepeat)(display, 1, &mut supported);
         let locks = [0, xlib::LockMask, xlib::Mod2Mask, xlib::LockMask | xlib::Mod2Mask];
         let mut grabbed: Vec<(u32, u32, &'static str)> = Vec::new();
+        // The keys are the meter's own here, as set in its Settings: no desktop
+        // gives or keeps them, so no status points to the desktop's shortcut
+        // settings (Mint's Cinnamon has none for the meter: its "Desktop
+        // shortcuts" button only said "no portal session"). A key this
+        // keyboard can't send is "taken": pick another.
         for (id, _, trigger) in wanted {
             let Some((mods, key)) = trigger.as_deref().and_then(x11_keys) else {
-                status(id, "unset", None);
+                status(id, "taken", None);
                 continue;
             };
             let Ok(name) = std::ffi::CString::new(key) else { continue };
             let keysym = (x.XStringToKeysym)(name.as_ptr());
             let keycode = if keysym == 0 { 0 } else { (x.XKeysymToKeycode)(display, keysym) };
             if keycode == 0 {
-                status(id, "unset", None);
+                status(id, "taken", None);
                 continue;
             }
             X11_REFUSED.store(false, Ordering::Relaxed);
@@ -394,7 +399,7 @@ fn grab_x11(
                 (x.XSync)(display, 0);
                 status(id, "taken", None);
             } else {
-                status(id, "ok", trigger.as_deref());
+                status(id, "ok", None);
                 grabbed.push((keycode.into(), mods, *id));
             }
         }
