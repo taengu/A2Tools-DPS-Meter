@@ -673,6 +673,13 @@ pub fn window_manager_places_windows() -> bool {
     super::focus::kwin_places_windows()
 }
 
+/// Ask the window manager to report where each of the meter's windows is
+/// (KDE Wayland: through `focus::geometry`, into the places `known_position`
+/// reads). False where it does not keep them.
+pub fn ask_window_manager_places() -> bool {
+    super::focus::report_places()
+}
+
 /// Whether `hide_in_place` has this window hidden.
 pub fn is_hidden_in_place(window: &tauri::WebviewWindow) -> bool {
     hidden_in_place().lock().unwrap_or_else(|p| p.into_inner()).contains_key(window.label())

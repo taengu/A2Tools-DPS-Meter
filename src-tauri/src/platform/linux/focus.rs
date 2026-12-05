@@ -131,12 +131,23 @@ function moveTo(caption, x, y) {
         remember(w);
     }
 }
+// Every one of the meter's windows on screen says where it is (the layout
+// editor, before it starts, for Cancel to put back one never moved).
+function reportAll() {
+    var list = workspace.windowList ? workspace.windowList() : workspace.clientList();
+    for (var i = 0; i < list.length; i++) {
+        var w = list[i];
+        if (mine(w) && !w.minimized && onScreen(w.frameGeometry)) remember(w);
+    }
+}
 // The meter answers "Moves" once it has one: "x,y,title"; "" after a while.
+// A move with no title asks every window where it is (reportAll).
 function followMoves() {
     callDBus(SERVICE, PATH, IFACE, "Moves", function (answer) {
         var s = String(answer);
         var a = s.indexOf(","), b = a < 0 ? -1 : s.indexOf(",", a + 1);
-        if (b > 0) {
+        if (b > 0 && b === s.length - 1) reportAll();
+        else if (b > 0) {
             var x = Number(s.slice(0, a)), y = Number(s.slice(a + 1, b));
             if (!isNaN(x) && !isNaN(y)) moveTo(s.slice(b + 1), x, y);
         }
@@ -378,6 +389,20 @@ pub fn move_window(title: &str, x: i32, y: i32) -> bool {
     moves.push((title.to_string(), x, y));
     drop(moves);
     tracing::debug!(target: "windows", "KWin is asked to move \"{title}\" to {x},{y}");
+    MOVE_ASKED.notify_waiters();
+    true
+}
+
+/// Ask KWin's script where each of the meter's windows is now: each reports
+/// its place (`Focus::geometry`). False where KWin does not place them.
+pub fn report_places() -> bool {
+    if !kwin_places_windows() {
+        return false;
+    }
+    let mut moves = MOVES.lock().unwrap_or_else(|p| p.into_inner());
+    moves.retain(|(t, _, _)| !t.is_empty());
+    moves.push((String::new(), 0, 0));
+    drop(moves);
     MOVE_ASKED.notify_waiters();
     true
 }

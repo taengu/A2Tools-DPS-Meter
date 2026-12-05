@@ -188,6 +188,12 @@ async fn start(app: tauri::AppHandle) -> Result<(), String> {
     }
     // Widgets that show only on an alert, opened to place.
     crate::plugins::widgets::show_stand_ins(&app);
+    // Where KWin keeps the places, each window says where it is first: one
+    // never moved there had no place known, and Cancel left it where it was
+    // dropped (the KDE VM).
+    if crate::platform::window::ask_window_manager_places() {
+        tokio::time::sleep(Duration::from_millis(400)).await;
+    }
     let places: Vec<_> = pieces(&app)
         .iter()
         .filter_map(|w| position_of(w).map(|(x, y)| (w.label().to_string(), x, y)))

@@ -117,6 +117,11 @@ pub fn window_manager_places_windows() -> bool {
     false
 }
 
+/// Nothing to ask here: each window knows its own place.
+pub fn ask_window_manager_places() -> bool {
+    false
+}
+
 /// Where a window is, when the window cannot say: never here, its own
 /// position is right.
 pub fn known_position(_window: &tauri::WebviewWindow) -> Option<(i32, i32)> {
