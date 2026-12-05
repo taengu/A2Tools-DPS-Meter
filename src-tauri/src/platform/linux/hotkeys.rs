@@ -10,6 +10,13 @@
 //! (`com.a2tools.dps-meter:reset`), as docs/linux.md shows. With no portal, or
 //! one without GlobalShortcuts, there are no hotkeys, as before.
 //!
+//! In an X11 session (Linux Mint's Cinnamon, which has no GlobalShortcuts
+//! portal: "No such interface", a player on Mint 22.3) the helper grabs the
+//! keys itself from the X server (`grab_x11`), as set in the meter's Settings.
+//! Also where the portal is missing but an X display is there (XWayland): the
+//! keys then reach it while an X11 window, as the game under Proton, is in
+//! front.
+//!
 //! The keys are only suggestions here, so the meter's own Keybinds settings
 //! decide what is suggested; the desktop decides what is bound.
 //!
@@ -284,11 +291,134 @@ pub fn run_helper() -> i32 {
             None => format!("status {id} {state}"),
         })
     };
+    let x_display = std::env::var_os("DISPLAY").is_some_and(|d| !d.is_empty());
+    if x_display && std::env::var_os("WAYLAND_DISPLAY").is_none_or(|d| d.is_empty()) {
+        return grab_x11(&wanted, &status, |id| say(format!("fire {id}")), &say);
+    }
     match listen(&wanted, &slot, &status, |id| say(format!("fire {id}"))) {
         Ok(()) => 0,
+        Err(e) if x_display => {
+            say(format!("info no GlobalShortcuts portal ({e}): keys grabbed from X11 instead"));
+            grab_x11(&wanted, &status, |id| say(format!("fire {id}")), &say)
+        }
         Err(e) => {
             say(format!("error {e} (no GlobalShortcuts portal?)"));
             1
+        }
+    }
+}
+
+/// A trigger (`CTRL+ALT+r`) as X11 modifier masks and the key's name.
+fn x11_keys(trigger: &str) -> Option<(u32, String)> {
+    use x11_dl::xlib;
+    let mut mods = 0u32;
+    let mut key = None;
+    for part in trigger.split('+') {
+        match part {
+            "CTRL" => mods |= xlib::ControlMask,
+            "ALT" => mods |= xlib::Mod1Mask,
+            "SHIFT" => mods |= xlib::ShiftMask,
+            "LOGO" => mods |= xlib::Mod4Mask,
+            k if !k.is_empty() => key = Some(k.to_string()),
+            _ => {}
+        }
+    }
+    Some((mods, key?))
+}
+
+/// Set by `x11_error` when the X server refuses a grab: another app holds
+/// that key (BadAccess).
+static X11_REFUSED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+unsafe extern "C" fn x11_error(_: *mut x11_dl::xlib::Display, event: *mut x11_dl::xlib::XErrorEvent) -> std::os::raw::c_int {
+    // SAFETY: Xlib hands its error handler a valid event.
+    if unsafe { (*event).error_code } == x11_dl::xlib::BadAccess {
+        X11_REFUSED.store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+    0
+}
+
+/// Grab each shortcut's key on the X server's root window and call `fire`
+/// with its id as it is pressed (once per press, not again as it repeats),
+/// until the meter closes our stdin. In the helper, never in the meter: the
+/// error handler is the process's, and GTK has its own there. With Caps Lock
+/// or Num Lock on too.
+fn grab_x11(
+    wanted: &[(&'static str, &'static str, Option<String>)],
+    status: &dyn Fn(&str, &str, Option<&str>),
+    fire: impl Fn(&str),
+    say: &dyn Fn(String),
+) -> i32 {
+    use std::sync::atomic::Ordering;
+    use x11_dl::xlib;
+    let Ok(x) = xlib::Xlib::open() else {
+        say("error cannot load libX11".into());
+        return 1;
+    };
+    // SAFETY: plain Xlib calls on a display this thread opened and alone uses;
+    // the strings passed live across each call.
+    unsafe {
+        let display = (x.XOpenDisplay)(std::ptr::null());
+        if display.is_null() {
+            say("error cannot open the X display".into());
+            return 1;
+        }
+        (x.XSetErrorHandler)(Some(x11_error));
+        let root = (x.XDefaultRootWindow)(display);
+        // Held keys repeat as presses alone, not release and press again.
+        let mut supported = 0;
+        (x.XkbSetDetectableAutoRepeat)(display, 1, &mut supported);
+        let locks = [0, xlib::LockMask, xlib::Mod2Mask, xlib::LockMask | xlib::Mod2Mask];
+        let mut grabbed: Vec<(u32, u32, &'static str)> = Vec::new();
+        for (id, _, trigger) in wanted {
+            let Some((mods, key)) = trigger.as_deref().and_then(x11_keys) else {
+                status(id, "unset", None);
+                continue;
+            };
+            let Ok(name) = std::ffi::CString::new(key) else { continue };
+            let keysym = (x.XStringToKeysym)(name.as_ptr());
+            let keycode = if keysym == 0 { 0 } else { (x.XKeysymToKeycode)(display, keysym) };
+            if keycode == 0 {
+                status(id, "unset", None);
+                continue;
+            }
+            X11_REFUSED.store(false, Ordering::Relaxed);
+            for lock in locks {
+                (x.XGrabKey)(display, keycode.into(), mods | lock, root, 1, xlib::GrabModeAsync, xlib::GrabModeAsync);
+            }
+            (x.XSync)(display, 0);
+            if X11_REFUSED.load(Ordering::Relaxed) {
+                for lock in locks {
+                    (x.XUngrabKey)(display, keycode.into(), mods | lock, root);
+                }
+                (x.XSync)(display, 0);
+                status(id, "taken", None);
+            } else {
+                status(id, "ok", trigger.as_deref());
+                grabbed.push((keycode.into(), mods, *id));
+            }
+        }
+        say(format!("info X11: {} of {} keys grabbed", grabbed.len(), wanted.len()));
+        let mut down: std::collections::HashSet<u32> = std::collections::HashSet::new();
+        let held = xlib::ShiftMask | xlib::ControlMask | xlib::Mod1Mask | xlib::Mod4Mask;
+        let mut event: xlib::XEvent = std::mem::zeroed();
+        loop {
+            (x.XNextEvent)(display, &mut event);
+            match event.get_type() {
+                xlib::KeyPress => {
+                    let key = event.key;
+                    let hit = grabbed.iter().find(|(code, mods, _)| *code == key.keycode && *mods == key.state & held);
+                    if let Some((code, _, id)) = hit
+                        && down.insert(*code)
+                    {
+                        fire(id);
+                    }
+                }
+                xlib::KeyRelease => {
+                    down.remove(&event.key.keycode);
+                }
+                _ => {}
+            }
         }
     }
 }
@@ -682,7 +812,16 @@ where
 
 #[cfg(test)]
 mod tests {
-    use super::{hyprland_keys, plugin_shortcut_id, plugin_shortcut_ok, trigger};
+    use super::{hyprland_keys, plugin_shortcut_id, plugin_shortcut_ok, trigger, x11_keys};
+
+    #[test]
+    fn x11_reads_a_trigger_as_its_masks_and_key_name() {
+        use x11_dl::xlib;
+        assert_eq!(x11_keys("CTRL+ALT+r"), Some((xlib::ControlMask | xlib::Mod1Mask, "r".to_string())));
+        assert_eq!(x11_keys("LOGO+SHIFT+F5"), Some((xlib::Mod4Mask | xlib::ShiftMask, "F5".to_string())));
+        assert_eq!(x11_keys("KP_1"), Some((0, "KP_1".to_string())));
+        assert_eq!(x11_keys("CTRL+ALT"), None);
+    }
 
     #[test]
     fn a_plugins_hotkey_is_filed_without_colons() {
