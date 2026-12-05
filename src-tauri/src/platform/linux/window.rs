@@ -309,8 +309,13 @@ fn apply_input_region(window: &tauri::WebviewWindow, ignore: bool, keep: Option<
     let window = window.clone();
     super::dialog::on_gtk_thread(move || {
         let gtk_window = window.gtk_window().ok()?;
+        // On Wayland GTK hands the compositor a new input region with the
+        // window's next frame: one that draws nothing new after it (a locked
+        // tracker, its rows unchanged) could keep the old region. A redraw
+        // sends it now.
         if !ignore {
             gtk_window.input_shape_combine_region(None);
+            gtk_window.queue_draw();
             return Some(());
         }
         let surface = gtk_window.window()?;
@@ -330,6 +335,7 @@ fn apply_input_region(window: &tauri::WebviewWindow, ignore: bool, keep: Option<
             let _ = region.union_rectangle(&cairo::RectangleInt::new(0, 0, 1, 1));
         }
         surface.input_shape_combine_region(&region, 0, 0);
+        gtk_window.queue_draw();
         Some(())
     })
     .flatten()
@@ -438,13 +444,17 @@ fn click_through_asked() -> &'static std::sync::Mutex<std::collections::HashMap<
 }
 
 /// Set a window's last click-through again once it is mapped: shortly after
-/// it is shown, and once more a little later in case the compositor took
-/// its time.
+/// it is shown, and twice more later in case the compositor took its time.
+/// A locked achievement tracker shown again took every click until it was
+/// unlocked and locked (Catson, Bazzite KDE 6.8.3, MX2J9Z): the same region
+/// set again did not reach the new surface, while the lock's change (the
+/// whole tracker, then none) did. So each set is a change: the region is
+/// cleared first, then set.
 fn reapply_click_through(window: &tauri::WebviewWindow) {
     let label = window.label().to_string();
     let window = window.clone();
     tauri::async_runtime::spawn(async move {
-        for wait in [80, 400] {
+        for wait in [80, 320, 1100] {
             tokio::time::sleep(std::time::Duration::from_millis(wait)).await;
             if !window.is_visible().unwrap_or(false) {
                 return;
@@ -454,6 +464,14 @@ fn reapply_click_through(window: &tauri::WebviewWindow) {
             // put back left the new part of the window click-through.
             let asked = click_through_asked().lock().unwrap_or_else(|p| p.into_inner()).get(&label).cloned();
             let Some((ignore, keep)) = asked else { return };
+            tracing::debug!(target: "windows", "{label}: click-through set again after the show");
+            let target = window.clone();
+            super::dialog::on_gtk_thread(move || {
+                use gtk::prelude::*;
+                if let Ok(gtk_window) = target.gtk_window() {
+                    gtk_window.input_shape_combine_region(None);
+                }
+            });
             input_region(&window, ignore, keep);
         }
     });
