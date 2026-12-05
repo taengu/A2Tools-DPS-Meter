@@ -3609,7 +3609,8 @@ fn ownership_at_front(packet: &[u8]) -> Option<(i32, i32, Option<(usize, usize)>
 
     let mut pos = offset + 2;
     let summon_info = read_varint(packet, pos);
-    if summon_info.length <= 0 || summon_info.value < 100 {
+    // Any id but 0: players under 100 too (#210).
+    if summon_info.length <= 0 || summon_info.value < 1 {
         return None;
     }
     let summon_id = summon_info.value;
@@ -3622,7 +3623,7 @@ fn ownership_at_front(packet: &[u8]) -> Option<(i32, i32, Option<(usize, usize)>
     pos += 4;
 
     let owner_info = read_varint(packet, pos);
-    if owner_info.length <= 0 || owner_info.value < 100 {
+    if owner_info.length <= 0 || owner_info.value < 1 {
         return None;
     }
     let owner_id = owner_info.value;
@@ -3656,6 +3657,29 @@ struct Ownership {
     field: std::ops::Range<usize>,
 }
 
+/// The `04 8D` record's owner where it sits in every record seen so far,
+/// right after the fixed field: `<owner varint> <server id u16 LE>
+/// <len><name>`, any id but 0 and the victim's own.
+fn owner_after_fixed(data: &[u8], after_fixed: usize, summon_id: i32) -> Option<Ownership> {
+    let owner = read_varint(data, after_fixed);
+    if owner.length <= 0 || !(1..=99_999).contains(&owner.value) || owner.value == summon_id {
+        return None;
+    }
+    let server_idx = after_fixed + owner.length as usize;
+    let server_id = u16::from_le_bytes([*data.get(server_idx)?, *data.get(server_idx + 1)?]);
+    if !(1000..=2999).contains(&server_id) {
+        return None;
+    }
+    let name_len_idx = server_idx + 2;
+    let name_len = *data.get(name_len_idx)? as usize;
+    let name_end = name_len_idx + 1 + name_len;
+    if !NAME_FIELD_BYTES.contains(&name_len) || name_end > data.len() {
+        return None;
+    }
+    let name = exact_name(&data[name_len_idx + 1..name_end])?;
+    Some(Ownership { summon_id, owner_id: owner.value, server_id, name, field: name_len_idx + 1..name_end })
+}
+
 /// Every `04 8D` record in `data` that names its owner, as
 /// `StreamProcessor::scan_for_embedded_04_8d` reads them.
 fn ownership_records(data: &[u8]) -> Vec<Ownership> {
@@ -3675,8 +3699,12 @@ fn ownership_records(data: &[u8]) -> Vec<Ownership> {
             break;
         }
 
+        // Ids under 100 are players too: a character was entity 45 for a
+        // whole Abyss fight, and its 5 kills and the assists on another
+        // player's (entity 12) were lost (#210). Such records are read only
+        // where the owner sits right after the fixed field, below.
         let summon_info = read_varint(data, search_offset);
-        if summon_info.length <= 0 || !(100..=9_999_999).contains(&summon_info.value) {
+        if summon_info.length <= 0 || !(1..=9_999_999).contains(&summon_info.value) {
             continue;
         }
         let summon_id = summon_info.value;
@@ -3702,7 +3730,18 @@ fn ownership_records(data: &[u8]) -> Vec<Ownership> {
         if data.get(after_fixed).is_none_or(|&b| b == 0) {
             continue;
         }
-        let scan_end = std::cmp::min(data.len().saturating_sub(2), after_fixed + 128);
+        // The owner sits right there in every record seen: over 5,400 in 11
+        // captures, the scan found none elsewhere that read as a record, and
+        // that read found 56 more, all owners under 100 (a player was entity
+        // 35 for a whole capture). It is read there first, any id; the scan
+        // stays for anything else, with the 100 floor that keeps its loose
+        // matches out.
+        let direct = owner_after_fixed(data, after_fixed, summon_id);
+        let scan_end = if direct.is_some() || summon_id < 100 {
+            after_fixed
+        } else {
+            std::cmp::min(data.len().saturating_sub(2), after_fixed + 128)
+        };
         let mut found = None;
         for server_idx in after_fixed + 1..scan_end {
             let server_id = u16::from_le_bytes([data[server_idx], data[server_idx + 1]]);
@@ -3726,7 +3765,7 @@ fn ownership_records(data: &[u8]) -> Vec<Ownership> {
                 break;
             }
         }
-        let Some(record) = found else {
+        let Some(record) = direct.or(found) else {
             continue;
         };
         search_offset = record.field.end;
@@ -6150,6 +6189,30 @@ mod tests {
         let mut garbled = record.clone();
         garbled[13] = 0x07;
         assert!(!processor.scan_for_embedded_04_8d(&garbled));
+    }
+
+    /// Players under entity 100 (#210): a killer that was entity 45 for an
+    /// Abyss fight (server 1506), and a victim that was entity 54. Both
+    /// records were skipped, and the kills and assists on them lost.
+    #[test]
+    fn kill_records_with_ids_under_100() {
+        let kill = |victim: &[u8], owner: &[u8]| {
+            [&[0x04, 0x8d][..], victim, &[0x57, 0x5f, 0xe1, 0x00], owner, &[0xe2, 0x05, 0x06], b"Killer", &[0x08], b"MyLegion", &[0x01, 0x00]]
+                .concat()
+        };
+        let by_45 = ownership_records(&kill(&[0xec, 0x08], &[0x2d]));
+        assert_eq!(by_45.len(), 1);
+        assert_eq!((by_45[0].summon_id, by_45[0].owner_id, by_45[0].server_id), (1132, 45, 1506));
+        assert_eq!(by_45[0].name, "Killer");
+
+        let of_54 = ownership_records(&kill(&[0x36], &[0xbe, 0x7c]));
+        assert_eq!(of_54.len(), 1);
+        assert_eq!((of_54[0].summon_id, of_54[0].owner_id), (54, 15934));
+
+        // Still nothing when the name doesn't fit, small ids or not.
+        let mut garbled = kill(&[0x36], &[0x0c]);
+        garbled[10] = 0x30;
+        assert!(ownership_records(&garbled).is_empty());
     }
 
     // ===== Stagger gauge (05 E0), from the solo capture of 2026-10-22 =====
