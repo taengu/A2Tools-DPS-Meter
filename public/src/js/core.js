@@ -1809,7 +1809,11 @@ class DpsApp {
       this._blankSince = 0;
       return;
     }
-    const list = typeof document?.querySelector === "function" ? document.querySelector(".list") : null;
+    // The meter's own list: the first ".list" in the page is Settings' bar
+    // preview, hidden while Appearance is closed, so every meter looked blank
+    // and was built again every 2 s, its bars growing back from nothing
+    // (2.1.10 to 2.1.12: MattTheHuman, 5FXAHQ; STUY27, WCXMXN).
+    const list = this.elList;
     if (!list || typeof list.querySelectorAll !== "function" || this.isCollapse || this._windowHidden) return;
     const shown = [...list.querySelectorAll(".item")].filter((el) => el.style.display !== "none" && el.offsetHeight > 0).length;
     if (shown > 0) {
