@@ -593,7 +593,31 @@ pub fn known_position(window: &tauri::WebviewWindow) -> Option<(i32, i32)> {
     if let Some(at) = super::layer::position(window) {
         return Some(at);
     }
-    if super::focus::kwin_places_windows() { super::focus::place_of(window) } else { None }
+    if !super::focus::kwin_places_windows() {
+        return None;
+    }
+    // KWin's places are in its logical units: the window's scale makes them
+    // pixels, as `outer_size` and every other platform give them, so a plugin
+    // moving its widget by a change in its height moves it by the same units
+    // (`move_through_window_manager` turns them back).
+    let scale = kwin_scale(window);
+    super::focus::place_of(window).map(|(x, y)| ((x as f64 * scale).round() as i32, (y as f64 * scale).round() as i32))
+}
+
+/// The window's scale where KWin places it, for turning pixels into KWin's
+/// logical units and back; 1 elsewhere.
+fn kwin_scale(window: &tauri::WebviewWindow) -> f64 {
+    window.scale_factor().ok().filter(|s| *s > 0.0).unwrap_or(1.0)
+}
+
+/// `(x, y)` in pixels, as KWin keeps a place: its logical units on KDE
+/// Wayland (the window's scale), unchanged elsewhere.
+pub fn window_manager_place(window: &tauri::WebviewWindow, x: i32, y: i32) -> (i32, i32) {
+    if !super::focus::kwin_places_windows() {
+        return (x, y);
+    }
+    let scale = kwin_scale(window);
+    ((x as f64 / scale).round() as i32, (y as f64 / scale).round() as i32)
 }
 
 /// The edge the overlay keeps as it fits its rows (Settings → Meter stays
@@ -606,6 +630,14 @@ pub fn set_main_anchor(anchor: crate::platform::meter_anchor::Anchor) {
 /// (a panel, the promo): the KWin script has it before the resize.
 pub async fn anchor_next_resize(anchored: bool) {
     super::focus::anchor_next_resize(anchored).await;
+}
+
+/// Move a window that is up where the meter cannot move it itself: on KDE
+/// Wayland, through KWin (`focus::move_window`). False elsewhere, where
+/// `set_position` does.
+pub fn move_through_window_manager(window: &tauri::WebviewWindow, x: i32, y: i32) -> bool {
+    let (x, y) = window_manager_place(window, x, y);
+    window.title().is_ok_and(|title| super::focus::move_window(&title, x, y))
 }
 
 /// Whether `hide_in_place` has this window hidden.

@@ -113,6 +113,17 @@ pub fn known_position(_window: &tauri::WebviewWindow) -> Option<(i32, i32)> {
     None
 }
 
+/// A place in pixels as the window manager keeps it: the same here (KDE
+/// Wayland keeps KWin's logical units).
+pub fn window_manager_place(_window: &tauri::WebviewWindow, x: i32, y: i32) -> (i32, i32) {
+    (x, y)
+}
+
+/// The meter moves its own windows here (`set_position`); KDE Wayland asks KWin.
+pub fn move_through_window_manager(_window: &tauri::WebviewWindow, _x: i32, _y: i32) -> bool {
+    false
+}
+
 /// The edge the overlay keeps: the meter moves it itself here
 /// (`meter_anchor::resize`), KWin only on KDE Wayland.
 pub fn set_main_anchor(_anchor: crate::platform::meter_anchor::Anchor) {}

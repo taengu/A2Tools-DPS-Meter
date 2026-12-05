@@ -112,6 +112,36 @@ function followAnchor(known) {
         followAnchor(String(answer));
     });
 }
+// How to move each of the meter's widgets now up, by title (`place`): a
+// plugin placing its widget while it is open, which on Wayland no app can do
+// itself (the meter asks, `Moves`). Through the widget's own place, so the
+// hold and the top left it keeps go with it.
+var movers = {};
+function moveTo(caption, x, y) {
+    if (movers[caption]) {
+        movers[caption](x, y);
+        return;
+    }
+    var list = workspace.windowList ? workspace.windowList() : workspace.clientList();
+    for (var i = 0; i < list.length; i++) {
+        var w = list[i];
+        if (!mine(w) || String(w.caption) !== caption) continue;
+        var g = w.frameGeometry;
+        w.frameGeometry = { x: x, y: y, width: g.width, height: g.height };
+    }
+}
+// The meter answers "Moves" once it has one: "x,y,title"; "" after a while.
+function followMoves() {
+    callDBus(SERVICE, PATH, IFACE, "Moves", function (answer) {
+        var s = String(answer);
+        var a = s.indexOf(","), b = a < 0 ? -1 : s.indexOf(",", a + 1);
+        if (b > 0) {
+            var x = Number(s.slice(0, a)), y = Number(s.slice(a + 1, b));
+            if (!isNaN(x) && !isNaN(y)) moveTo(s.slice(b + 1), x, y);
+        }
+        followMoves();
+    });
+}
 function place(w) {
     callDBus(SERVICE, PATH, IFACE, "Placement", String(w.caption), function (answer) {
         var p = String(answer).split(",").map(Number);
@@ -164,6 +194,16 @@ function place(w) {
                     widgetSize = Math.round(now.width) + "x" + seen;
                 }
             });
+        }
+        if (!main) {
+            movers[String(w.caption)] = function (x, y) {
+                if (w.deleted) return;
+                r = { x: x, y: y };
+                var now = w.frameGeometry;
+                held = true;
+                w.frameGeometry = { x: x, y: y, width: now.width, height: now.height };
+                held = false;
+            };
         }
         w.frameGeometryChanged.connect(function () {
             if (held || userMove || w.move || w.resize) return;
@@ -248,6 +288,7 @@ function follow(w) {
 // A window of the meter going away (hidden: on KDE the meter unmaps the
 // windows it hides) leaves its place behind, so it comes back there.
 function gone(w) {
+    if (mine(w)) delete movers[String(w.caption)];
     if (mine(w) && onScreen(w.frameGeometry)) remember(w);
 }
 if (workspace.windowRemoved) workspace.windowRemoved.connect(gone);
@@ -261,6 +302,7 @@ var startActive = workspace.activeWindow || workspace.activeClient;
 current = startActive || null;
 if (startActive && !mine(startActive)) lastOther = startActive;
 followAnchor(mainAnchor);
+followMoves();
 if (workspace.windowActivated) {
     workspace.windowActivated.connect(onActivated);
     report(workspace.activeWindow);
@@ -314,6 +356,37 @@ static MAIN_GROWN: AtomicBool = AtomicBool::new(false);
 /// What the script last said it has (`Focus::anchor`), for `tell_grown`.
 static HEARD: std::sync::LazyLock<tokio::sync::watch::Sender<String>> =
     std::sync::LazyLock::new(|| tokio::sync::watch::Sender::new(String::new()));
+/// Moves of open widgets the script is to make (`move_window`), the latest
+/// per window title, in the order asked.
+static MOVES: std::sync::Mutex<Vec<(String, i32, i32)>> = std::sync::Mutex::new(Vec::new());
+/// Wakes a held `Focus::moves` when a move is asked.
+static MOVE_ASKED: std::sync::LazyLock<tokio::sync::Notify> = std::sync::LazyLock::new(tokio::sync::Notify::new);
+
+/// Move one of the meter's windows that is up, through KWin: on Wayland no
+/// app can move its own window. A plugin placing its widget while open
+/// (Roster's tracker growing up from its bottom edge stayed where KWin had
+/// it). False where KWin does not place the meter's windows.
+pub fn move_window(title: &str, x: i32, y: i32) -> bool {
+    if !kwin_places_windows() {
+        return false;
+    }
+    let mut moves = MOVES.lock().unwrap_or_else(|p| p.into_inner());
+    moves.retain(|(t, _, _)| t != title);
+    moves.push((title.to_string(), x, y));
+    drop(moves);
+    tracing::debug!(target: "windows", "KWin is asked to move \"{title}\" to {x},{y}");
+    MOVE_ASKED.notify_waiters();
+    true
+}
+
+fn next_move() -> Option<String> {
+    let mut moves = MOVES.lock().unwrap_or_else(|p| p.into_inner());
+    (!moves.is_empty()).then(|| {
+        let (title, x, y) = moves.remove(0);
+        format!("{x},{y},{title}")
+    })
+}
+
 /// How long `tell_grown` waits for the script: a D-Bus round trip, a frame or
 /// two of KWin's.
 const HEARD_WAIT: std::time::Duration = std::time::Duration::from_millis(200);
@@ -801,6 +874,21 @@ impl Focus {
         }
         main_state()
     }
+
+    /// The next window the meter asks KWin to move (`move_window`), as
+    /// `"x,y,title"`: at once, or "" after ANCHOR_HOLD, for the script to ask
+    /// again (as `anchor`).
+    async fn moves(&self) -> String {
+        let asked = MOVE_ASKED.notified();
+        if let Some(next) = next_move() {
+            return next;
+        }
+        let _ = tauri::async_runtime::spawn(async move {
+            let _ = tokio::time::timeout(ANCHOR_HOLD, asked).await;
+        })
+        .await;
+        next_move().unwrap_or_default()
+    }
 }
 
 #[derive(Debug, PartialEq)]
@@ -961,6 +1049,19 @@ mod tests {
         assert_eq!(classify(0, "aion2.exe", ""), Who::Game);
         assert_eq!(classify(std::process::id(), "a2tools-dps-meter", "A2Tools DPS Meter"), Who::Meter);
         assert_eq!(classify(0, "firefox", "Mozilla Firefox"), Who::Other);
+    }
+
+    #[test]
+    fn a_widget_moved_twice_goes_to_its_latest_place_once() {
+        MOVES.lock().unwrap().clear();
+        for (title, x, y) in [("Roster · achievements", 10, 20), ("Event Timers · anchor", 5, 5), ("Roster · achievements", 10, 40)] {
+            let mut moves = MOVES.lock().unwrap();
+            moves.retain(|(t, _, _)| t != title);
+            moves.push((title.to_string(), x, y));
+        }
+        assert_eq!(next_move().as_deref(), Some("5,5,Event Timers · anchor"));
+        assert_eq!(next_move().as_deref(), Some("10,40,Roster · achievements"));
+        assert_eq!(next_move(), None);
     }
 
     #[test]

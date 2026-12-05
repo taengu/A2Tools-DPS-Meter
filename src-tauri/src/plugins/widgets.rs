@@ -535,10 +535,24 @@ pub fn plugin_widget_place(app: tauri::AppHandle, window: tauri::WebviewWindow, 
     let (x, y) = on_screen((x, y, size.0, size.1), &screens(&app));
     if let Some(state) = app.try_state::<AppState>() {
         state.settings.set(&place_key(&id, &name), &format!("{x},{y}"));
-        state.settings.set(&format!("window.{widget_label}.placed"), &format!("{x},{y},0,0"));
+        // Where the window manager reads it: in KWin's units on KDE Wayland,
+        // by the widget's scale, or for one not open yet the overlay's (an
+        // Event Timers icon placed before it opens; the dock is never shown
+        // there, so its scale says nothing).
+        let main = app.get_webview_window("main");
+        let by = open.as_ref().or(main.as_ref()).unwrap_or(&window);
+        let (kx, ky) = crate::platform::window::window_manager_place(by, x, y);
+        state.settings.set(&format!("window.{widget_label}.placed"), &format!("{kx},{ky},0,0"));
     }
     match open {
-        Some(widget) => widget.set_position(tauri::PhysicalPosition::new(x, y)).map_err(|e| e.to_string()),
+        // On KDE Wayland only KWin can move a window that is up: the tracker
+        // growing up from its bottom edge stayed where it was (VM, 2026-12-05).
+        Some(widget) => {
+            if crate::platform::window::move_through_window_manager(&widget, x, y) {
+                return Ok(());
+            }
+            widget.set_position(tauri::PhysicalPosition::new(x, y)).map_err(|e| e.to_string())
+        }
         None => Ok(()),
     }
 }
