@@ -120,9 +120,20 @@ fn move_piece(window: &tauri::WebviewWindow, from: (i32, i32), to: (i32, i32)) {
     if window_manager_place(window, to.0, to.1) == window_manager_place(window, from.0, from.1) {
         return;
     }
-    if !move_through_window_manager(window, to.0, to.1) {
+    if move_through_window_manager(window, to.0, to.1) {
+        // KWin reports the place it moved it to, as it does a drop: that
+        // report snaps nothing (snapping again from a snapped place can
+        // move it on, 75,64 -> 64,67 -> 70,67 on the VM).
+        moved_by_us().lock().unwrap_or_else(|p| p.into_inner()).insert(window.label().to_string(), Instant::now());
+    } else {
         let _ = window.set_position(tauri::PhysicalPosition::new(to.0, to.1));
     }
+}
+
+/// The pieces the editor moved through the window manager, and when.
+fn moved_by_us() -> &'static Mutex<std::collections::HashMap<String, Instant>> {
+    static MOVED: std::sync::OnceLock<Mutex<std::collections::HashMap<String, Instant>>> = std::sync::OnceLock::new();
+    MOVED.get_or_init(Mutex::default)
 }
 
 /// Every piece's lock as editing says: all unlocked while editing, each as
@@ -180,6 +191,12 @@ async fn start(app: tauri::AppHandle) -> Result<(), String> {
     if !crate::platform::window::layout_editable() {
         return Err("this desktop places the meter's windows itself".into());
     }
+    // Where KWin keeps the places, each window says where it is first: one
+    // never moved there had no place known, and Cancel left it where it was
+    // dropped (the KDE VM). Before editing begins, so the reports are no drops.
+    if !editing() && crate::platform::window::ask_window_manager_places() {
+        tokio::time::sleep(Duration::from_millis(400)).await;
+    }
     if EDITING.swap(true, Ordering::Relaxed) {
         if let Some(bar) = app.get_webview_window(BAR_LABEL) {
             crate::platform::window::show_on_top_without_focus(&bar);
@@ -188,12 +205,6 @@ async fn start(app: tauri::AppHandle) -> Result<(), String> {
     }
     // Widgets that show only on an alert, opened to place.
     crate::plugins::widgets::show_stand_ins(&app);
-    // Where KWin keeps the places, each window says where it is first: one
-    // never moved there had no place known, and Cancel left it where it was
-    // dropped (the KDE VM).
-    if crate::platform::window::ask_window_manager_places() {
-        tokio::time::sleep(Duration::from_millis(400)).await;
-    }
     let places: Vec<_> = pieces(&app)
         .iter()
         .filter_map(|w| position_of(w).map(|(x, y)| (w.label().to_string(), x, y)))
@@ -407,6 +418,11 @@ pub fn note_moved(app: &tauri::AppHandle, label: &str) {
 /// snaps from there.
 pub fn note_dropped(app: &tauri::AppHandle, label: &str) {
     if !editing() || !is_piece(label) || !crate::platform::window::window_manager_places_windows() {
+        return;
+    }
+    // The report of the editor's own move, not the player's drop.
+    let ours = moved_by_us().lock().unwrap_or_else(|p| p.into_inner()).remove(label);
+    if ours.is_some_and(|at| at.elapsed() < Duration::from_millis(1500)) {
         return;
     }
     // Not one that went away: KWin reports a window's place as it hides.
