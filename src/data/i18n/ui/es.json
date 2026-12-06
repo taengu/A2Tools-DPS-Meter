@@ -947,6 +947,10 @@
         "label": "Curva",
         "tip": "Cuánto se abre el arco."
       },
+      "gap": {
+        "label": "Separación de los arcos",
+        "tip": "Cuánto se separan al empezar tus números y los que recibes."
+      },
       "count": {
         "label": "Números a la vez",
         "tip": "Como mucho estos en pantalla. Los golpes que llegan más rápido esperan su turno y se descartan los más débiles."

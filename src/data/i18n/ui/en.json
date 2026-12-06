@@ -947,6 +947,10 @@
         "label": "Curve",
         "tip": "How far an arc bulges out."
       },
+      "gap": {
+        "label": "Gap between the arcs",
+        "tip": "How far apart your numbers and those on you start."
+      },
       "count": {
         "label": "Numbers at once",
         "tip": "At most this many on screen. Hits that come faster wait their turn, the weakest dropped."

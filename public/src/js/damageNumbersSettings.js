@@ -25,6 +25,7 @@
     side: ["Curve towards", "Which way an arc bulges."],
     distance: ["Distance", "How far a number travels in its life."],
     curve: ["Curve", "How far an arc bulges out."],
+    gap: ["Gap between the arcs", "How far apart your numbers and those on you start."],
     count: ["Numbers at once", "At most this many on screen. Hits that come faster wait their turn, the weakest dropped."],
     duration: ["Show time", "How long a number stays. Big crits stay a little longer."],
     icon: ["Skill icon", ""],
@@ -90,17 +91,19 @@
   };
   // The crit font's choices: "Same" and the fonts, by the fonts' names.
   CHOICE_LABELS.critFont = { same: "Same", ...CHOICE_LABELS.font };
-  const UNITS = { distance: "px", curve: "px", size: "px", critSize: "%", bigCritSize: "%", bigCritTop: "%", duration: "s", opacity: "%" };
+  const UNITS = { distance: "px", curve: "px", gap: "px", size: "px", critSize: "%", bigCritSize: "%", bigCritTop: "%", duration: "s", opacity: "%" };
   const TABS = {
     skills: ["#yours", "dot", "heals", "hots", "potions", "#onYou", "incoming", "incomingHits", "incomingDots", "incomingHeals", "incomingHots",
       "#combine", "merge", "mergeWindow", "dotEvery", "minDamage", "minHeal", "hiddenList"],
-    display: ["style", "motion", "side", "distance", "curve", "count", "duration", "sticky", "icon", "iconSide", "name", "tags", "position", "dps", "numbers", "decimals"],
+    display: ["style", "motion", "side", "distance", "curve", "gap", "count", "duration", "sticky", "icon", "iconSide", "name", "tags", "position", "dps", "numbers", "decimals"],
     appearance: ["look", "size", "critSize", "bigCritSize", "bigCritTop", "color", "critColor", "bigCritColor", "backColor", "frontColor", "incomingColor", "opacity", "outline", "outlineWeight", "shadow", "effects", "fps", "font", "critFont"],
   };
   // Shown only where they apply.
   const appliesTo = {
     side: () => o.style === "arc",
     curve: () => o.style === "arc",
+    // Only with both sides: yours and those on you.
+    gap: () => onYou(),
     distance: () => o.style !== "single",
     count: () => o.style !== "single",
     motion: () => o.style !== "single",

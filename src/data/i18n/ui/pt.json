@@ -947,6 +947,10 @@
         "label": "Curva",
         "tip": "Quanto o arco se abre."
       },
+      "gap": {
+        "label": "Distância entre os arcos",
+        "tip": "Quão afastados começam os seus números e os que você recebe."
+      },
       "count": {
         "label": "Números ao mesmo tempo",
         "tip": "No máximo esta quantidade na tela. Golpes mais rápidos esperam a vez e os mais fracos são descartados."

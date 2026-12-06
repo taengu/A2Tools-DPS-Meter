@@ -947,6 +947,10 @@
         "label": "Krümmung",
         "tip": "Wie weit sich der Bogen nach außen wölbt."
       },
+      "gap": {
+        "label": "Abstand der Bögen",
+        "tip": "Wie weit auseinander deine Zahlen und die auf dich beginnen."
+      },
       "count": {
         "label": "Zahlen gleichzeitig",
         "tip": "Höchstens so viele auf dem Bildschirm. Schnellere Treffer warten, die schwächsten fallen weg."

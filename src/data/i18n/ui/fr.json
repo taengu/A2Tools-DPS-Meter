@@ -947,6 +947,10 @@
         "label": "Courbure",
         "tip": "À quel point l’arc se bombe."
       },
+      "gap": {
+        "label": "Écart entre les arcs",
+        "tip": "À quelle distance l’un de l’autre partent tes nombres et ceux que tu reçois."
+      },
       "count": {
         "label": "Chiffres à la fois",
         "tip": "Au plus ce nombre à l’écran. Les coups plus rapides attendent leur tour, les plus faibles sont abandonnés."

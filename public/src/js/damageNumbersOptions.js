@@ -50,6 +50,8 @@
   const RANGES = {
     distance: [120, 600, 10],
     curve: [10, 200, 5],
+    // Between the two arcs (yours and those on you), where they start.
+    gap: [0, 300, 4],
     count: [3, 16, 1],
     duration: [0.5, 5, 0.1],
     size: [12, 64, 1],
@@ -79,6 +81,8 @@
     side: "right",
     distance: 280,
     curve: 50,
+    // Apart where the two arcs start: 56 px (32 before it could be set).
+    gap: 56,
     count: 7,
     duration: 1.6,
     icon: true,

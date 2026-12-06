@@ -78,7 +78,9 @@
     if (o.style === "single") return { width: Math.ceil(text + 40), height: Math.ceil(top + big * 2.6 + 24) };
     const curve = o.style === "arc" ? o.curve : 0;
     const lane = text + curve + 40;
-    return { width: Math.ceil(twoSides() ? lane * 2 : lane), height: Math.ceil(top + o.distance + big * 2.4 + 16) };
+    // Both sides: a lane each, and whatever the gap between them adds to
+    // the 32 px they always had.
+    return { width: Math.ceil(twoSides() ? lane * 2 + Math.max(0, o.gap - 32) : lane), height: Math.ceil(top + o.distance + big * 2.4 + 16) };
   };
 
   let lastFit = "";
@@ -100,7 +102,8 @@
     if (o.style === "single") return { x: s.width / 2, y: s.height / 2, center: true };
     const right = laneOf(entry).side !== "left";
     const pad = 16;
-    if (twoSides()) return { x: s.width / 2 + (right ? pad : -pad), y: top, alignRight: !right };
+    // Half the gap between the arcs on each side of the middle.
+    if (twoSides()) return { x: s.width / 2 + (right ? o.gap / 2 : -o.gap / 2), y: top, alignRight: !right };
     return { x: right ? pad : s.width - pad, y: top, alignRight: !right };
   };
 
