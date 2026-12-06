@@ -230,7 +230,42 @@ pub async fn plugin_widget_open(
         let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
         state.settings.set(&size_key(&id, &name), &format!("{},{},{now}", width.round(), height.round()));
     }
+    // One open of a widget at a time: two at once each found no window and
+    // each built one, on Linux both shown. The meter kept the second; the
+    // first stayed on screen, frozen, which nothing could close (Roster's
+    // tracker asked twice 55 ms apart at start, KDE VM, 2026-12-06; Catson).
+    let _opening = Opening::claim(label(&id, &name)).await;
     open(&app, &id, &name, width, height)
+}
+
+/// The widgets being opened now, by label (`plugin_widget_open`).
+fn opening() -> &'static Mutex<std::collections::HashSet<String>> {
+    static OPENING: std::sync::OnceLock<Mutex<std::collections::HashSet<String>>> = std::sync::OnceLock::new();
+    OPENING.get_or_init(Mutex::default)
+}
+
+/// A widget's open under way; the next open of it waits for this one to go.
+struct Opening(String);
+
+impl Opening {
+    /// Waits for an open of `label` under way to finish (at most 3 s: one
+    /// stuck must not hold the widget closed for good).
+    async fn claim(label: String) -> Opening {
+        for _ in 0..150 {
+            if opening().lock().unwrap_or_else(|p| p.into_inner()).insert(label.clone()) {
+                return Opening(label);
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        tracing::debug!("Widgets: {label} still opening after 3 s: opened anyway");
+        Opening(label)
+    }
+}
+
+impl Drop for Opening {
+    fn drop(&mut self) {
+        opening().lock().unwrap_or_else(|p| p.into_inner()).remove(&self.0);
+    }
 }
 
 /// Open widget `name` of plugin `id`, or show it again if it is open.
@@ -715,6 +750,10 @@ pub fn show_stand_ins(app: &tauri::AppHandle) {
             continue;
         }
         let widget_label = label(id, name);
+        // Its plugin opening it right now: it shows as that leaves it.
+        if opening().lock().unwrap_or_else(|p| p.into_inner()).contains(&widget_label) {
+            continue;
+        }
         let made = app.get_webview_window(&widget_label).is_none();
         if !made && !is_closed(&widget_label) {
             continue;
