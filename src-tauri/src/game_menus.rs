@@ -2,7 +2,7 @@
 //! game sends no packet for most of them (see the menu packets notes), but it
 //! shows the mouse cursor while one is open and hides it while you play (the
 //! mouse turns the camera). So, while AION2 is the front window, the cursor's
-//! visibility (`window_detector::cursor_shown`, Windows only for now) is the
+//! visibility (`window_detector::cursor_shown`: Windows, and Linux under X11/XWayland) is the
 //! menu state. Holding Alt for a free cursor shows it too: while Alt is held
 //! it isn't a menu, so the overlays stay up to be clicked (and a menu open
 //! with Alt held shows them while it is). Typing in chat shows it as well.

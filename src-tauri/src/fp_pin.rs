@@ -61,7 +61,12 @@ static SHOWN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new
 pub fn apply_lock(app: &tauri::AppHandle) {
     if let Some(pin) = app.get_webview_window(LABEL) {
         let empty = !SHOWN.load(std::sync::atomic::Ordering::Relaxed);
-        let _ = pin.set_ignore_cursor_events(locked(app) || empty);
+        let ignore = locked(app) || empty;
+        // On Linux by the meter's input region, set again after each show
+        // (see damage_numbers::apply_lock).
+        if !crate::platform::window::click_through_except(&pin, ignore, None) && !cfg!(target_os = "linux") {
+            let _ = pin.set_ignore_cursor_events(ignore);
+        }
     }
 }
 

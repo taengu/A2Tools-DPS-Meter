@@ -474,6 +474,12 @@ fn click_through_asked() -> &'static std::sync::Mutex<std::collections::HashMap<
 /// set again did not reach the new surface, while the lock's change (the
 /// whole tracker, then none) did. So each set is a change: the region is
 /// cleared first, then set.
+/// A window just built: its click-through set again once it is mapped, as
+/// after a show (`reapply_click_through`).
+pub fn settle_click_through(window: &tauri::WebviewWindow) {
+    reapply_click_through(window);
+}
+
 fn reapply_click_through(window: &tauri::WebviewWindow) {
     let label = window.label().to_string();
     let window = window.clone();

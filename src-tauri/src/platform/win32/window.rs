@@ -354,6 +354,9 @@ pub async fn prepare_resize(_window: &tauri::WebviewWindow, _min: tauri::Logical
 
 /// The click-through lock as an input region, on Linux only (see
 /// `linux/window.rs`). Here the pointer watch in `app.rs` does it instead.
+/// A window just built: its click-through set again once mapped (Linux only).
+pub fn settle_click_through(_window: &tauri::WebviewWindow) {}
+
 pub fn click_through_except(_window: &tauri::WebviewWindow, _ignore: bool, _keep: Option<(f64, f64, f64, f64, f64)>) -> bool {
     false
 }

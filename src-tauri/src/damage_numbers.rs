@@ -45,10 +45,18 @@ fn saved_place(app: &tauri::AppHandle) -> Option<(i32, i32)> {
     Some((x.trim().parse().ok()?, y.trim().parse().ok()?))
 }
 
-/// Clicks go through to the game, except while the layout is edited.
+/// Clicks go through to the game, except while the layout is edited. On
+/// Linux by the meter's input region, set again after each show: tao's own
+/// call is made once, and on KDE a window shown again after a game menu is a
+/// new surface, which it could miss, so the whole window took the mouse,
+/// with tao's resize cursor at its edges in the middle of the screen, until
+/// the layout was edited (Catson, 2026-12-06).
 pub fn apply_lock(app: &tauri::AppHandle) {
     if let Some(window) = app.get_webview_window(LABEL) {
-        let _ = window.set_ignore_cursor_events(locked(app));
+        let locked = locked(app);
+        if !crate::platform::window::click_through_except(&window, locked, None) && !cfg!(target_os = "linux") {
+            let _ = window.set_ignore_cursor_events(locked);
+        }
     }
 }
 
@@ -121,6 +129,7 @@ fn open(app: &tauri::AppHandle) -> Result<(), String> {
         let _ = window.set_position(tauri::PhysicalPosition::new(x, y));
     }
     apply_lock(app);
+    crate::platform::window::settle_click_through(&window);
     Ok(())
 }
 
