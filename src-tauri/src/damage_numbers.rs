@@ -106,7 +106,7 @@ fn open(app: &tauri::AppHandle) -> Result<(), String> {
         tauri::WebviewWindowBuilder::new(app, LABEL, tauri::WebviewUrl::App("damage-numbers.html".into())),
         crate::platform::ProcessGroup::Meter,
     )
-    .title("A2Tools Floating Numbers")
+    .title(crate::platform::kwin_rules::FLOATING_NUMBERS_TITLE)
     .inner_size(WIDTH, HEIGHT)
     .decorations(false)
     .transparent(true)

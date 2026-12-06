@@ -143,6 +143,43 @@ pub fn plugin_windows_rule_entries() -> Vec<(&'static str, &'static str)> {
     ]
 }
 
+/// The fifth rule's group: the meter's other pieces over the game, Floating
+/// Numbers and the flight power pin. No rule matched them, so on KDE a
+/// fullscreen game covered them (keep-above alone loses to fullscreen) and,
+/// GTK's skip-taskbar doing nothing on native Wayland, they sat in the
+/// taskbar instead: Floating Numbers drew its numbers behind the game
+/// (Catson, 2026-12-06).
+pub const PIECES_GROUP: &str = "a2tools-dps-meter-pieces";
+
+/// Floating Numbers' window title (damage_numbers).
+pub const FLOATING_NUMBERS_TITLE: &str = "A2Tools Floating Numbers";
+/// The flight power pin's window title (fp_pin).
+pub const FP_PIN_TITLE: &str = "A2Tools FP";
+
+/// The pieces' rule: those two titles exactly (`titlematch` 3, a regular
+/// expression), on the overlay layer and kept above like the overlay, never
+/// focused (they let clicks through), out of Alt+Tab and the taskbar.
+pub fn pieces_rule_entries() -> Vec<(&'static str, &'static str)> {
+    vec![
+        ("Description", "A2Tools DPS Meter Floating Numbers and FP pin above fullscreen games (added by the meter)"),
+        ("wmclass", WINDOW_CLASS_MATCH),
+        ("wmclassmatch", "3"),
+        ("wmclasscomplete", "false"),
+        ("title", "^A2Tools (Floating Numbers|FP)$"),
+        ("titlematch", "3"),
+        ("acceptfocus", "false"),
+        ("acceptfocusrule", "2"),
+        ("layer", "overlay"),
+        ("layerrule", "2"),
+        ("above", "true"),
+        ("aboverule", "2"),
+        ("skipswitcher", "true"),
+        ("skipswitcherrule", "2"),
+        ("skiptaskbar", "true"),
+        ("skiptaskbarrule", "2"),
+    ]
+}
+
 /// A value as kreadconfig prints it, without the line end it adds. Only
 /// that: the icons' and plugin windows' titles start with a space (" · ",
 /// " \(plugin\)$"), and trimming it made both rules look changed at every
@@ -283,6 +320,24 @@ mod tests {
         assert_eq!(value("title"), Some(" · "));
         assert_eq!(value("titlematch"), Some("2"));
         assert_eq!((value("acceptfocus"), value("acceptfocusrule")), (Some("false"), Some("2")));
+        assert_eq!(value("wmclass"), Some(WINDOW_CLASS_MATCH));
+    }
+
+    /// Floating Numbers and the FP pin, by their exact titles: above the
+    /// game, never focused, out of the taskbar.
+    #[test]
+    fn the_pieces_rule_names_floating_numbers_and_the_fp_pin() {
+        let rule = pieces_rule_entries();
+        let value = |k: &str| rule.iter().find(|(key, _)| *key == k).map(|(_, v)| *v);
+        let title = value("title").unwrap();
+        assert_eq!(value("titlematch"), Some("3"));
+        for name in [FLOATING_NUMBERS_TITLE, FP_PIN_TITLE] {
+            let rest = name.strip_prefix("A2Tools ").unwrap();
+            assert!(title.contains(rest) && title.starts_with("^A2Tools (") && title.ends_with(")$"), "{name}");
+        }
+        assert_eq!((value("layer"), value("layerrule")), (Some("overlay"), Some("2")));
+        assert_eq!((value("acceptfocus"), value("acceptfocusrule")), (Some("false"), Some("2")));
+        assert_eq!((value("skiptaskbar"), value("skiptaskbarrule")), (Some("true"), Some("2")));
         assert_eq!(value("wmclass"), Some(WINDOW_CLASS_MATCH));
     }
 

@@ -105,7 +105,7 @@ pub async fn fp_pin_show(app: tauri::AppHandle, on: bool) -> Result<(), String> 
         tauri::WebviewWindowBuilder::new(&app, LABEL, tauri::WebviewUrl::App("fp-pin.html".into())),
         crate::platform::ProcessGroup::Meter,
     )
-    .title("A2Tools FP")
+    .title(crate::platform::kwin_rules::FP_PIN_TITLE)
     .inner_size(size(&app).width, size(&app).height)
     .decorations(false)
     .transparent(true)
