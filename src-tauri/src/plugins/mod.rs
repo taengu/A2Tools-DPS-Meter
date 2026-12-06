@@ -158,7 +158,7 @@ const PLUGIN_SURFACE_COMMANDS: &[&str] = &[
     // a plugin's own window is refused there).
     "dock_close", "dock_fold", "dock_hello", "layout_edit_start", "meter_shown", "open_settings_at", "open_settings_window",
     "open_url", "plugin_abyss_siege", "plugin_boss_follow", "plugin_boss_timers", "plugin_character_sheets", "plugin_close",
-    "plugin_fps_admin", "plugin_fps_watch", "plugin_hello", "plugin_screenshot", "plugin_set_docked", "plugin_storage_get",
+    "plugin_fps_admin", "plugin_fps_watch", "plugin_hello", "plugin_log", "plugin_screenshot", "plugin_set_docked", "plugin_storage_get",
     "plugin_storage_set", "plugin_widget_area", "plugin_widget_close", "plugin_widget_drag",
     "plugin_widget_hello", "plugin_widget_open", "plugin_widget_place", "plugin_widget_post",
     "plugin_widget_send", "plugin_widget_where", "plugin_widgets_lock", "plugin_widgets_locked",
@@ -2847,6 +2847,68 @@ pub fn plugin_storage_get(app: tauri::AppHandle, window: tauri::WebviewWindow, p
     Ok(std::fs::read_to_string(data_file(&app, &id, &key)?).ok())
 }
 
+/// Most a plugin's line may be, in characters; longer is cut.
+const LOG_LINE_MAX: usize = 300;
+/// Most lines a plugin may log a minute; the rest are counted, and the
+/// count told with its next line.
+const LOG_LINES_PER_MINUTE: u32 = 30;
+
+/// A plugin's line as it goes in the meter's log: one line (line ends and
+/// other control characters are spaces, so it can't pass for the meter's own
+/// lines), at most `LOG_LINE_MAX` characters.
+fn log_line(message: &str) -> String {
+    let mut line: String = message.chars().take(LOG_LINE_MAX).map(|c| if c.is_control() { ' ' } else { c }).collect();
+    if message.chars().nth(LOG_LINE_MAX).is_some() {
+        line.push('…');
+    }
+    line
+}
+
+/// Each plugin's lines this minute: when the minute began, lines logged,
+/// lines dropped.
+#[derive(Default)]
+struct LogBudget {
+    since: Option<Instant>,
+    logged: u32,
+    dropped: u32,
+}
+
+impl LogBudget {
+    /// Whether a line at `now` is logged, and how many were dropped before
+    /// it (told with it).
+    fn take(&mut self, now: Instant) -> Option<u32> {
+        if self.since.is_none_or(|t| now.duration_since(t) >= Duration::from_secs(60)) {
+            self.since = Some(now);
+            self.logged = 0;
+        }
+        if self.logged >= LOG_LINES_PER_MINUTE {
+            self.dropped += 1;
+            return None;
+        }
+        self.logged += 1;
+        Some(std::mem::take(&mut self.dropped))
+    }
+}
+
+/// A line from a plugin to the meter's debug log (`a2.log`, meter 2.1.18
+/// on), so a report says what a plugin saw, when it saw it: Event Timers'
+/// countdowns froze with nothing in the log to say why (#205). Any plugin
+/// may: it is its player's own log, sent only with their logs.
+#[tauri::command]
+pub fn plugin_log(window: tauri::WebviewWindow, plugin: Option<String>, message: String) -> Result<(), String> {
+    static BUDGETS: std::sync::OnceLock<Mutex<HashMap<String, LogBudget>>> = std::sync::OnceLock::new();
+    let id = window_plugin(&window, plugin.as_deref())?;
+    let dropped = BUDGETS.get_or_init(Mutex::default).lock().unwrap_or_else(|p| p.into_inner()).entry(id.clone()).or_default().take(Instant::now());
+    let Some(dropped) = dropped else { return Ok(()) };
+    let line = log_line(&message);
+    if dropped > 0 {
+        tracing::info!(target: "plugin_log", "{id}: {line} ({dropped} lines before it not logged: more than {LOG_LINES_PER_MINUTE} a minute)");
+    } else {
+        tracing::info!(target: "plugin_log", "{id}: {line}");
+    }
+    Ok(())
+}
+
 #[tauri::command]
 pub fn plugin_storage_set(app: tauri::AppHandle, window: tauri::WebviewWindow, plugin: Option<String>, key: String, value: String) -> Result<(), String> {
     let id = window_plugin(&window, plugin.as_deref())?;
@@ -3171,6 +3233,7 @@ mod tests {
     fn plugin_windows_reach_only_their_own_commands() {
         for label in ["plugin-ping", "plugins-dock", "pw_ping_ping"] {
             assert!(allowed_from(label, "plugin_storage_get"), "{label}");
+            assert!(allowed_from(label, "plugin_log"), "{label}");
             assert!(allowed_from(label, "open_url"), "{label}");
             for cmd in ["show_update_window", "send_logs_to_dev", "plugin_add_folder", "plugin_install", "update_settings", "capture_screenshot", "set_run_as_admin"] {
                 assert!(!allowed_from(label, cmd), "{label} {cmd}");
@@ -3180,6 +3243,29 @@ mod tests {
             assert!(allowed_from(label, "plugin_add_folder"), "{label}");
             assert!(allowed_from(label, "show_update_window"), "{label}");
         }
+    }
+
+    #[test]
+    fn a_plugins_log_line_is_one_line_and_short() {
+        assert_eq!(super::log_line("tick\nFAKE meter line\r\t"), "tick FAKE meter line  ");
+        let long = "x".repeat(400);
+        let line = super::log_line(&long);
+        assert_eq!(line.chars().count(), super::LOG_LINE_MAX + 1);
+        assert!(line.ends_with('…'));
+        assert_eq!(super::log_line(&"é".repeat(super::LOG_LINE_MAX)), "é".repeat(super::LOG_LINE_MAX));
+    }
+
+    #[test]
+    fn a_plugin_logs_so_many_lines_a_minute_and_says_how_many_it_dropped() {
+        let start = std::time::Instant::now();
+        let mut budget = super::LogBudget::default();
+        for _ in 0..super::LOG_LINES_PER_MINUTE {
+            assert_eq!(budget.take(start), Some(0));
+        }
+        assert_eq!(budget.take(start), None);
+        assert_eq!(budget.take(start + std::time::Duration::from_secs(30)), None);
+        assert_eq!(budget.take(start + std::time::Duration::from_secs(61)), Some(2), "the next minute's first line tells the dropped");
+        assert_eq!(budget.take(start + std::time::Duration::from_secs(62)), Some(0));
     }
 
     use super::{allowed_from, base64, content_policy, inline_page, inlined_policy, with_meter_fonts, prompt_texts, should_start, take_ready};

@@ -118,6 +118,9 @@
         return call("plugin_fps_admin");
       },
       "storage.set": ([key, value]) => call("plugin_storage_set", { key: String(key), value: String(value) }),
+      // A line in the meter's debug log (meter 2.1.18): cut and rate-limited
+      // by the meter (plugins::plugin_log).
+      log: ([message]) => call("plugin_log", { message: String(message).slice(0, 1000) }),
       "window.show": () => {
         if (!allowed("window")) throw new Error('the plugin lacks the "window" permission');
         return call("plugin_window", { visible: true });
