@@ -426,16 +426,43 @@ pub fn show_on_top_without_focus(window: &tauri::WebviewWindow) {
         tracing::debug!(target: "windows", "{}: shown while concealed: it stays concealed, taking no clicks", window.label());
     }
     tracing::debug!(target: "windows", "{}: shown (on top, without focus)", window.label());
-    if let Ok(title) = window.title() {
-        super::focus::note_quiet_show(&title);
+    let title = window.title().ok().map(|t| crate::platform::kwin_rules::plain_title(&t));
+    if let Some(title) = &title {
+        super::focus::note_quiet_show(title);
     }
+    // A plugin window or the dock KWin will take for a new window (it was
+    // unmapped): titled for the quiet rule as it appears, so it never takes
+    // the focus, not even for the moment until the KWin script handed it
+    // back (Catson, a key held in the game stuck, kwin_rules::QUIET_GROUP).
+    let quiet = (super::focus::kwin_places_windows() && !window.is_visible().unwrap_or(true))
+        .then(|| title.as_deref().and_then(crate::platform::kwin_rules::quiet_title))
+        .flatten();
     let target = window.clone();
+    let marked = quiet.clone();
     super::dialog::on_gtk_thread(move || {
         if let Ok(gtk_window) = target.gtk_window() {
+            if let Some(quiet) = &marked {
+                gtk_window.set_title(quiet);
+            }
             gtk_window.set_focus_on_map(false);
         }
     });
     let _ = window.show();
+    if let (Some(quiet), Some(plain)) = (quiet, title) {
+        // Its own title back once it is up: KWin reads the rule again, and a
+        // click focuses it, for typing in it (tried on Plasma 6.8).
+        let target = window.clone();
+        tauri::async_runtime::spawn(async move {
+            tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
+            super::dialog::on_gtk_thread(move || {
+                if let Ok(gtk_window) = target.gtk_window()
+                    && gtk_window.title().is_some_and(|t| t == quiet.as_str())
+                {
+                    gtk_window.set_title(&plain);
+                }
+            });
+        });
+    }
     // A window hidden for good comes back where it was: the compositor placed
     // it again as it was mapped (`hide_in_place`, which kept the place).
     if super::focus::hyprland_places_windows()
@@ -685,7 +712,7 @@ pub async fn anchor_next_resize(anchored: bool) {
 /// `set_position` does.
 pub fn move_through_window_manager(window: &tauri::WebviewWindow, x: i32, y: i32) -> bool {
     let (x, y) = window_manager_place(window, x, y);
-    window.title().is_ok_and(|title| super::focus::move_window(&title, x, y))
+    window.title().is_ok_and(|title| super::focus::move_window(&crate::platform::kwin_rules::plain_title(&title), x, y))
 }
 
 /// Whether the layout editor can arrange the meter's windows: where the meter

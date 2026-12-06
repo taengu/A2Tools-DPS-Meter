@@ -4628,13 +4628,15 @@ pub fn run() {
                     // overlay takes no focus, so a click on it leaves the game
                     // focused (#71); nor do plugins' icons. Plugin windows
                     // stay above the game, so their alerts are seen; so do
-                    // Floating Numbers and the FP pin.
-                    let rules: [(&str, fn(bool) -> Result<bool, String>); 5] = [
+                    // Floating Numbers and the FP pin. One shown for an alert
+                    // takes no focus as it appears.
+                    let rules: [(&str, fn(bool) -> Result<bool, String>); 6] = [
                         ("above", platform::window_rules::keep_above_fullscreen),
                         ("no-focus", platform::window_rules::click_without_focus),
                         ("icons", platform::window_rules::icons_without_focus),
                         ("plugin windows", platform::window_rules::plugin_windows_above),
                         ("pieces", platform::window_rules::pieces_above),
+                        ("quiet", platform::window_rules::plugin_windows_quiet),
                     ];
                     for (name, ensure) in rules {
                         if let Err(e) = ensure(false) {

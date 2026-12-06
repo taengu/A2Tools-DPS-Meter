@@ -34,10 +34,19 @@ var SERVICE = "app.a2tools.DpsMeter", PATH = "/Focus", IFACE = "app.a2tools.DpsM
 var MY_PID = __PID__;
 function report(w) {
     callDBus(SERVICE, PATH, IFACE, "Active",
-             w ? String(w.pid) : "0", w ? String(w.resourceClass) : "", w ? String(w.caption) : "");
+             w ? String(w.pid) : "0", w ? String(w.resourceClass) : "", w ? name(w) : "");
 }
 function mine(w) {
     return !!w && Number(w.pid) === MY_PID;
+}
+// A window's title, without the mark a plugin window wears while it appears
+// without focus ("Heal Alert (no focus) (plugin)", kwin_rules::QUIET_MARK):
+// its place and the meter's notes are kept under the plain title.
+var QUIET_END = "__QUIET_MARK____PLUGIN_END__", PLUGIN_END = "__PLUGIN_END__";
+function name(w) {
+    var c = String(w.caption);
+    var n = c.length - QUIET_END.length;
+    return n >= 0 && c.substring(n) === QUIET_END ? c.substring(0, n) + PLUGIN_END : c;
 }
 // A plugin's widget (an alert's icon), titled "<plugin> · <name>".
 function widget(w) {
@@ -83,7 +92,7 @@ var overlayHeight = 0;
 function remember(w) {
     var g = w.frameGeometry;
     var h = overlay(w) && overlayHeight > 0 ? overlayHeight : Math.round(g.height);
-    callDBus(SERVICE, PATH, IFACE, "Geometry", String(w.caption), String(Math.round(g.x)), String(Math.round(g.y)),
+    callDBus(SERVICE, PATH, IFACE, "Geometry", name(w), String(Math.round(g.x)), String(Math.round(g.y)),
              String(Math.round(g.width)), String(h));
 }
 function onScreen(r) {
@@ -125,7 +134,7 @@ function moveTo(caption, x, y) {
     var list = workspace.windowList ? workspace.windowList() : workspace.clientList();
     for (var i = 0; i < list.length; i++) {
         var w = list[i];
-        if (!mine(w) || String(w.caption) !== caption) continue;
+        if (!mine(w) || name(w) !== caption) continue;
         var g = w.frameGeometry;
         w.frameGeometry = { x: x, y: y, width: g.width, height: g.height };
         remember(w);
@@ -155,7 +164,7 @@ function followMoves() {
     });
 }
 function place(w) {
-    callDBus(SERVICE, PATH, IFACE, "Placement", String(w.caption), function (answer) {
+    callDBus(SERVICE, PATH, IFACE, "Placement", name(w), function (answer) {
         var p = String(answer).split(",").map(Number);
         if (p.length !== 4 || p.some(isNaN)) return;
         var g = w.frameGeometry;
@@ -208,7 +217,7 @@ function place(w) {
             });
         }
         if (!main) {
-            movers[String(w.caption)] = function (x, y) {
+            movers[name(w)] = function (x, y) {
                 if (w.deleted) return;
                 r = { x: x, y: y };
                 var now = w.frameGeometry;
@@ -285,11 +294,14 @@ function follow(w) {
         // for a new window and activates it, so it took the focus from the
         // game (2.0.76, now that hidden windows are unmapped). It hands the
         // focus back, as an icon does; one the player opened keeps it.
-        callDBus(SERVICE, PATH, IFACE, "Quiet", String(w.caption), function (answer) {
+        // One titled for the quiet rule takes no focus as it appears, so the
+        // next time it is active the player clicked it: it keeps the focus.
+        var marked = name(w) !== String(w.caption);
+        callDBus(SERVICE, PATH, IFACE, "Quiet", name(w), function (answer) {
             if (String(answer) !== "true") return;
             var now = workspace.activeWindow || workspace.activeClient;
             if (now === w && lastOther && !lastOther.deleted) activate(lastOther);
-            else {
+            else if (!marked) {
                 fresh.push(w);
                 if (fresh.length > 32) fresh.shift();
             }
@@ -302,7 +314,7 @@ function follow(w) {
 // A window of the meter going away (hidden: on KDE the meter unmaps the
 // windows it hides) leaves its place behind, so it comes back there.
 function gone(w) {
-    if (mine(w)) delete movers[String(w.caption)];
+    if (mine(w)) delete movers[name(w)];
     if (mine(w) && onScreen(w.frameGeometry)) remember(w);
 }
 if (workspace.windowRemoved) workspace.windowRemoved.connect(gone);
@@ -539,7 +551,7 @@ pub fn hyprland_places_windows() -> bool {
 /// is placed the same way on both (KWin says where a window was left, Hyprland
 /// is asked by `hide_in_place` before the window goes).
 pub fn save_place(window: &tauri::WebviewWindow) {
-    let (Ok(title), Ok(at), Ok(size)) = (window.title(), window.outer_position(), window.outer_size()) else {
+    let (Ok(title), Ok(at), Ok(size)) = (window.title().map(|t| crate::platform::kwin_rules::plain_title(&t)), window.outer_position(), window.outer_size()) else {
         return;
     };
     // On native Wayland a window can't read where it is (GTK says 0,0):
@@ -695,7 +707,7 @@ pub(super) fn save_place_at(title: &str, rect: Rect) {
 
 /// Where a window belongs, as the meter last kept it (#76).
 pub fn place_of(window: &tauri::WebviewWindow) -> Option<(i32, i32)> {
-    place_of_title(&window.title().ok()?)
+    place_of_title(&crate::platform::kwin_rules::plain_title(&window.title().ok()?))
 }
 
 /// `place_of` without the window, for the store alone.
@@ -961,6 +973,8 @@ pub fn watch(on_change: impl Fn() + Send + Sync + 'static) -> Result<(), String>
     let script = SCRIPT
         .replace("__PID__", &std::process::id().to_string())
         .replace("__OVERLAY_TITLE__", OVERLAY_TITLE)
+        .replace("__QUIET_MARK__", crate::platform::kwin_rules::QUIET_MARK)
+        .replace("__PLUGIN_END__", crate::platform::kwin_rules::PLUGIN_TITLE_END)
         .replace("__ANCHOR__", main_anchor().name());
     std::fs::write(&path, script).map_err(|e| format!("writing the script: {e}"))?;
 

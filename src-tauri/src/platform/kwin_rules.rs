@@ -180,6 +180,56 @@ pub fn pieces_rule_entries() -> Vec<(&'static str, &'static str)> {
     ]
 }
 
+/// The sixth rule's group: a plugin window (or the dock) the meter shows on
+/// its own, for an alert, takes no focus as it appears. On KDE Wayland a
+/// hidden window is unmapped, so each show was a new window KWin activated:
+/// the game lost the keyboard until the KWin script handed it back, and a
+/// key let go meanwhile never reached it, the character walking on (Catson,
+/// CachyOS, Heal Alert, 2026-12-07). A focus-stealing level (`fsplevel` 4)
+/// did not stop it; only `acceptfocus` does, which also stops typing, so it
+/// holds only while the window is titled with `QUIET_MARK`: KWin reads the
+/// rule again when the title changes (tried on Plasma 6.8, 2026-12-07), and
+/// the plain title is back once the window is up (`window::show_on_top_without_focus`).
+pub const QUIET_GROUP: &str = "a2tools-dps-meter-quiet";
+
+/// Put before a plugin window's " (plugin)" while it appears without focus.
+pub const QUIET_MARK: &str = " (no focus)";
+
+/// The end of every plugin window's title, the dock's included.
+pub const PLUGIN_TITLE_END: &str = " (plugin)";
+
+/// `title` as shown without focus: "Heal Alert (no focus) (plugin)". None
+/// for a window that is not a plugin's, or already marked.
+pub fn quiet_title(title: &str) -> Option<String> {
+    let stem = title.strip_suffix(PLUGIN_TITLE_END)?;
+    (!stem.ends_with(QUIET_MARK)).then(|| format!("{stem}{QUIET_MARK}{PLUGIN_TITLE_END}"))
+}
+
+/// The window's own title, without `QUIET_MARK`: what its place and the
+/// meter's notes are kept under.
+pub fn plain_title(title: &str) -> String {
+    match title.strip_suffix(PLUGIN_TITLE_END).and_then(|stem| stem.strip_suffix(QUIET_MARK)) {
+        Some(stem) => format!("{stem}{PLUGIN_TITLE_END}"),
+        None => title.to_string(),
+    }
+}
+
+/// The quiet rule: the meter's windows titled with `QUIET_MARK` before
+/// " (plugin)", `acceptfocus` false, forced. The plugin windows' rule still
+/// matches them, and keeps them above the game.
+pub fn quiet_rule_entries() -> Vec<(&'static str, &'static str)> {
+    vec![
+        ("Description", "A2Tools DPS Meter plugin windows appear without taking the game's focus (added by the meter)"),
+        ("wmclass", WINDOW_CLASS_MATCH),
+        ("wmclassmatch", "3"),
+        ("wmclasscomplete", "false"),
+        ("title", " \\(no focus\\) \\(plugin\\)$"),
+        ("titlematch", "3"),
+        ("acceptfocus", "false"),
+        ("acceptfocusrule", "2"),
+    ]
+}
+
 /// A value as kreadconfig prints it, without the line end it adds. Only
 /// that: the icons' and plugin windows' titles start with a space (" · ",
 /// " \(plugin\)$"), and trimming it made both rules look changed at every
@@ -310,6 +360,28 @@ mod tests {
         let e = general_entries_for(NO_FOCUS_GROUP, &listed, &listed);
         assert_eq!(get(&e, "Order"), format!("{listed},{NO_FOCUS_GROUP}"));
         assert_eq!(get(&e, "count"), "3");
+    }
+
+    /// A plugin window appearing for an alert is titled so the quiet rule
+    /// matches it, and the icons' rule doesn't (it would keep it out of the
+    /// taskbar after); its plain title comes back whole.
+    #[test]
+    fn a_quiet_title_marks_plugin_windows_only_and_comes_back_plain() {
+        let quiet = quiet_title("Heal Alert (plugin)").unwrap();
+        assert_eq!(quiet, "Heal Alert (no focus) (plugin)");
+        assert!(!quiet.contains(ICON_TITLE_MARK));
+        assert!(quiet.ends_with(PLUGIN_TITLE_END), "the plugin windows' rule still keeps it above");
+        assert_eq!(plain_title(&quiet), "Heal Alert (plugin)");
+        assert_eq!(quiet_title(&quiet), None, "marked once");
+        assert_eq!(quiet_title("A2Tools Plugins (plugin)").as_deref(), Some("A2Tools Plugins (no focus) (plugin)"));
+        assert_eq!(quiet_title("A2Tools DPS Meter"), None);
+        assert_eq!(plain_title("A2Tools DPS Meter"), "A2Tools DPS Meter");
+        // The rule's regular expression is the mark and the end, escaped.
+        let rule = quiet_rule_entries();
+        let value = |k: &str| rule.iter().find(|(key, _)| *key == k).map(|(_, v)| *v);
+        let escaped = format!("{QUIET_MARK}{PLUGIN_TITLE_END}$").replace('(', "\\(").replace(')', "\\)");
+        assert_eq!(value("title"), Some(escaped.as_str()));
+        assert_eq!((value("acceptfocus"), value("acceptfocusrule")), (Some("false"), Some("2")));
     }
 
     /// Icons only, by the mark in their title, and never focused.
