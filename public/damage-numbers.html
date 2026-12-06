@@ -216,6 +216,21 @@
         text-shadow: 0 1px 2px #000;
       }
       body.layoutEditing .label { display: block; }
+      /* Each side's path and start, while the layout is edited. */
+      .guides {
+        display: none;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        overflow: visible;
+      }
+      body.layoutEditing .guides { display: block; }
+      .guide { fill: none; stroke: rgba(62, 232, 255, 0.85); stroke-width: 2; stroke-dasharray: 6 4; }
+      .guide.in { stroke: var(--dn-in, #ff8a8a); }
+      .guide.start { fill: rgba(62, 232, 255, 0.85); stroke: none; }
+      .guide.in.start { fill: var(--dn-in, #ff8a8a); }
     </style>
   </head>
   <body class="outline look-classic">

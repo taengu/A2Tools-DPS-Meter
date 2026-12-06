@@ -166,17 +166,72 @@ pub fn damage_numbers_drag(app: tauri::AppHandle, window: tauri::WebviewWindow) 
     Ok(())
 }
 
-/// The page asks for the size its options need (logical px), kept on screen
-/// by its top left corner.
+/// The page asks for the size its options need (logical px), and how far
+/// (`shift_x`, `shift_y`, CSS px) to move the window so the numbers start
+/// where they did: resized by its top left corner alone, the arcs moved with
+/// every option that widened it, skill names or icons on or off.
+///
+/// The click-through is set again after it: a resize left the whole window
+/// taking the mouse, on KDE Wayland, until the layout was edited (xanthic,
+/// B5RQ24: each change in Settings → Floating Numbers).
 #[tauri::command]
-pub fn damage_numbers_fit(window: tauri::WebviewWindow, width: f64, height: f64) -> Result<(), String> {
+pub fn damage_numbers_fit(
+    app: tauri::AppHandle,
+    window: tauri::WebviewWindow,
+    width: f64,
+    height: f64,
+    shift_x: Option<f64>,
+    shift_y: Option<f64>,
+) -> Result<(), String> {
     if window.label() != LABEL {
         return Ok(());
     }
     let width = width.clamp(160.0, 1600.0);
     let height = height.clamp(120.0, 1400.0);
     crate::platform::window::set_size(&window, tauri::LogicalSize::new(width, height).into());
+    let (dx, dy) = (shift_x.unwrap_or(0.0), shift_y.unwrap_or(0.0));
+    if (dx != 0.0 || dy != 0.0) && dx.abs() < 2000.0 && dy.abs() < 2000.0 {
+        shift_by(&app, &window, dx, dy);
+    }
+    apply_lock(&app);
+    crate::platform::window::settle_click_through(&window);
     Ok(())
+}
+
+/// Move the window by `dx, dy` CSS px: where the window manager keeps it
+/// (KDE Wayland, through KWin) or by itself elsewhere. Kept as its place.
+/// Where `shift_by` last moved it, and when: a slider dragged in Settings
+/// fits it many times a second, before KWin has said where the last move
+/// put it, and each move from the stale place would add up.
+static LAST_SHIFT: std::sync::Mutex<Option<(i32, i32, std::time::Instant)>> = std::sync::Mutex::new(None);
+
+fn shift_by(app: &tauri::AppHandle, window: &tauri::WebviewWindow, dx: f64, dy: f64) {
+    let recent = LAST_SHIFT
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .filter(|(_, _, when)| when.elapsed() < Duration::from_secs(2))
+        .map(|(x, y, _)| tauri::PhysicalPosition::new(x, y));
+    let at = match recent.or_else(|| crate::platform::window::known_position(window).map(|(x, y)| tauri::PhysicalPosition::new(x, y))) {
+        Some(at) => at,
+        None => match window.outer_position() {
+            Ok(at) => at,
+            Err(_) => return,
+        },
+    };
+    let scale = window.scale_factor().ok().filter(|s| *s > 0.0).unwrap_or(1.0);
+    let (x, y) = (at.x + (dx * scale).round() as i32, at.y + (dy * scale).round() as i32);
+    tracing::debug!("Floating Numbers: moved by {dx:.0},{dy:.0} to keep the numbers' start, to {x},{y}");
+    *LAST_SHIFT.lock().unwrap_or_else(|p| p.into_inner()) = Some((x, y, std::time::Instant::now()));
+    if let Some(state) = app.try_state::<AppState>() {
+        state.settings.set(PLACE_KEY, &format!("{x},{y}"));
+        if crate::platform::window::window_manager_places_windows() {
+            let (kx, ky) = crate::platform::window::window_manager_place(window, x, y);
+            state.settings.set(&format!("window.{LABEL}.placed"), &format!("{kx},{ky},0,0"));
+        }
+    }
+    if !crate::platform::window::move_through_window_manager(window, x, y) {
+        let _ = window.set_position(tauri::PhysicalPosition::new(x, y));
+    }
 }
 
 /// The class you are playing, as its skills' prefix (11 Gladiator … 19

@@ -83,21 +83,78 @@
     return { width: Math.ceil(twoSides() ? lane * 2 + Math.max(0, o.gap - 32) : lane), height: Math.ceil(top + o.distance + big * 2.4 + 16) };
   };
 
+  // Where the numbers start in a window of size `s`, the point kept still on
+  // screen as the window is resized: both sides' middle (or single's), else
+  // the edge an arc starts from.
+  const anchorIn = (s) => {
+    const top = o.dps ? 26 : 8;
+    if (o.style === "single") return { x: s.width / 2, y: s.height / 2 };
+    if (twoSides()) return { x: s.width / 2, y: top };
+    return { x: o.side === "left" ? s.width : 0, y: top };
+  };
+
+  // The window sized for the options. It was resized by its top left corner,
+  // so the arcs moved with every option that widened it (skill names, icons,
+  // size): the meter moves it back by what their start moved (`shift`).
   let lastFit = "";
+  let lastAnchor = null;
   const fit = () => {
     const s = size();
     const key = `${s.width}x${s.height}`;
+    const anchor = anchorIn(s);
+    // Only a new size moves it: a side or style picked at the same size
+    // moves the numbers in the window, as asked.
+    const shift = lastAnchor && key !== lastFit ? { x: lastAnchor.x - anchor.x, y: lastAnchor.y - anchor.y } : { x: 0, y: 0 };
+    lastAnchor = anchor;
+    drawGuides();
     if (key === lastFit) return;
     lastFit = key;
-    invoke?.("damage_numbers_fit", { width: s.width, height: s.height }).catch(() => {});
+    invoke?.("damage_numbers_fit", { width: s.width, height: s.height, shiftX: shift.x, shiftY: shift.y }).catch(() => {});
+  };
+
+  // While the layout is edited: each side's path and where it starts, so
+  // the window can be placed by them, not by a guess at its middle.
+  const SVG = "http://www.w3.org/2000/svg";
+  const guides = document.createElementNS(SVG, "svg");
+  guides.classList.add("guides");
+  body.appendChild(guides);
+  // In the window's own size, as the numbers start by it (`origin`); drawn
+  // again as the window takes its new size.
+  const drawGuides = () => {
+    const s = { width: window.innerWidth || size().width, height: window.innerHeight || size().height };
+    guides.setAttribute("viewBox", `0 0 ${s.width} ${s.height}`);
+    guides.replaceChildren();
+    const add = (tag, attrs) => {
+      const node = document.createElementNS(SVG, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      guides.appendChild(node);
+    };
+    const sides = twoSides() ? [{}, { incoming: true }] : [{}];
+    for (const entry of sides) {
+      const lane = laneOf(entry);
+      const at = origin(entry, s);
+      const cls = entry.incoming ? "guide in" : "guide";
+      if (o.style === "single") {
+        add("line", { x1: at.x - 14, y1: at.y, x2: at.x + 14, y2: at.y, class: cls });
+        add("line", { x1: at.x, y1: at.y - 14, x2: at.x, y2: at.y + 14, class: cls });
+        continue;
+      }
+      const points = [];
+      for (let i = 0; i <= 24; i++) {
+        const p = C.pathAt(i / 24, lane, entry);
+        points.push(`${(at.x + p.x).toFixed(1)},${(at.y + p.y).toFixed(1)}`);
+      }
+      add("polyline", { points: points.join(" "), class: cls });
+      add("circle", { cx: at.x, cy: at.y, r: 4, class: `${cls} start` });
+    }
   };
 
   // Where a number starts: arc and column from the top, on the side away
   // from where an arc bulges; single in the middle.
   // With both sides, each starts by the middle and bulges outward: yours
   // to `side`, those on you to the other.
-  const origin = (entry) => {
-    const s = { width: window.innerWidth || size().width, height: window.innerHeight || size().height };
+  const origin = (entry, sized) => {
+    const s = sized || { width: window.innerWidth || size().width, height: window.innerHeight || size().height };
     const top = o.dps ? 26 : 8;
     if (o.style === "single") return { x: s.width / 2, y: s.height / 2, center: true };
     const right = laneOf(entry).side !== "left";
@@ -589,8 +646,10 @@
       previewUntil = Date.now() + Math.min(60000, Number(event.payload?.ms) || 10000);
       maybeDemo();
     });
+    window.addEventListener("resize", () => drawGuides());
     listen?.("layout-editing", (event) => {
       body.classList.toggle("layoutEditing", !!event.payload);
+      drawGuides();
       maybeDemo();
     });
     document.addEventListener("mousedown", (event) => {
