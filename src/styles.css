@@ -8463,7 +8463,9 @@ html.a2-offline .historyUploadBtn {
    page has one vertical line from top to bottom.
    ============================================================ */
 .detailsPanel {
-  --details-sidebar-w: var(--details-sidebar-set, 340px);
+  /* 380 px unless set by dragging: room for the DPS percentile beside each
+     name in the party list (it was 340 before the badges). */
+  --details-sidebar-w: var(--details-sidebar-set, 380px);
 }
 .detailsPanel .detailsBody {
   display: grid;
