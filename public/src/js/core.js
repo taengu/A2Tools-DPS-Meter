@@ -8674,6 +8674,8 @@ class DpsApp {
         dpsBold: this.mainPlayerDpsBold !== false,
         statColours: this.statColours !== false,
         deaths: !!this.showDeaths,
+        rank: this.showRank !== false,
+        parse: !!this.showParse && !!window.a2Build?.parse,
         bossStagger: !!this.showBossStagger,
         total: this.showTotalDps !== false,
         roundDps: this.roundDps !== false,

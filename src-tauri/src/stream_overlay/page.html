@@ -93,7 +93,25 @@
     '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" stroke="rgba(28,16,0,0.9)" ' +
     'stroke-width="1.3" stroke-linejoin="round" paint-order="stroke" aria-hidden="true">' +
     '<path d="M3 9l4.6 3.4L12 6l4.4 6.4L21 9l-1.9 8.6H4.9z"/><rect x="4.6" y="18.6" width="14.8" height="2.4" rx="0.6"/>' +
-    '<circle cx="3" cy="8.4" r="1.7"/><circle cx="12" cy="5" r="1.9"/><circle cx="21" cy="8.4" r="1.7"/></svg>';
+    '<circle cx="3" cy="8.4" r="1.7"/><circle cx="12" cy="5" r="1.9"/><circle cx="21" cy="8.4" r="1.7"/></svg>' +
+    // The flash across the crown and the stars over the name (as meter.js).
+    '<span class="supporterGlint"></span><span class="supporterSparkles"><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i></span>';
+  // The narrowest a readout column gets, in characters (as meter.js).
+  const READOUT_MIN_CHARS = 6;
+  const reducedMotion = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  // A parse as the meter colours it (meter.js parseView).
+  const PARSE_TIERS = [[100, "#e5cc80"], [99, "#e36baa"], [95, "#ff8000"], [75, "#c070f5"], [50, "#4a94ff"], [25, "#1eff00"], [0, "#9097a5"]];
+  const PARSE_NONE = "#3a4060";
+  const PARSE_FEW = 30;
+  const parseView = (parse) => {
+    const pct = parse && parse.pct != null && Number.isFinite(Number(parse.pct)) ? Math.round(Number(parse.pct)) : null;
+    if (pct === null) return { text: "–", color: PARSE_NONE, few: false };
+    return {
+      text: String(pct),
+      color: (PARSE_TIERS.find(([min]) => pct >= min) || PARSE_TIERS[PARSE_TIERS.length - 1])[1],
+      few: (Number(parse.n) || 0) < PARSE_FEW,
+    };
+  };
 
   const root = document.documentElement;
   const $ = (s) => document.querySelector(s);
@@ -105,27 +123,6 @@
     metric: $(".metricToggleBtn"), status: $(".overlayStatus"),
   };
   const setText = (node, text) => { if (node.textContent !== text) node.textContent = text; };
-  // Whether a bar colour is bright (as meter.js isBrightColor): a supporter's
-  // neon name gets a thin dark edge there (styles.css .onBright).
-  const brightBars = new Map();
-  let colorProbe = null;
-  const isBrightColor = (value) => {
-    const key = String(value || "").trim();
-    if (!key) return false;
-    if (brightBars.has(key)) return brightBars.get(key);
-    let bright = false;
-    try {
-      colorProbe ||= document.createElement("canvas").getContext("2d");
-      colorProbe.fillStyle = "#000";
-      colorProbe.fillStyle = key;
-      colorProbe.fillRect(0, 0, 1, 1);
-      const [r, g, b] = colorProbe.getImageData(0, 0, 1, 1).data;
-      const lin = (c) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-      bright = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b) > 0.3;
-    } catch {}
-    brightBars.set(key, bright);
-    return bright;
-  };
   const grouped = new Intl.NumberFormat("en-US");
 
   // The meter's number formats (core.js formatDpsThousands, formatAbbreviatedNumber).
@@ -136,20 +133,24 @@
     const thousands = Math.round(n / 1000);
     return thousands > 0 ? `${grouped.format(thousands)}k` : grouped.format(Math.round(n));
   };
-  const abbreviated = (value) => {
+  // `fixed`: always two decimals, as the meter's readout (keeps its length).
+  const abbreviated = (value, fixed = false) => {
     const n = Number(value) || 0;
     for (const [unit, suffix] of [[1e12, "t"], [1e9, "b"], [1e6, "m"], [1e3, "k"]]) {
-      if (Math.abs(n) >= unit) return `${(n / unit).toFixed(2).replace(/\.?0+$/, "")}${suffix}`;
+      if (Math.abs(n) >= unit) {
+        const scaled = (n / unit).toFixed(2);
+        return `${fixed ? scaled : scaled.replace(/\.?0+$/, "")}${suffix}`;
+      }
     }
     return grouped.format(n);
   };
   const suffix = () => (look.dpsSuffix === false ? "" : CONFIG.dpsSuffix || "");
   const METRIC_OF = {
     dps: (r) => [r.dps, () => dpsText(r.dps) + suffix()],
-    totalDamage: (r) => [r.dmg, () => abbreviated(r.dmg)],
-    damageReceived: (r) => [r.taken, () => abbreviated(r.taken)],
+    totalDamage: (r) => [r.dmg, () => abbreviated(r.dmg, true)],
+    damageReceived: (r) => [r.taken, () => abbreviated(r.taken, true)],
     hps: (r) => [r.hps, () => dpsText(r.hps) + suffix()],
-    totalHeal: (r) => [r.heal, () => abbreviated(r.heal)],
+    totalHeal: (r) => [r.heal, () => abbreviated(r.heal, true)],
     stagger: (r) => [r.stagger, () => String(Number(r.stagger) || 0)],
   };
   const metricOf = (r, mode) => {
@@ -196,6 +197,7 @@
     document.body.classList.toggle("mainPlayerDpsBold", look.dpsBold !== false);
     document.body.classList.toggle("noStatColours", look.statColours === false);
     document.body.classList.toggle("noDeaths", !look.deaths);
+    document.body.classList.toggle("noRank", look.rank === false);
     fit();
   };
 
@@ -221,13 +223,14 @@
       '<div class="fillTrack"><div class="fill"></div></div><div class="content"><span class="rank"></span>' +
       '<div class="classIcon"><img class="classIconImg" alt="" style="visibility:hidden"></div><div class="name"></div>' +
       `<span class="supporterBadge" style="display:none" aria-hidden="true">${CROWN}</span>` +
-      '<span class="a2toolsBadge" style="display:none">A2</span><span class="combatPower" style="display:none"></span>' +
-      '<span class="deathCount" style="display:none"></span><div class="dps"><p></p><p class="dpsExtra" style="display:none"></p>' +
+      '<span class="a2toolsBadge" style="display:none">A2</span><span class="deathCount" style="display:none"></span>' +
+      '<span class="rowSpacer"></span><span class="combatPower" style="display:none"></span>' +
+      '<span class="parseBadge" style="display:none"></span><div class="dps"><p></p><p class="dpsExtra" style="display:none"></p>' +
       '<p class="dpsContribution"></p></div></div>';
     const q = (s) => row.querySelector(s);
     return {
       row, fill: q(".fill"), rank: q(".rank"), icon: q(".classIconImg"), name: q(".name"), crown: q(".supporterBadge"),
-      a2: q(".a2toolsBadge"), stat: q(".combatPower"), deaths: q(".deathCount"), main: q(".dps > p"),
+      a2: q(".a2toolsBadge"), stat: q(".combatPower"), deaths: q(".deathCount"), parse: q(".parseBadge"), main: q(".dps > p"),
       extra: q(".dpsExtra"), share: q(".dpsContribution"), cls: undefined, ratio: -1, extraKey: "",
     };
   };
@@ -294,6 +297,11 @@
     // Rows are moved only when out of place: taking a row out and putting it
     // back restarts every animation in it, and doing so on every update kept
     // supporter names' gold forever at its first frames.
+    // Where each row is before a re-sort, so it can glide to its new place.
+    const before = new Map();
+    if (!reducedMotion) for (const [key, v] of views) before.set(key, v.row.getBoundingClientRect().top);
+    // A boss with pools: every row keeps the parse's slot (meter.js).
+    const parseAny = !!look.parse && rows.some((r) => r && r.parse);
     let prevRow = null;
     rows.forEach((r, pos) => {
       const key = r.others ? "\u0000others" : `${r.you ? "\u0000you" : ""}${r.name}`;
@@ -324,6 +332,14 @@
       setText(v.deaths, r.deaths ? String(r.deaths) : "");
       v.deaths.style.display = r.deaths ? "" : "none";
       setText(v.rank, r.rank ? String(r.rank) : "");
+      const pv = parseAny && !r.others && (r.parse || Number(r.dps) > 0) ? parseView(r.parse) : null;
+      setText(v.parse, pv ? pv.text : "");
+      v.parse.style.display = pv || parseAny ? "" : "none";
+      v.parse.style.visibility = pv ? "" : "hidden";
+      if (pv) v.parse.style.setProperty("--parse-color", pv.color);
+      v.parse.classList.toggle("few", !!(pv && pv.few));
+      v.parse.classList.toggle("gold", !!pv && pv.text === "100");
+      v.parse.classList.toggle("none", !!pv && pv.text === "–");
       const cls = typeof r.cls === "string" && COLORS[r.cls] ? r.cls : null;
       if (v.cls !== cls) {
         v.cls = cls;
@@ -358,13 +374,6 @@
         }));
         v.extra.style.display = extraKey ? "" : "none";
       }
-      // A supporter on a bright bar: the dark edge under the neon. Looked at
-      // again only when what decides the bar's colour changes.
-      const barKey = r.sup ? `${root.dataset.theme || ""}|${v.cls || ""}|${!!r.you}` : "";
-      if (v.barKey !== barKey) {
-        v.barKey = barKey;
-        v.name.classList.toggle("onBright", !!barKey && isBrightColor(getComputedStyle(v.fill).getPropertyValue("--bar")));
-      }
       const ratio = Math.max(0, Math.min(1, m.value / top));
       if (v.ratio !== ratio) {
         v.fill.classList.toggle("noGlide", Math.abs(ratio - Math.max(0, v.ratio)) < GLIDE_MIN_JUMP);
@@ -379,7 +388,17 @@
       }
     }
     el.list.classList.add("hasRows");
-    for (const [m, chars] of widest) el.list.style.setProperty(`--mw-${m}`, `${chars}ch`);
+    for (const [m, chars] of widest) el.list.style.setProperty(`--mw-${m}`, `${Math.max(chars, READOUT_MIN_CHARS)}ch`);
+    // The re-sort's glide (meter.js): each row that moved slides there.
+    for (const [key, v] of views) {
+      const from = before.get(key);
+      if (from == null) continue;
+      const dy = from - v.row.getBoundingClientRect().top;
+      if (Math.abs(dy) < 1) continue;
+      v.glide?.cancel();
+      v.glide = v.row.animate([{ transform: `translateY(${dy.toFixed(1)}px)` }, { transform: "translateY(0)" }],
+        { duration: 260, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+    }
 
     // Footer: the timer (lit while it moves), the party total, the mode and metric.
     const now = Date.now();
@@ -390,6 +409,9 @@
     el.time.classList.add("isVisible");
     el.time.classList.toggle("state-fighting", now - lastTimeAt < 3000);
     el.time.classList.toggle("state-ended", now - lastTimeAt >= 3000);
+    // In combat while the timer moves: combat power hidden, crowns still
+    // (styles.css body.inCombat, as the meter).
+    document.body.classList.toggle("inCombat", now - lastTimeAt < 3000);
     setText(el.tick, formatTime(snap.timeMs));
     if (look.total !== false && rows.length > 1) {
       el.total.style.display = "";
@@ -446,6 +468,38 @@
       }
     };
   };
+  // Supporters' crowns (as core.js): one burst every 5 s out of combat, the
+  // crown's flash, stars over the name and its letters rippling.
+  if (!reducedMotion) {
+    setInterval(() => {
+      if (document.hidden || document.body.classList.contains("inCombat") || !document.querySelector(".supporterBadge")) return;
+      const split = [];
+      for (const badge of document.querySelectorAll(".supporterBadge")) {
+        if (badge.style.display === "none") continue;
+        const name = badge.previousElementSibling;
+        if (!name || !name.classList.contains("isSupporter")) continue;
+        badge.style.setProperty("--name-reach", `${Math.round(Math.max(0, badge.getBoundingClientRect().left - name.getBoundingClientRect().left))}px`);
+        if (name.childElementCount) continue;
+        const text = name.textContent || "";
+        const chars = [...text];
+        if (!chars.length || chars.length > 24) continue;
+        name.textContent = "";
+        chars.forEach((ch, i) => {
+          const letter = document.createElement("span");
+          letter.className = "supporterLetter";
+          letter.textContent = ch;
+          letter.style.animationDelay = `${((i / chars.length) * 1.1).toFixed(2)}s`;
+          name.appendChild(letter);
+        });
+        split.push([name, text]);
+      }
+      root.classList.add("supporterFlair");
+      setTimeout(() => {
+        root.classList.remove("supporterFlair");
+        for (const [name, text] of split) if (name.isConnected && name.textContent === text) name.textContent = text;
+      }, 2200);
+    }, 5000);
+  }
   if (embedded) document.body.classList.add("isEmbedded");
   root.lang = CONFIG.lang || "en";
   fit();

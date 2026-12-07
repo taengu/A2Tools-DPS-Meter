@@ -89,6 +89,10 @@ pub struct OverlayRow {
     /// Not named yet: the page shows it the way the meter does ("#1234").
     #[serde(skip_serializing_if = "is_false")]
     pub ident: bool,
+    /// The DPS percentile once the boss is dead (`crate::ranks`), as the
+    /// meter shows it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub parse: Option<crate::ranks::Parse>,
 }
 
 fn is_zero(n: &i32) -> bool {
@@ -129,6 +133,10 @@ pub struct MeterLook {
     pub dps_bold: bool,
     pub stat_colours: bool,
     pub deaths: bool,
+    /// The rank numbers before the rows (off in the meter's display menu).
+    pub rank: bool,
+    /// DPS percentiles shown (the meter's setting, in a build that ranks).
+    pub parse: bool,
     pub boss_stagger: bool,
     /// The party total in the footer.
     pub total: bool,
@@ -164,6 +172,8 @@ impl Default for MeterLook {
             dps_bold: true,
             stat_colours: true,
             deaths: false,
+            rank: true,
+            parse: false,
             boss_stagger: false,
             total: true,
             round_dps: true,
@@ -382,6 +392,7 @@ struct Candidate {
     deaths: i32,
     sup: bool,
     a2: bool,
+    parse: Option<crate::ranks::Parse>,
 }
 
 impl Candidate {
@@ -434,6 +445,7 @@ pub fn build(dps: &DpsData, opts: ViewOptions, look: &MeterLook) -> OverlaySnaps
             deaths: row.deaths.max(0),
             sup: row.is_supporter && opts.supporters,
             a2: row.uses_a2tools,
+            parse: row.parse,
         };
         // One row per name: the one with a class, then a name, then the
         // newer id — the meter's dedupe.
@@ -502,6 +514,7 @@ pub fn build(dps: &DpsData, opts: ViewOptions, look: &MeterLook) -> OverlaySnaps
             a2: c.a2 && !is_you(c),
             others: c.others,
             ident: !c.identified && !c.others && !(is_you(c) && opts.your_name.is_some()),
+            parse: if c.others { None } else { c.parse },
         })
         .collect();
 
