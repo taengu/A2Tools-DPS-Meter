@@ -28,7 +28,9 @@
       }
       .text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
       .title { font-weight: 700; font-size: 14px; }
-      .hint { color: rgba(232, 238, 245, 0.7); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      /* Two lines at most: it was cut off on one (Lock all took its room). */
+      .hint { color: rgba(232, 238, 245, 0.7); font-size: 11.5px; line-height: 1.3;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
       button {
         border: none;
         border-radius: 8px;

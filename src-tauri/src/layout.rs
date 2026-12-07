@@ -35,8 +35,9 @@ const SNAP_KEY: &str = "dpsMeter.layoutSnap";
 const GRID_KEY: &str = "dpsMeter.layoutGrid";
 /// How near (logical px) an edge must be dropped to snap to it.
 const REACH: f64 = 12.0;
-const BAR_WIDTH: f64 = 760.0;
-const BAR_HEIGHT: f64 = 56.0;
+// Room for the hint on two lines beside five buttons (Lock all, 2.1.18).
+const BAR_WIDTH: f64 = 960.0;
+const BAR_HEIGHT: f64 = 72.0;
 
 static EDITING: AtomicBool = AtomicBool::new(false);
 
