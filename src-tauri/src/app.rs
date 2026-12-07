@@ -4265,9 +4265,14 @@ pub fn run() {
             })
             .build())
         .plugin(tauri_plugin_process::init())
-        // Plugin files, each plugin's own origin (crate::plugins::serve).
-        .register_uri_scheme_protocol(crate::plugins::SCHEME, |ctx, request| {
-            crate::plugins::serve(ctx.app_handle(), request.uri().path())
+        // Plugin files, each plugin's own origin (crate::plugins::serve), read
+        // off the main thread: served on it, every plugin's files at start
+        // queued one by one behind the windows being made, ~200 ms each
+        // however small (measured 2026-12-08), and held the UI meanwhile.
+        .register_asynchronous_uri_scheme_protocol(crate::plugins::SCHEME, |ctx, request, responder| {
+            let app = ctx.app_handle().clone();
+            let path = request.uri().path().to_string();
+            tauri::async_runtime::spawn_blocking(move || responder.respond(crate::plugins::serve(&app, &path)));
         })
         // Closing the meter quits, even with Details, History or a kept
         // Settings window still open.
