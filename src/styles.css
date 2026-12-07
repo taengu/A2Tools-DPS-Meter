@@ -3205,7 +3205,7 @@ html.a2-noparse .settingsToggle:has(.parseAnimLabel) { display: none; }
   background: linear-gradient(90deg, rgba(255, 214, 110, 0.95) 0%, rgba(255, 214, 110, 0.35) 45%, rgba(255, 214, 110, 0) 80%);
 }
 
-/* Gold with a shimmer: a bright gold (249, 179, 26) and a soft champagne
+/* Gold with a shimmer: a bright gold (240, 196, 64) and a soft champagne
    band passing along the name once every few seconds, clean, with no shadow
    or outline round the letters. The pass runs only while html.goldGlint is
    set (core.js, 2.4 s in every 6): an endless animation, resting or not,
@@ -3222,7 +3222,7 @@ html.a2-noparse .settingsToggle:has(.parseAnimLabel) { display: none; }
   .meter .item .content .name.isSupporter,
   .detailsPanel .detailsPartyBarName.isSupporter,
   .hoverDetailsTooltipHeader .isSupporter {
-    --gold-body: #f9b31a;
+    --gold-body: #f0c440;
     --gold-glint: #fffaee;
     background-image: linear-gradient(90deg, var(--gold-body) 0%, var(--gold-body) 40%, var(--gold-glint) 50%, var(--gold-body) 60%, var(--gold-body) 100%);
     background-size: 300% 100%;

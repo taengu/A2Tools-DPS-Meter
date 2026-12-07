@@ -7,7 +7,7 @@ const CHAT_LINE_MAX = 100;
 (() => {
   if (typeof document === "undefined" || typeof setInterval !== "function" || !document.documentElement?.classList) return;
   if (globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-  if (globalThis.__A2_VIEW__ === "settings") return; // no names there
+  if (typeof window !== "undefined" && window.__A2_VIEW__ === "settings") return; // no names there
   const root = document.documentElement;
   setInterval(() => {
     if (document.hidden || !document.querySelector(".isSupporter")) return;
