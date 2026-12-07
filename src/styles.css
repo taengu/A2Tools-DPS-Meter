@@ -3235,7 +3235,7 @@ html.a2-noparse .settingsToggle:has(.parseAnimLabel) { display: none; }
        gold round the letters (a drop-shadow, as a text-shadow shows through
        letters filled by their background and dulls them). */
     text-shadow: none;
-    filter: drop-shadow(0 0 3px rgba(255, 204, 72, 0.4));
+    filter: drop-shadow(0 0 3px rgba(196, 120, 0, 0.6));
     /* Its own layer: the shimmer redraws the name alone, not the window. */
     will-change: transform;
   }
