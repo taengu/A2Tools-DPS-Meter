@@ -1028,9 +1028,9 @@ const createDetailsUI = ({
       // A supporter's name as on the meter: on a bright bar (your own gold
       // one) the deep gold that reads there (meter.js isBrightColor,
       // styles.css .onBright).
-      const goldName = bar.classList.contains("isSupporterRow") ? bar.querySelector(".detailsPartyBarName.isSupporter") : null;
+      const goldName = String(bar.className || "").includes("isSupporterRow") ? bar.querySelector?.(".detailsPartyBarName.isSupporter") : null;
       if (goldName) {
-        const fill = bar.querySelector(".detailsPartyBarFill");
+        const fill = bar.querySelector?.(".detailsPartyBarFill");
         const bright = !!fill && typeof isBrightColor === "function" && isBrightColor(getComputedStyle(fill).getPropertyValue("--bar"));
         goldName.classList.toggle("onBright", bright);
       }
