@@ -47,8 +47,8 @@ const parseView = (parse) => {
 // last, after a pause, as a big crit lands, a shake, a flash ring in its
 // tier's colour and a glow, with its row lit for a moment. Off in Settings
 // (Animate parses as they appear), and with reduced motion.
-const PARSE_STEP_MS = 70;
-const PARSE_TOP_PAUSE_MS = 380;
+const PARSE_STEP_MS = 180;
+const PARSE_TOP_PAUSE_MS = 450;
 // A parse this high shakes its row as it lands (orange and up).
 const PARSE_SHAKE_FROM = 95;
 // The row's shake as a number slams down: `strength` px, a little up and down.
@@ -75,19 +75,28 @@ const parseEntrance = (badge, rowEl, row, color) => {
   const high = Number.isFinite(pct) && row.parse?.pct !== null && pct >= PARSE_SHAKE_FROM;
   if (!row.parseTop) {
     const delay = (Number(row.parseOrder) || 0) * PARSE_STEP_MS;
+    // Flies in from above and lands on the bar, a small bounce.
     badge.animate(
-      [{ transform: "scale(1.7)", opacity: 0 }, { transform: "scale(0.92)", opacity: 1, offset: 0.65 }, { transform: "scale(1)", opacity: 1 }],
-      { duration: 240, delay, easing, fill: "backwards" },
+      [
+        { transform: "translateY(-26px) scale(1.6)", opacity: 0 },
+        { transform: "translateY(-10px) scale(1.3)", opacity: 1, offset: 0.4 },
+        { transform: "translateY(2px) scale(0.9)", offset: 0.7 },
+        { transform: "translateY(-1px) scale(1.03)", offset: 0.85 },
+        { transform: "translateY(0) scale(1)", opacity: 1 },
+      ],
+      { duration: 360, delay, easing: "cubic-bezier(0.5, 0, 0.6, 1)", fill: "backwards" },
     );
-    // Landing (the scale's low point): a high one shakes its row.
-    if (high) shakeRow(rowEl, delay + 150, 2.5, 320);
+    // Landing: a high one shakes its row.
+    if (high) shakeRow(rowEl, delay + 250, 2.5, 320);
     return;
   }
   const delay = Math.max(0, Number(row.parseCount) - 1) * PARSE_STEP_MS + PARSE_TOP_PAUSE_MS;
+  // The highest drops from higher and bigger, and slams down.
   badge.animate(
     [
-      { transform: "scale(2.6)", opacity: 0, offset: 0 },
-      { transform: "scale(0.88)", opacity: 1, offset: 0.45 },
+      { transform: "translateY(-44px) scale(2.6)", opacity: 0, offset: 0 },
+      { transform: "translateY(-14px) scale(1.8)", opacity: 1, offset: 0.25 },
+      { transform: "translateY(2px) scale(0.88)", opacity: 1, offset: 0.45 },
       { transform: "scale(1) translateX(-3px)", offset: 0.6 },
       { transform: "scale(1) translateX(3px)", offset: 0.75 },
       { transform: "scale(1) translateX(-2px)", offset: 0.88 },
@@ -103,14 +112,14 @@ const parseEntrance = (badge, rowEl, row, color) => {
   flash.style.setProperty("--parse-color", color);
   badge.appendChild(flash);
   flash.animate([{ transform: "scale(0.3)", opacity: 0.95 }, { transform: "scale(2.4)", opacity: 0 }],
-    { duration: 620, delay: delay + 120, easing: "ease-out", fill: "both" }).onfinish = () => flash.remove();
+    { duration: 620, delay: delay + 225, easing: "ease-out", fill: "both" }).onfinish = () => flash.remove();
   badge.animate(
     [{ boxShadow: `0 0 0 0 ${color}` }, { boxShadow: `0 0 10px 2px ${color}`, offset: 0.3 }, { boxShadow: `0 0 0 0 transparent` }],
-    { duration: 1600, delay: delay + 200, easing: "ease-out" },
+    { duration: 1600, delay: delay + 240, easing: "ease-out" },
   );
   rowEl.animate(
     [{ boxShadow: `inset 0 0 0 1px ${color}`, filter: "brightness(1.25)" }, { boxShadow: "inset 0 0 0 1px transparent", filter: "brightness(1)" }],
-    { duration: 1400, delay: delay + 150, easing: "ease-out" },
+    { duration: 1400, delay: delay + 230, easing: "ease-out" },
   );
 };
 

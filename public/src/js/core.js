@@ -1988,11 +1988,11 @@ class DpsApp {
     // Parses show on a boss with pools: a number or a dash on each row then,
     // nothing on any other fight (meter.js).
     const parseAny = !!this.showParse && !!window.a2Build?.parse && rows.some((r) => r.parse);
-    // Their entrance (meter.js): each row in turn by DPS, the highest parse
-    // last and bigger; once per fight (its target).
+    // Their entrance (meter.js): lowest percentile first, rising, the
+    // highest last and bigger; once per fight (its target).
     const ranked = parseAny
       ? rows.filter((r) => !r.isOthers && Number.isFinite(Number(r.parse?.pct)) && r.parse.pct !== null)
-        .sort((a, b) => (Number(b.dps) || 0) - (Number(a.dps) || 0))
+        .sort((a, b) => a.parse.pct - b.parse.pct || (Number(a.dps) || 0) - (Number(b.dps) || 0))
       : [];
     const top = ranked.reduce((best, r) => (!best || r.parse.pct > best.parse.pct ? r : best), null);
     for (const r of rows) {
