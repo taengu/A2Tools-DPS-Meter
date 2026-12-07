@@ -22,6 +22,7 @@ pub mod rederive;
 pub mod supporters;
 pub mod pairings;
 pub mod ranks;
+pub mod char_keys;
 #[cfg(feature = "online")]
 pub mod cdn;
 

@@ -1366,6 +1366,18 @@ impl DpsCalculator {
             if let Some(ranks) = crate::ranks::current() {
                 crate::ranks::stamp_record(&mut record, &ranks, false);
             }
+            // Each player's character key, from their full name before the
+            // record masked it: kept in memory for the upload, never in the
+            // record or on disk (crate::char_keys).
+            let keys: HashMap<i32, String> = record
+                .actors
+                .iter()
+                .filter_map(|a| {
+                    let (nick, _) = record_actors.get(&a.actor_id)?;
+                    Some((a.actor_id, crate::char_keys::key(nick, a.server_id)?))
+                })
+                .collect();
+            crate::char_keys::remember(&record.id, keys);
 
             if is_ended {
                 self.saved_boss_targets.insert(target_id, target_data.last_damage_time);

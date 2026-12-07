@@ -1146,6 +1146,12 @@ pub async fn upload_claiming(
     if let Some(claim) = claim {
         body["claim"] = claim_json(claim);
     }
+    // Each character's key (crate::char_keys), beside the recording and the
+    // names, never in them: the site keeps only a keyed hash of each.
+    if let Some(keys) = crate::char_keys::for_fight(&record.id) {
+        let keys: HashMap<String, String> = keys.into_iter().map(|(id, k)| (id.to_string(), k)).collect();
+        body["charKeys"] = serde_json::json!(keys);
+    }
 
     let response = client
         .post(format!("{}/api/logs", crate::account::base_url()))
