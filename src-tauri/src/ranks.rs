@@ -198,6 +198,17 @@ pub fn percentile(pool: &Pool, dps: f64, min_ranked: u32, points: u32) -> Option
 /// the party everyone with damage in it. `now`: into `parse_now` (history,
 /// against today's pools) instead of `parse` (the fight's end, saved).
 pub fn stamp_record(record: &mut crate::entity::fight_record::FightRecord, ranks: &Ranks, now: bool) {
+    // Only a kill is ranked: a wipe, or a fight still going, has none.
+    if record.killed != Some(true) {
+        for actor in &mut record.actors {
+            if now {
+                actor.parse_now = None;
+            } else {
+                actor.parse = None;
+            }
+        }
+        return;
+    }
     let mut damage: HashMap<i32, i64> = HashMap::new();
     for s in &record.details.skills {
         *damage.entry(s.actor_id).or_insert(0) += i64::from(s.dmg);

@@ -769,19 +769,20 @@ impl DpsCalculator {
             self.add_party_rows(dps_data);
         }
         self.mark_supporters(dps_data);
-        Self::mark_parses(dps_data);
+        self.mark_parses(dps_data);
     }
 
-    /// Each row's parse as the fight stands (`crate::ranks`): its DPS against
-    /// the pool for this boss, instance and class, its share of the damage
-    /// shown, among the rows that did damage. The saved fight gets its own,
-    /// from its record, at the end (`ranks::stamp_record`).
-    fn mark_parses(dps_data: &mut DpsData) {
-        let Some(ranks) = crate::ranks::current() else { return };
+    /// Each row's parse once the fight is won (`crate::ranks`): only when the
+    /// target shown has died, as a log is ranked for a kill; then its DPS
+    /// against the pool for this boss, instance and class, its share of the
+    /// damage shown, among the rows that did damage. The saved fight gets its
+    /// own, from its record (`ranks::stamp_record`).
+    fn mark_parses(&self, dps_data: &mut DpsData) {
         let (mob, dungeon) = (dps_data.target_mob_code, dps_data.dungeon_id);
-        if mob == 0 {
+        if mob == 0 || dps_data.target_id == 0 || !self.data_storage.is_dead(dps_data.target_id) {
             return;
         }
+        let Some(ranks) = crate::ranks::current() else { return };
         let dealt = dps_data.map.values().filter(|d| d.amount > 0.0 && !d.is_others).count();
         let total: f64 = dps_data.map.values().map(|d| d.amount).sum();
         for row in dps_data.map.values_mut() {

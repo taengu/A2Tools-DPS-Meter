@@ -3380,6 +3380,11 @@ impl DataStorage {
         self.inner.read().dead_entity_ids.clone()
     }
 
+    /// Whether `entity_id` has died, without copying the set.
+    pub fn is_dead(&self, entity_id: i32) -> bool {
+        self.inner.read().dead_entity_ids.contains(&entity_id)
+    }
+
     pub fn register_boss(&self, entity_id: i32) {
         self.inner.write().boss_entity_ids.insert(entity_id);
     }
