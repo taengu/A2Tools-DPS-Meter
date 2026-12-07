@@ -83,8 +83,8 @@ fn stack_at(b: &[u8], at: usize, removed: bool) -> Option<Stack> {
     Some(Stack { instance, item, count, place, expires })
 }
 
-/// The whole list of a `11 56`: each stack in the bag and the warehouse, by
-/// instance. None when it isn't one.
+/// The whole list of a `11 56`: each stack in the bag, the warehouse and the
+/// Server Storage, by instance. None when it isn't one.
 pub fn list(packet: &[u8]) -> Option<BTreeMap<u32, Stack>> {
     let b = body(packet, [0x11, 0x56])?;
     if b.len() < 8 {
@@ -94,7 +94,7 @@ pub fn list(packet: &[u8]) -> Option<BTreeMap<u32, Stack>> {
     let mut at = 8;
     while at + 13 <= b.len() {
         match stack_at(b, at, false) {
-            Some(s) if s.place == BAG || s.place == WAREHOUSE => {
+            Some(s) if [BAG, WAREHOUSE, SERVER_STORAGE].contains(&s.place) => {
                 out.insert(s.instance, s);
                 at += 12;
             }
@@ -244,6 +244,19 @@ mod tests {
         // Taken out: a change with none left.
         storage.set_inventory([Stack { count: 0, ..stack(2, SERVER_STORAGE) }], false);
         assert_eq!(storage.entry_list().inventory.unwrap().len(), 1);
+    }
+
+    /// #214: a login's list brings the Server Storage's stacks too, not only
+    /// the ones a `1B 56` changes later (2159 Refining Stones never showed).
+    #[test]
+    fn a_login_list_keeps_the_server_storage() {
+        let mut body = vec![0x10, 0x02, 0x02, 0, 0, 0, 0, 0];
+        body.extend(stack_bytes(0x000c_cf89, 0x021d, 503_700_032, 1, BAG, &BAG_TAIL));
+        body.extend(stack_bytes(0x0011_0203, 0x0007, 630_610_002, 2159, SERVER_STORAGE, &[0x20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
+        body.extend(stack_bytes(0x0011_0204, 0x0008, 630_610_003, 4, 0x07, &[0x20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
+        let got = list(&packet([0x11, 0x56], &body)).expect("a list");
+        let stacks: Vec<_> = got.values().map(|s| (s.item, s.count, s.place)).collect();
+        assert_eq!(stacks, [(503_700_032, 1, BAG), (630_610_002, 2159, SERVER_STORAGE)]);
     }
 
     #[test]
