@@ -657,7 +657,7 @@ pub(crate) fn set_plugin_lock(app: &tauri::AppHandle, id: &str, locked: bool) {
     let event = serde_json::json!({ "plugin": id, "event": "locked", "data": locked });
     for widget in open_widgets(app, id) {
         apply_lock(&widget, locked);
-        let _ = widget.emit("plugin-event", event.clone());
+        let _ = app.emit_to(widget.label(), "plugin-event", event.clone());
     }
     crate::plugins::emit_plugin(app, id, event);
 }

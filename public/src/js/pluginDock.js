@@ -290,9 +290,13 @@
     }
     d.plugin.receive(payload);
   };
-  listen("plugin-event", (event) => onEvent(event.payload));
+  // Plugin events on this window only (the meter sends each with emit_to):
+  // the global listen ran every window's events in every plugin page.
+  const ownWindow = window.__TAURI__.webviewWindow?.getCurrentWebviewWindow?.();
+  const listenOwn = ownWindow ? ownWindow.listen.bind(ownWindow) : listen;
+  listenOwn("plugin-event", (event) => onEvent(event.payload));
   // The meter's numbered events, several at once (pluginHost.js).
-  listen("plugin-events", (event) => {
+  listenOwn("plugin-events", (event) => {
     if (Array.isArray(event.payload)) for (const e of event.payload) onEvent(e);
   });
 

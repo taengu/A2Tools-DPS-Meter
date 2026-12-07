@@ -2759,10 +2759,10 @@ pub fn tell_game_menu(app: &tauri::AppHandle, open: Option<bool>) {
     let data = serde_json::json!({ "open": open });
     broadcast(app, "gameMenu", data.clone());
     // A widget hears its own plugin's events only.
-    for (label, window) in app.webview_windows() {
+    for label in app.webview_windows().into_keys() {
         if let Some((id, _)) = widgets::parse_label(&label) {
             let event = serde_json::json!({ "plugin": id, "event": "gameMenu", "data": data });
-            let _ = window.emit("plugin-event", event);
+            let _ = app.emit_to(label.as_str(), "plugin-event", event);
         }
     }
 }
@@ -2775,10 +2775,14 @@ fn hp_event((hp, max): (i32, Option<i32>)) -> Value {
 
 /// Tell every open plugin window something every plugin may know, such as the
 /// meter's language when the user changes it.
+/// Sent to each plugin window by its label (`emit_to`): `window.emit` is a
+/// global emit in Tauri v2, so each plugin window's send reached every
+/// window, and every page handled each broadcast once per plugin window.
 pub fn broadcast(app: &tauri::AppHandle, event: &str, data: Value) {
-    for (label, window) in app.webview_windows() {
+    let payload = serde_json::json!({ "event": event, "data": data });
+    for label in app.webview_windows().into_keys() {
         if is_plugin_window(&label) {
-            let _ = window.emit("plugin-event", serde_json::json!({ "event": event, "data": data }));
+            let _ = app.emit_to(label.as_str(), "plugin-event", payload.clone());
         }
     }
 }

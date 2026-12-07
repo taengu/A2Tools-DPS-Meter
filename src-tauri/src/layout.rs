@@ -150,10 +150,10 @@ fn announce(app: &tauri::AppHandle, on: bool) {
     let _ = app.emit("layout-editing", on);
     crate::plugins::broadcast(app, "layout", serde_json::json!({ "editing": on }));
     // A widget hears its own plugin's events only.
-    for (label, window) in app.webview_windows() {
+    for label in app.webview_windows().into_keys() {
         if let Some((id, _)) = crate::plugins::widgets::parse_label(&label) {
             let event = serde_json::json!({ "plugin": id, "event": "layout", "data": { "editing": on } });
-            let _ = window.emit("plugin-event", event);
+            let _ = app.emit_to(label.as_str(), "plugin-event", event);
         }
     }
 }
