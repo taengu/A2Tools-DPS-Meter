@@ -2975,8 +2975,18 @@ fn keep_on_top_while_ours(app: &tauri::AppHandle, label: &str, focused: bool) {
         let handle = app.clone();
         let _ = app.run_on_main_thread(move || {
             let Some(window) = handle.get_webview_window(&label) else { return };
-            if !window.is_focused().unwrap_or(false) && !platform::window::front_is_ours_or_game() {
+            if window.is_focused().unwrap_or(false) {
+                return;
+            }
+            if !platform::window::front_is_ours_or_game() {
                 let _ = window.set_always_on_top(false);
+            } else {
+                // The focus went to another of ours (Battle History opening a
+                // fight in Details, a click on the meter) or the game: on top
+                // still, and unpinned once another app takes the front. Asked
+                // only here, it never was: History floated over every app
+                // after a fight was opened from it (2026-12-08).
+                unpin_when_left(&handle, &label);
             }
         });
     });
