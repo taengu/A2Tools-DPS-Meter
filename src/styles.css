@@ -10710,3 +10710,61 @@ html.a2-offline .historyUploadBtn {
   background: var(--bar-base);
   background-blend-mode: normal;
 }
+
+/* Details' controls a size up (2026-12-08): the header's icon buttons, its
+   pills (History, DMG / HEAL, the difficulty), the timeline's chips and the
+   replay's buttons, each about 15% larger. Here at the end so each wins
+   over its rule above. */
+.detailsPanel .detailsHeader .detailsScreenshotBtn svg,
+.detailsPanel .detailsHeader .detailsChatCopyBtn svg,
+.detailsPanel .detailsHeader .fightCompareBtn svg,
+.detailsPanel .detailsHeader .detailsSettingsBtn svg,
+.detailsPanel .detailsHeader .detailsRefreshBtn svg {
+  width: 17px;
+  height: 17px;
+}
+html.detailsWindow .detailsWindowClose {
+  width: 27px;
+  height: 27px;
+}
+html.detailsWindow .detailsWindowClose svg { width: 16px; height: 16px; }
+.detailsPanel .detailsHeader .detailsModeBtn {
+  height: 27px;
+  min-width: 48px;
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+.detailsPanel .detailsBackBtn {
+  height: 27px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+.detailsPanel .detailsBackBtn svg { width: 15px; height: 15px; }
+.detailsPanel .detailsHeader .difficultyBadge {
+  padding: 2px 6px;
+  font-size: 11px;
+}
+.detailsPanel .buffChip {
+  font-size: 12.5px;
+  padding: 4px 10px;
+}
+.detailsPanel .fightReplayBtn {
+  width: 34px;
+  height: 34px;
+}
+.detailsPanel .fightReplayBtn svg { width: 17px; height: 17px; }
+.detailsPanel .fightReplayPlay {
+  width: auto;
+  height: 34px;
+  min-width: 136px;
+  font-size: 14.5px;
+}
+.detailsPanel .fightReplayPlay svg { width: 15px; height: 15px; }
+.detailsPanel .fightReplaySpeed { height: 34px; }
+/* The label's capitals centred on the button's middle: this face sits its
+   capitals high in their box (as the combat power beside names does). */
+.detailsPanel .fightReplayPlayText {
+  position: relative;
+  top: 1.5px;
+  line-height: 1;
+}
