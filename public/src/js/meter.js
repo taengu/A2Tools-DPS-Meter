@@ -130,30 +130,6 @@ const textureOffsetFor = (id) => {
   return (hash >>> 0) % 720;
 };
 
-// Whether a bar colour is bright (gold, yellow, pale): a supporter's gold name
-// gets a firmer edge there (styles.css .onBright). The colour is the bar's
-// --bar as the theme resolves it, read through a canvas so any CSS colour
-// works; remembered per colour.
-const brightBars = new Map();
-let colorProbe = null;
-const isBrightColor = (value) => {
-  const key = String(value || "").trim();
-  if (!key) return false;
-  if (brightBars.has(key)) return brightBars.get(key);
-  let bright = false;
-  try {
-    colorProbe ||= document.createElement("canvas").getContext("2d");
-    colorProbe.fillStyle = "#000";
-    colorProbe.fillStyle = key;
-    colorProbe.fillRect(0, 0, 1, 1);
-    const [r, g, b] = colorProbe.getImageData(0, 0, 1, 1).data;
-    const lin = (c) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-    bright = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b) > 0.3;
-  } catch {}
-  brightBars.set(key, bright);
-  return bright;
-};
-
 // The smallest change of a bar's length (share of the row) that glides;
 // smaller ones jump there (see renderRows).
 const GLIDE_MIN_JUMP = 0.03;
@@ -241,7 +217,9 @@ const createMeterUI = ({
       '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" stroke="rgba(28,16,0,0.9)" ' +
       'stroke-width="1.3" stroke-linejoin="round" paint-order="stroke" aria-hidden="true">' +
       '<path d="M3 9l4.6 3.4L12 6l4.4 6.4L21 9l-1.9 8.6H4.9z"/><rect x="4.6" y="18.6" width="14.8" height="2.4" rx="0.6"/>' +
-      '<circle cx="3" cy="8.4" r="1.7"/><circle cx="12" cy="5" r="1.9"/><circle cx="21" cy="8.4" r="1.7"/></svg>';
+      '<circle cx="3" cy="8.4" r="1.7"/><circle cx="12" cy="5" r="1.9"/><circle cx="21" cy="8.4" r="1.7"/></svg>' +
+      // The flash across the crown and the stars round it (styles.css, html.supporterFlair).
+      '<span class="supporterGlint"></span><span class="supporterSparkles"><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i></span>';
 
     // A party member who runs A2Tools too (party_presence.rs): a small tag.
     const a2toolsBadgeEl = document.createElement("span");
@@ -591,17 +569,6 @@ const createMeterUI = ({
         else view.rowEl.style.removeProperty("--class-fill");
         view.lastClassColor = classColor;
       }
-      // A supporter's name on a bright bar: a firmer edge. Looked at again only
-      // when what decides the bar's colour changes (theme, class, own row).
-      const barKey = isSupporter
-        ? `${document.documentElement.dataset.theme || ""}|${row.job || ""}|${!!row.isUser}`
-        : "";
-      if (view.lastBarKey !== barKey) {
-        view.lastBarKey = barKey;
-        const bright = !!barKey && isBrightColor(getComputedStyle(view.fillEl).getPropertyValue("--bar"));
-        view.nameEl.classList.toggle("onBright", bright);
-      }
-
       if (row.job && row.job !== "Unknown") {
         if (!classIconSrcByJob.has(row.job)) {
           classIconSrcByJob.set(row.job, `./assets/${row.job}.png`);

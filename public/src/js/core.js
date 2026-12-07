@@ -2,18 +2,18 @@
 // kept to it (chatLineFor).
 const CHAT_LINE_MAX = 100;
 
-// Supporter names' shimmer (styles.css a2toolsGoldShimmer): one pass of 2.4 s
-// every 6, nothing animating in between, in every window that shows names.
+// Supporters' crowns (styles.css html.supporterFlair): one burst of flash and
+// stars every 5 s, nothing animating in between, in every window with names.
 (() => {
   if (typeof document === "undefined" || typeof setInterval !== "function" || !document.documentElement?.classList) return;
   if (globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
   if (typeof window !== "undefined" && window.__A2_VIEW__ === "settings") return; // no names there
   const root = document.documentElement;
   setInterval(() => {
-    if (document.hidden || !document.querySelector(".isSupporter")) return;
-    root.classList.add("goldGlint");
-    setTimeout(() => root.classList.remove("goldGlint"), 2500);
-  }, 6000);
+    if (document.hidden || !document.querySelector(".supporterBadge")) return;
+    root.classList.add("supporterFlair");
+    setTimeout(() => root.classList.remove("supporterFlair"), 2200);
+  }, 5000);
 })();
 
 const SETTING_CHOICES = {

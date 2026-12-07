@@ -3043,24 +3043,9 @@ body.mainPlayerNamesBold .settingsPanel .themeDropdownMenu .settingsDropdownItem
    what an upload contains is a thing you should be able to do without first
    entering a mode that exists to make deletion deliberate. */
 /* Supporter names. Cosmetic only: never the bar, never the ordering, never a
-   number — a meter that flatters whoever paid is not one anyone should trust.
-   One rule per layout because Standard and Slim are one DOM under the
-   .meter.slim switch, and each sets its own name colour.
-
-   Two layers, and the split is deliberate. The base rule is a plain gold with
-   the standard name shadow, which is what keeps the text readable over whatever
-   the game happens to be drawing underneath. The sweep is added on top only
-   where the browser can clip a gradient to text — if that ever fails, the name
-   is still gold and still legible rather than turning invisible. */
-.meter .item .content .name.isSupporter,
-.detailsPanel .detailsPartyBarName.isSupporter,
-.hoverDetailsTooltipHeader .isSupporter {
-  /* !important for the details party bars, which set colour inline from
-     jobColorMap and would otherwise win. */
-  color: var(--supporter-name, #f2d27a) !important;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.85);
-}
-
+   number. The name itself is as anyone's; the crown after it marks them
+   (.supporterBadge), with its flash and stars, and a gold hairline runs along
+   the bar's foot. */
 /* A party member who runs A2Tools too (party_presence.rs): a small "A2" tag
    after the name, in the meter's cyan, quieter than the supporter crown. */
 .a2toolsBadge {
@@ -3187,6 +3172,86 @@ html.a2-noparse .settingsToggle:has(.parseAnimLabel) { display: none; }
   height: 12px;
 }
 
+/* Every few seconds (core.js sets html.supporterFlair for one burst) the
+   crown pops and glows as a flash of light crosses it, and stars spin up
+   round it and the end of the name, one after another. Only movement and
+   fading, which the graphics card does without redrawing the page, and
+   nothing runs between bursts: the meter is a transparent window over the
+   game, where anything always moving keeps it drawing. */
+.supporterBadge {
+  position: relative;
+}
+.supporterGlint {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9l4.6 3.4L12 6l4.4 6.4L21 9l-1.9 8.6H4.9z'/%3E%3Crect x='4.6' y='18.6' width='14.8' height='2.4' rx='0.6'/%3E%3Ccircle cx='3' cy='8.4' r='1.7'/%3E%3Ccircle cx='12' cy='5' r='1.9'/%3E%3Ccircle cx='21' cy='8.4' r='1.7'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9l4.6 3.4L12 6l4.4 6.4L21 9l-1.9 8.6H4.9z'/%3E%3Crect x='4.6' y='18.6' width='14.8' height='2.4' rx='0.6'/%3E%3Ccircle cx='3' cy='8.4' r='1.7'/%3E%3Ccircle cx='12' cy='5' r='1.9'/%3E%3Ccircle cx='21' cy='8.4' r='1.7'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.supporterGlint::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: -14px;
+  width: 12px;
+  background: linear-gradient(100deg, transparent, #fff, transparent);
+  transform: translateX(0);
+}
+.supporterSparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.supporterSparkles i {
+  position: absolute;
+  font-style: normal;
+  line-height: 1;
+  color: #fff3c2;
+  text-shadow: 0 0 5px rgba(255, 210, 90, 1), 0 0 10px rgba(255, 190, 60, 0.8);
+  opacity: 0;
+}
+/* Round the crown and back over the end of the name, inside the row. */
+.supporterSparkles i:nth-child(1) { left: -10px; top: -5px; font-size: 11px; }
+.supporterSparkles i:nth-child(2) { right: -9px; top: -5px; font-size: 9px; }
+.supporterSparkles i:nth-child(3) { left: -24px; bottom: -6px; font-size: 8px; }
+.supporterSparkles i:nth-child(4) { right: -12px; bottom: -5px; font-size: 10px; }
+.supporterSparkles i:nth-child(5) { left: -36px; top: -6px; font-size: 7px; }
+html.supporterFlair .supporterBadge > svg {
+  animation: a2toolsCrownPop 1.6s ease-in-out both;
+}
+html.supporterFlair .supporterGlint::after {
+  animation: a2toolsCrownGlint 1.6s ease-in-out both;
+}
+html.supporterFlair .supporterSparkles i {
+  animation: a2toolsSparkle 0.9s ease-in-out both;
+}
+html.supporterFlair .supporterSparkles i:nth-child(2) { animation-delay: 0.25s; }
+html.supporterFlair .supporterSparkles i:nth-child(3) { animation-delay: 0.5s; }
+html.supporterFlair .supporterSparkles i:nth-child(4) { animation-delay: 0.75s; }
+html.supporterFlair .supporterSparkles i:nth-child(5) { animation-delay: 1s; }
+@keyframes a2toolsCrownPop {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.35) rotate(-8deg); }
+  70% { transform: scale(1); }
+}
+@keyframes a2toolsCrownGlint {
+  0%, 15% { transform: translateX(0); }
+  65%, 100% { transform: translateX(34px); }
+}
+@keyframes a2toolsSparkle {
+  0%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  45% { opacity: 1; transform: scale(1.15) rotate(60deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.supporterFlair .supporterBadge > svg,
+  html.supporterFlair .supporterGlint::after,
+  html.supporterFlair .supporterSparkles i {
+    animation: none;
+  }
+}
+
 /* A supporter's row carries a gold hairline along its foot, fading out to the
    right: visible at a glance in every layout, and still. The left edge is
    your own row's rail. Nothing here loops: the meter is a transparent window
@@ -3203,63 +3268,6 @@ html.a2-noparse .settingsToggle:has(.parseAnimLabel) { display: none; }
   z-index: 2;
   pointer-events: none;
   background: linear-gradient(90deg, rgba(255, 214, 110, 0.95) 0%, rgba(255, 214, 110, 0.35) 45%, rgba(255, 214, 110, 0) 80%);
-}
-
-/* Gold with a shimmer: a bright gold (240, 196, 64) and a soft champagne
-   band passing along the name once every few seconds, clean, with no shadow
-   or outline round the letters. The pass runs only while html.goldGlint is
-   set (core.js, 2.4 s in every 6): an endless animation, resting or not,
-   kept the page drawing every frame, about half a core with Details open
-   (2026-12-08). Where a gradient can't be clipped to text, the plain gold
-   above stands. */
-@keyframes a2toolsGoldShimmer {
-  /* The band starts off the name's left and ends off its right (the
-     background three names wide, the band in its middle). */
-  from { background-position: 100% 0; }
-  to { background-position: 0% 0; }
-}
-@supports ((background-clip: text) or (-webkit-background-clip: text)) {
-  .meter .item .content .name.isSupporter,
-  .detailsPanel .detailsPartyBarName.isSupporter,
-  .hoverDetailsTooltipHeader .isSupporter {
-    --gold-body: #f0c440;
-    --gold-glint: #fffaee;
-    background-image: linear-gradient(90deg, var(--gold-body) 0%, var(--gold-body) 40%, var(--gold-glint) 50%, var(--gold-body) 60%, var(--gold-body) 100%);
-    background-size: 300% 100%;
-    background-repeat: no-repeat;
-    background-position: 0% 0;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    /* No outline, and no dark shadow: only a very faint neon glow of the
-       gold round the letters (a drop-shadow, as a text-shadow shows through
-       letters filled by their background and dulls them). */
-    text-shadow: none;
-    filter: drop-shadow(0 0 3px rgba(196, 120, 0, 0.6));
-    /* Its own layer: the shimmer redraws the name alone, not the window. */
-    will-change: transform;
-  }
-  html.goldGlint .meter .item .content .name.isSupporter,
-  html.goldGlint .detailsPanel .detailsPartyBarName.isSupporter,
-  html.goldGlint .hoverDetailsTooltipHeader .isSupporter {
-    animation: a2toolsGoldShimmer 2.4s linear 1 both;
-  }
-  /* On the meter's bright bars (gold, yellow, pale: meter.js sets
-     .onBright), where gold letters would vanish: a rich brown, the glint
-     passing through it in the gold. Details' bars are darker, its gold
-     reads there. */
-  .meter .item .content .name.isSupporter.onBright {
-    --gold-body: #4a2c00;
-    --gold-glint: #f9b31a;
-    filter: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .meter .item .content .name.isSupporter,
-  .detailsPanel .detailsPartyBarName.isSupporter,
-  .hoverDetailsTooltipHeader .isSupporter {
-    animation: none;
-  }
 }
 
 /* The device-grant code. Shown rather than hidden behind the browser: opening
