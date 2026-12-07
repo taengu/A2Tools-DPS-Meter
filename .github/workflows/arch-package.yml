@@ -122,12 +122,32 @@ jobs:
           cp src/data/skill_icons.json src/data/dot_skill_ids.json public/data/
           cp src/data/skill_icons.json src/data/dot_skill_ids.json public/src/data/
       - name: Build
+        # Built with their symbols (Cargo.toml strips them from release
+        # builds), so they can be kept apart below.
+        env:
+          CARGO_PROFILE_RELEASE_STRIP: "none"
         run: |
           npm ci
           # The hotkeys helper first: tauri.linux.conf.json packs it next to
           # the meter (platform/linux/hotkeys.rs), without capabilities.
           cargo build --release --manifest-path src-tauri/Cargo.toml --bin a2tools-hotkeys
-          npx tauri build --bundles deb,rpm
+          npx tauri build --no-bundle
+          # The symbols in a .debug file of each, kept as the linux-debug-symbols
+          # artifact (a crash report's addresses back to function names, with
+          # the .debug beside the binary or under /usr/lib/debug); the binaries
+          # shipped stripped, linked to it by name (.gnu_debuglink).
+          for bin in a2tools-dps-meter a2tools-hotkeys; do
+            f="src-tauri/target/release/$bin"
+            objcopy --only-keep-debug "$f" "$f.debug"
+            objcopy --strip-all --add-gnu-debuglink="$f.debug" "$f"
+          done
+          ls -l src-tauri/target/release/a2tools-dps-meter src-tauri/target/release/*.debug
+          npx tauri bundle --bundles deb,rpm
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: linux-debug-symbols
+          path: src-tauri/target/release/*.debug
+          if-no-files-found: error
       # The same two binaries for the Arch package (the makepkg job).
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
