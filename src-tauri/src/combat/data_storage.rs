@@ -879,6 +879,13 @@ struct Inner {
     /// as `login_abyss_points` does. Taken as yours after
     /// `LOGIN_POWER_CLAIM_MS` alone.
     login_combat_power: Option<(i64, i64)>,
+    /// When the game last began a login (`63 E2`, `note_login_start`): the
+    /// combat power right behind it is the character being logged into's.
+    login_started: Option<i64>,
+    /// The game moved you to another entity (`bind_unnamed_self`), and its
+    /// self record has not named that one yet: a name from the window title
+    /// or Settings would be the last character's, so none is taken.
+    name_awaits_game: bool,
     /// The Daily Duty board. See `parse_daily_duty_packet`.
     daily_duty: Option<DutyBoard>,
     /// The entry list's time entries (kind `01`) by id: the time and when it
@@ -1051,6 +1058,8 @@ impl DataStorage {
                 login_kinah: None,
                 login_abyss_points: None,
                 login_combat_power: None,
+                login_started: None,
+                name_awaits_game: false,
                 daily_duty: None,
                 content_times: Default::default(),
                 content_added: Default::default(),
@@ -1591,6 +1600,30 @@ impl DataStorage {
         self.inner.write().local_character_name = name;
     }
 
+    /// A name the player typed: theirs to give, even after a switch the
+    /// game's self record has not named yet.
+    pub fn set_typed_character_name(&self, name: Option<String>) {
+        let mut inner = self.inner.write();
+        inner.name_awaits_game = false;
+        inner.local_character_name = name;
+    }
+
+    /// The game moved you to another entity and has not said who that is:
+    /// a name from the window title or Settings is not taken (#213).
+    pub fn name_awaits_game(&self) -> bool {
+        self.inner.read().name_awaits_game
+    }
+
+    /// The game began a login (`63 E2`): sent first in every login,
+    /// character switches and reconnects alike, and at no other time
+    /// (#213: 10 of 10 logins; 5 of 5 here, 6-9 s before the self record).
+    /// Unlike `53 20`, which some players never get, it always comes; it
+    /// names no one.
+    pub fn note_login_start(&self) {
+        tracing::info!("login started");
+        self.inner.write().login_started = Some(now_ms());
+    }
+
     pub fn local_character_name(&self) -> Option<String> {
         self.inner.read().local_character_name.clone()
     }
@@ -1604,6 +1637,7 @@ impl DataStorage {
             || inner.local_character_name != name
             || inner.loot_identity.applied;
         inner.loot_identity.applied = false;
+        inner.login_started = None;
         if let Some(kinah) = inner.login_kinah.take() {
             inner.kinah_today = Some(kinah);
         }
@@ -1976,8 +2010,12 @@ impl DataStorage {
             // logged into, whose self record has not come yet. Booked to the
             // one still named, a switch gave the last character the next
             // one's combat power (MattTheHuman: 193389 to 56141, 2026-12-01).
+            // Some logins send no Abyss Points before it (#213: one
+            // character's, every time); the login's start comes first in all.
             let now = now_ms();
-            if inner.login_abyss_points.is_some_and(|(_, _, at)| (0..=LOGIN_POWER_MS).contains(&(now - at))) {
+            let after_points = inner.login_abyss_points.is_some_and(|(_, _, at)| (0..=LOGIN_POWER_MS).contains(&(now - at)));
+            let after_start = inner.login_started.is_some_and(|at| (0..=LOGIN_START_POWER_MS).contains(&(now - at)));
+            if after_points || after_start {
                 tracing::info!("Combat power {combat_power} at login, held for the self record");
                 inner.login_combat_power = Some((combat_power, now));
                 return;
@@ -4580,6 +4618,14 @@ fn game_local_id(inner: &Inner) -> Option<i64> {
 /// `note_login_record`).
 fn bind_unnamed_self(inner: &mut Inner, entity_id: i32) {
     inner.loot_identity.stats_streak = None;
+    // Moved off another entity: a switch, whoever named the last one. A name
+    // from Settings stayed on before (#213: after a meter restart, the next
+    // character's gear score and stats went on the last one's sheet). A
+    // meter's first id keeps it: then it is most likely the one playing.
+    if inner.local_player_id.is_some() {
+        inner.local_character_name = None;
+        inner.name_awaits_game = true;
+    }
     inner.local_player_id = Some(entity_id as i64);
     inner.loot_identity.local_from_scope = true;
     inner.loot_identity.local_from_stats = true;
@@ -4599,6 +4645,9 @@ const ABYSS_POINTS_HOLD_MS: i64 = 3_000;
 /// millisecond in every login of 2026-12-01's log; a change later than this
 /// is a recalculation.
 const LOGIN_POWER_MS: i64 = 500;
+/// How soon after a login's start (`63 E2`) its combat power comes: in the
+/// first packets of the login (#213), well inside this.
+const LOGIN_START_POWER_MS: i64 = 3_000;
 /// How long a login's combat power waits for the self record (4.2 s after it
 /// in that log, up to 8 s elsewhere) before it is taken as the character
 /// already named.
@@ -4653,6 +4702,7 @@ fn set_game_identity(inner: &mut Inner, id: i64, name: Option<String>) {
     inner.loot_identity.local_from_stats = false;
     inner.loot_identity.stats_streak = None;
     inner.local_identity_from_game = true;
+    inner.name_awaits_game = false;
     inner.local_player_id = Some(id);
     // Another character: the last one's self record is not this one's.
     let named = name.as_deref().map(str::trim).filter(|n| !n.is_empty());
@@ -5497,6 +5547,59 @@ mod tests {
         crate::clock::set_override(Some(3_000_000 + LOGIN_POWER_CLAIM_MS + 1));
         assert_eq!(s.local_profile().combat_power, Some(57_000));
         crate::clock::set_override(None);
+    }
+
+    #[test]
+    fn a_login_with_no_abyss_points_first_still_holds_its_combat_power() {
+        // #213: switching A -> C, C's login sends `63 E2`, then its combat
+        // power with no Abyss Points before it; the self record 6 s later.
+        let s = DataStorage::new();
+        crate::clock::set_override(Some(1_000_000));
+        s.set_local_identity_from_game(6854, Some("A".into()));
+        s.note_own_combat_power(110_980);
+        crate::clock::set_override(Some(2_000_000));
+        s.note_login_start();
+        crate::clock::set_override(Some(2_000_234));
+        s.note_own_combat_power(176_650);
+        assert_eq!(s.local_profile().combat_power, Some(110_980), "not A's");
+        crate::clock::set_override(Some(2_006_117));
+        s.set_local_identity_from_game(12_082, Some("C".into()));
+        assert_eq!(s.local_profile().combat_power, Some(176_650), "C's");
+        // Later recalculations, no login in sight: the one playing's.
+        crate::clock::set_override(Some(2_100_000));
+        s.note_own_combat_power(176_700);
+        assert_eq!(s.local_profile().combat_power, Some(176_700));
+        crate::clock::set_override(None);
+    }
+
+    #[test]
+    fn a_switch_drops_a_settings_name_until_the_game_names_the_next() {
+        // #213: a meter restarted while playing C, C's name from Settings;
+        // switching to B must not file B's gear score on C's sheet.
+        let s = DataStorage::new();
+        s.set_local_character_name(Some("C".into()));
+        for _ in 0..3 {
+            s.note_self_stats(10_449);
+        }
+        assert_eq!(s.local_character_name().as_deref(), Some("C"), "the meter's first id keeps it");
+        assert!(!s.name_awaits_game());
+        for _ in 0..3 {
+            s.note_self_stats(6075);
+        }
+        assert_eq!(s.local_character_name(), None, "another entity: a switch");
+        assert!(s.name_awaits_game(), "the window's or Settings' name is not taken back");
+        s.note_own_gear_score(2107);
+        assert_eq!(s.local_profile().gear_score, None);
+        s.set_local_identity_from_game(6075, Some("B".into()));
+        assert!(!s.name_awaits_game());
+        assert_eq!(s.local_character_name().as_deref(), Some("B"));
+        // A name typed meanwhile is taken.
+        for _ in 0..3 {
+            s.note_self_stats(7000);
+        }
+        s.set_typed_character_name(Some("D".into()));
+        assert!(!s.name_awaits_game());
+        assert_eq!(s.local_character_name().as_deref(), Some("D"));
     }
 
     #[test]

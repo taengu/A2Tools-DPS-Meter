@@ -320,6 +320,9 @@ impl StreamProcessor {
             tracing::info!("server move: the game goes to {ip}:{port}");
             crate::capture::combat_port_detector::announce_port(port);
         }
+        if login_start(packet) {
+            self.data_storage.note_login_start();
+        }
         if let Some((dbid, id)) = login_record(packet) {
             self.data_storage.note_login_record(id);
             self.data_storage.note_local_dbid(dbid);
@@ -2633,6 +2636,13 @@ fn timed_event(packet: &[u8]) -> Option<String> {
 /// The one seen (2026-11-12, Global, 1,730 bytes) ended 4 bytes after the
 /// entity, which the self record 8 s later named as you. A result other than
 /// 0, or a layout that does not end within 8 bytes of the record, names no one.
+/// A login's start: `63 E2` and 5 bytes, `0B 63 E2 03 3F 00 53 00` here and
+/// `... 03 3C 00 50 00` in #213 (the same at every login of each), so only
+/// the opcode and length are read.
+fn login_start(packet: &[u8]) -> bool {
+    packet.len() == 8 && packet.get(1..3) == Some(&[0x63, 0xE2])
+}
+
 fn login_record(packet: &[u8]) -> Option<(u64, i32)> {
     let len = read_varint(packet, 0);
     if len.length <= 0 {
@@ -5753,6 +5763,14 @@ mod tests {
         assert_eq!(server_move(&packet), Some(("193.202.112.81".into(), 13328)));
         assert_eq!(server_move(&hex("1d1636ef100e3139332e3230322e3131322e3831")), None, "cut short");
         assert_eq!(server_move(&hex("0d1636ef1003616263100000")), None, "not an address");
+    }
+
+    #[test]
+    fn a_login_start_is_63_e2_and_five_bytes() {
+        assert!(login_start(&[0x0B, 0x63, 0xE2, 0x03, 0x3F, 0x00, 0x53, 0x00]));
+        assert!(login_start(&[0x0B, 0x63, 0xE2, 0x03, 0x3C, 0x00, 0x50, 0x00]), "#213's");
+        assert!(!login_start(&[0x0C, 0x63, 0xE2, 0x03, 0x3F, 0x00, 0x53, 0x00, 0x00]));
+        assert!(!login_start(&[0x0B, 0x62, 0xE2, 0x03, 0x3F, 0x00, 0x53, 0x00]));
     }
 
     #[test]

@@ -1621,11 +1621,15 @@ fn set_character_name(state: tauri::State<'_, AppState>, name: String, manual: O
     // last session is at best the same and at worst another character. A name
     // the player typed (`manual`) is taken anyway: it is their call, and the
     // game's next self record replaces it if it was wrong.
-    if state.data_storage.local_identity_from_self_record() && !manual.unwrap_or(false) {
+    if (state.data_storage.local_identity_from_self_record() || state.data_storage.name_awaits_game()) && !manual.unwrap_or(false) {
         return;
     }
     let trimmed = name.trim().to_string();
-    state.data_storage.set_local_character_name(Some(name));
+    if manual.unwrap_or(false) {
+        state.data_storage.set_typed_character_name(Some(name));
+    } else {
+        state.data_storage.set_local_character_name(Some(name));
+    }
     // If an actor ID was already bound, propagate the new character name
     // into nickname_storage immediately so the main meter window updates.
     // Not onto an id only read from party-scope records unless typed: nothing
