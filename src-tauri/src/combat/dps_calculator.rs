@@ -1428,6 +1428,17 @@ impl DpsCalculator {
         let party_members = self.data_storage.get_party_members();
         let mob_hp_data = self.data_storage.get_mob_hp_data();
         let mob_data = self.data_storage.get_mob_data();
+        // Each player's parse as the meter's rows show it (mark_parses, on
+        // the last rows): the live Details list showed none, only saved
+        // fights had them.
+        let parses: HashMap<i32, crate::ranks::Parse> = self
+            .last_dps_snapshot
+            .clone()
+            .map(|mut rows| {
+                self.mark_parses(&mut rows);
+                rows.map.iter().filter_map(|(&id, row)| row.parse.map(|p| (id, p))).collect()
+            })
+            .unwrap_or_default();
 
         let mut actor_meta: HashMap<i32, (String, String)> = HashMap::new();
         let mut targets = Vec::new();
@@ -1563,7 +1574,7 @@ impl DpsCalculator {
                     level: 0,
                     gear_score: 0,
                     combat_power: 0,
-                    parse: None,
+                    parse: parses.get(&id).copied(),
                     parse_now: None,
                 }
             })
