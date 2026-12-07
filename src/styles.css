@@ -1034,7 +1034,17 @@ body.noRank .list .item .rank { display: none !important; }
   font-variation-settings: "wght" 500;
   line-height: 1;
   color: var(--hud-name);
-  text-shadow: var(--player-name-shadow, var(--text-shadow));
+  /* A clean outline: a stroke drawn behind the letters (half of it hidden
+     under them), and a soft shadow below. The ring of eight 1 px shadows it
+     was looked jagged, and darkened the gaps between close letters. */
+  -webkit-text-stroke: 2.4px rgba(0, 0, 0, 0.8);
+  paint-order: stroke fill;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+  /* Room for the outline inside the box, which hides what spills out (for
+     long names' "…"): the last letter's edge and descenders were cut off.
+     The layout is unchanged. */
+  padding: 3px;
+  margin: -3px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -1568,7 +1578,7 @@ body:not(.noStatColours) .metricMenu:not(.targetMenu) .metricMenuItem.isShown .m
 :is(.meter, .barPreviewPanel).slim .list .item .content { gap: 5px; }
 :is(.meter, .barPreviewPanel).slim .list .item .rank { min-width: 11px; font-size: 10.5px; }
 :is(.meter, .barPreviewPanel).slim .list .item .classIcon { width: 17px; height: 17px; }
-:is(.meter, .barPreviewPanel).slim .list .item .name { font-size: 11.5px; }
+:is(.meter, .barPreviewPanel).slim .list .item .name { font-size: 11.5px; -webkit-text-stroke-width: 2px; }
 :is(.meter, .barPreviewPanel).slim .list .item .name.isCjk { font-size: 11px; }
 :is(.meter, .barPreviewPanel).slim .list .item .dps { gap: 5px; margin-right: -6px; padding: 0 6px 0 14px; }
 :is(.meter, .barPreviewPanel).slim .list .item .dps > p { font-size: 12.5px; }
