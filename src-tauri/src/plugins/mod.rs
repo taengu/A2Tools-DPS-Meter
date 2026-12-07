@@ -771,6 +771,7 @@ impl PluginHost {
                 let mut sheets_seq = 0u64;
                 let mut second_told = Instant::now();
                 let mut hp_told: Option<Option<(i32, Option<i32>)>> = None;
+                let mut party_told: Option<Value> = None;
                 loop {
                     // Woken by each queued event; the timeout lets settling
                     // events go once their wait is over.
@@ -821,6 +822,14 @@ impl PluginHost {
                     if hp_told != Some(hp) {
                         hp_told = Some(hp);
                         host.tell_permitted(&app, "events:character", "hp", hp.map_or_else(|| serde_json::json!({ "hp": null, "max": null }), hp_event));
+                    }
+                    // The party members whose HP the game sends: names and
+                    // classes, to plugins with events:party, as they change.
+                    if let Some(party) = party_event(&app) {
+                        if party_told.as_ref() != Some(&party) {
+                            host.tell_party(&app, &party);
+                            party_told = Some(party);
+                        }
                     }
                     // A map the player opened: its field bosses, to plugins
                     // with feed:boss-timers at once (the shared feed lags).
@@ -1130,6 +1139,18 @@ impl PluginHost {
         for id in ids {
             let msg = serde_json::json!({ "plugin": id, "event": event, "data": data });
             emit_plugin(app, &id, msg);
+        }
+    }
+
+    /// The party (`party_event`) to each plugin with `events:party`: with
+    /// names only to a reviewed plugin (from the signed catalog); one loaded
+    /// from a folder gets ids and classes, its names null.
+    fn tell_party(&self, app: &tauri::AppHandle, party: &Value) {
+        let ids = self.on_ids(|l| l.manifest.permissions.iter().any(|p| p == "events:party"));
+        for id in ids {
+            let reviewed = self.with(&id, |l| l.reviewed).unwrap_or(false);
+            let data = if reviewed { party.clone() } else { without_names(party) };
+            emit_plugin(app, &id, serde_json::json!({ "plugin": id, "event": "party", "data": data }));
         }
     }
 
@@ -1476,6 +1497,7 @@ struct PromptTexts {
     perm_black_market: String,
     perm_kda: String,
     perm_stats: String,
+    perm_party: String,
     perm_screenshot: String,
     perm_hotkeys: String,
 }
@@ -1550,9 +1572,41 @@ fn prompt_texts(data_dir: Option<&Path>, lang: &str) -> PromptTexts {
         perm_black_market: perm("permBlackMarket", "See the Black Cloud Merchants' stock when you open their shop: the items and their prices"),
         perm_kda: perm("permKda", "Count your kills, assists and deaths against players, naming the players you kill or help kill"),
         perm_stats: perm("permStats", "See your character's stats, such as cooldown reduction"),
+        perm_party: perm("permParty", "See your party members' names and classes"),
         perm_screenshot: perm("permScreenshot", "Take screenshots of its own window, to the clipboard and your screenshot folder"),
         perm_hotkeys: perm("permHotkeys", "Use keybinds you set for it in Settings → Keybinds (it is told only of those)"),
     }
+}
+
+/// The party for `events:party`: `[{ id, name, class }]`, the class the
+/// plugins' key ("cleric", the Spiritmaster "elementalist"), each null where
+/// not known yet.
+fn party_event(app: &tauri::AppHandle) -> Option<Value> {
+    let state = app.try_state::<AppState>()?;
+    Some(Value::Array(
+        state
+            .data_storage
+            .party_hp_members()
+            .into_iter()
+            .map(|(id, name, class)| {
+                serde_json::json!({ "id": id, "name": name, "class": class.map(crate::combat::death_recap::class_key) })
+            })
+            .collect(),
+    ))
+}
+
+/// The party with every name null: for a plugin not from the reviewed
+/// catalog, which may have ids and classes but never names.
+fn without_names(party: &Value) -> Value {
+    let mut out = party.clone();
+    if let Value::Array(members) = &mut out {
+        for m in members {
+            if let Some(o) = m.as_object_mut() {
+                o.insert("name".into(), Value::Null);
+            }
+        }
+    }
+    out
 }
 
 /// A permission, in plain words, as Settings words it.
@@ -1571,6 +1625,7 @@ fn describe_permission(t: &PromptTexts, permission: &str) -> String {
         "events:black-market" => t.perm_black_market.clone(),
         "events:kda" => t.perm_kda.clone(),
         "events:stats" => t.perm_stats.clone(),
+        "events:party" => t.perm_party.clone(),
         "events:inventory" => t.perm_inventory.clone(),
         "screenshot" => t.perm_screenshot.clone(),
         "hotkeys" => t.perm_hotkeys.clone(),
@@ -2552,6 +2607,13 @@ pub fn plugin_hello(app: tauri::AppHandle, window: tauri::WebviewWindow, plugin:
         } else {
             None
         },
+        // Your party: each member's id (as `1b 92` names it), name and class
+        // (meter 2.1.18 on), with events:party.
+        "party": if manifest.permissions.iter().any(|p| p == "events:party") {
+            party_event(&app).map(|p| if reviewed { p } else { without_names(&p) })
+        } else {
+            None
+        },
         "ping": app.try_state::<AppState>().and_then(|s| s.ping_tracker.current_ping_ms()),
         "abyssPairing": crate::capture::matchup::latest().map(|m| m.to_json()),
         "supplyBoards": app.try_state::<AppState>()
@@ -3270,6 +3332,15 @@ mod tests {
     use super::{update_prompt, updates_to_offer, within_reach, Pending, PluginAvailable, PluginInfo, LANGUAGES, SETTLE};
     use std::collections::{HashMap, HashSet};
     use std::time::{Duration, Instant};
+
+    #[test]
+    fn a_plugin_not_reviewed_gets_the_party_without_names() {
+        let party = serde_json::json!([{ "id": 7, "name": "Naicha", "class": "cleric" }, { "id": 9, "name": null, "class": null }]);
+        assert_eq!(
+            super::without_names(&party),
+            serde_json::json!([{ "id": 7, "name": null, "class": "cleric" }, { "id": 9, "name": null, "class": null }])
+        );
+    }
 
     fn available(id: &str, from: &str, to: &str, new_permissions: &[&str]) -> PluginAvailable {
         PluginAvailable {

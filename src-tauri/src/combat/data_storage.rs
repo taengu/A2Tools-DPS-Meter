@@ -2979,6 +2979,20 @@ impl DataStorage {
         }
     }
 
+    /// The party members whose HP the game sends (`1b 92`, everyone but you):
+    /// each one's id, name and class where known, by id. For plugins with
+    /// `events:party` (Heal Alert's pin).
+    pub fn party_hp_members(&self) -> Vec<(i32, Option<String>, Option<JobClass>)> {
+        let inner = self.inner.read();
+        let mut out: Vec<_> = inner
+            .last_hp
+            .keys()
+            .map(|&id| (id, inner.nickname_storage.get(&id).cloned(), inner.actor_jobs.get(&id).copied()))
+            .collect();
+        out.sort_by_key(|m| m.0);
+        out
+    }
+
     /// A party member's HP (`1b 92`). Dropping to 0 from above logs a death;
     /// coming back up (revived) arms the next one.
     pub fn note_hp(&self, entity_id: i32, hp: i32) {

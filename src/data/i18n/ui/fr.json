@@ -865,6 +865,7 @@
       "permBlackMarket": "Voir le stock du Marchand du Nuage noir quand vous ouvrez la boutique : les objets et leurs prix",
       "permKda": "Compter tes éliminations, assistances et morts contre des joueurs, avec le nom des joueurs que tu élimines ou aides à éliminer",
       "permStats": "Voir les statistiques de votre personnage, comme la réduction du temps de recharge",
+      "permParty": "Voir les noms et classes des membres de votre groupe",
       "permInventory": "Voir les objets du sac et de l'entrepôt personnel de votre personnage",
       "permScreenshot": "Faire des captures de sa propre fenêtre, dans le presse-papiers et votre dossier de captures",
       "permHotkeys": "Utiliser les raccourcis que vous lui attribuez dans Paramètres → Raccourcis (il n'est informé que de ceux-là)",

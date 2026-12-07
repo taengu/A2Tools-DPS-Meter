@@ -127,6 +127,10 @@
 //                                              typing in chat counts as a menu too. No permission; heard
 //                                              whatever the meter's "Hide overlays for game menus" says
 //   a2.on("hp", ({ hp, max }) => ...)         your HP and its maximum, at start and as they change
+//   a2.on("party", (members) => ...)          (permission "events:party", meter 2.1.18 on) your party:
+//                                              [{ id, name, class }], id as the "1b 92" HP packet's
+//                                              member, class "cleric"/"elementalist"/…, null where not
+//                                              known yet; at start and as it changes
 //                                              (permission "events:character", meter 2.1.13 on); each
 //                                              null until the game has sent it (the maximum comes at
 //                                              login and when it changes)

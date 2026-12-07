@@ -865,6 +865,7 @@
       "permBlackMarket": "Ver o estoque do Mercador da Nuvem Negra ao abrir a loja: os itens e seus preços",
       "permKda": "Contar seus abates, assistências e mortes contra jogadores, com o nome dos jogadores que você abate ou ajuda a abater",
       "permStats": "Ver os atributos do seu personagem, como a redução de recarga",
+      "permParty": "Ver os nomes e classes dos membros do seu grupo",
       "permInventory": "Ver os itens da bolsa e do armazém pessoal do seu personagem",
       "permScreenshot": "Tirar capturas da própria janela, para a área de transferência e sua pasta de capturas",
       "permHotkeys": "Usar os atalhos que você definir para ele em Configurações → Atalhos de teclado (só é avisado desses)",

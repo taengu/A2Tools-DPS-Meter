@@ -865,6 +865,7 @@
       "permBlackMarket": "Das Angebot des Schwarzwolken-Händlers sehen, wenn du den Laden öffnest: die Gegenstände und ihre Preise",
       "permKda": "Zählt deine Kills, Assists und Tode gegen Spieler und nennt die Spieler, die du tötest oder töten hilfst",
       "permStats": "Die Werte deines Charakters sehen, etwa die Abklingzeitverringerung",
+      "permParty": "Die Namen und Klassen deiner Gruppenmitglieder sehen",
       "permInventory": "Die Gegenstände im Inventar und im persönlichen Lager deines Charakters sehen",
       "permScreenshot": "Bildschirmfotos des eigenen Fensters machen, in die Zwischenablage und deinen Screenshot-Ordner",
       "permHotkeys": "Tastenkürzel nutzen, die du ihm unter Einstellungen → Tastenbelegung zuweist (es erfährt nur von diesen)",
