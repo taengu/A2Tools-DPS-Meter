@@ -268,36 +268,86 @@ pub fn load_cached(app_data_dir: &std::path::Path) {
     }
 }
 
+/// The ETag of the copy on disk, beside it.
+#[cfg(feature = "online")]
+const ETAG_FILE: &str = "ranks-v1.etag";
+
+/// What a fetch came back with.
+#[cfg(feature = "online")]
+enum Fetch {
+    /// A new file, and its ETag.
+    New(Vec<u8>, Option<String>),
+    /// 304: the copy on disk is the current one.
+    Unchanged,
+}
+
 /// Fetch the pools now and every 6 hours (30 minutes after a failure),
-/// keeping each good copy on disk.
+/// only when they changed: the ETag of the copy on disk goes as
+/// If-None-Match, a 304 keeps it (the site leaves the file untouched while
+/// its pools are the same), a new file replaces it and its ETag. Any error
+/// keeps what is held.
 #[cfg(feature = "online")]
 pub fn spawn(client: reqwest::Client, app_data_dir: std::path::PathBuf) {
     if !enabled() {
         return;
     }
     tauri::async_runtime::spawn(async move {
+        let path = app_data_dir.join(CACHE_FILE);
+        let etag_path = app_data_dir.join(ETAG_FILE);
         loop {
+            // Only with the file it names still there and read.
+            let etag = std::fs::read_to_string(&etag_path)
+                .ok()
+                .map(|t| t.trim().to_string())
+                .filter(|t| !t.is_empty() && path.exists() && current().is_some());
             let fetched = crate::cdn::retry(|| async {
-                let response = client.get(URL).timeout(std::time::Duration::from_secs(60)).send().await.map_err(|e| e.to_string())?;
+                let mut request = client.get(URL).timeout(std::time::Duration::from_secs(60));
+                if let Some(tag) = &etag {
+                    request = request.header(reqwest::header::IF_NONE_MATCH, tag.as_str());
+                }
+                let response = request.send().await.map_err(|e| e.to_string())?;
+                if response.status() == reqwest::StatusCode::NOT_MODIFIED {
+                    return Ok(Fetch::Unchanged);
+                }
                 if !response.status().is_success() {
                     return Err(format!("HTTP {}", response.status()));
                 }
-                crate::update_check::read_capped(response, MAX_BYTES).await
+                let tag = response.headers().get(reqwest::header::ETAG).and_then(|v| v.to_str().ok()).map(str::to_string);
+                Ok(Fetch::New(crate::update_check::read_capped(response, MAX_BYTES).await?, tag))
             })
             .await;
-            let wait = match fetched.ok().and_then(|bytes| Ranks::parse(&bytes).map(|r| (r, bytes))) {
-                Some((ranks, bytes)) => {
-                    tracing::info!("Parse pools: {} bosses, built {}", ranks.pools.len(), ranks.built_ms);
-                    let path = app_data_dir.join(CACHE_FILE);
-                    let tmp = path.with_extension("json.tmp");
-                    if std::fs::write(&tmp, &bytes).and_then(|_| std::fs::rename(&tmp, &path)).is_err() {
-                        tracing::debug!("Parse pools: not kept on disk");
-                    }
-                    set(ranks);
+            let wait = match fetched {
+                Ok(Fetch::Unchanged) => {
+                    tracing::debug!("Parse pools: unchanged");
                     EVERY
                 }
-                None => {
-                    tracing::debug!("Parse pools: not fetched");
+                Ok(Fetch::New(bytes, tag)) => match Ranks::parse(&bytes) {
+                    Some(ranks) => {
+                        tracing::info!("Parse pools: {} bosses, built {}", ranks.pools.len(), ranks.built_ms);
+                        let tmp = path.with_extension("json.tmp");
+                        let kept = std::fs::write(&tmp, &bytes).and_then(|_| std::fs::rename(&tmp, &path)).is_ok();
+                        // The ETag only with the file it names.
+                        match tag.filter(|_| kept) {
+                            Some(tag) => {
+                                let _ = std::fs::write(&etag_path, tag);
+                            }
+                            None => {
+                                let _ = std::fs::remove_file(&etag_path);
+                            }
+                        }
+                        if !kept {
+                            tracing::debug!("Parse pools: not kept on disk");
+                        }
+                        set(ranks);
+                        EVERY
+                    }
+                    None => {
+                        tracing::debug!("Parse pools: the file isn't readable; the copy held stays");
+                        RETRY
+                    }
+                },
+                Err(_) => {
+                    tracing::debug!("Parse pools: not fetched; the copy held stays");
                     RETRY
                 }
             };
@@ -358,6 +408,15 @@ mod tests {
         assert_eq!(best.pct, Some(100));
         // In a group of 20 the bar is 2.5%: 3% counts.
         assert_eq!(ranks.parse_for(2300371, 600022, 17, 125_000.0, 30.0, 1000.0, 20).unwrap().pct, Some(100));
+    }
+
+    #[test]
+    fn whole_number_values_are_read() {
+        // The site writes DPS as whole numbers since 2026-12-08.
+        let r = Ranks::parse(br#"{"v":1,"built_ms":1,"pools":{"1:2":{"11":[100,200,300,400,500],"12":{"n":900,"q":[1,2,3]}}}}"#).unwrap();
+        assert_eq!(r.pool(1, 2, 11), Some(&Pool::List(vec![100.0, 200.0, 300.0, 400.0, 500.0])));
+        assert!(matches!(r.pool(1, 2, 12), Some(Pool::Compact { n: 900, q }) if q == &vec![1.0, 2.0, 3.0]));
+        assert_eq!(percentile(r.pool(1, 2, 11).unwrap(), 300.0, 5, 100), Some(50));
     }
 
     #[test]
