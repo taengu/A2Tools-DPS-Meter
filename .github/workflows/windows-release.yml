@@ -81,10 +81,15 @@ jobs:
         run: |
           built=$(find dist -type f | wc -l)
           echo "dist: $built files"
-          test "$built" -ge 300
+          # 135 in 2.1.18: Windows builds leave out the Noto CJK fonts (210
+          # files), drawing with Windows' own; 300+ before.
+          test "$built" -ge 120
           for lang in en ko zh-Hans zh-Hant ja de fr es pt ru; do
             test -s "dist/i18n/ui/$lang.json"
           done
+          # The class icons and the bundled font.
+          test "$(ls dist/assets/*성.png | wc -l)" -ge 9
+          test -s dist/vendor/fonts/pretendard/files/PretendardVariable.woff2
       - name: Upload the unsigned MSI
         id: unsigned
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
