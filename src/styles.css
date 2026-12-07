@@ -3231,10 +3231,11 @@ html.a2-noparse .settingsToggle:has(.parseAnimLabel) { display: none; }
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    /* Clean: no shadow or outline round the letters (a filter under a moving
-       gradient also redrew the whole name every frame). */
+    /* No outline, and no dark shadow: only a very faint neon glow of the
+       gold round the letters (a drop-shadow, as a text-shadow shows through
+       letters filled by their background and dulls them). */
     text-shadow: none;
-    filter: none;
+    filter: drop-shadow(0 0 3px rgba(255, 204, 72, 0.4));
     /* Its own layer: the shimmer redraws the name alone, not the window. */
     will-change: transform;
   }
@@ -3250,6 +3251,7 @@ html.a2-noparse .settingsToggle:has(.parseAnimLabel) { display: none; }
   .meter .item .content .name.isSupporter.onBright {
     --gold-body: #4a2c00;
     --gold-glint: #f9b31a;
+    filter: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
