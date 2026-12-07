@@ -6938,7 +6938,10 @@ class DpsApp {
     }
   }
 
-  formatAbbreviatedNumber(value) {
+  // `fixed`: always two decimals ("1.20m", "3.00m"), so a figure that keeps
+  // changing keeps its length (the meter's readout); otherwise trailing
+  // zeros go ("1.2m", "3m").
+  formatAbbreviatedNumber(value, { fixed = false } = {}) {
     const n = Number(value);
     if (!Number.isFinite(n)) return "-";
     const abs = Math.abs(n);
@@ -6951,8 +6954,7 @@ class DpsApp {
     for (const unit of units) {
       if (abs >= unit.value) {
         const scaled = (n / unit.value).toFixed(2);
-        const trimmed = scaled.replace(/\.?0+$/, "");
-        return `${trimmed}${unit.suffix}`;
+        return `${fixed ? scaled : scaled.replace(/\.?0+$/, "")}${unit.suffix}`;
       }
     }
     return this.dpsFormatter.format(n);
@@ -7316,12 +7318,12 @@ class DpsApp {
       const totalDamage = Number(row?.totalDamage) || 0;
       return {
         value: totalDamage,
-        text: this.formatAbbreviatedNumber(totalDamage),
+        text: this.formatAbbreviatedNumber(totalDamage, { fixed: true }),
       };
     }
     if (mode === "damageReceived") {
       const received = Number(row?.damageReceived) || 0;
-      return { value: received, text: this.formatAbbreviatedNumber(received) };
+      return { value: received, text: this.formatAbbreviatedNumber(received, { fixed: true }) };
     }
     if (mode === "hps") {
       const hps = Number(row?.hps) || 0;
@@ -7329,7 +7331,7 @@ class DpsApp {
     }
     if (mode === "totalHeal") {
       const healAmount = Number(row?.healAmount) || 0;
-      return { value: healAmount, text: this.formatAbbreviatedNumber(healAmount) };
+      return { value: healAmount, text: this.formatAbbreviatedNumber(healAmount, { fixed: true }) };
     }
     if (mode === "stagger") {
       // Gauge points, small whole numbers (a Story boss's gauge is 40).
