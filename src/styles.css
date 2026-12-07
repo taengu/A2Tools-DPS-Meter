@@ -10537,6 +10537,144 @@ html.a2-offline .historyUploadBtn {
 .settingsPanel .dnClassTab { display: inline-flex; align-items: center; gap: 5px; }
 .settingsPanel .dnClassIcon { width: 18px; height: 18px; object-fit: contain; }
 
+/* Grouped settings (Meter Settings; Floating Numbers' tabs): a heading per
+   group, its rows divided by hairlines, groups set apart by space rather
+   than lines. The heading is plain text in the accent with a short tick
+   before it, the one mark that says where a group starts. */
+.settingsPanel .settingsGrouped > * + * { border-top: 0; }
+.settingsPanel .settingsGroup { display: flex; flex-direction: column; min-width: 0; }
+.settingsPanel .settingsGroup + .settingsGroup { margin-top: 16px; }
+.settingsPanel .settingsGroup > * + *:not(.settingsGroupHead) { border-top: 1px solid var(--hud-hairline); }
+.settingsPanel .settingsGroupHead + * { border-top: 0 !important; }
+.settingsPanel .settingsGroupHead,
+.settingsPanel .dnGroupHead,
+.settingsPanel .dnSkillGroup {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 0 0 5px;
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: color-mix(in srgb, var(--settings-accent, var(--isUser-fill)) 70%, var(--title, #e8eef6));
+  border-bottom: 1px solid color-mix(in srgb, var(--settings-accent, var(--isUser-fill)) 30%, transparent);
+}
+.settingsPanel .settingsGroupHead::before,
+.settingsPanel .dnGroupHead::before,
+.settingsPanel .dnSkillGroup::before {
+  content: "";
+  flex: none;
+  width: 3px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--settings-accent, var(--isUser-fill));
+}
+/* Rows in a group sit a little tighter than the panel's other rows. */
+.settingsPanel .settingsGroup > .settingsToggle,
+.settingsPanel .settingsGroup > .settingsRow,
+.settingsPanel .dnSettingsBody > .settingsToggle,
+.settingsPanel .dnSettingsBody > .settingsRow {
+  min-height: 30px;
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+/* Floating Numbers: a heading opens each group of a tab's flat list. */
+.settingsPanel .dnSettingsBody > .dnGroupHead { margin-top: 16px; border-top: 0; }
+.settingsPanel .dnSettingsBody > .dnGroupHead:first-child { margin-top: 12px; }
+.settingsPanel .dnSettingsBody > .dnGroupHead + * { border-top: 0; }
+/* Its top: the switch, then Preview and Place on screen as a pair on the
+   left, then the three tabs as one even segmented control. */
+.settingsPanel .settingsGroupBody > .dnActions { justify-content: flex-start; gap: 6px; border-top: 0; padding-top: 0; }
+.settingsPanel .settingsGroupBody > .dnTabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  margin: 8px 0 2px;
+  padding: 3px;
+  border: 1px solid var(--set-field-border);
+  border-top: 1px solid var(--set-field-border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.035);
+}
+.settingsPanel .dnTabs > .dnTab {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  padding: 5px 8px;
+  font-size: 12.5px;
+}
+.settingsPanel .dnTabs > .dnTab:hover { background: rgba(255, 255, 255, 0.07); }
+.settingsPanel .dnTabs > .dnTab.isActive { background: var(--settings-accent, var(--isUser-fill)); color: #fff; }
+.settingsPanel .settingsGroupBody > .dnSettingsBody { border-top: 0; }
+/* Reset options, which puts every option back, at the foot and quiet. */
+.settingsPanel .settingsGroupBody > .dnFoot { border-top: 0; display: flex; justify-content: flex-end; padding-top: 12px; }
+.settingsPanel .dnReset {
+  font: inherit;
+  font-size: 12px;
+  color: var(--hud-sub);
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.settingsPanel .dnReset:hover { color: var(--hud-name); }
+/* The colours, in one grid: each swatch over its name. */
+.settingsPanel .dnColorGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px 12px;
+  padding-top: 8px !important;
+  padding-bottom: 6px !important;
+}
+.settingsPanel .dnSwatch {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--hud-sub);
+  cursor: pointer;
+  min-width: 0;
+}
+.settingsPanel .dnSwatch .dnColor { width: 100%; height: 22px; }
+.settingsPanel .dnSwatch span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Choices with many options (the fonts): the label above, the options
+   across from the left. */
+.settingsPanel .dnRow.dnWide { flex-direction: column; align-items: stretch; gap: 6px; padding-top: 6px !important; padding-bottom: 6px !important; }
+.settingsPanel .dnRow.dnWide .dnSeg { justify-content: flex-start; }
+/* Skills: two columns, a class's list half as long. */
+.settingsPanel .dnSkillList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+  row-gap: 0;
+}
+/* Damage / Healing / Other: a step below the group's heading. */
+.settingsPanel .dnSkillList > .dnSkillGroup {
+  grid-column: 1 / -1;
+  margin-top: 12px;
+  margin-bottom: 2px;
+  padding-bottom: 3px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--hud-sub);
+  border-bottom: 0;
+}
+.settingsPanel .dnSkillList > .dnSkillGroup::before { display: none; }
+.settingsPanel .dnSkillList > .dnSkillGroup:first-child { margin-top: 6px; }
+.settingsPanel .dnSkillList > .dnSkill {
+  min-height: 28px;
+  padding: 2px 0;
+  border-bottom: 1px solid var(--hud-hairline);
+  gap: 8px;
+}
+.settingsPanel .dnSkillList .dnSkillName { min-width: 0; font-size: 12.5px; }
+.settingsPanel .dnSkillList .dnSkillName > span:not(.dnSkillUsed) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.settingsPanel .dnSkillList .dnSkillIcon { width: 20px; height: 20px; flex: none; }
+
 /* "Only apply to my bar" (core.js setTextureMine): the texture stays on your
    own row; every other row and the boss's HP bar go back to the plain bar.
    After the texture rules, and one class weightier for the rows. */

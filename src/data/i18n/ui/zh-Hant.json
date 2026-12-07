@@ -1188,7 +1188,15 @@
       "groups": {
         "yours": "你的數字",
         "onYou": "對你",
-        "combine": "合計與隱藏"
+        "combine": "合計與隱藏",
+        "motion": "移動",
+        "onEach": "每個數字上",
+        "format": "數字格式",
+        "theme": "主題",
+        "size": "大小",
+        "colours": "顏色",
+        "text": "文字",
+        "shown": "顯示的技能"
       }
     },
     "backup": {
@@ -1215,7 +1223,13 @@
       "deleteConfirm": "再按一次以刪除",
       "restoring": "正在下載備份… 完成後計量器會重新啟動。"
     },
-    "parseAnim": "DPS 百分位出現動畫"
+    "parseAnim": "DPS 百分位出現動畫",
+    "groups": {
+      "fights": "戰鬥",
+      "hide": "隱藏或關閉計量器",
+      "numbers": "數字",
+      "layout": "版面與按鈕"
+    }
   },
   "support": {
     "button": "支持我一下",

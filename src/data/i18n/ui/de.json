@@ -1188,7 +1188,15 @@
       "groups": {
         "yours": "Deine Zahlen",
         "onYou": "An dir",
-        "combine": "Addieren und ausblenden"
+        "combine": "Addieren und ausblenden",
+        "motion": "Bewegung",
+        "onEach": "An jeder Zahl",
+        "format": "Zahlenformat",
+        "theme": "Design",
+        "size": "Größe",
+        "colours": "Farben",
+        "text": "Schrift",
+        "shown": "Angezeigte Fertigkeiten"
       }
     },
     "backup": {
@@ -1215,7 +1223,13 @@
       "deleteConfirm": "Zum Löschen erneut drücken",
       "restoring": "Sicherung wird geladen… danach startet das Meter neu."
     },
-    "parseAnim": "DPS-Perzentile beim Erscheinen animieren"
+    "parseAnim": "DPS-Perzentile beim Erscheinen animieren",
+    "groups": {
+      "fights": "Kämpfe",
+      "hide": "Meter ausblenden oder schließen",
+      "numbers": "Zahlen",
+      "layout": "Anordnung und Schaltflächen"
+    }
   },
   "support": {
     "button": "Unterstütze mich",

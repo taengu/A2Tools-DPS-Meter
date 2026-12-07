@@ -1188,7 +1188,15 @@
       "groups": {
         "yours": "Tus números",
         "onYou": "Sobre ti",
-        "combine": "Sumar y ocultar"
+        "combine": "Sumar y ocultar",
+        "motion": "Movimiento",
+        "onEach": "En cada número",
+        "format": "Formato de números",
+        "theme": "Tema",
+        "size": "Tamaño",
+        "colours": "Colores",
+        "text": "Texto",
+        "shown": "Habilidades mostradas"
       }
     },
     "backup": {
@@ -1215,7 +1223,13 @@
       "deleteConfirm": "Pulsa otra vez para borrar",
       "restoring": "Descargando la copia… el medidor se reinicia al terminar."
     },
-    "parseAnim": "Animar los percentiles de DPS al aparecer"
+    "parseAnim": "Animar los percentiles de DPS al aparecer",
+    "groups": {
+      "fights": "Combates",
+      "hide": "Ocultar o cerrar el medidor",
+      "numbers": "Números",
+      "layout": "Diseño y botones"
+    }
   },
   "support": {
     "button": "Apóyame",

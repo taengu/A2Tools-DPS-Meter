@@ -94,9 +94,14 @@
   const UNITS = { distance: "px", curve: "px", gap: "px", size: "px", critSize: "%", bigCritSize: "%", bigCritTop: "%", duration: "s", opacity: "%" };
   const TABS = {
     skills: ["#yours", "dot", "heals", "hots", "potions", "#onYou", "incoming", "incomingHits", "incomingDots", "incomingHeals", "incomingHots",
-      "#combine", "merge", "mergeWindow", "dotEvery", "minDamage", "minHeal", "hiddenList"],
-    display: ["style", "motion", "side", "distance", "curve", "gap", "count", "duration", "sticky", "icon", "iconSide", "name", "tags", "position", "dps", "numbers", "decimals"],
-    appearance: ["look", "size", "critSize", "bigCritSize", "bigCritTop", "color", "critColor", "bigCritColor", "backColor", "frontColor", "incomingColor", "opacity", "outline", "outlineWeight", "shadow", "effects", "fps", "font", "critFont"],
+      "#combine", "merge", "mergeWindow", "dotEvery", "minDamage", "minHeal", "#shown", "hiddenList"],
+    display: ["#motion", "style", "motion", "side", "distance", "curve", "gap", "count", "duration", "sticky",
+      "#onEach", "icon", "iconSide", "name", "tags", "position", "dps",
+      "#format", "numbers", "decimals"],
+    appearance: ["#theme", "look", "effects", "fps", "opacity",
+      "#size", "size", "critSize", "bigCritSize", "bigCritTop",
+      "#colours", "colorGrid",
+      "#text", "outline", "outlineWeight", "shadow", "font", "critFont"],
   };
   // Shown only where they apply.
   const appliesTo = {
@@ -127,8 +132,16 @@
   };
 
   const onYou = () => o.incoming && o.style !== "single";
-  // Headings between the Skills tab's groups.
-  const HEADINGS = { "#yours": ["groups.yours", "Your numbers"], "#onYou": ["groups.onYou", "On you"], "#combine": ["groups.combine", "Adding up and hiding"] };
+  // Headings between each tab's groups.
+  const HEADINGS = {
+    "#yours": ["groups.yours", "Your numbers"], "#onYou": ["groups.onYou", "On you"], "#combine": ["groups.combine", "Adding up and hiding"],
+    "#motion": ["groups.motion", "Movement"], "#onEach": ["groups.onEach", "On each number"], "#format": ["groups.format", "Number format"],
+    "#theme": ["groups.theme", "Theme"], "#size": ["groups.size", "Size"], "#colours": ["groups.colours", "Colours"], "#text": ["groups.text", "Text"], "#shown": ["groups.shown", "Skills shown"],
+  };
+  // The colours, together in one grid (each under its name).
+  const COLOURS = ["color", "critColor", "bigCritColor", "backColor", "frontColor", "incomingColor"];
+  // Choices with many options: the label above, the options across the row.
+  const WIDE = new Set(["font", "critFont"]);
   const headingRow = (key) => {
     const h = document.createElement("div");
     h.className = "dnSkillGroup dnGroupHead";
@@ -224,6 +237,31 @@
     wrap.append(input, out);
     row.append(labelEl(key), wrap);
     return row;
+  };
+
+  const colorGrid = () => {
+    const keys = COLOURS.filter((key) => !appliesTo[key] || appliesTo[key]());
+    const grid = document.createElement("div");
+    grid.className = "settingsRow dnColorGrid";
+    for (const key of keys) {
+      const cell = document.createElement("label");
+      cell.className = "dnSwatch";
+      const input = document.createElement("input");
+      input.type = "color";
+      input.className = "dnColor";
+      input.value = o[key];
+      input.addEventListener("change", () => {
+        o[key] = input.value;
+        save();
+      });
+      const name = document.createElement("span");
+      name.textContent = label(key);
+      const why = tip(key);
+      if (why) cell.title = why;
+      cell.append(input, name);
+      grid.appendChild(cell);
+    }
+    return grid;
   };
 
   const colorRow = (key) => {
@@ -430,9 +468,14 @@
 
   const rowFor = (key) => {
     if (key === "hiddenList") return hiddenList();
+    if (key === "colorGrid") return colorGrid();
     if (appliesTo[key] && !appliesTo[key]()) return null;
     if (HEADINGS[key]) return headingRow(key);
-    if (O.CHOICES[key]) return choiceRow(key);
+    if (O.CHOICES[key]) {
+      const row = choiceRow(key);
+      if (WIDE.has(key)) row.classList.add("dnWide");
+      return row;
+    }
     if (O.RANGES[key]) return rangeRow(key);
     if (typeof O.DEFAULTS[key] === "boolean") return toggleRow(key);
     if (String(O.DEFAULTS[key]).startsWith("#")) return colorRow(key);

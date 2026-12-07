@@ -1188,7 +1188,15 @@
       "groups": {
         "yours": "Vos nombres",
         "onYou": "Sur vous",
-        "combine": "Additionner et masquer"
+        "combine": "Additionner et masquer",
+        "motion": "Mouvement",
+        "onEach": "Sur chaque nombre",
+        "format": "Format des nombres",
+        "theme": "Thème",
+        "size": "Taille",
+        "colours": "Couleurs",
+        "text": "Texte",
+        "shown": "Compétences affichées"
       }
     },
     "backup": {
@@ -1215,7 +1223,13 @@
       "deleteConfirm": "Appuyez encore pour supprimer",
       "restoring": "Téléchargement de la sauvegarde… le compteur redémarre ensuite."
     },
-    "parseAnim": "Animer les percentiles de DPS à leur apparition"
+    "parseAnim": "Animer les percentiles de DPS à leur apparition",
+    "groups": {
+      "fights": "Combats",
+      "hide": "Masquer ou fermer le compteur",
+      "numbers": "Nombres",
+      "layout": "Disposition et boutons"
+    }
   },
   "support": {
     "button": "Me soutenir",

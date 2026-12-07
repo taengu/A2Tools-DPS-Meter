@@ -1188,7 +1188,15 @@
       "groups": {
         "yours": "自分の数値",
         "onYou": "自分へ",
-        "combine": "合算と非表示"
+        "combine": "合算と非表示",
+        "motion": "動き",
+        "onEach": "各数値の表示",
+        "format": "数値の形式",
+        "theme": "テーマ",
+        "size": "サイズ",
+        "colours": "色",
+        "text": "文字",
+        "shown": "表示するスキル"
       }
     },
     "backup": {
@@ -1215,7 +1223,13 @@
       "deleteConfirm": "もう一度押すと削除します",
       "restoring": "バックアップをダウンロード中… 終わるとメーターが再起動します。"
     },
-    "parseAnim": "DPS パーセンタイルの登場アニメーション"
+    "parseAnim": "DPS パーセンタイルの登場アニメーション",
+    "groups": {
+      "fights": "戦闘",
+      "hide": "メーターを隠す・閉じる",
+      "numbers": "数値",
+      "layout": "配置とボタン"
+    }
   },
   "support": {
     "button": "支援する",

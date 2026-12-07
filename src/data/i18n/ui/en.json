@@ -1188,7 +1188,15 @@
       "groups": {
         "yours": "Your numbers",
         "onYou": "On you",
-        "combine": "Adding up and hiding"
+        "combine": "Adding up and hiding",
+        "motion": "Movement",
+        "onEach": "On each number",
+        "format": "Number format",
+        "theme": "Theme",
+        "size": "Size",
+        "colours": "Colours",
+        "text": "Text",
+        "shown": "Skills shown"
       }
     },
     "backup": {
@@ -1215,7 +1223,13 @@
       "deleteConfirm": "Press again to delete",
       "restoring": "Downloading the backup… the meter restarts when it's done."
     },
-    "parseAnim": "Animate DPS percentiles as they appear"
+    "parseAnim": "Animate DPS percentiles as they appear",
+    "groups": {
+      "fights": "Fights",
+      "hide": "Hide or close the meter",
+      "numbers": "Numbers",
+      "layout": "Layout and buttons"
+    }
   },
   "support": {
     "button": "Support Me",

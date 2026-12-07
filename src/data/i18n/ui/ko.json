@@ -1188,7 +1188,15 @@
       "groups": {
         "yours": "내 숫자",
         "onYou": "나에게",
-        "combine": "합산과 숨기기"
+        "combine": "합산과 숨기기",
+        "motion": "움직임",
+        "onEach": "각 숫자에 표시",
+        "format": "숫자 형식",
+        "theme": "테마",
+        "size": "크기",
+        "colours": "색상",
+        "text": "글꼴",
+        "shown": "표시할 스킬"
       }
     },
     "backup": {
@@ -1215,7 +1223,13 @@
       "deleteConfirm": "한 번 더 누르면 삭제합니다",
       "restoring": "백업을 내려받는 중… 끝나면 미터가 다시 시작됩니다."
     },
-    "parseAnim": "DPS 백분위 등장 애니메이션"
+    "parseAnim": "DPS 백분위 등장 애니메이션",
+    "groups": {
+      "fights": "전투",
+      "hide": "미터 숨기기·닫기",
+      "numbers": "숫자",
+      "layout": "배치와 버튼"
+    }
   },
   "support": {
     "button": "지원하기",

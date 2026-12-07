@@ -670,7 +670,9 @@
               </section>
               <section class="settingsSection" id="settingsSection-meter" role="tabpanel" aria-labelledby="settingsTab-meter" data-section="meter" hidden>
                 <h2 class="settingsSectionTitle" data-i18n="settings.meterSettings">Meter Settings</h2>
-                <div class="settingsGroupBody">
+                <div class="settingsGroupBody settingsGrouped">
+                <div class="settingsGroup settingsGroup-fights">
+                  <h3 class="settingsGroupHead" data-i18n="settings.groups.fights">Fights</h3>
                   <div class="settingsRow settingsRowSelect">
                     <div class="settingsInfo">
                       <div class="settingsLabel" data-i18n="settings.defaultMeterMode.label" title="The target mode the meter opens in: Boss, Target, Train or All." data-i18n-title="settings.tips.defaultMeterMode">Starting target mode</div>
@@ -707,18 +709,6 @@
                       <div class="settingsDropdownMenu playerLimitDropdownMenu" role="menu"></div>
                     </div>
                   </div>
-                  <div class="settingsRow settingsRowSelect">
-                    <div class="settingsInfo">
-                      <div class="settingsLabel" data-i18n="settings.meterAnchor.label" title="The edge of the meter that stays put as rows come and go." data-i18n-title="settings.tips.meterAnchor">Meter stays fixed at</div>
-                    </div>
-                    <div class="settingsDropdownWrapper meterAnchorDropdownWrapper">
-                      <button class="settingsDropdownBtn meterAnchorDropdownBtn" type="button">
-                        <span class="settingsDropdownText">Top</span>
-                        <span class="settingsDropdownCaret" aria-hidden="true">▾</span>
-                      </button>
-                      <div class="settingsDropdownMenu meterAnchorDropdownMenu" role="menu"></div>
-                    </div>
-                  </div>
                   <label class="settingsToggle">
                     <span class="settingsToggleLabel settingsLabel" data-i18n="settings.pinMeToTop" title="Your row stays first, whatever your damage." data-i18n-title="settings.tips.pinMeToTop">Keep my row at the top</span>
                     <span class="settingsToggleControl">
@@ -726,6 +716,9 @@
                       <span class="settingsToggleTrack" aria-hidden="true"></span>
                     </span>
                   </label>
+                </div>
+                <div class="settingsGroup settingsGroup-hide">
+                  <h3 class="settingsGroupHead" data-i18n="settings.groups.hide">Hide or close the meter</h3>
                   <label class="settingsToggle">
                     <span class="settingsToggleLabel settingsLabel" data-i18n="settings.autoHideMeter" title="The meter disappears while another window is in front of the game, and comes back with it." data-i18n-title="settings.tips.autoHideMeter">Hide when AION2 isn't focused</span>
                     <span class="settingsToggleControl">
@@ -749,13 +742,6 @@
                   </label>
                   <div class="settingsHint gameMenusAltHint" hidden data-i18n="settings.hideForGameMenusAlt">Holding Alt can't be told from a menu here: the game runs as administrator and the meter doesn't, so Windows hides the Alt key from it. Turn on Run as administrator (under Advanced) for Alt to keep the overlays up.</div>
                   <label class="settingsToggle">
-                    <span class="settingsToggleLabel settingsLabel" data-i18n="settings.closeWithGame" title="The meter closes itself about 10 seconds after AION2 closes. Started before the game, it waits for it." data-i18n-title="settings.tips.closeWithGame">Close the meter when AION2 closes</span>
-                    <span class="settingsToggleControl">
-                      <input type="checkbox" class="closeWithGameCheckbox" />
-                      <span class="settingsToggleTrack" aria-hidden="true"></span>
-                    </span>
-                  </label>
-                  <label class="settingsToggle">
                     <span class="settingsToggleLabel settingsLabel" data-i18n="settings.hideWhenSolo" title="The meter hides while you're not in a party, and comes back when you join one. The Show/Hide keybind still brings it up." data-i18n-title="settings.tips.hideWhenSolo">Show only in a party</span>
                     <span class="settingsToggleControl">
                       <input type="checkbox" class="hideWhenSoloCheckbox" />
@@ -774,6 +760,52 @@
                       <div class="settingsDropdownMenu hideOutOfCombatDropdownMenu" role="menu"></div>
                     </div>
                   </div>
+                  <label class="settingsToggle">
+                    <span class="settingsToggleLabel settingsLabel" data-i18n="settings.closeWithGame" title="The meter closes itself about 10 seconds after AION2 closes. Started before the game, it waits for it." data-i18n-title="settings.tips.closeWithGame">Close the meter when AION2 closes</span>
+                    <span class="settingsToggleControl">
+                      <input type="checkbox" class="closeWithGameCheckbox" />
+                      <span class="settingsToggleTrack" aria-hidden="true"></span>
+                    </span>
+                  </label>
+                </div>
+                <div class="settingsGroup settingsGroup-numbers">
+                  <h3 class="settingsGroupHead" data-i18n="settings.groups.numbers">Numbers</h3>
+                  <label class="settingsToggle">
+                    <span class="settingsToggleLabel settingsLabel" data-i18n="settings.roundDps" title="13,412 shows as 13k." data-i18n-title="settings.tips.roundDps">Shorten DPS to thousands (13k)</span>
+                    <span class="settingsToggleControl">
+                      <input type="checkbox" class="roundDpsCheckbox" />
+                      <span class="settingsToggleTrack" aria-hidden="true"></span>
+                    </span>
+                  </label>
+                  <label class="settingsToggle">
+                    <span class="settingsToggleLabel settingsLabel" data-i18n="settings.showDpsSuffix">Add /s to DPS</span>
+                    <span class="settingsToggleControl">
+                      <input type="checkbox" class="showDpsSuffixCheckbox" />
+                      <span class="settingsToggleTrack" aria-hidden="true"></span>
+                    </span>
+                  </label>
+                  <label class="settingsToggle">
+                    <span class="settingsToggleLabel settingsLabel parseAnimLabel" data-i18n="settings.parseAnim" title="Each DPS percentile pops in as the boss dies, the highest last and biggest." data-i18n-title="settings.tips.parseAnim">Animate DPS percentiles as they appear</span>
+                    <span class="settingsToggleControl">
+                      <input type="checkbox" class="parseAnimCheckbox" />
+                      <span class="settingsToggleTrack" aria-hidden="true"></span>
+                    </span>
+                  </label>
+                </div>
+                <div class="settingsGroup settingsGroup-layout">
+                  <h3 class="settingsGroupHead" data-i18n="settings.groups.layout">Layout and buttons</h3>
+                  <div class="settingsRow settingsRowSelect">
+                    <div class="settingsInfo">
+                      <div class="settingsLabel" data-i18n="settings.meterAnchor.label" title="The edge of the meter that stays put as rows come and go." data-i18n-title="settings.tips.meterAnchor">Meter stays fixed at</div>
+                    </div>
+                    <div class="settingsDropdownWrapper meterAnchorDropdownWrapper">
+                      <button class="settingsDropdownBtn meterAnchorDropdownBtn" type="button">
+                        <span class="settingsDropdownText">Top</span>
+                        <span class="settingsDropdownCaret" aria-hidden="true">▾</span>
+                      </button>
+                      <div class="settingsDropdownMenu meterAnchorDropdownMenu" role="menu"></div>
+                    </div>
+                  </div>
                   <div class="settingsRow settingsRowSelect">
                     <div class="settingsInfo">
                       <div class="settingsLabel" data-i18n="settings.detailsMonitor.label" title="Opens the Details window on the chosen display and keeps it there." data-i18n-title="settings.tips.detailsMonitor">Details on second monitor</div>
@@ -788,27 +820,6 @@
                     </div>
                   </div>
                   <label class="settingsToggle">
-                    <span class="settingsToggleLabel settingsLabel" data-i18n="settings.roundDps" title="13,412 shows as 13k." data-i18n-title="settings.tips.roundDps">Shorten DPS to thousands (13k)</span>
-                    <span class="settingsToggleControl">
-                      <input type="checkbox" class="roundDpsCheckbox" />
-                      <span class="settingsToggleTrack" aria-hidden="true"></span>
-                    </span>
-                  </label>
-                  <label class="settingsToggle">
-                    <span class="settingsToggleLabel settingsLabel parseAnimLabel" data-i18n="settings.parseAnim" title="Each DPS percentile pops in as the boss dies, the highest last and biggest." data-i18n-title="settings.tips.parseAnim">Animate DPS percentiles as they appear</span>
-                    <span class="settingsToggleControl">
-                      <input type="checkbox" class="parseAnimCheckbox" />
-                      <span class="settingsToggleTrack" aria-hidden="true"></span>
-                    </span>
-                  </label>
-                  <label class="settingsToggle">
-                    <span class="settingsToggleLabel settingsLabel" data-i18n="settings.showDpsSuffix">Add /s to DPS</span>
-                    <span class="settingsToggleControl">
-                      <input type="checkbox" class="showDpsSuffixCheckbox" />
-                      <span class="settingsToggleTrack" aria-hidden="true"></span>
-                    </span>
-                  </label>
-                  <label class="settingsToggle">
                     <span class="settingsToggleLabel settingsLabel" data-i18n="settings.showSuspendBtn" title="A button on the meter that stops reading game traffic until you press it again." data-i18n-title="settings.tips.showSuspendBtn">Show pause capture button</span>
                     <span class="settingsToggleControl">
                       <input type="checkbox" class="showSuspendBtnCheckbox" />
@@ -822,12 +833,6 @@
                       <span class="settingsToggleTrack" aria-hidden="true"></span>
                     </span>
                   </label>
-                  <div class="settingsRow layoutSetting">
-                    <div class="settingsLabel" data-i18n="settings.editLayout" title="Unlocks the meter, the FP pin and every plugin widget at once, to drag into place. Done keeps the new places; Cancel puts them back." data-i18n-title="settings.tips.editLayout">Arrange the meter, pins and widgets</div>
-                    <div class="settingsRowEnd">
-                      <button class="settingsAction editLayoutBtn" type="button" data-i18n="settings.editLayoutBtn">Edit layout</button>
-                    </div>
-                  </div>
                   <label class="settingsToggle lockSetting" style="display:none">
                     <span class="settingsToggleLabel settingsLabel" data-i18n="settings.showLockBtn" title="A button that makes the meter ignore the mouse, so clicks go through to the game." data-i18n-title="settings.tips.showLockBtn">Show click-through lock button</span>
                     <span class="settingsToggleControl">
@@ -835,6 +840,13 @@
                       <span class="settingsToggleTrack" aria-hidden="true"></span>
                     </span>
                   </label>
+                  <div class="settingsRow layoutSetting">
+                    <div class="settingsLabel" data-i18n="settings.editLayout" title="Unlocks the meter, the FP pin and every plugin widget at once, to drag into place. Done keeps the new places; Cancel puts them back." data-i18n-title="settings.tips.editLayout">Arrange the meter, pins and widgets</div>
+                    <div class="settingsRowEnd">
+                      <button class="settingsAction editLayoutBtn" type="button" data-i18n="settings.editLayoutBtn">Edit layout</button>
+                    </div>
+                  </div>
+                </div>
                 </div>
               </section>
               <section class="settingsSection" id="settingsSection-appearance" role="tabpanel" aria-labelledby="settingsTab-appearance" data-section="appearance" hidden>
@@ -1077,17 +1089,19 @@
                       <span class="settingsToggleTrack" aria-hidden="true"></span>
                     </span>
                   </label>
-                  <div class="settingsRow settingsRowAction dnActions">
+                  <div class="settingsRow dnActions">
                     <button class="settingsAction dnPreview" type="button" data-i18n="settings.damageNumbers.preview">Preview</button>
                     <button class="settingsAction dnPlace" type="button" data-i18n="settings.damageNumbers.place">Place on screen</button>
-                    <button class="settingsAction dnReset" type="button" data-i18n="settings.damageNumbers.reset">Reset options</button>
                   </div>
-                  <div class="settingsRow dnTabs" role="tablist">
+                  <div class="dnTabs" role="tablist">
                     <button class="dnTab" type="button" role="tab" data-tab="skills" data-i18n="settings.damageNumbers.tabs.skills">Skills</button>
                     <button class="dnTab isActive" type="button" role="tab" data-tab="display" data-i18n="settings.damageNumbers.tabs.display">Display</button>
                     <button class="dnTab" type="button" role="tab" data-tab="appearance" data-i18n="settings.damageNumbers.tabs.appearance">Appearance</button>
                   </div>
                   <div class="dnSettingsBody"></div>
+                  <div class="dnFoot">
+                    <button class="dnReset" type="button" data-i18n="settings.damageNumbers.reset">Reset options</button>
+                  </div>
                 </div>
               </section>
               <section class="settingsSection" id="settingsSection-streaming" role="tabpanel" aria-labelledby="settingsTab-streaming" data-section="streaming" hidden>
