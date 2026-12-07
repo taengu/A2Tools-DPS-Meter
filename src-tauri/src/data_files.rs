@@ -26,12 +26,18 @@ pub fn set_embedded(read: impl Fn(&str) -> Option<Vec<u8>> + Send + Sync + 'stat
 /// translation from the built-in pages first, then from `data_dir`.
 pub fn read(data_dir: Option<&Path>, rel: &str) -> Option<String> {
     let rel = rel.trim_start_matches('/');
+    static SAID: std::sync::Once = std::sync::Once::new();
     if rel.starts_with("i18n/") {
         if let Some(bytes) = EMBEDDED.get().and_then(|read| read(rel)) {
+            SAID.call_once(|| tracing::info!("Translations: built into the app"));
             return String::from_utf8(bytes).ok();
         }
     }
-    std::fs::read_to_string(data_dir?.join(rel)).ok()
+    let text = std::fs::read_to_string(data_dir?.join(rel)).ok();
+    if text.is_some() && rel.starts_with("i18n/") {
+        SAID.call_once(|| tracing::info!("Translations: from the data folder"));
+    }
+    text
 }
 
 /// Whether the translations can be read at all (built in, or in `data_dir`).
