@@ -105,14 +105,21 @@
         return span;
       }));
     }
-    detail.classList.toggle("isDraining", left.draining);
+    setClass(detail, "isDraining", left.draining);
+  };
+
+  // A class set only when it changes: setting one to what it already is
+  // still counts as a change to the page, and the 10-a-second render made
+  // 10 style checks a second for nothing (measured 2026-12-08).
+  const setClass = (el, name, on) => {
+    if (el.classList.contains(name) !== !!on) el.classList.toggle(name, !!on);
   };
 
   const render = () => {
     const left = smooth(window.fpTime(fp, maxOf(fp)));
     if (!left) {
-      pin.classList.remove("isShown");
-      detail.classList.remove("isShown");
+      setClass(pin, "isShown", false);
+      setClass(detail, "isShown", false);
       // Nothing to show, but the layout being edited: a stand-in to place.
       const editing = document.body.classList.contains("layoutEditing");
       if (editing && !timeEl.textContent) timeEl.textContent = "FP";
@@ -123,10 +130,10 @@
     tellShown(true);
     const text = window.fpTimeText(left.ms);
     if (timeEl.textContent !== text) timeEl.textContent = text;
-    pin.classList.toggle("isDraining", left.draining);
-    pin.classList.add("isShown");
+    setClass(pin, "isDraining", left.draining);
+    setClass(pin, "isShown", true);
     if (document.body.classList.contains("isDetailed")) renderDetail(left);
-    detail.classList.add("isShown");
+    setClass(detail, "isShown", true);
   };
 
   window.__TAURI__?.event?.listen?.("flight-power", (event) => {
