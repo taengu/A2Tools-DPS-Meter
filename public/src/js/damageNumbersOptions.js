@@ -27,7 +27,7 @@
     // Animation frame rate: the page draws at most this often (CPU and GPU
     // in the game's frame time, most of all where WebKitGTK composites in
     // software).
-    fps: ["30", "60", "15"],
+    fps: ["15", "30", "45", "60"],
     // Hits (after merging) below this much damage, or heals below this
     // much healing, not shown. "0": all.
     minDamage: ["0", "1000", "5000", "10000", "50000", "100000"],

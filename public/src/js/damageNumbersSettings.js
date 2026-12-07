@@ -76,7 +76,7 @@
     numbers: { short: "Short (12.3K)", full: "Full (12,345)" },
     look: { classic: "Classic", clean: "Clean", neon: "Neon", ink: "Ink" },
     effects: { full: "Full", subtle: "Subtle", off: "Off" },
-    fps: { 15: "15 fps", 30: "30 fps", 60: "60 fps" },
+    fps: { 15: "15 fps", 30: "30 fps", 45: "45 fps", 60: "60 fps" },
     minDamage: { 0: "Show all", 1000: "1K", 5000: "5K", 10000: "10K", 50000: "50K", 100000: "100K" },
     minHeal: { 0: "Show all", 500: "500", 2000: "2K", 10000: "10K" },
     mergeWindow: { 0: "Together", 250: "0.25 s", 500: "0.5 s", 1000: "1 s" },
