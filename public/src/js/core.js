@@ -7300,10 +7300,6 @@ class DpsApp {
   getMetricForRow(row) {
     const metric = this.metricFor(row, this.displayMode);
     metric.mode = this.displayMode;
-    // Any value written as this metric writes its own (the meter's rows
-    // count up through the figures between two updates).
-    const mode = this.displayMode;
-    metric.format = (v) => this.metricFor({ dps: v, totalDamage: v, damageReceived: v, hps: v, healAmount: v, stagger: Math.round(v) }, mode).text;
     // Worked out only when drawn: the sort asks for every row's value often.
     const extras = this.extraMetrics || [];
     Object.defineProperty(metric, "extras", {

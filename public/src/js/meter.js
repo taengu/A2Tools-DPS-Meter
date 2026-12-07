@@ -153,37 +153,6 @@ const createMeterUI = ({
   // Rows glide to their new places when the order changes (renderRows); not
   // where the system asks for less motion.
   const REORDER_GLIDE = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  // A row's main figure counts from what it shows to its new value over
-  // COUNT_MS, easing out, its text redrawn at most every COUNT_FRAME_MS (30 a
-  // second), all rows in one frame loop that stops when none is counting.
-  // Small changes, a change of metric, a reset and hidden rows just jump.
-  const COUNT_NUMBERS = REORDER_GLIDE && typeof requestAnimationFrame === "function";
-  const COUNT_MS = 250;
-  const COUNT_FRAME_MS = 33;
-  const counting = new Set();
-  let countFrame = 0;
-  let countDrawn = 0;
-  const countStep = (t) => {
-    countFrame = 0;
-    if (t - countDrawn >= COUNT_FRAME_MS) {
-      countDrawn = t;
-      for (const view of counting) {
-        const c = view.count;
-        const k = Math.min(1, (t - c.start) / COUNT_MS);
-        if (k >= 1 || !view.rowEl.isConnected) {
-          view.dpsNumber.textContent = c.text;
-          view.shownValue = c.to;
-          counting.delete(view);
-          continue;
-        }
-        const v = c.from + (c.to - c.from) * (1 - (1 - k) ** 3);
-        view.shownValue = v;
-        const text = c.format(v);
-        if (view.dpsNumber.textContent !== text) view.dpsNumber.textContent = text;
-      }
-    }
-    if (counting.size) countFrame = requestAnimationFrame(countStep);
-  };
   // The narrowest a readout column gets, in characters (renderRows).
   const READOUT_MIN_CHARS = 6;
   const classIconSrcByJob = new Map();
@@ -665,26 +634,12 @@ const createMeterUI = ({
       }
 
       const metricText = metric.text;
-      const metricMode = metric.mode || "";
       if (view.lastMetricText !== metricText) {
-        const shown = view.shownValue;
-        const counts = COUNT_NUMBERS && typeof metric.format === "function"
-          && view.lastMetricMode === metricMode && view.rowEl.style.display !== "none"
-          && Number.isFinite(shown) && shown > 0 && metricValue >= shown * 0.5
-          && Math.abs(metricValue - shown) >= shown * 0.005;
-        if (counts) {
-          view.count = { from: shown, to: metricValue, start: performance.now(), text: metricText, format: metric.format };
-          counting.add(view);
-          if (!countFrame) countFrame = requestAnimationFrame(countStep);
-        } else {
-          counting.delete(view);
-          view.dpsNumber.textContent = metricText;
-          view.shownValue = metricValue;
-        }
+        view.dpsNumber.textContent = metricText;
         view.lastMetricText = metricText;
       }
-      view.lastMetricMode = metricMode;
       // Each metric in its own colour (data-metric, styles.css).
+      const metricMode = metric.mode || "";
       widen(metricMode, metricText);
       if (view.dpsNumber.dataset.metric !== metricMode) view.dpsNumber.dataset.metric = metricMode;
       const extras = Array.isArray(metric.extras) ? metric.extras : [];
