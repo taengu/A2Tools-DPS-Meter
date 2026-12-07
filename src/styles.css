@@ -1145,12 +1145,12 @@ body:not(.noStatColours) .detailsPanel .detailsPartyBarDmg { color: var(--metric
   /* The cyan the game itself uses for combat power, so the number reads as the
      same stat players already know from the character sheet. */
   color: #78f2fb;
-  /* A thin dark edge (two tight halos) under the drop shadow, so the light
-     cyan stays legible on a bright bar or texture; a text stroke would thin
-     glyphs this small. */
+  /* Outlined in a dark version of its cyan (a 1 px ring of shadows; a text
+     stroke would thin glyphs this small), a drop shadow under it, so it
+     reads on any bar or texture. */
   text-shadow:
-    0 0 1px rgba(0, 0, 0, 0.95),
-    0 0 1px rgba(0, 0, 0, 0.95),
+    1px 0 0 #073f46, -1px 0 0 #073f46, 0 1px 0 #073f46, 0 -1px 0 #073f46,
+    1px 1px 0 #073f46, -1px 1px 0 #073f46, 1px -1px 0 #073f46, -1px -1px 0 #073f46,
     0 1px 2px rgba(0, 0, 0, 0.9);
   white-space: nowrap;
   /* Optical centring against the name. The row centres flex items by their
@@ -3172,8 +3172,8 @@ html.a2-noparse .settingsToggle:has(.parseAnimLabel) { display: none; }
 .supporterBadge {
   align-items: center;
   justify-content: center;
-  /* Tucked in against the name: the row's own gap is wider than a mark wants. */
-  margin-left: -3px;
+  /* A little apart from the name on the meter's rows (their gap is 7 px). */
+  margin-left: -1px;
   flex: 0 0 auto;
   color: #f2d27a;
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.9));
@@ -4677,6 +4677,10 @@ html.supporterFlair .supporterLetter {
 .detailsPanel .detailsPartyBarNameWrap .detailsPartyBarName {
   flex: 0 1 auto;
 }
+/* Details' crown tucked in against the name (the name space's gap is 5 px). */
+.detailsPanel .detailsPartyBarNameWrap .supporterBadge {
+  margin-left: -4px;
+}
 /* The figure a column at the name space's end, lined up down the list. */
 .detailsPanel .detailsPartyBarNameWrap .detailsPartyBarStat {
   margin-left: auto;
@@ -4693,12 +4697,12 @@ html.supporterFlair .supporterLetter {
   line-height: 1;
   letter-spacing: 0.02em;
   color: #78f2fb;
-  /* A thin dark edge (two tight halos) under the drop shadow, so the light
-     cyan stays legible on a bright bar or texture; a text stroke would thin
-     glyphs this small. */
+  /* Outlined in a dark version of its cyan (a 1 px ring of shadows; a text
+     stroke would thin glyphs this small), a drop shadow under it, so it
+     reads on any bar or texture. */
   text-shadow:
-    0 0 1px rgba(0, 0, 0, 0.95),
-    0 0 1px rgba(0, 0, 0, 0.95),
+    1px 0 0 #073f46, -1px 0 0 #073f46, 0 1px 0 #073f46, 0 -1px 0 #073f46,
+    1px 1px 0 #073f46, -1px 1px 0 #073f46, 1px -1px 0 #073f46, -1px -1px 0 #073f46,
     0 1px 2px rgba(0, 0, 0, 0.9);
   white-space: nowrap;
   position: relative;
