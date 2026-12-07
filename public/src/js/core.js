@@ -2,8 +2,9 @@
 // kept to it (chatLineFor).
 const CHAT_LINE_MAX = 100;
 
-// Supporters' crowns (styles.css html.supporterFlair): one burst of flash and
-// stars every 5 s, nothing animating in between, in every window with names.
+// Supporters' crowns (styles.css html.supporterFlair): one burst every 5 s, the
+// crown's flash, stars over the name and its letters rippling, nothing
+// animating in between, in every window with names.
 (() => {
   if (typeof document === "undefined" || typeof setInterval !== "function" || !document.documentElement?.classList) return;
   if (globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
@@ -20,8 +21,33 @@ const CHAT_LINE_MAX = 100;
       const reach = Math.max(0, badge.getBoundingClientRect().left - name.getBoundingClientRect().left);
       badge.style.setProperty("--name-reach", `${Math.round(reach)}px`);
     }
+    // The name's letters, one span each for the burst (they hop in a ripple
+    // as the stars pass), put back as plain text after it. meter.js writes a
+    // name only when it changes, and Details builds its bars afresh, so the
+    // split never fights them.
+    const split = [];
+    for (const el of document.querySelectorAll(".name.isSupporter, .detailsPartyBarName.isSupporter")) {
+      if (!el.offsetParent || el.childElementCount) continue;
+      const text = el.textContent || "";
+      const chars = [...text];
+      if (!chars.length || chars.length > 24) continue;
+      el.textContent = "";
+      chars.forEach((ch, i) => {
+        const letter = document.createElement("span");
+        letter.className = "supporterLetter";
+        letter.textContent = ch;
+        letter.style.animationDelay = `${((i / chars.length) * 1.1).toFixed(2)}s`;
+        el.appendChild(letter);
+      });
+      split.push([el, text]);
+    }
     root.classList.add("supporterFlair");
-    setTimeout(() => root.classList.remove("supporterFlair"), 2200);
+    setTimeout(() => {
+      root.classList.remove("supporterFlair");
+      for (const [el, text] of split) {
+        if (el.isConnected && el.textContent === text) el.textContent = text;
+      }
+    }, 2200);
   }, 5000);
 })();
 

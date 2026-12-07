@@ -3236,6 +3236,25 @@ html.supporterFlair .supporterSparkles i:nth-child(2) { animation-delay: 0.25s; 
 html.supporterFlair .supporterSparkles i:nth-child(3) { animation-delay: 0.5s; }
 html.supporterFlair .supporterSparkles i:nth-child(4) { animation-delay: 0.75s; }
 html.supporterFlair .supporterSparkles i:nth-child(5) { animation-delay: 1s; }
+/* The name's letters (split by core.js for the burst) hop one after another
+   with the stars, flashing gold. The name gets headroom for the hop, its
+   layout unchanged: it hides what spills out of it, for long names' "…". */
+.meter .item .content .name.isSupporter,
+.detailsPanel .detailsPartyBarName.isSupporter {
+  padding-block: 5px;
+  margin-block: -5px;
+}
+.supporterLetter {
+  display: inline-block;
+  white-space: pre;
+}
+html.supporterFlair .supporterLetter {
+  animation: a2toolsLetterHop 0.55s ease-in-out both;
+}
+@keyframes a2toolsLetterHop {
+  0%, 100% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-4px) scale(1.15); color: #ffd96a; }
+}
 @keyframes a2toolsCrownPop {
   0%, 100% { transform: scale(1); }
   35% { transform: scale(1.35) rotate(-8deg); }
@@ -3252,7 +3271,8 @@ html.supporterFlair .supporterSparkles i:nth-child(5) { animation-delay: 1s; }
 @media (prefers-reduced-motion: reduce) {
   html.supporterFlair .supporterBadge > svg,
   html.supporterFlair .supporterGlint::after,
-  html.supporterFlair .supporterSparkles i {
+  html.supporterFlair .supporterSparkles i,
+  html.supporterFlair .supporterLetter {
     animation: none;
   }
 }
