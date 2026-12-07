@@ -281,12 +281,11 @@ pub fn stamp_record(record: &mut crate::entity::fight_record::FightRecord, ranks
     }
 }
 
-/// Whether this build ranks at all. Off in releases until a2tools.app's pools
-/// are each character's best (as Warcraft Logs ranks): a fight saved now
-/// would keep a percentile from the every-pull pools for good. Development
-/// builds have it, to work on it.
+/// Whether this build ranks at all: every build since 2.1.18, once
+/// a2tools.app's pools were each character's best per region (as Warcraft
+/// Logs ranks). Before, development builds only.
 pub const fn enabled() -> bool {
-    cfg!(debug_assertions)
+    true
 }
 
 static RANKS: RwLock<[Option<Arc<Ranks>>; 3]> = RwLock::new([None, None, None]);
