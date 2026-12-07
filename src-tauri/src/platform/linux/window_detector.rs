@@ -49,6 +49,12 @@ pub fn alt_held() -> Option<bool> {
     super::game_cursor::alt_held()
 }
 
+/// Whether the cursor sits at the centre of the window in front: not read
+/// on Linux yet, so a drag in a menu still reads as the menu closing there.
+pub fn cursor_at_front_centre() -> Option<bool> {
+    None
+}
+
 /// Whether `alt_held` can see Alt while the game is in front: the X server
 /// tells every client, whatever its rights, so yes once it can be read at all.
 pub fn alt_readable() -> Option<bool> {

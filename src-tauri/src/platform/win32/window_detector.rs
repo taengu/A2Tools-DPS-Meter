@@ -142,6 +142,32 @@ pub fn cursor_shown() -> Option<bool> {
     Some(info.flags.0 & CURSOR_SHOWING.0 != 0)
 }
 
+/// Whether the cursor sits at the centre of the window in front (the
+/// game's, as `game_menus` asks), from the same `GetCursorInfo`: while you
+/// play the game puts its hidden cursor back there every frame or two
+/// (exactly 1280,720 on a 2560x1440 screen, 2026-12-07); a drag in a menu,
+/// which hides it too, leaves it where the mouse is. One pixel either way
+/// for a window of odd size.
+pub fn cursor_at_front_centre() -> Option<bool> {
+    use windows::Win32::Foundation::{POINT, RECT};
+    use windows::Win32::Graphics::Gdi::ClientToScreen;
+    use windows::Win32::UI::WindowsAndMessaging::{GetClientRect, GetCursorInfo, CURSORINFO};
+    let hwnd = unsafe { GetForegroundWindow() };
+    if hwnd.0.is_null() {
+        return None;
+    }
+    let mut rect = RECT::default();
+    unsafe { GetClientRect(hwnd, &mut rect) }.ok()?;
+    let mut centre = POINT { x: (rect.right - rect.left) / 2, y: (rect.bottom - rect.top) / 2 };
+    if !unsafe { ClientToScreen(hwnd, &mut centre) }.as_bool() {
+        return None;
+    }
+    let mut info = CURSORINFO { cbSize: std::mem::size_of::<CURSORINFO>() as u32, ..Default::default() };
+    unsafe { GetCursorInfo(&mut info) }.ok()?;
+    let p = info.ptScreenPos;
+    Some((p.x - centre.x).abs() <= 1 && (p.y - centre.y).abs() <= 1)
+}
+
 /// Whether an Alt key is held now (`GetAsyncKeyState`): the game frees the
 /// cursor while it is, and `game_menus` doesn't count that as a menu.
 pub fn alt_held() -> Option<bool> {

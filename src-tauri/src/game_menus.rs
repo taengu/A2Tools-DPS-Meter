@@ -27,6 +27,38 @@ pub const ENABLED_KEY: &str = "dpsMeter.hideForGameMenus";
 
 const POLL: Duration = Duration::from_millis(100);
 const SETTLE: Duration = Duration::from_millis(300);
+/// The longest a drag in a menu keeps it open with the cursor hidden.
+const DRAG_LONGEST: Duration = Duration::from_secs(30);
+
+/// Whether the cursor counts as shown: as it is, or, hidden by a drag that
+/// began in a menu, still shown. A click held in some menus hides the
+/// game's cursor (it draws a move cursor of its own), which read as the menu
+/// closing. While you play the game puts the hidden cursor back at the
+/// window's centre every frame or two; a drag leaves it where the mouse is.
+/// So once hidden out of a menu, it is a menu until the cursor is seen at the
+/// centre (`at_centre`; a close, within a poll or two), or `DRAG_LONGEST`
+/// has passed. Only the cursor's position is read, no keys or buttons.
+fn through_drag(
+    shown: bool,
+    was_shown: bool,
+    at_centre: impl FnOnce() -> Option<bool>,
+    hold: &mut Option<Instant>,
+    now: Instant,
+) -> bool {
+    if shown {
+        *hold = None;
+        return true;
+    }
+    if !was_shown && hold.is_none() {
+        return false;
+    }
+    let since = *hold.get_or_insert(now);
+    if at_centre() == Some(false) && now.duration_since(since) < DRAG_LONGEST {
+        return true;
+    }
+    *hold = None;
+    false
+}
 
 static MENU_OPEN: AtomicBool = AtomicBool::new(false);
 /// What plugins were last told (the "gameMenu" event): 0 not known (the game
@@ -92,6 +124,9 @@ pub fn start(on_change: impl Fn(bool) + Send + 'static, on_plugins: impl Fn(Opti
         let mut logged: Option<(bool, bool, bool)> = None;
         // The plugins' state seen now, and since when.
         let mut seen: (Option<bool>, Instant) = (None, Instant::now());
+        // The cursor as counted last time, and a drag's hold (`through_drag`).
+        let mut was_shown = false;
+        let mut drag_hold: Option<Instant> = None;
         loop {
             std::thread::sleep(POLL);
             let front = window_detector::is_aion2_foreground();
@@ -111,7 +146,19 @@ pub fn start(on_change: impl Fn(bool) + Send + 'static, on_plugins: impl Fn(Opti
                 }
             }
             front_since = if front { front_since.or(Some(Instant::now())) } else { None };
-            let shown = window_detector::cursor_shown().unwrap_or(false);
+            let cursor = window_detector::cursor_shown().unwrap_or(false);
+            let shown = if front {
+                let dragging = drag_hold.is_some();
+                let shown = through_drag(cursor, was_shown, window_detector::cursor_at_front_centre, &mut drag_hold, Instant::now());
+                if drag_hold.is_some() != dragging {
+                    tracing::info!("Game cursor: {}", if dragging { "the drag is over" } else { "hidden by a drag in a menu, which stays open" });
+                }
+                shown
+            } else {
+                drag_hold = None;
+                cursor
+            };
+            was_shown = shown;
             let alt = shown && window_detector::alt_held().unwrap_or(false);
             if logged != Some((front, shown, alt)) {
                 logged = Some((front, shown, alt));
@@ -196,4 +243,38 @@ pub fn apply(app: &tauri::AppHandle) {
     drop(list);
     // Click-through and the like, as each piece had them.
     crate::layout::apply_locks(app);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_drag_in_a_menu_keeps_it_open_until_the_cursor_is_back_at_the_centre() {
+        // 2026-12-07: drags hid the cursor at 1302,735 and 1490,657 for a
+        // second or two, and it showed again; the close hid it at 1280,720.
+        let t0 = Instant::now();
+        let ms = |n: u64| t0 + Duration::from_millis(n);
+        let mut hold = None;
+        assert!(through_drag(true, false, || unreachable!(), &mut hold, ms(0)));
+        assert!(through_drag(false, true, || Some(false), &mut hold, ms(100)), "a drag starts");
+        assert!(through_drag(false, true, || Some(false), &mut hold, ms(1_900)));
+        assert!(through_drag(true, true, || unreachable!(), &mut hold, ms(2_000)), "shown again: the menu");
+        assert_eq!(hold, None);
+        // The close: hidden where it was, then at the centre a poll later.
+        assert!(through_drag(false, true, || Some(false), &mut hold, ms(3_000)));
+        assert!(!through_drag(false, true, || Some(true), &mut hold, ms(3_100)));
+        assert_eq!(hold, None);
+        assert!(!through_drag(false, false, || Some(false), &mut hold, ms(3_200)), "then playing: off centre between frames");
+    }
+
+    #[test]
+    fn a_close_at_the_centre_closes_at_once_and_no_drag_lasts_forever() {
+        let t0 = Instant::now();
+        let mut hold = None;
+        assert!(!through_drag(false, true, || Some(true), &mut hold, t0));
+        assert!(!through_drag(false, true, || None, &mut hold, t0), "unreadable: as before");
+        assert!(through_drag(false, true, || Some(false), &mut hold, t0));
+        assert!(!through_drag(false, true, || Some(false), &mut hold, t0 + DRAG_LONGEST));
+    }
 }
