@@ -1,7 +1,7 @@
 //! Character keys for uploads: a2tools.app ranks each character's best on a
 //! boss, as Warcraft Logs does, so it needs to tell one character from
 //! another, and the record it builds from a fight names party members only
-//! masked (Na***a).
+//! masked (N****).
 //!
 //! Each player's key is `sha256("a2tools-char|" + name, trimmed and
 //! lower-cased + "|" + server id)`, its first 32 hex characters: the same

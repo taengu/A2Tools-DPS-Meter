@@ -1119,9 +1119,10 @@ pub async fn upload_claiming(
     };
 
     let meta = read_meta(app_data_dir, &record.id);
-    // A guest's upload names nobody, its uploader included: every name goes
-    // masked as the site shows them (Na***a), so a full name never leaves
-    // this PC without an account. Signed in, the account's fights carry the
+    // A guest's upload sends no names, its uploader's included: every name
+    // goes masked as the site shows them (N****), so a full name never
+    // leaves this PC without an account. (Each player's character key still
+    // goes, beside them: crate::char_keys.) Signed in, the account's fights carry the
     // names (the site masks the party's).
     let names: HashMap<String, String> = record
         .actors

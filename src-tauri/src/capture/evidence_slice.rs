@@ -982,7 +982,7 @@ pub fn unblinded_names(records: &[(i32, Vec<u8>)], blind_map: &HashMap<String, u
 /// as `name_field_contents` reads them, so the count is the one looking for
 /// each name in turn gave (the tests keep that as the reference).
 pub fn leaked_names(records: &[(i32, Vec<u8>)], names: &[String]) -> usize {
-    // A masked name (a guest upload's "Na***a", "A*") is the meter's, never
+    // A masked name (a guest upload's "N****", "****") is the meter's, never
     // the game's: finding it proves nothing, and a short one turns up in a
     // big fight's data by chance ("02 41 2a" is three bytes; 14 MB holds
     // about one), which refused the upload as a leak (2026-10-30).

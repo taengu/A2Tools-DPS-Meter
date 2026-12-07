@@ -173,25 +173,20 @@ impl FightRecord {
     }
 }
 
-/// Obscure a nickname for privacy: keep first char and last char, mask the middle.
-/// For CJK names (2-3 chars), keep first char, mask rest.
-/// The local player's name is NOT obscured.
+/// A party member's name as fights keep and upload it: its first character
+/// and four stars (`Naicha` is `N****`), so neither its end nor its length
+/// shows; a name of one or two characters (common in Chinese and Korean),
+/// whose first is half of it, only `****`. The first two characters, the
+/// last and up to four stars before (`Na***a`) left too much to tell who it
+/// was. The local player's name is not obscured.
 pub fn obscure_nickname(name: &str) -> String {
-    let chars: Vec<char> = name.chars().collect();
-    // One character would be the name itself (#131).
-    if chars.len() <= 1 {
-        return if chars.is_empty() { String::new() } else { "*".to_string() };
+    const STARS: &str = "****";
+    let mut chars = name.trim().chars();
+    match (chars.next(), chars.next(), chars.next()) {
+        (None, _, _) => String::new(),
+        (Some(first), Some(_), Some(_)) => format!("{first}{STARS}"),
+        _ => STARS.to_string(),
     }
-    if chars.len() == 2 {
-        return format!("{}*", chars[0]);
-    }
-    if chars.len() == 3 {
-        return format!("{}*{}", chars[0], chars[2]);
-    }
-    // For longer names: first 2 chars + asterisks + last char
-    let mask_len = (chars.len() - 3).min(4);
-    let mask: String = std::iter::repeat_n('*', mask_len).collect();
-    format!("{}{}{}{}", chars[0], chars[1], mask, chars[chars.len() - 1])
 }
 
 #[cfg(test)]
@@ -199,8 +194,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_one_character_name_is_masked() {
-        assert_eq!(obscure_nickname("劍"), "*");
+    fn a_name_keeps_its_first_character_only() {
+        assert_eq!(obscure_nickname("Naicha"), "N****");
+        assert_eq!(obscure_nickname("ICHFSxKirWee"), "I****", "no length shows");
+        assert_eq!(obscure_nickname("Kai"), "K****");
+        // One or two characters: the first would be half the name (#131).
+        assert_eq!(obscure_nickname("劍"), "****");
+        assert_eq!(obscure_nickname("나무"), "****");
         assert_eq!(obscure_nickname(""), "");
     }
 
