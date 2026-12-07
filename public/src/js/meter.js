@@ -49,15 +49,38 @@ const parseView = (parse) => {
 // (Animate parses as they appear), and with reduced motion.
 const PARSE_STEP_MS = 70;
 const PARSE_TOP_PAUSE_MS = 380;
+// A parse this high shakes its row as it lands (orange and up).
+const PARSE_SHAKE_FROM = 95;
+// The row's shake as a number slams down: `strength` px, a little up and down.
+const shakeRow = (rowEl, delay, strength, duration) => {
+  const k = strength;
+  rowEl.animate(
+    [
+      { transform: "translate(0, 0)" },
+      { transform: `translate(${-k}px, ${k * 0.4}px)`, offset: 0.12 },
+      { transform: `translate(${k * 0.9}px, ${-k * 0.3}px)`, offset: 0.28 },
+      { transform: `translate(${-k * 0.6}px, ${k * 0.2}px)`, offset: 0.46 },
+      { transform: `translate(${k * 0.35}px, 0)`, offset: 0.66 },
+      { transform: `translate(${-k * 0.15}px, 0)`, offset: 0.84 },
+      { transform: "translate(0, 0)" },
+    ],
+    { duration, delay, easing: "ease-out" },
+  );
+};
 const parseEntrance = (badge, rowEl, row, color) => {
   if (typeof badge.animate !== "function") return;
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
   const easing = "cubic-bezier(0.2, 0.8, 0.3, 1)";
+  const pct = Number(row.parse?.pct);
+  const high = Number.isFinite(pct) && row.parse?.pct !== null && pct >= PARSE_SHAKE_FROM;
   if (!row.parseTop) {
+    const delay = (Number(row.parseOrder) || 0) * PARSE_STEP_MS;
     badge.animate(
       [{ transform: "scale(1.7)", opacity: 0 }, { transform: "scale(0.92)", opacity: 1, offset: 0.65 }, { transform: "scale(1)", opacity: 1 }],
-      { duration: 240, delay: (Number(row.parseOrder) || 0) * PARSE_STEP_MS, easing, fill: "backwards" },
+      { duration: 240, delay, easing, fill: "backwards" },
     );
+    // Landing (the scale's low point): a high one shakes its row.
+    if (high) shakeRow(rowEl, delay + 150, 2.5, 320);
     return;
   }
   const delay = Math.max(0, Number(row.parseCount) - 1) * PARSE_STEP_MS + PARSE_TOP_PAUSE_MS;
@@ -72,6 +95,9 @@ const parseEntrance = (badge, rowEl, row, color) => {
     ],
     { duration: 520, delay, easing, fill: "backwards" },
   );
+  // The winner's slam (the big pop's low point): its row shakes hard, more
+  // so for a high one.
+  shakeRow(rowEl, delay + 230, high ? 5 : 3, high ? 560 : 420);
   const flash = document.createElement("span");
   flash.className = "parseFlash";
   flash.style.setProperty("--parse-color", color);
@@ -531,8 +557,11 @@ const createMeterUI = ({
       if (view.lastParseKey !== parseKey) {
         view.parseEl.textContent = pv ? pv.text : "";
         view.parseEl.style.display = pv ? "" : "none";
-        view.parseEl.style.color = pv ? pv.color : "";
+        if (pv) view.parseEl.style.setProperty("--parse-color", pv.color);
+        else view.parseEl.style.removeProperty("--parse-color");
         view.parseEl.classList.toggle("few", !!pv?.few);
+        view.parseEl.classList.toggle("gold", pv?.text === "100");
+        view.parseEl.classList.toggle("none", pv?.text === "–");
         view.parseEl.title = pv ? pv.title : "";
         view.lastParseKey = parseKey;
       }
