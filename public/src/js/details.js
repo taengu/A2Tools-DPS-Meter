@@ -881,7 +881,9 @@ const createDetailsUI = ({
       const isSelected = Array.isArray(selectedAttackerIds) && selectedAttackerIds.includes(actorId);
 
       const bar = document.createElement("div");
-      bar.className = "detailsPartyBar" + (isSelected ? " isSelected" : "") + (!actor.isOthers && actorId === localId ? " isUser" : "");
+      bar.className = "detailsPartyBar" + (isSelected ? " isSelected" : "") + (!actor.isOthers && actorId === localId ? " isUser" : "")
+        // A supporter's bar as their meter row: the gold hairline at its foot.
+        + (detailsActors.get(actorId)?.isSupporter ? " isSupporterRow" : "");
       // The meter's colour theme: the class colour, and the place from the
       // top (for the spectrum themes).
       if (color) bar.style.setProperty("--class-fill", color);
@@ -1023,6 +1025,15 @@ const createDetailsUI = ({
       }
 
       detailsPartyListEl.appendChild(bar);
+      // A supporter's name as on the meter: on a bright bar (your own gold
+      // one) the deep gold that reads there (meter.js isBrightColor,
+      // styles.css .onBright).
+      const goldName = bar.classList.contains("isSupporterRow") ? bar.querySelector(".detailsPartyBarName.isSupporter") : null;
+      if (goldName) {
+        const fill = bar.querySelector(".detailsPartyBarFill");
+        const bright = !!fill && typeof isBrightColor === "function" && isBrightColor(getComputedStyle(fill).getPropertyValue("--bar"));
+        goldName.classList.toggle("onBright", bright);
+      }
     });
     barSteps = steps.length ? { started: performance.now(), items: steps } : null;
     if (sliding) {
