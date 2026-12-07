@@ -8115,6 +8115,13 @@ html.settingsWindow .settingsFooter {
 html.settingsWindow .settingsHeader {
   flex: 0 0 auto;
   background: var(--settings-bg);
+  /* The grab hand, focused or not, as the plugin dock's bar shows it: a
+     press here moves the window at once (start_tool_drag). */
+  cursor: grab;
+  user-select: none;
+}
+html.settingsWindow .settingsHeader :is(button, a, input, select, [data-no-drag]) {
+  cursor: pointer;
 }
 
 /* ============================================================
