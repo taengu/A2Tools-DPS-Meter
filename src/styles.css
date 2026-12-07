@@ -3199,9 +3199,14 @@ html.a2-noparse .settingsToggle:has(.parseAnimLabel) { display: none; }
   background: linear-gradient(100deg, transparent, #fff, transparent);
   transform: translateX(0);
 }
+/* Spread over the name and the crown: from the name's start (--name-reach,
+   measured by core.js at each burst) to the crown's end. */
 .supporterSparkles {
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  left: calc(-1 * var(--name-reach, 24px));
   pointer-events: none;
 }
 .supporterSparkles i {
@@ -3212,12 +3217,12 @@ html.a2-noparse .settingsToggle:has(.parseAnimLabel) { display: none; }
   text-shadow: 0 0 5px rgba(255, 210, 90, 1), 0 0 10px rgba(255, 190, 60, 0.8);
   opacity: 0;
 }
-/* Round the crown and back over the end of the name, inside the row. */
-.supporterSparkles i:nth-child(1) { left: -10px; top: -5px; font-size: 11px; }
-.supporterSparkles i:nth-child(2) { right: -9px; top: -5px; font-size: 9px; }
-.supporterSparkles i:nth-child(3) { left: -24px; bottom: -6px; font-size: 8px; }
-.supporterSparkles i:nth-child(4) { right: -12px; bottom: -5px; font-size: 10px; }
-.supporterSparkles i:nth-child(5) { left: -36px; top: -6px; font-size: 7px; }
+/* Over the name, from its first letter to the crown, inside the row. */
+.supporterSparkles i:nth-child(1) { left: -4px; top: -6px; font-size: 11px; }
+.supporterSparkles i:nth-child(2) { left: 30%; bottom: -6px; font-size: 9px; }
+.supporterSparkles i:nth-child(3) { left: 55%; top: -6px; font-size: 8px; }
+.supporterSparkles i:nth-child(4) { left: 78%; bottom: -5px; font-size: 10px; }
+.supporterSparkles i:nth-child(5) { right: -9px; top: -5px; font-size: 9px; }
 html.supporterFlair .supporterBadge > svg {
   animation: a2toolsCrownPop 1.6s ease-in-out both;
 }

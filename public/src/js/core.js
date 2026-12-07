@@ -11,6 +11,15 @@ const CHAT_LINE_MAX = 100;
   const root = document.documentElement;
   setInterval(() => {
     if (document.hidden || !document.querySelector(".supporterBadge")) return;
+    // How far back the name starts from each crown, for the stars over it.
+    for (const badge of document.querySelectorAll(".supporterBadge")) {
+      if (!badge.offsetParent) continue;
+      const before = badge.previousElementSibling;
+      const name = before?.matches?.(".name, .detailsPartyBarName") ? before : before?.querySelector?.(".detailsPartyBarName");
+      if (!name) continue;
+      const reach = Math.max(0, badge.getBoundingClientRect().left - name.getBoundingClientRect().left);
+      badge.style.setProperty("--name-reach", `${Math.round(reach)}px`);
+    }
     root.classList.add("supporterFlair");
     setTimeout(() => root.classList.remove("supporterFlair"), 2200);
   }, 5000);
