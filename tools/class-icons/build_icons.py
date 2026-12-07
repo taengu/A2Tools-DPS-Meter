@@ -33,13 +33,17 @@ CLASSES = {
     "ranger": ("궁성", "#449472"),
     "assassin": ("살성", "#72AE69"),
     "sorcerer": ("마도성", "#986BD6"),
-    "spiritmaster": ("정령성", "#AB49AC"),
+    # Brighter than sampled: its lines are the thinnest, and read only light.
+    "spiritmaster": ("정령성", "#D266D4"),
     "cleric": ("치유성", "#CFB15E"),
     "chanter": ("호법성", "#CB904A"),
     "fighter": ("권성", "#BD314C"),
 }
 
 WORK = 512  # working size: the emblem's square
+# Emblems whose lines run close together merge when thickened as much as the
+# rest: their own thickening, at the working size.
+GROW = {"spiritmaster": 1, "sorcerer": 2}
 OUT = 64
 
 
@@ -85,7 +89,7 @@ def build(src, colour, grow_px, rim_px):
     alpha = im.getchannel("A").point(lambda a: 255 if a > 96 else 0)
     box = alpha.getbbox()
     # A margin for the rim and the thickening, then the working size.
-    margin = round(WORK * 0.06)
+    margin = round(WORK * 0.03)
     mask = place(alpha, box, margin)
     # The emblem's own light and dark (the templar's shield is one solid
     # shape, its detail drawn in darker grey): its lightness, stretched to
@@ -95,7 +99,8 @@ def build(src, colour, grow_px, rim_px):
     inside.sort()
     lo, hi = (inside[len(inside) // 20], inside[-len(inside) // 20 - 1]) if inside else (0, 255)
     span = max(1, hi - lo)
-    shade = lum.point(lambda v: round(255 * (0.45 + 0.55 * min(1, max(0, (v - lo) / span)))))
+    # Never below 62%: darker, thin lines sank toward the rim.
+    shade = lum.point(lambda v: round(255 * (0.62 + 0.38 * min(1, max(0, (v - lo) / span)))))
     shade = grow(shade, grow_px)
     mask = mask.point(lambda a: 255 if a > 110 else 0)
     body = grow(mask, grow_px)
@@ -114,7 +119,7 @@ def build(src, colour, grow_px, rim_px):
     # Shaded by the emblem's own tones (flat where it is all one tone).
     fill = ImageChops.multiply(fill, Image.merge("RGBA", (shade, shade, shade, Image.new("L", (WORK, WORK), 255))))
     out = Image.new("RGBA", (WORK, WORK), (0, 0, 0, 0))
-    dark = Image.new("RGBA", (WORK, WORK), (8, 10, 16, 235))
+    dark = Image.new("RGBA", (WORK, WORK), (4, 5, 9, 255))
     out.paste(dark, (0, 0), rim)
     out.paste(fill, (0, 0), body)
     small = out.resize((OUT, OUT), Image.LANCZOS)
@@ -129,13 +134,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "public" / "assets"))
     ap.add_argument("--grow", type=int, default=3, help="thickening at the working size, px")
-    ap.add_argument("--rim", type=int, default=4, help="dark rim at the working size, px")
+    ap.add_argument("--rim", type=int, default=6, help="dark rim at the working size, px")
     ap.add_argument("--english", action="store_true", help="name files in English (previews)")
     args = ap.parse_args()
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     for english, (korean, colour) in CLASSES.items():
-        icon = build(SRC / f"{english}.png", colour, args.grow, args.rim)
+        icon = build(SRC / f"{english}.png", colour, GROW.get(english, args.grow), args.rim)
         icon.save(out / f"{english if args.english else korean}.png", optimize=True)
     print(f"{len(CLASSES)} icons -> {out}")
 
