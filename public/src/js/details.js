@@ -1025,18 +1025,6 @@ const createDetailsUI = ({
       }
 
       detailsPartyListEl.appendChild(bar);
-      // A supporter's name as on the meter: on a bright bar (your own gold
-      // one) the deep gold that reads there (meter.js isBrightColor,
-      // styles.css .onBright).
-      const goldName = String(bar.className || "").includes("isSupporterRow") ? bar.querySelector?.(".detailsPartyBarName.isSupporter") : null;
-      if (goldName) {
-        // The shimmer carried on from where it was, not started over: these
-        // bars are built again with every redraw (ten a second in a replay).
-        goldName.style.animationDelay = `-${((performance.now() % 6000) / 1000).toFixed(3)}s`;
-        const fill = bar.querySelector?.(".detailsPartyBarFill");
-        const bright = !!fill && typeof isBrightColor === "function" && isBrightColor(getComputedStyle(fill).getPropertyValue("--bar"));
-        goldName.classList.toggle("onBright", bright);
-      }
     });
     barSteps = steps.length ? { started: performance.now(), items: steps } : null;
     if (sliding) {

@@ -3205,24 +3205,25 @@ html.a2-noparse .settingsToggle:has(.parseAnimLabel) { display: none; }
   background: linear-gradient(90deg, rgba(255, 214, 110, 0.95) 0%, rgba(255, 214, 110, 0.35) 45%, rgba(255, 214, 110, 0) 80%);
 }
 
-/* Gold with a shimmer: a deep gold body and a soft champagne band that
-   passes along the name, then rests (a glint, not a constant sweep: while
-   the band is off the name nothing repaints, where the old liquid sweep kept
-   the page busy, about a core with Details open, 2026-12-08). One crisp
-   shadow under the letters to read by. Where a gradient can't be clipped to
-   text, the plain gold above stands. */
+/* Gold with a shimmer: a bright gold (249, 179, 26) and a soft champagne
+   band passing along the name once every few seconds, clean, with no shadow
+   or outline round the letters. The pass runs only while html.goldGlint is
+   set (core.js, 2.4 s in every 6): an endless animation, resting or not,
+   kept the page drawing every frame, about half a core with Details open
+   (2026-12-08). Where a gradient can't be clipped to text, the plain gold
+   above stands. */
 @keyframes a2toolsGoldShimmer {
   /* The band starts off the name's left and ends off its right (the
      background three names wide, the band in its middle). */
-  0% { background-position: 100% 0; }
-  40%, 100% { background-position: 0% 0; }
+  from { background-position: 100% 0; }
+  to { background-position: 0% 0; }
 }
 @supports ((background-clip: text) or (-webkit-background-clip: text)) {
   .meter .item .content .name.isSupporter,
   .detailsPanel .detailsPartyBarName.isSupporter,
   .hoverDetailsTooltipHeader .isSupporter {
-    --gold-body: #e2b850;
-    --gold-glint: #fff4cf;
+    --gold-body: #f9b31a;
+    --gold-glint: #fffaee;
     background-image: linear-gradient(90deg, var(--gold-body) 0%, var(--gold-body) 40%, var(--gold-glint) 50%, var(--gold-body) 60%, var(--gold-body) 100%);
     background-size: 300% 100%;
     background-repeat: no-repeat;
@@ -3230,18 +3231,25 @@ html.a2-noparse .settingsToggle:has(.parseAnimLabel) { display: none; }
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
+    /* Clean: no shadow or outline round the letters (a filter under a moving
+       gradient also redrew the whole name every frame). */
     text-shadow: none;
-    filter: drop-shadow(0 1px 0.6px rgba(0, 0, 0, 0.9));
-    animation: a2toolsGoldShimmer 6s linear infinite;
+    filter: none;
+    /* Its own layer: the shimmer redraws the name alone, not the window. */
+    will-change: transform;
   }
-  /* On a bright bar (gold, yellow, pale: meter.js and Details set
-     .onBright) a deep antique gold cut into the bar, its glint a warm
-     amber, a fine light edge under it instead of a dark one. */
-  .meter .item .content .name.isSupporter.onBright,
-  .detailsPanel .detailsPartyBarName.isSupporter.onBright {
-    --gold-body: #2a1a02;
-    --gold-glint: #7a5410;
-    filter: drop-shadow(0 1px 0 rgba(255, 244, 210, 0.75));
+  html.goldGlint .meter .item .content .name.isSupporter,
+  html.goldGlint .detailsPanel .detailsPartyBarName.isSupporter,
+  html.goldGlint .hoverDetailsTooltipHeader .isSupporter {
+    animation: a2toolsGoldShimmer 2.4s linear 1 both;
+  }
+  /* On the meter's bright bars (gold, yellow, pale: meter.js sets
+     .onBright), where gold letters would vanish: a rich brown, the glint
+     passing through it in the gold. Details' bars are darker, its gold
+     reads there. */
+  .meter .item .content .name.isSupporter.onBright {
+    --gold-body: #4a2c00;
+    --gold-glint: #f9b31a;
   }
 }
 @media (prefers-reduced-motion: reduce) {
