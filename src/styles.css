@@ -3205,30 +3205,50 @@ html.a2-noparse .settingsToggle:has(.parseAnimLabel) { display: none; }
   background: linear-gradient(90deg, rgba(255, 214, 110, 0.95) 0%, rgba(255, 214, 110, 0.35) 45%, rgba(255, 214, 110, 0) 80%);
 }
 
-/* Polished gold, still. A vertical band like light on metal: champagne at
-   the top, the body a deeper gold, light again at the foot; one crisp shadow
-   under it to read by. Nothing moves: the old liquid sweep under a bronze
-   rim and an orange bloom looked muddy rather than precious, and kept the
-   page repainting (about a core while Details was open, 2026-12-08). Where a
-   gradient can't be clipped to text, the plain gold above stands. */
+/* Gold with a shimmer: a deep gold body and a soft champagne band that
+   passes along the name, then rests (a glint, not a constant sweep: while
+   the band is off the name nothing repaints, where the old liquid sweep kept
+   the page busy, about a core with Details open, 2026-12-08). One crisp
+   shadow under the letters to read by. Where a gradient can't be clipped to
+   text, the plain gold above stands. */
+@keyframes a2toolsGoldShimmer {
+  /* The band starts off the name's left and ends off its right (the
+     background three names wide, the band in its middle). */
+  0% { background-position: 100% 0; }
+  40%, 100% { background-position: 0% 0; }
+}
 @supports ((background-clip: text) or (-webkit-background-clip: text)) {
   .meter .item .content .name.isSupporter,
   .detailsPanel .detailsPartyBarName.isSupporter,
   .hoverDetailsTooltipHeader .isSupporter {
-    background-image: linear-gradient(180deg, #fff6d6 0%, #f6dc8c 34%, #e0b44c 58%, #c99a34 74%, #f0d488 100%);
+    --gold-body: #e2b850;
+    --gold-glint: #fff4cf;
+    background-image: linear-gradient(90deg, var(--gold-body) 0%, var(--gold-body) 40%, var(--gold-glint) 50%, var(--gold-body) 60%, var(--gold-body) 100%);
+    background-size: 300% 100%;
+    background-repeat: no-repeat;
+    background-position: 0% 0;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
     text-shadow: none;
     filter: drop-shadow(0 1px 0.6px rgba(0, 0, 0, 0.9));
+    animation: a2toolsGoldShimmer 6s linear infinite;
   }
   /* On a bright bar (gold, yellow, pale: meter.js and Details set
-     .onBright) the gold turns deep and antique, cut into the bar, a fine
-     light edge under it instead of a dark one. */
+     .onBright) a deep antique gold cut into the bar, its glint a warm
+     amber, a fine light edge under it instead of a dark one. */
   .meter .item .content .name.isSupporter.onBright,
   .detailsPanel .detailsPartyBarName.isSupporter.onBright {
-    background-image: linear-gradient(180deg, #5a3c08 0%, #7c5512 45%, #4a3006 100%);
-    filter: drop-shadow(0 1px 0 rgba(255, 246, 214, 0.6));
+    --gold-body: #2a1a02;
+    --gold-glint: #7a5410;
+    filter: drop-shadow(0 1px 0 rgba(255, 244, 210, 0.75));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .meter .item .content .name.isSupporter,
+  .detailsPanel .detailsPartyBarName.isSupporter,
+  .hoverDetailsTooltipHeader .isSupporter {
+    animation: none;
   }
 }
 
