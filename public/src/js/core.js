@@ -749,8 +749,9 @@ class DpsApp {
     });
     // The death count badge (meter.js); off unless turned on.
     this.showDeaths = this.safeGetStorage(this.storageKeys.showDeaths) === "true";
-    // Each player's parse (crate::ranks), off unless ticked in the metric menu.
-    this.showParse = this.safeGetStorage(this.storageKeys.showParse) === "true";
+    // Each player's DPS percentile (crate::ranks): on unless turned off in
+    // the metric menu (where the build has it).
+    this.showParse = this.safeGetStorage(this.storageKeys.showParse) !== "false";
     document.body.classList.toggle("noDeaths", !this.showDeaths);
     const storedDisplayMode = this.safeGetStorage(this.storageKeys.displayMode);
     // "both" was damage with DPS beside it: now damage, with DPS as an extra.
