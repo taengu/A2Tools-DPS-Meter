@@ -4,7 +4,7 @@ const CHAT_LINE_MAX = 100;
 
 // Supporters' crowns (styles.css html.supporterFlair): one burst every 5 s, the
 // crown's flash, stars over the name and its letters rippling, nothing
-// animating in between, in every window with names.
+// animating in between, in every window with names; none during a fight.
 (() => {
   if (typeof document === "undefined" || typeof setInterval !== "function" || !document.documentElement?.classList) return;
   if (globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
@@ -12,6 +12,8 @@ const CHAT_LINE_MAX = 100;
   const root = document.documentElement;
   setInterval(() => {
     if (document.hidden || !document.querySelector(".supporterBadge")) return;
+    // Still while a fight is on (battleTime.js body.inCombat).
+    if (document.body.classList.contains("inCombat")) return;
     // How far back the name starts from each crown, for the stars over it.
     for (const badge of document.querySelectorAll(".supporterBadge")) {
       if (!badge.offsetParent) continue;

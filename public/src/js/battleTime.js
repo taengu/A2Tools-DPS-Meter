@@ -42,6 +42,10 @@ const createBattleTimeUI = ({
     rootEl.classList.remove("state-fighting", "state-grace", "state-ended", "state-idle");
     if (state) rootEl.classList.add(state);
     currentState = next;
+    // The page in combat (a fight running, or its grace before it ends):
+    // the meter hides combat power and stills supporters' crowns then
+    // (styles.css body.inCombat, core.js).
+    document.body?.classList?.toggle("inCombat", state === "state-fighting" || state === "state-grace");
 
     if (statusEl) statusEl.dataset.state = state || "";
     if (analysisEl) {
