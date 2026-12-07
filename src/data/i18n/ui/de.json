@@ -25,7 +25,7 @@
         "bossStagger": "Boss-Stagger %",
         "statColours": "Farben je Wert",
         "deaths": "Todeszähler",
-        "parse": "Parse"
+        "parse": "DPS-Perzentil"
       },
       "sortBy": "Danach sortieren",
       "menuTip": "Wähle, was die Zeilen zeigen. Mausrad oder Rechtsklick: nächster Wert",
@@ -163,7 +163,7 @@
       "parryRateTip": "Von deinen Treffern: der Anteil, den das Ziel pariert hat",
       "stagger": "Stagger",
       "staggerTip": "Stagger auf die Leisten der Bosse, in Klammern der Anteil am gesamten Stagger",
-      "parse": "Parse",
+      "parse": "DPS-Perzentil",
       "parseTip": "Zum Ende des Kampfs, gegen die Logs von damals; der heutige in Klammern, wenn er abweicht",
       "parseAsOf": "Logs vom {date}"
     },
@@ -788,7 +788,7 @@
       "shareData": "Teilt die Feldboss-Timer und Versorgungsaufträge deines Servers mit a2tools.app, damit A2Tools für alle aktuell bleibt: die Bosse auf deiner Karte, die du besiegt siehst, und ihre HP, die Auftragstafeln nach jedem Reset, die Ranglisten, die du öffnest, und deine Sammelvorgänge mit den Stufen deiner Sammelfertigkeiten. Mit dem Roster-Plugin auch die Änderungen deiner Kampfkraft und deines Ausrüstungswerts mit den dabei geänderten Werten und Gegenständen, deine Klasse und Stufe, um herauszufinden, wie das Spiel die Kampfkraft berechnet. Nichts, was deinen Charakter benennt, wird gesendet.",
       "pluginAutoUpdate": "Beim Start des Meters installieren sich Plugin-Updates im Hintergrund von selbst. Ein Update, das etwas Neues verlangt, wartet weiter auf dein Ja.",
       "meterAnchor": "Der Rand des Meters, der stehen bleibt, wenn Zeilen dazukommen oder wegfallen.",
-      "parseAnim": "Jeder Parse springt beim ersten Erscheinen im Kampf auf, der höchste zuletzt und am größten."
+      "parseAnim": "Jedes DPS-Perzentil springt auf, wenn der Boss fällt, das höchste zuletzt und am größten."
     },
     "globalHotkeys": "Tastenkürzel verwenden",
     "hotkeyConsent": {
@@ -1215,7 +1215,7 @@
       "deleteConfirm": "Zum Löschen erneut drücken",
       "restoring": "Sicherung wird geladen… danach startet das Meter neu."
     },
-    "parseAnim": "Parses beim Erscheinen animieren"
+    "parseAnim": "DPS-Perzentile beim Erscheinen animieren"
   },
   "support": {
     "button": "Unterstütze mich",
@@ -1262,7 +1262,7 @@
     "dpsSuffix": "/s",
     "others": "Andere",
     "deaths": "In diesem Kampf {count}-mal gestorben",
-    "parse": "Parse {pct}: vor {pct} % von {n} Logs zu diesem Boss mit dieser Klasse",
+    "parse": "Perzentil {pct}: vor {pct} % von {n} Logs zu diesem Boss mit dieser Klasse",
     "parseFew": "Noch wenige Logs ({n})",
     "parseNone": "Nicht gewertet: unter 5 % des Schadens oder zu wenige Logs zu Boss und Klasse"
   },

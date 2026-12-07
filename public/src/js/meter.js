@@ -32,7 +32,7 @@ const parseView = (parse) => {
     return { text: "–", color: PARSE_NONE, few: false, title: t("meter.parseNone", "Not ranked: under 5% of the damage, or too few logs for this boss and class") };
   }
   const few = n < PARSE_FEW;
-  const title = t("meter.parse", `Parse ${pct}: ahead of ${pct}% of ${n} logs on this boss with this class`, { pct, n });
+  const title = t("meter.parse", `Percentile ${pct}: ahead of ${pct}% of ${n} logs on this boss with this class`, { pct, n });
   return {
     text: String(pct),
     color: (PARSE_TIERS.find(([min]) => pct >= min) || PARSE_TIERS[PARSE_TIERS.length - 1])[1],

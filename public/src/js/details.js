@@ -375,7 +375,7 @@ const createDetailsUI = ({
     { key: "details.stats.deaths", fallback: "Deaths", getValue: (d) => deathCount(d) },
     {
       key: "details.stats.parse",
-      fallback: "Parse",
+      fallback: "DPS percentile",
       tip: ["details.stats.parseTip", "At the fight's end, against the logs then; today's in brackets when it differs"],
       getValue: () => "-",
     },

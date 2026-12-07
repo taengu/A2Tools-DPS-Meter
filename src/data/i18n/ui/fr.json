@@ -25,7 +25,7 @@
         "bossStagger": "Étourdissement du boss %",
         "statColours": "Couleurs des stats",
         "deaths": "Nombre de morts",
-        "parse": "Parse"
+        "parse": "Percentile de DPS"
       },
       "sortBy": "Trier par ceci",
       "menuTip": "Choisissez ce qu'affichent les lignes. Molette ou clic droit : métrique suivante",
@@ -163,7 +163,7 @@
       "parryRateTip": "De vos coups : la part que la cible a parée",
       "stagger": "Étourdissement",
       "staggerTip": "Étourdissement infligé aux jauges des boss, et entre parenthèses la part de tout l'étourdissement",
-      "parse": "Parse",
+      "parse": "Percentile de DPS",
       "parseTip": "À la fin du combat, face aux logs d'alors ; celui d'aujourd'hui entre parenthèses s'il diffère",
       "parseAsOf": "Logs au {date}"
     },
@@ -788,7 +788,7 @@
       "shareData": "Partage les minuteurs des boss de terrain et les Demandes de ravitaillement de ton serveur avec a2tools.app, pour garder A2Tools à jour pour tout le monde : les boss sur ta carte, ceux que tu vois tomber et leurs PV, les tableaux de demandes après chaque réinitialisation, les classements que tu ouvres, et tes récoltes avec les niveaux de tes compétences de récolte. Avec le plugin Roster, aussi les changements de ta puissance de combat et de ton score d'équipement avec les statistiques et objets qui ont changé avec eux, ta classe et ton niveau, pour comprendre comment le jeu calcule la puissance de combat. Rien qui nomme ton personnage n'est envoyé.",
       "pluginAutoUpdate": "Au démarrage du compteur, les mises à jour des plugins s'installent d'elles-mêmes, en arrière-plan. Une mise à jour qui demande quelque chose de nouveau attend toujours votre accord.",
       "meterAnchor": "Le bord du compteur qui ne bouge pas quand des lignes apparaissent ou disparaissent.",
-      "parseAnim": "Chaque parse surgit à sa première apparition dans un combat, la plus haute en dernier et en plus grand."
+      "parseAnim": "Chaque percentile de DPS surgit quand le boss tombe, le plus haut en dernier et en plus grand."
     },
     "globalHotkeys": "Utiliser les raccourcis",
     "hotkeyConsent": {
@@ -1215,7 +1215,7 @@
       "deleteConfirm": "Appuyez encore pour supprimer",
       "restoring": "Téléchargement de la sauvegarde… le compteur redémarre ensuite."
     },
-    "parseAnim": "Animer les parses à leur apparition"
+    "parseAnim": "Animer les percentiles de DPS à leur apparition"
   },
   "support": {
     "button": "Me soutenir",
@@ -1262,7 +1262,7 @@
     "dpsSuffix": "/s",
     "others": "Autres",
     "deaths": "Mort {count} fois dans ce combat",
-    "parse": "Parse {pct} : devant {pct} % de {n} logs sur ce boss avec cette classe",
+    "parse": "Percentile {pct} : devant {pct} % de {n} logs sur ce boss avec cette classe",
     "parseFew": "Encore peu de logs ({n})",
     "parseNone": "Non classé : moins de 5 % des dégâts, ou trop peu de logs pour ce boss et cette classe"
   },

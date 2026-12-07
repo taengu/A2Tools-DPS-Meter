@@ -25,7 +25,7 @@
         "bossStagger": "Boss stagger %",
         "statColours": "Stat colours",
         "deaths": "Death count",
-        "parse": "Parse"
+        "parse": "DPS percentile"
       },
       "sortBy": "Sort by this",
       "menuTip": "Pick what the rows show. Wheel or right-click: next metric",
@@ -168,7 +168,7 @@
       "parryRateTip": "Of your hits: the share the target parried",
       "stagger": "Stagger",
       "staggerTip": "Stagger dealt to the bosses' gauges, and in brackets the share of all the stagger dealt",
-      "parse": "Parse",
+      "parse": "DPS percentile",
       "parseTip": "At the fight's end, against the logs then; today's in brackets when it differs",
       "parseAsOf": "Logs as of {date}"
     },
@@ -796,7 +796,7 @@
       "runAsAdmin": "Needed to show the game's frame rate. Windows asks each time the meter starts.",
       "shareData": "Shares your server's field boss timers and Supply Requests with a2tools.app, to help keep A2Tools in sync for everyone: the bosses on your map, the ones you see killed and their HP, the request boards after each reset, the ranking tables you open, and your gathers with your gathering skill levels. With the Roster plugin, also your combat power and gear score changes with the stats and items that changed with them, your class and level, to work out how the game counts combat power. Nothing that names your character is sent.",
       "pluginAutoUpdate": "When the meter starts, plugin updates install by themselves, in the background. An update that asks for something new still waits for your yes.",
-      "parseAnim": "Each parse pops in as it first shows in a fight, the highest last and biggest."
+      "parseAnim": "Each DPS percentile pops in as the boss dies, the highest last and biggest."
     },
     "globalHotkeys": "Use keybinds",
     "hotkeyConsent": {
@@ -1215,7 +1215,7 @@
       "deleteConfirm": "Press again to delete",
       "restoring": "Downloading the backup… the meter restarts when it's done."
     },
-    "parseAnim": "Animate parses as they appear"
+    "parseAnim": "Animate DPS percentiles as they appear"
   },
   "support": {
     "button": "Support Me",
@@ -1262,7 +1262,7 @@
     "dpsSuffix": "/s",
     "others": "Others",
     "deaths": "Died {count} times in this fight",
-    "parse": "Parse {pct}: ahead of {pct}% of {n} logs on this boss with this class",
+    "parse": "Percentile {pct}: ahead of {pct}% of {n} logs on this boss with this class",
     "parseFew": "Few logs yet ({n})",
     "parseNone": "Not ranked: under 5% of the damage, or too few logs for this boss and class"
   },

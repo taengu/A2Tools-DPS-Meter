@@ -6784,7 +6784,7 @@ class DpsApp {
     menu.append(cp, gs, deaths);
     // Parse: only in a build that ranks (build_features).
     if (window.a2Build?.parse) {
-      const parse = item("parse", t("header.display.names.parse", "Parse"), this.showParse === true, {
+      const parse = item("parse", t("header.display.names.parse", "DPS percentile"), this.showParse === true, {
         sortable: false,
       });
       parse.title = t("header.display.parseTip", "Where each player's DPS ranks, 0 to 100, among the logs on a2tools.app for this boss and class");
