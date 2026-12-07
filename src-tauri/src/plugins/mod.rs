@@ -2573,7 +2573,10 @@ pub fn plugin_close(app: tauri::AppHandle, window: tauri::WebviewWindow, plugin:
 /// What a plugin window's host page needs to start: the manifest, the run's
 /// events so far (the page delivers those it has not yet), and the character
 /// (for `events:character`).
-#[tauri::command]
+// Off the main thread (async): at start ~12 hellos and ~55 storage reads
+// queued there behind the windows being made. Order doesn't matter for
+// these; storage writes stay in order (plugin_storage_set, sync).
+#[tauri::command(async)]
 pub fn plugin_hello(app: tauri::AppHandle, window: tauri::WebviewWindow, plugin: Option<String>, fresh: Option<bool>) -> Result<Value, String> {
     let id = window_plugin(&window, plugin.as_deref())?;
     tracing::debug!("Plugins: {id} starts (in {})", window.label());
@@ -2912,7 +2915,10 @@ async fn feed_file(_app: &tauri::AppHandle, _feed: &'static str, _server: u32) -
     Err("this meter is built without network features".into())
 }
 
-#[tauri::command]
+// Off the main thread (async): at start ~12 hellos and ~55 storage reads
+// queued there behind the windows being made. Order doesn't matter for
+// these; storage writes stay in order (plugin_storage_set, sync).
+#[tauri::command(async)]
 pub fn plugin_storage_get(app: tauri::AppHandle, window: tauri::WebviewWindow, plugin: Option<String>, key: String) -> Result<Option<String>, String> {
     let id = window_plugin(&window, plugin.as_deref())?;
     require(&app, &id, "storage")?;
@@ -2966,7 +2972,10 @@ impl LogBudget {
 /// on), so a report says what a plugin saw, when it saw it: Event Timers'
 /// countdowns froze with nothing in the log to say why (#205). Any plugin
 /// may: it is its player's own log, sent only with their logs.
-#[tauri::command]
+// Off the main thread (async): at start ~12 hellos and ~55 storage reads
+// queued there behind the windows being made. Order doesn't matter for
+// these; storage writes stay in order (plugin_storage_set, sync).
+#[tauri::command(async)]
 pub fn plugin_log(window: tauri::WebviewWindow, plugin: Option<String>, message: String) -> Result<(), String> {
     static BUDGETS: std::sync::OnceLock<Mutex<HashMap<String, LogBudget>>> = std::sync::OnceLock::new();
     let id = window_plugin(&window, plugin.as_deref())?;
