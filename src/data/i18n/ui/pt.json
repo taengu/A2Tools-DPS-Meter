@@ -787,7 +787,8 @@
       "runAsAdmin": "Necessário para mostrar o FPS do jogo. O Windows pergunta toda vez que o medidor inicia.",
       "shareData": "Compartilha os timers de chefes de campo e os Pedidos de suprimentos do seu servidor com o a2tools.app, para manter o A2Tools atualizado para todos: os chefes no seu mapa, os que você vê serem derrotados e o HP deles, os quadros de pedidos após cada reinício, os rankings que você abre e suas coletas com os níveis das suas habilidades de coleta. Com o plugin Roster, também as mudanças do seu poder de combate e da sua pontuação de equipamento com os atributos e itens que mudaram junto, sua classe e seu nível, para descobrir como o jogo calcula o poder de combate. Nada que identifique o seu personagem é enviado.",
       "pluginAutoUpdate": "Ao iniciar o medidor, as atualizações de plugins se instalam sozinhas, em segundo plano. Uma atualização que pede algo novo continua esperando sua confirmação.",
-      "meterAnchor": "A borda do medidor que fica parada quando linhas entram ou saem."
+      "meterAnchor": "A borda do medidor que fica parada quando linhas entram ou saem.",
+      "parseAnim": "Cada parse surge ao aparecer pela primeira vez na luta; o mais alto por último e maior."
     },
     "globalHotkeys": "Usar atalhos de teclado",
     "hotkeyConsent": {
@@ -1213,7 +1214,8 @@
       "restoreConfirm": "Pressione de novo para restaurar",
       "deleteConfirm": "Pressione de novo para apagar",
       "restoring": "Baixando o backup… o medidor reinicia ao terminar."
-    }
+    },
+    "parseAnim": "Animar os parses ao aparecer"
   },
   "support": {
     "button": "Me apoie",

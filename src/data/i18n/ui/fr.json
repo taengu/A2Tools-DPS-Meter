@@ -787,7 +787,8 @@
       "runAsAdmin": "Nécessaire pour afficher les FPS du jeu. Windows le demande à chaque démarrage du compteur.",
       "shareData": "Partage les minuteurs des boss de terrain et les Demandes de ravitaillement de ton serveur avec a2tools.app, pour garder A2Tools à jour pour tout le monde : les boss sur ta carte, ceux que tu vois tomber et leurs PV, les tableaux de demandes après chaque réinitialisation, les classements que tu ouvres, et tes récoltes avec les niveaux de tes compétences de récolte. Avec le plugin Roster, aussi les changements de ta puissance de combat et de ton score d'équipement avec les statistiques et objets qui ont changé avec eux, ta classe et ton niveau, pour comprendre comment le jeu calcule la puissance de combat. Rien qui nomme ton personnage n'est envoyé.",
       "pluginAutoUpdate": "Au démarrage du compteur, les mises à jour des plugins s'installent d'elles-mêmes, en arrière-plan. Une mise à jour qui demande quelque chose de nouveau attend toujours votre accord.",
-      "meterAnchor": "Le bord du compteur qui ne bouge pas quand des lignes apparaissent ou disparaissent."
+      "meterAnchor": "Le bord du compteur qui ne bouge pas quand des lignes apparaissent ou disparaissent.",
+      "parseAnim": "Chaque parse surgit à sa première apparition dans un combat, la plus haute en dernier et en plus grand."
     },
     "globalHotkeys": "Utiliser les raccourcis",
     "hotkeyConsent": {
@@ -1213,7 +1214,8 @@
       "restoreConfirm": "Appuyez encore pour restaurer",
       "deleteConfirm": "Appuyez encore pour supprimer",
       "restoring": "Téléchargement de la sauvegarde… le compteur redémarre ensuite."
-    }
+    },
+    "parseAnim": "Animer les parses à leur apparition"
   },
   "support": {
     "button": "Me soutenir",

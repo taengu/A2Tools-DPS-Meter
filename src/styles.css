@@ -3128,6 +3128,16 @@ body.noDeaths .list .item .deathCount { display: none !important; }
   white-space: nowrap;
 }
 .list .item .parseBadge.few { opacity: 0.55; }
+.list .item .parseBadge { position: relative; overflow: visible; }
+/* The highest parse's entrance (meter.js parseEntrance): a ring in its tier's colour. */
+.list .item .parseBadge .parseFlash {
+  position: absolute;
+  inset: -3px;
+  border-radius: 6px;
+  border: 2px solid var(--parse-color, #e5cc80);
+  box-shadow: 0 0 8px var(--parse-color, #e5cc80);
+  pointer-events: none;
+}
 .meter.slim .list .item .deathCount {
   height: 12px;
   font-size: 9px;

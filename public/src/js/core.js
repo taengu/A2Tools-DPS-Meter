@@ -76,6 +76,7 @@ const TARGET_MENU_MODES = [
 // the control that applies them. See DpsApp.applyRemoteSettingChange().
 const REMOTE_APPLIED_SETTING_CONTROLS = {
   "dpsMeter.roundDps": ".roundDpsCheckbox",
+  "dpsMeter.parseAnim": ".parseAnimCheckbox",
   "dpsMeter.showDpsSuffix": ".showDpsSuffixCheckbox",
   "dpsMeter.pinMeToTop": ".pinMeToTopCheckbox",
   "dpsMeter.mainPlayerNamesBold": ".playerNamesBoldCheckbox",
@@ -161,6 +162,7 @@ class DpsApp {
       showParse: "dpsMeter.showParse",
       showTotalDps: "dpsMeter.showTotalDps",
       roundDps: "dpsMeter.roundDps",
+      parseAnim: "dpsMeter.parseAnim",
       autoDetectDevice: "dpsMeter.autoDetectDevice",
       manualDevice: "dpsMeter.manualDevice",
       showDpsSuffix: "dpsMeter.showDpsSuffix",
@@ -400,6 +402,7 @@ class DpsApp {
       this.showTtk = this.safeGetSetting(this.storageKeys.showTtk) !== "false";
       this.showTotalDps = this.safeGetSetting(this.storageKeys.showTotalDps) !== "false";
       this.roundDps = this.safeGetSetting(this.storageKeys.roundDps) !== "false";
+      this.parseAnim = this.safeGetSetting(this.storageKeys.parseAnim) !== "false";
       this.showDpsSuffix = this.safeGetSetting(this.storageKeys.showDpsSuffix) !== "false";
       const savedLimit = parseInt(this.safeGetSetting(this.storageKeys.playerLimit), 10);
       this.playerLimit = Number.isFinite(savedLimit) && savedLimit >= 1 ? savedLimit : 10;
@@ -575,6 +578,8 @@ class DpsApp {
     this.showTotalDps = this.safeGetSetting(this.storageKeys.showTotalDps) !== "false";
     // Defaults on: `!== "false"` treats "never set" as enabled.
     this.roundDps = this.safeGetSetting(this.storageKeys.roundDps) !== "false";
+    // The parses' entrance animation (meter.js), on unless turned off.
+    this.parseAnim = this.safeGetSetting(this.storageKeys.parseAnim) !== "false";
     // "/s" after the meter's DPS figures; on unless turned off (Advanced).
     this.showDpsSuffix = this.safeGetSetting(this.storageKeys.showDpsSuffix) !== "false";
     this.meterTotalBar = document.querySelector(".meterTotalBar");
@@ -1857,7 +1862,7 @@ class DpsApp {
       : null;
 
     const mapObj = payload?.map && typeof payload.map === "object" ? payload.map : {};
-    const rows = this.buildRowsFromMapObject(mapObj, localPlayerId);
+    const rows = this.buildRowsFromMapObject(mapObj, localPlayerId, targetId);
 
     const battleTimeMsRaw = payload?.battleTime;
     const battleTimeMs = Number.isFinite(Number(battleTimeMsRaw)) ? Number(battleTimeMsRaw) : null;
@@ -1903,7 +1908,7 @@ class DpsApp {
   // id even before it has a name: matching by name alone left an unnamed
   // "#id" row of yours unmarked, so it was neither pinned nor kept past the
   // player limit, and you dropped off a busy meter.
-  buildRowsFromMapObject(mapObj, localPlayerId = null) {
+  buildRowsFromMapObject(mapObj, localPlayerId = null, fightKey = 0) {
     const rows = [];
     const localId = Number(localPlayerId);
     const hasLocalId = Number.isFinite(localId) && localId > 0;
@@ -1983,7 +1988,21 @@ class DpsApp {
     // Parses show on a boss with pools: a number or a dash on each row then,
     // nothing on any other fight (meter.js).
     const parseAny = !!this.showParse && rows.some((r) => r.parse);
-    for (const r of rows) r.parseAny = parseAny;
+    // Their entrance (meter.js): each row in turn by DPS, the highest parse
+    // last and bigger; once per fight (its target).
+    const ranked = parseAny
+      ? rows.filter((r) => !r.isOthers && Number.isFinite(Number(r.parse?.pct)) && r.parse.pct !== null)
+        .sort((a, b) => (Number(b.dps) || 0) - (Number(a.dps) || 0))
+      : [];
+    const top = ranked.reduce((best, r) => (!best || r.parse.pct > best.parse.pct ? r : best), null);
+    for (const r of rows) {
+      r.parseAny = parseAny;
+      r.parseFight = String(fightKey || "");
+      r.parseOrder = Math.max(0, ranked.indexOf(r));
+      r.parseCount = ranked.length;
+      r.parseTop = r === top;
+      r.parseAnim = this.parseAnim !== false;
+    }
 
     const dedupedByName = new Map();
     for (const row of rows) {
@@ -3582,6 +3601,14 @@ class DpsApp {
         this.roundDps = !!event.target?.checked;
         this.safeSetSetting(this.storageKeys.roundDps, String(this.roundDps));
         this.renderCurrentRows();
+      });
+    }
+    this.parseAnimCheckbox = document.querySelector(".parseAnimCheckbox");
+    if (this.parseAnimCheckbox) {
+      this.parseAnimCheckbox.checked = this.parseAnim;
+      this.parseAnimCheckbox.addEventListener("change", (event) => {
+        this.parseAnim = !!event.target?.checked;
+        this.safeSetSetting(this.storageKeys.parseAnim, String(this.parseAnim));
       });
     }
     this.showDpsSuffixCheckbox = document.querySelector(".showDpsSuffixCheckbox");

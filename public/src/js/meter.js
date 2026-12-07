@@ -41,6 +41,53 @@ const parseView = (parse) => {
   };
 };
 
+// A parse's entrance, once per row per fight (core.js marks the fight, each
+// row's turn and the highest parse): a pop like the floating numbers' crit
+// (damageNumbers.js), rows a beat apart down the meter; the highest one
+// last, after a pause, as a big crit lands, a shake, a flash ring in its
+// tier's colour and a glow, with its row lit for a moment. Off in Settings
+// (Animate parses as they appear), and with reduced motion.
+const PARSE_STEP_MS = 70;
+const PARSE_TOP_PAUSE_MS = 380;
+const parseEntrance = (badge, rowEl, row, color) => {
+  if (typeof badge.animate !== "function") return;
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  const easing = "cubic-bezier(0.2, 0.8, 0.3, 1)";
+  if (!row.parseTop) {
+    badge.animate(
+      [{ transform: "scale(1.7)", opacity: 0 }, { transform: "scale(0.92)", opacity: 1, offset: 0.65 }, { transform: "scale(1)", opacity: 1 }],
+      { duration: 240, delay: (Number(row.parseOrder) || 0) * PARSE_STEP_MS, easing, fill: "backwards" },
+    );
+    return;
+  }
+  const delay = Math.max(0, Number(row.parseCount) - 1) * PARSE_STEP_MS + PARSE_TOP_PAUSE_MS;
+  badge.animate(
+    [
+      { transform: "scale(2.6)", opacity: 0, offset: 0 },
+      { transform: "scale(0.88)", opacity: 1, offset: 0.45 },
+      { transform: "scale(1) translateX(-3px)", offset: 0.6 },
+      { transform: "scale(1) translateX(3px)", offset: 0.75 },
+      { transform: "scale(1) translateX(-2px)", offset: 0.88 },
+      { transform: "scale(1)", opacity: 1, offset: 1 },
+    ],
+    { duration: 520, delay, easing, fill: "backwards" },
+  );
+  const flash = document.createElement("span");
+  flash.className = "parseFlash";
+  flash.style.setProperty("--parse-color", color);
+  badge.appendChild(flash);
+  flash.animate([{ transform: "scale(0.3)", opacity: 0.95 }, { transform: "scale(2.4)", opacity: 0 }],
+    { duration: 620, delay: delay + 120, easing: "ease-out", fill: "both" }).onfinish = () => flash.remove();
+  badge.animate(
+    [{ boxShadow: `0 0 0 0 ${color}` }, { boxShadow: `0 0 10px 2px ${color}`, offset: 0.3 }, { boxShadow: `0 0 0 0 transparent` }],
+    { duration: 1600, delay: delay + 200, easing: "ease-out" },
+  );
+  rowEl.animate(
+    [{ boxShadow: `inset 0 0 0 1px ${color}`, filter: "brightness(1.25)" }, { boxShadow: "inset 0 0 0 1px transparent", filter: "brightness(1)" }],
+    { duration: 1400, delay: delay + 150, easing: "ease-out" },
+  );
+};
+
 // A row's texture offset, 0-719px, the same every time for the same id.
 const textureOffsetFor = (id) => {
   let hash = 2166136261;
@@ -236,6 +283,7 @@ const createMeterUI = ({
       lastDeaths: 0,
       parseEl,
       lastParseKey: "",
+      lastParseFight: null,
       lastIsCjk: false,
       lastIsSupporter: false,
       lastMetricText: "",
@@ -487,6 +535,11 @@ const createMeterUI = ({
         view.parseEl.classList.toggle("few", !!pv?.few);
         view.parseEl.title = pv ? pv.title : "";
         view.lastParseKey = parseKey;
+      }
+      // Its entrance, the first time it shows in this fight.
+      if (pv && view.lastParseFight !== row.parseFight) {
+        view.lastParseFight = row.parseFight;
+        if (row.parseAnim !== false) parseEntrance(view.parseEl, view.rowEl, row, pv.color);
       }
 
       // "Unknown" is a row whose class is not known yet: no icon, rather than

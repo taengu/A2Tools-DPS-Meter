@@ -795,7 +795,8 @@
       "hideOutOfCombat": "The meter hides once you've been out of combat this long, and comes back with the next hit. It stays up while Settings, History or Details is open, or the mouse is over it.",
       "runAsAdmin": "Needed to show the game's frame rate. Windows asks each time the meter starts.",
       "shareData": "Shares your server's field boss timers and Supply Requests with a2tools.app, to help keep A2Tools in sync for everyone: the bosses on your map, the ones you see killed and their HP, the request boards after each reset, the ranking tables you open, and your gathers with your gathering skill levels. With the Roster plugin, also your combat power and gear score changes with the stats and items that changed with them, your class and level, to work out how the game counts combat power. Nothing that names your character is sent.",
-      "pluginAutoUpdate": "When the meter starts, plugin updates install by themselves, in the background. An update that asks for something new still waits for your yes."
+      "pluginAutoUpdate": "When the meter starts, plugin updates install by themselves, in the background. An update that asks for something new still waits for your yes.",
+      "parseAnim": "Each parse pops in as it first shows in a fight, the highest last and biggest."
     },
     "globalHotkeys": "Use keybinds",
     "hotkeyConsent": {
@@ -1213,7 +1214,8 @@
       "restoreConfirm": "Press again to restore",
       "deleteConfirm": "Press again to delete",
       "restoring": "Downloading the backup… the meter restarts when it's done."
-    }
+    },
+    "parseAnim": "Animate parses as they appear"
   },
   "support": {
     "button": "Support Me",
