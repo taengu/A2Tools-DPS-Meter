@@ -5,7 +5,9 @@ const CHAT_LINE_MAX = 100;
 // Supporter names' shimmer (styles.css a2toolsGoldShimmer): one pass of 2.4 s
 // every 6, nothing animating in between, in every window that shows names.
 (() => {
-  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  if (typeof document === "undefined" || typeof setInterval !== "function" || !document.documentElement?.classList) return;
+  if (globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  if (globalThis.__A2_VIEW__ === "settings") return; // no names there
   const root = document.documentElement;
   setInterval(() => {
     if (document.hidden || !document.querySelector(".isSupporter")) return;
