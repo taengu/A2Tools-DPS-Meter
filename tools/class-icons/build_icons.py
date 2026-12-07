@@ -85,7 +85,7 @@ def place(channel, box, margin):
     return out
 
 
-def build(src, colour, grow_px, rim_px):
+def build(src, colour, grow_px, rim_px, out_px=OUT):
     im = Image.open(src).convert("RGBA")
     alpha = im.getchannel("A").point(lambda a: 255 if a > 96 else 0)
     box = alpha.getbbox()
@@ -123,7 +123,7 @@ def build(src, colour, grow_px, rim_px):
     dark = Image.new("RGBA", (WORK, WORK), (4, 5, 9, 255))
     out.paste(dark, (0, 0), rim)
     out.paste(fill, (0, 0), body)
-    small = out.resize((OUT, OUT), Image.LANCZOS)
+    small = out.resize((out_px, out_px), Image.LANCZOS)
     # Sharpen the colour, not the edge's fade.
     a = small.getchannel("A")
     sharp = small.convert("RGB").filter(ImageFilter.UnsharpMask(radius=1, percent=60, threshold=2))
@@ -137,12 +137,19 @@ def main():
     ap.add_argument("--grow", type=int, default=3, help="thickening at the working size, px")
     ap.add_argument("--rim", type=int, default=6, help="dark rim at the working size, px")
     ap.add_argument("--english", action="store_true", help="name files in English (previews)")
+    ap.add_argument("--plugins", action="store_true",
+                    help="as the plugins name them (English, the Spiritmaster 'elementalist')")
+    ap.add_argument("--size", type=int, default=OUT, help="output size, px")
     args = ap.parse_args()
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     for english, (korean, colour) in CLASSES.items():
-        icon = build(SRC / f"{english}.png", colour, GROW.get(english, args.grow), args.rim)
-        icon.save(out / f"{english if args.english else korean}.png", optimize=True)
+        icon = build(SRC / f"{english}.png", colour, GROW.get(english, args.grow), args.rim, args.size)
+        if args.plugins:
+            name = "elementalist" if english == "spiritmaster" else english
+        else:
+            name = english if args.english else korean
+        icon.save(out / f"{name}.png", optimize=True)
     print(f"{len(CLASSES)} icons -> {out}")
 
 
