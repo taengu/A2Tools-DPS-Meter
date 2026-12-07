@@ -739,6 +739,11 @@ fn auto_upload(app: tauri::AppHandle, record: FightRecord) {
 /// finished ones when that is on.
 #[cfg_attr(not(feature = "online"), allow(unused_variables))]
 fn save_fight_records(app: &tauri::AppHandle, state: &AppState, records: Vec<FightRecord>, names: &share::SliceNames) {
+    // A development replay's fights: not saved, sliced or uploaded.
+    #[cfg(debug_assertions)]
+    if crate::clock::replay_now().is_some() {
+        return;
+    }
     apply_history_limit(state);
     for record in &records {
         let _ = state.fight_history.save_fight(record);
@@ -2603,6 +2608,8 @@ fn build_features() -> serde_json::Value {
     serde_json::json!({
         "online": cfg!(feature = "online"),
         "devSupporter": dev_supporter,
+        // Parse percentiles (crate::ranks): off in releases for now.
+        "parse": crate::ranks::enabled(),
         "meterAnchor": platform::window::meter_anchor_available(),
         "meterAnchorDefault": platform::meter_anchor::Anchor::platform_default().name(),
     })
@@ -4747,7 +4754,19 @@ pub fn run() {
             let (tx, rx) = mpsc::channel::<CapturedPayload>(4096);
 
             let capturer = PcapCapturer::new(tx, port_detector.clone());
-            if npcap_available {
+            // A development replay (crate::dev_replay) instead of the game.
+            #[cfg(debug_assertions)]
+            let replaying = crate::dev_replay::start_from_env(
+                data_storage.clone(),
+                skill_lookup.clone(),
+                npc_lookup.clone(),
+                dot_ids.clone(),
+            );
+            #[cfg(not(debug_assertions))]
+            let replaying = false;
+            if replaying {
+                tracing::info!("Development replay: live capture not started");
+            } else if npcap_available {
                 capturer.start();
             } else {
                 // Offer to install it, and start capturing once it is in.

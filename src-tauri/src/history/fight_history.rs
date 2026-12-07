@@ -163,6 +163,11 @@ impl FightHistoryManager {
     }
 
     pub fn save_fight(&self, record: &FightRecord) -> Result<(), String> {
+        // A development replay's fights are not the player's: never saved.
+        #[cfg(debug_assertions)]
+        if crate::clock::replay_now().is_some() {
+            return Ok(());
+        }
         check_id(&record.id)?;
         let file_path = self.history_dir.join(format!("{}.json", record.id));
         // Compact: pretty-printing nearly doubled every file (2026-12).

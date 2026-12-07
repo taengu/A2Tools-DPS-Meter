@@ -1987,7 +1987,7 @@ class DpsApp {
     }
     // Parses show on a boss with pools: a number or a dash on each row then,
     // nothing on any other fight (meter.js).
-    const parseAny = !!this.showParse && rows.some((r) => r.parse);
+    const parseAny = !!this.showParse && !!window.a2Build?.parse && rows.some((r) => r.parse);
     // Their entrance (meter.js): each row in turn by DPS, the highest parse
     // last and bigger; once per fight (its target).
     const ranked = parseAny
@@ -6781,11 +6781,15 @@ class DpsApp {
     const deaths = item("deaths", t("header.display.names.deaths", "Death count"), this.showDeaths === true, {
       sortable: false,
     });
-    const parse = item("parse", t("header.display.names.parse", "Parse"), this.showParse === true, {
-      sortable: false,
-    });
-    parse.title = t("header.display.parseTip", "Where each player's DPS ranks, 0 to 100, among the logs on a2tools.app for this boss and class");
-    menu.append(cp, gs, deaths, parse);
+    menu.append(cp, gs, deaths);
+    // Parse: only in a build that ranks (build_features).
+    if (window.a2Build?.parse) {
+      const parse = item("parse", t("header.display.names.parse", "Parse"), this.showParse === true, {
+        sortable: false,
+      });
+      parse.title = t("header.display.parseTip", "Where each player's DPS ranks, 0 to 100, among the logs on a2tools.app for this boss and class");
+      menu.appendChild(parse);
+    }
     const colours = item("statColours", t("header.display.names.statColours", "Stat colours"), this.statColours !== false, {
       sortable: false,
     });

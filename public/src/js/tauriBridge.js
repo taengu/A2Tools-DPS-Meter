@@ -19,10 +19,12 @@
       window.a2Build = {
         online: features?.online !== false,
         devSupporter: features?.devSupporter === true,
+        parse: features?.parse === true,
         meterAnchor: features?.meterAnchor !== false,
         meterAnchorDefault: features?.meterAnchorDefault,
       };
       document.documentElement.classList.toggle("a2-offline", !window.a2Build.online);
+      document.documentElement.classList.toggle("a2-noparse", !window.a2Build.parse);
       return window.a2Build;
     })
     .catch(() => window.a2Build);

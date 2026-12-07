@@ -551,7 +551,8 @@ const createMeterUI = ({
       }
       // The parse: on a boss with pools (parseAny), a number or a dash; on
       // anything else nothing, so a trash pull isn't a column of dashes.
-      const parseShown = !!row.parseAny && !row.isOthers;
+      // A party member with no damage yet: nothing to rank, no badge.
+      const parseShown = !!row.parseAny && !row.isOthers && (!!row.parse || Number(row.dps) > 0);
       const pv = parseShown ? parseView(row.parse) : null;
       const parseKey = pv ? `${pv.text}|${pv.color}|${pv.few}|${pv.title}` : "";
       if (view.lastParseKey !== parseKey) {

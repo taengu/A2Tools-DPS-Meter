@@ -23,6 +23,8 @@ pub mod supporters;
 pub mod pairings;
 pub mod ranks;
 pub mod char_keys;
+#[cfg(all(debug_assertions, feature = "desktop"))]
+pub mod dev_replay;
 #[cfg(feature = "online")]
 pub mod cdn;
 

@@ -229,10 +229,21 @@ pub fn stamp_record(record: &mut crate::entity::fight_record::FightRecord, ranks
     }
 }
 
+/// Whether this build ranks at all. Off in releases until a2tools.app's pools
+/// are each character's best (as Warcraft Logs ranks): a fight saved now
+/// would keep a percentile from the every-pull pools for good. Development
+/// builds have it, to work on it.
+pub const fn enabled() -> bool {
+    cfg!(debug_assertions)
+}
+
 static RANKS: RwLock<Option<Arc<Ranks>>> = RwLock::new(None);
 
-/// The pools held now, if any.
+/// The pools held now, if any (none in a build that doesn't rank).
 pub fn current() -> Option<Arc<Ranks>> {
+    if !enabled() {
+        return None;
+    }
     RANKS.read().ok()?.clone()
 }
 
@@ -244,6 +255,9 @@ fn set(ranks: Ranks) {
 
 /// The copy on disk, read once at start.
 pub fn load_cached(app_data_dir: &std::path::Path) {
+    if !enabled() {
+        return;
+    }
     let Ok(bytes) = std::fs::read(app_data_dir.join(CACHE_FILE)) else { return };
     match Ranks::parse(&bytes) {
         Some(ranks) => {
@@ -258,6 +272,9 @@ pub fn load_cached(app_data_dir: &std::path::Path) {
 /// keeping each good copy on disk.
 #[cfg(feature = "online")]
 pub fn spawn(client: reqwest::Client, app_data_dir: std::path::PathBuf) {
+    if !enabled() {
+        return;
+    }
     tauri::async_runtime::spawn(async move {
         loop {
             let fetched = crate::cdn::retry(|| async {

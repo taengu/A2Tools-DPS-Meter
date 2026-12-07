@@ -38,7 +38,42 @@ pub fn now_ms() -> i64 {
     if let Some(ms) = OVERRIDE_MS.with(|c| c.get()) {
         return ms;
     }
+    #[cfg(debug_assertions)]
+    if let Some(ms) = replay_now() {
+        return ms;
+    }
     wall_clock_ms()
+}
+
+/// A development build's paced replay (`crate::dev_replay`): every thread's
+/// "now" is the capture's, running at the replay's speed from where it
+/// started, so the meter's own tick (target choice, fight ends, deaths)
+/// agrees with the packets fed in. 0: none.
+#[cfg(debug_assertions)]
+static REPLAY_FROM_CAPTURE: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(0);
+#[cfg(debug_assertions)]
+static REPLAY_FROM_WALL: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(0);
+#[cfg(debug_assertions)]
+static REPLAY_SPEED_PCT: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(100);
+
+/// Start the replay clock at `capture_ms`, now, running at `speed_pct`.
+#[cfg(debug_assertions)]
+pub fn start_replay_clock(capture_ms: i64, speed_pct: i64) {
+    use std::sync::atomic::Ordering;
+    REPLAY_SPEED_PCT.store(speed_pct.max(1), Ordering::Relaxed);
+    REPLAY_FROM_WALL.store(wall_clock_ms(), Ordering::Relaxed);
+    REPLAY_FROM_CAPTURE.store(capture_ms, Ordering::Relaxed);
+}
+
+#[cfg(debug_assertions)]
+pub fn replay_now() -> Option<i64> {
+    use std::sync::atomic::Ordering;
+    let from = REPLAY_FROM_CAPTURE.load(Ordering::Relaxed);
+    if from == 0 {
+        return None;
+    }
+    let wall = wall_clock_ms() - REPLAY_FROM_WALL.load(Ordering::Relaxed);
+    Some(from + wall * REPLAY_SPEED_PCT.load(Ordering::Relaxed) / 100)
 }
 
 #[cfg(not(target_arch = "wasm32"))]
