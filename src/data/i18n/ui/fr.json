@@ -1417,12 +1417,16 @@
   },
   "layout": {
     "title": "Modifier la disposition",
-    "hint": "Fais glisser chaque élément en place. Lâché près d'un bord, il s'y aimante.",
+    "hint": "Faites glisser chaque élément à sa place. Près d'un bord, il s'y aligne. Double-cliquez sur l'élément d'un plugin pour le verrouiller ou le déverrouiller.",
     "snap": "Aimanter",
     "gridOff": "Grille : non",
     "gridOn": "Grille : {px} px",
     "cancel": "Annuler",
-    "done": "Terminé"
+    "done": "Terminé",
+    "lockAll": "Tout verrouiller",
+    "unlockAll": "Tout déverrouiller",
+    "lockAllTip": "Verrouiller le compteur et les widgets de tous les plugins : les clics passent au jeu",
+    "unlockAllTip": "Déverrouiller le compteur et les widgets de tous les plugins"
   },
   "netNotice": {
     "title": "Impossible de joindre les serveurs d'A2 Tools",

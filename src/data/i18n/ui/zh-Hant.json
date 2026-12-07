@@ -1417,12 +1417,16 @@
   },
   "layout": {
     "title": "編輯版面",
-    "hint": "拖曳各部分到想要的位置。靠近邊緣放下時會自動對齊。",
+    "hint": "將各個部件拖到想要的位置。靠近邊緣放下會自動對齊。按兩下外掛的部件可鎖定或解鎖。",
     "snap": "對齊",
     "gridOff": "格線：關",
     "gridOn": "格線：{px} px",
     "cancel": "取消",
-    "done": "完成"
+    "done": "完成",
+    "lockAll": "全部鎖定",
+    "unlockAll": "全部解鎖",
+    "lockAllTip": "鎖定計量器與所有外掛小工具：點擊會穿透到遊戲",
+    "unlockAllTip": "解鎖計量器與所有外掛小工具"
   },
   "netNotice": {
     "title": "無法連線到 A2 Tools 伺服器",

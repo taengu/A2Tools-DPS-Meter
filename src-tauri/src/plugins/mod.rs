@@ -162,6 +162,9 @@ const PLUGIN_SURFACE_COMMANDS: &[&str] = &[
     "plugin_storage_set", "plugin_widget_area", "plugin_widget_close", "plugin_widget_drag",
     "plugin_widget_hello", "plugin_widget_open", "plugin_widget_place", "plugin_widget_post",
     "plugin_widget_send", "plugin_widget_where", "plugin_widgets_lock", "plugin_widgets_locked",
+    // A widget's outline, double-clicked in the layout editor: its own
+    // plugin's lock only, only while editing.
+    "layout_toggle_widget_lock",
     "plugin_window", "plugin_window_fit", "set_meter_shown", "start_tool_drag",
 ];
 
@@ -1266,6 +1269,11 @@ fn window_plugin(window: &tauri::WebviewWindow, plugin: Option<&str>) -> Result<
 /// Whether plugin `id` is installed and on (a developer copy counts).
 pub fn plugin_on(app: &tauri::AppHandle, id: &str) -> bool {
     host(app).is_ok_and(|h| !h.on_ids(|l| l.manifest.id == id).is_empty())
+}
+
+/// The plugins (on) that ask for `permission`.
+pub(crate) fn ids_with(app: &tauri::AppHandle, permission: &str) -> Vec<String> {
+    host(app).map(|h| h.on_ids(|l| l.manifest.permissions.iter().any(|p| p == permission))).unwrap_or_default()
 }
 
 fn host(app: &tauri::AppHandle) -> Result<Arc<PluginHost>, String> {

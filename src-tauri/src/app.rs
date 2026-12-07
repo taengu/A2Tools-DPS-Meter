@@ -1422,6 +1422,23 @@ pub(crate) fn toggle_meter(app: &tauri::AppHandle) {
 
 /// Toggle the click-through lock, and tell the page so its button and saved
 /// setting follow: its keybind and the tray's.
+/// Whether the meter is locked (click-through).
+pub(crate) fn overlay_locked(app: &tauri::AppHandle) -> bool {
+    app.try_state::<AppState>().is_some_and(|s| s.overlay_lock.locked.load(std::sync::atomic::Ordering::SeqCst))
+}
+
+/// Lock or unlock the meter, as its lock button would (its page keeps the
+/// setting); not where the lock isn't offered.
+pub(crate) fn lock_overlay(app: &tauri::AppHandle, locked: bool) {
+    if locked && !lock_offered() {
+        return;
+    }
+    if overlay_locked(app) != locked {
+        apply_overlay_lock(app, locked);
+        let _ = app.emit("overlay-lock-changed", locked);
+    }
+}
+
 pub(crate) fn toggle_overlay_lock(app: &tauri::AppHandle) {
     let locked = app
         .try_state::<AppState>()
@@ -5403,6 +5420,9 @@ pub fn run() {
             crate::layout::layout_options,
             crate::layout::layout_set_options,
             crate::layout::layout_bar_drag,
+            crate::layout::layout_all_locked,
+            crate::layout::layout_lock_all,
+            crate::plugins::widgets::layout_toggle_widget_lock,
             crate::plugins::boss_live::plugin_boss_follow,
             crate::plugins::fps::plugin_fps_watch,
             set_run_as_admin,

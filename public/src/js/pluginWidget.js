@@ -78,6 +78,8 @@
     if (payload.event === "widget" || payload.event === "locked" || payload.event === "language" || payload.event === "clock") {
       deliver(payload.event, payload.data);
     }
+    // The outline's lock mark follows the lock, however it changed.
+    if (payload.event === "locked" && typeof showLocked === "function") showLocked(!!payload.data);
     // The layout being edited (layout.rs): outlined, and its widget told.
     if (payload.event === "layout") {
       setLayout(!!payload.data?.editing);
@@ -91,9 +93,27 @@
   layoutFrame.className = "layoutFrame";
   const layoutName = document.createElement("span");
   layoutFrame.appendChild(layoutName);
+  // A press drags once the pointer moves, so a double-click gets through:
+  // it locks or unlocks this plugin's widgets (layout_toggle_widget_lock).
+  let framePress = null;
   layoutFrame.addEventListener("mousedown", (event) => {
-    if (event.button === 0) invoke("plugin_widget_drag").catch(() => {});
+    if (event.button === 0) framePress = { x: event.screenX, y: event.screenY };
   });
+  layoutFrame.addEventListener("mousemove", (event) => {
+    if (!framePress || !(event.buttons & 1)) return;
+    if (Math.abs(event.screenX - framePress.x) + Math.abs(event.screenY - framePress.y) >= 4) {
+      framePress = null;
+      invoke("plugin_widget_drag").catch(() => {});
+    }
+  });
+  layoutFrame.addEventListener("mouseup", () => { framePress = null; });
+  layoutFrame.addEventListener("dblclick", () => {
+    invoke("layout_toggle_widget_lock").then((on) => showLocked(!!on)).catch(() => {});
+  });
+  let frameTitle = "";
+  function showLocked(on) {
+    layoutName.textContent = on ? `🔒 ${frameTitle}` : frameTitle;
+  }
   document.body.appendChild(layoutFrame);
   function setLayout(on) {
     document.body.classList.toggle("layoutEditing", on);
@@ -101,8 +121,9 @@
 
   invoke("plugin_widget_hello").then((hello) => {
     document.title = name;
-    layoutName.textContent = `${hello.pluginName || id} · ${name}`;
-    layoutFrame.title = layoutName.textContent;
+    frameTitle = `${hello.pluginName || id} · ${name}`;
+    showLocked(!!hello.locked);
+    layoutFrame.title = frameTitle;
     setLayout(!!hello.layout);
     deliver("language", hello.language || "en");
     deliver("locked", !!hello.locked);

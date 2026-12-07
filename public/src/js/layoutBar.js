@@ -5,6 +5,10 @@
   const invoke = window.__TAURI__?.core?.invoke;
   const snapBtn = document.querySelector(".snap");
   const gridBtn = document.querySelector(".grid");
+  // Lock all / Unlock all: the meter and every plugin's widgets at once
+  // (layout.rs layout_lock_all). Pieces stay movable while editing.
+  const lockBtn = document.querySelector(".lockAll");
+  let allLocked = false;
   const GRIDS = [0, 8, 16, 32];
   let words = {};
   let snap = true;
@@ -17,6 +21,10 @@
     gridBtn.textContent = grid > 0
       ? t("gridOn", "Grid: {px} px").replace("{px}", String(grid))
       : t("gridOff", "Grid: off");
+    lockBtn.textContent = allLocked ? t("unlockAll", "Unlock all") : t("lockAll", "Lock all");
+    lockBtn.title = allLocked
+      ? t("unlockAllTip", "Unlock the meter and every plugin's widgets")
+      : t("lockAllTip", "Lock the meter and every plugin's widgets: clicks go through them to the game");
     for (const el of document.querySelectorAll("[data-key]")) {
       el.textContent = t(el.dataset.key, el.textContent);
     }
@@ -30,6 +38,13 @@
     render();
     save();
   });
+  const readLocks = () => invoke?.("layout_all_locked").then((on) => { allLocked = !!on; render(); }).catch(() => {});
+  lockBtn.addEventListener("click", () => {
+    invoke?.("layout_lock_all", { locked: !allLocked }).then(readLocks).catch(() => {});
+  });
+  // A widget locked or unlocked by a double-click changes what this says.
+  setInterval(readLocks, 1500);
+  readLocks();
   document.querySelector(".cancel").addEventListener("click", () => stop(false));
   document.querySelector(".done").addEventListener("click", () => stop(true));
   document.addEventListener("keydown", (event) => {

@@ -644,15 +644,41 @@ pub fn stream_hello(app: &tauri::AppHandle, label: &str) -> Option<Value> {
 pub fn plugin_widgets_lock(app: tauri::AppHandle, window: tauri::WebviewWindow, plugin: Option<String>, locked: bool) -> Result<(), String> {
     let id = window_plugin(&window, plugin.as_deref())?;
     require(&app, &id, "widgets")?;
-    if let Some(state) = app.try_state::<AppState>() {
-        state.settings.set(&locked_key(&id), if locked { "true" } else { "false" });
-    }
-    for widget in open_widgets(&app, &id) {
-        apply_lock(&widget, locked);
-        let event = serde_json::json!({ "plugin": id, "event": "locked", "data": locked });
-        let _ = widget.emit("plugin-event", event);
-    }
+    set_plugin_lock(&app, &id, locked);
     Ok(())
+}
+
+/// Lock or unlock plugin `id`'s widgets: kept, applied to the open ones, and
+/// told to them and to the plugin's page (a "Lock" checkbox there follows).
+pub(crate) fn set_plugin_lock(app: &tauri::AppHandle, id: &str, locked: bool) {
+    if let Some(state) = app.try_state::<AppState>() {
+        state.settings.set(&locked_key(id), if locked { "true" } else { "false" });
+    }
+    let event = serde_json::json!({ "plugin": id, "event": "locked", "data": locked });
+    for widget in open_widgets(app, id) {
+        apply_lock(&widget, locked);
+        let _ = widget.emit("plugin-event", event.clone());
+    }
+    crate::plugins::emit_plugin(app, id, event);
+}
+
+/// Whether plugin `id`'s widgets are locked (the layout editor's Lock all).
+pub(crate) fn plugin_locked(app: &tauri::AppHandle, id: &str) -> bool {
+    is_locked(app, id)
+}
+
+/// While the layout is edited, a double-click on a widget's outline locks or
+/// unlocks its plugin's widgets; the new state back. Only the calling
+/// widget's own plugin, and only while editing.
+#[tauri::command]
+pub fn layout_toggle_widget_lock(app: tauri::AppHandle, window: tauri::WebviewWindow) -> Result<bool, String> {
+    if !crate::layout::editing() {
+        return Err("the layout isn't being edited".into());
+    }
+    let (id, _) = widget_of(&window)?;
+    let locked = !is_locked(&app, &id);
+    set_plugin_lock(&app, &id, locked);
+    Ok(locked)
 }
 
 /// Whether the calling plugin's widgets are locked.

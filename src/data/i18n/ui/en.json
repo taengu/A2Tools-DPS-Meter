@@ -1417,12 +1417,16 @@
   },
   "layout": {
     "title": "Edit layout",
-    "hint": "Drag any piece into place. Dropped near an edge, it snaps to it.",
+    "hint": "Drag any piece into place. Dropped near an edge, it snaps to it. Double-click a plugin's piece to lock or unlock it.",
     "snap": "Snap",
     "gridOff": "Grid: off",
     "gridOn": "Grid: {px} px",
     "cancel": "Cancel",
-    "done": "Done"
+    "done": "Done",
+    "lockAll": "Lock all",
+    "unlockAll": "Unlock all",
+    "lockAllTip": "Lock the meter and every plugin's widgets: clicks go through them to the game",
+    "unlockAllTip": "Unlock the meter and every plugin's widgets"
   },
   "netNotice": {
     "title": "Can't reach A2 Tools' servers",

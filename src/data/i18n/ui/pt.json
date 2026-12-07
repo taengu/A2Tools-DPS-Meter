@@ -1417,12 +1417,16 @@
   },
   "layout": {
     "title": "Editar layout",
-    "hint": "Arraste cada peça para o lugar. Solta perto de uma borda, ela se encaixa.",
+    "hint": "Arraste cada peça para o lugar. Perto de uma borda, ela se encaixa. Clique duas vezes na peça de um plugin para travá-la ou destravá-la.",
     "snap": "Encaixar",
     "gridOff": "Grade: não",
     "gridOn": "Grade: {px} px",
     "cancel": "Cancelar",
-    "done": "Concluir"
+    "done": "Concluir",
+    "lockAll": "Travar tudo",
+    "unlockAll": "Destravar tudo",
+    "lockAllTip": "Travar o medidor e os widgets de todos os plugins: os cliques passam para o jogo",
+    "unlockAllTip": "Destravar o medidor e os widgets de todos os plugins"
   },
   "netNotice": {
     "title": "Não é possível acessar os servidores do A2 Tools",

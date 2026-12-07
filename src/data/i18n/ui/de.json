@@ -1417,12 +1417,16 @@
   },
   "layout": {
     "title": "Layout bearbeiten",
-    "hint": "Ziehe jedes Teil an seinen Platz. Nahe einer Kante rastet es dort ein.",
+    "hint": "Zieh jedes Teil an seinen Platz. Nahe einer Kante rastet es dort ein. Doppelklick auf ein Plugin-Teil sperrt oder entsperrt es.",
     "snap": "Einrasten",
     "gridOff": "Raster: aus",
     "gridOn": "Raster: {px} px",
     "cancel": "Abbrechen",
-    "done": "Fertig"
+    "done": "Fertig",
+    "lockAll": "Alle sperren",
+    "unlockAll": "Alle entsperren",
+    "lockAllTip": "Meter und alle Plugin-Widgets sperren: Klicks gehen zum Spiel durch",
+    "unlockAllTip": "Meter und alle Plugin-Widgets entsperren"
   },
   "netNotice": {
     "title": "A2-Tools-Server nicht erreichbar",

@@ -1417,12 +1417,16 @@
   },
   "layout": {
     "title": "编辑布局",
-    "hint": "拖动各部分到想要的位置。靠近边缘放下时会自动对齐。",
+    "hint": "将各个部件拖到想要的位置。靠近边缘放下会自动对齐。双击插件的部件可锁定或解锁。",
     "snap": "对齐",
     "gridOff": "网格：关",
     "gridOn": "网格：{px} px",
     "cancel": "取消",
-    "done": "完成"
+    "done": "完成",
+    "lockAll": "全部锁定",
+    "unlockAll": "全部解锁",
+    "lockAllTip": "锁定计量器与所有插件小组件：点击会穿透到游戏",
+    "unlockAllTip": "解锁计量器与所有插件小组件"
   },
   "netNotice": {
     "title": "无法连接到 A2 Tools 服务器",
