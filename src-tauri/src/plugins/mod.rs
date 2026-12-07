@@ -3171,7 +3171,19 @@ fn inline_page(html: &str, root: &Path, page_dir: &Path) -> (String, Vec<String>
                 // checkout) was refused, and no plugin ran (2026-10-28).
                 let code = code.replace("</script", "<\\/script").replace("\r\n", "\n").replace('\r', "\n");
                 hashes.push(base64(&sha2::Sha256::digest(code.as_bytes())));
-                out.push_str("<script>");
+                // A script kept as text (type="text/plain", data-clips: a
+                // plugin's built-in voice, run only once wanted) stays text:
+                // inlined as a running script, its megabytes were parsed at
+                // every start. Its hash is listed, so the page can run a
+                // copy of it later.
+                let inert = attribute(tag, "type").is_some_and(|t| t.eq_ignore_ascii_case("text/plain"));
+                if inert {
+                    let clips = attribute(tag, "data-clips").unwrap_or_default();
+                    let clips: String = clips.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+                    out.push_str(&format!("<script type=\"text/plain\" data-clips=\"{clips}\">"));
+                } else {
+                    out.push_str("<script>");
+                }
                 out.push_str(&code);
                 out.push_str("</script>");
                 rest = &rest[end + 1 + "</script>".len()..];
@@ -3526,6 +3538,16 @@ mod tests {
         let policy = inlined_policy("plugin", &hashes);
         assert!(policy.contains(&format!("script-src 'sha256-{}' 'sha256-{}';", hashes[0], hashes[1])), "{policy}");
         assert!(policy.contains("connect-src 'none'"));
+        // Kept as text (a built-in voice run only once wanted): inlined
+        // inert, its hash listed for the copy the page runs later.
+        std::fs::write(dir.join("plugin/voice.js"), "window.V={a:1};").unwrap();
+        let (page, hashes) = inline_page(
+            "<script type=\"text/plain\" data-clips=\"V-x\" src=\"voice.js\"></script>",
+            &root,
+            &root,
+        );
+        assert_eq!(page, "<script type=\"text/plain\" data-clips=\"Vx\">window.V={a:1};</script>");
+        assert_eq!(hashes.len(), 1);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
