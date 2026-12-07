@@ -1009,7 +1009,8 @@ const createDetailsUI = ({
           '<circle cx="3" cy="8.4" r="1.7"/><circle cx="12" cy="5" r="1.9"/><circle cx="21" cy="8.4" r="1.7"/></svg>' +
       // The flash across the crown and the stars round it (styles.css, html.supporterFlair).
       '<span class="supporterGlint"></span><span class="supporterSparkles"><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i></span>';
-        contentEl.appendChild(badgeEl);
+        // Beside the name, before the figure's column.
+        nameEl.after(badgeEl);
       }
       contentEl.appendChild(dpsEl);
       contentEl.appendChild(dmgEl);

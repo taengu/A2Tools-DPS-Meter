@@ -25,7 +25,8 @@
         "bossStagger": "보스 무력화 %",
         "statColours": "항목별 색상",
         "deaths": "사망 횟수",
-        "parse": "DPS 백분위"
+        "parse": "DPS 백분위",
+        "rank": "순위 번호"
       },
       "sortBy": "이 항목으로 정렬",
       "menuTip": "행에 표시할 항목을 고릅니다. 휠 또는 우클릭: 다음 항목",
@@ -33,7 +34,8 @@
       "sortCol": "정렬",
       "showCol": "표시",
       "statColoursTip": "각 항목을 행, 메뉴, 버튼에 고유한 색으로 표시합니다",
-      "parseTip": "이 보스와 직업의 a2tools.app 로그 중 각 플레이어 DPS의 순위(0~100)"
+      "parseTip": "이 보스와 직업의 a2tools.app 로그 중 각 플레이어 DPS의 순위(0~100)",
+      "rankTip": "현재 정렬에서 각 줄의 순위, 직업 아이콘 앞에 표시"
     },
     "updates": {
       "meter": "A2Tools DPS Meter {version} 업데이트가 있습니다",

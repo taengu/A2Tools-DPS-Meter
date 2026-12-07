@@ -25,7 +25,8 @@
         "bossStagger": "Atordoamento do chefe %",
         "statColours": "Cores por estatística",
         "deaths": "Contador de mortes",
-        "parse": "Percentil de DPS"
+        "parse": "Percentil de DPS",
+        "rank": "Números de posição"
       },
       "sortBy": "Ordenar por isto",
       "menuTip": "Escolha o que as linhas mostram. Roda ou clique direito: próxima métrica",
@@ -33,7 +34,8 @@
       "sortCol": "Ordem",
       "showCol": "Mostrar",
       "statColoursTip": "Cada estatística na sua cor nas linhas, no menu e no botão",
-      "parseTip": "Onde o DPS de cada jogador fica, de 0 a 100, entre os registros do a2tools.app deste chefe e classe"
+      "parseTip": "Onde o DPS de cada jogador fica, de 0 a 100, entre os registros do a2tools.app deste chefe e classe",
+      "rankTip": "A posição de cada linha na ordenação atual, antes do ícone da classe"
     },
     "updates": {
       "meter": "A2Tools DPS Meter {version} está disponível",

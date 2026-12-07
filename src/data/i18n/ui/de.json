@@ -25,7 +25,8 @@
         "bossStagger": "Boss-Stagger %",
         "statColours": "Farben je Wert",
         "deaths": "Todeszähler",
-        "parse": "DPS-Perzentil"
+        "parse": "DPS-Perzentil",
+        "rank": "Rangnummern"
       },
       "sortBy": "Danach sortieren",
       "menuTip": "Wähle, was die Zeilen zeigen. Mausrad oder Rechtsklick: nächster Wert",
@@ -33,7 +34,8 @@
       "sortCol": "Sortieren",
       "showCol": "Zeigen",
       "statColoursTip": "Jeder Wert in seiner eigenen Farbe in den Zeilen, im Menü und auf der Taste",
-      "parseTip": "Wo die DPS jedes Spielers liegt, 0 bis 100, unter den Logs auf a2tools.app zu diesem Boss und dieser Klasse"
+      "parseTip": "Wo die DPS jedes Spielers liegt, 0 bis 100, unter den Logs auf a2tools.app zu diesem Boss und dieser Klasse",
+      "rankTip": "Der Platz jeder Zeile in der aktuellen Sortierung, vor dem Klassensymbol"
     },
     "updates": {
       "meter": "A2Tools DPS-Meter {version} ist verfügbar",

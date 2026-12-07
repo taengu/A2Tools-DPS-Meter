@@ -264,8 +264,13 @@ const createMeterUI = ({
     contentEl.appendChild(nameEl);
     contentEl.appendChild(supporterBadgeEl);
     contentEl.appendChild(a2toolsBadgeEl);
-    contentEl.appendChild(combatPowerEl);
     contentEl.appendChild(deathCountEl);
+    // The name and its marks on the left; then combat power and the parse as
+    // columns lined up down the list, against the readout.
+    const spacerEl = document.createElement("span");
+    spacerEl.className = "rowSpacer";
+    contentEl.appendChild(spacerEl);
+    contentEl.appendChild(combatPowerEl);
     contentEl.appendChild(parseEl);
     contentEl.appendChild(dpsContainer);
     rowEl.appendChild(fillTrackEl);
@@ -541,10 +546,13 @@ const createMeterUI = ({
       // A party member with no damage yet: nothing to rank, no badge.
       const parseShown = !!row.parseAny && !row.isOthers && (!!row.parse || Number(row.dps) > 0);
       const pv = parseShown ? parseView(row.parse) : null;
-      const parseKey = pv ? `${pv.text}|${pv.color}|${pv.few}|${pv.title}` : "";
+      const parseKey = pv ? `${pv.text}|${pv.color}|${pv.few}|${pv.title}` : (row.parseAny ? "slot" : "");
       if (view.lastParseKey !== parseKey) {
         view.parseEl.textContent = pv ? pv.text : "";
-        view.parseEl.style.display = pv ? "" : "none";
+        // On a ranked boss every row keeps the badge's slot, empty where it
+        // has none, so the combat power beside it stays in its column.
+        view.parseEl.style.display = pv || row.parseAny ? "" : "none";
+        view.parseEl.style.visibility = pv ? "" : "hidden";
         if (pv) view.parseEl.style.setProperty("--parse-color", pv.color);
         else view.parseEl.style.removeProperty("--parse-color");
         view.parseEl.classList.toggle("few", !!pv?.few);

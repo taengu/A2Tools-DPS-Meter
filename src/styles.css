@@ -988,14 +988,21 @@ html:not(.hoverStale) .list .item:hover { background: rgba(255, 255, 255, 0.075)
   min-width: 13px;
   text-align: right;
   font-family: var(--hud-tech);
-  font-variation-settings: "wght" 600, "wdth" 75;
-  font-size: 11px;
+  font-variation-settings: "wght" 700, "wdth" 75;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  color: var(--hud-faint);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  /* Clear on any bar: near-white, a tight dark edge under it (two halos) and
+     a drop shadow. The faint grey it was got lost on bright bars. */
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow:
+    0 0 1px rgba(0, 0, 0, 0.95),
+    0 0 1px rgba(0, 0, 0, 0.95),
+    0 1px 2px rgba(0, 0, 0, 0.9);
 }
-.list .item.isRankOne .rank { color: rgba(255, 255, 255, 0.8); }
+.list .item.isRankOne .rank { color: #fff; }
+/* Turned off in the meter's display menu. */
+body.noRank .list .item .rank { display: none !important; }
 
 .list .item .classIcon {
   flex: 0 0 auto;
@@ -1046,10 +1053,9 @@ html:not(.hoverStale) .list .item:hover { background: rgba(255, 255, 255, 0.075)
   display: flex;
   align-items: baseline;
   gap: 7px;
-  /* Holds the readout against the right edge now that the name no longer grows
-     to fill the row. Independent of the combat power, which is absent for
-     anyone outside your party. */
-  margin-left: auto;
+  /* Against the right edge: the row's spacer (.rowSpacer) takes the room
+     between the name and the columns before it. */
+  margin-left: 0;
   margin-right: -8px;
   padding: 0 8px 0 18px;
   background: linear-gradient(
@@ -1118,11 +1124,17 @@ body:not(.noStatColours) .detailsPanel .detailsPartyBarDmg { color: var(--metric
    information about the player, not something that moves during a fight — and
    it holds its own width so the name ellipsis never fights it for space. Only
    rendered for players the party roster packet covers. */
+/* Between the name (with its crown and deaths) and the columns. */
+.list .item .rowSpacer {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-left: -7px;
+}
 .list .item .combatPower {
   flex: 0 0 auto;
-  /* Pulls back against the row's 7px flex gap so the figure reads as part of
-     the name rather than as the leading edge of the DPS readout. */
-  margin-left: -3px;
+  /* A column: the same width on every row, figures right-aligned. */
+  min-width: 26px;
+  text-align: right;
   font-family: var(--hud-tech);
   font-variant-numeric: tabular-nums;
   font-variation-settings: "wght" 600, "wdth" 75;
@@ -1553,7 +1565,7 @@ body:not(.noStatColours) .metricMenu:not(.targetMenu) .metricMenuItem.isShown .m
 .barPreviewPanel.slim { --hud-row-h: 22px; --hud-gap: 2px; }
 :is(.meter, .barPreviewPanel).slim .list .item { padding: 0 6px 0 4px; }
 :is(.meter, .barPreviewPanel).slim .list .item .content { gap: 5px; }
-:is(.meter, .barPreviewPanel).slim .list .item .rank { min-width: 11px; font-size: 9px; }
+:is(.meter, .barPreviewPanel).slim .list .item .rank { min-width: 11px; font-size: 10.5px; }
 :is(.meter, .barPreviewPanel).slim .list .item .classIcon { width: 15px; height: 15px; }
 :is(.meter, .barPreviewPanel).slim .list .item .name { font-size: 11.5px; }
 :is(.meter, .barPreviewPanel).slim .list .item .name.isCjk { font-size: 11px; }
@@ -3097,10 +3109,10 @@ body.noDeaths .list .item .deathCount { display: none !important; }
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  min-width: 22px;
+  /* A column: the same width on every row (three digits fit). */
+  width: 30px;
   height: 17px;
-  margin-left: 4px;
-  padding: 0 4px;
+  padding: 0 2px;
   box-sizing: border-box;
   border-radius: 3px;
   /* A small plate of dark metal, brushed, its edge in the tier's colour. */
@@ -4663,6 +4675,12 @@ html.supporterFlair .supporterLetter {
 }
 .detailsPanel .detailsPartyBarNameWrap .detailsPartyBarName {
   flex: 0 1 auto;
+}
+/* The figure a column at the name space's end, lined up down the list. */
+.detailsPanel .detailsPartyBarNameWrap .detailsPartyBarStat {
+  margin-left: auto;
+  min-width: 30px;
+  text-align: right;
 }
 /* As in the meter: the cyan the game uses for combat power. */
 .detailsPanel .detailsPartyBarStat {

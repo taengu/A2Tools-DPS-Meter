@@ -208,6 +208,7 @@ class DpsApp {
       showBossStagger: "dpsMeter.showBossStagger",
       statColours: "dpsMeter.statColours",
       showDeaths: "dpsMeter.showDeaths",
+      showRank: "dpsMeter.showRank",
       showParse: "dpsMeter.showParse",
       showTotalDps: "dpsMeter.showTotalDps",
       roundDps: "dpsMeter.roundDps",
@@ -802,6 +803,9 @@ class DpsApp {
     // the metric menu (where the build has it).
     this.showParse = this.safeGetStorage(this.storageKeys.showParse) !== "false";
     document.body.classList.toggle("noDeaths", !this.showDeaths);
+    // The numbers before the rows (their place in the sort): on unless turned off.
+    this.showRank = this.safeGetStorage(this.storageKeys.showRank) !== "false";
+    document.body.classList.toggle("noRank", !this.showRank);
     const storedDisplayMode = this.safeGetStorage(this.storageKeys.displayMode);
     // "both" was damage with DPS beside it: now damage, with DPS as an extra.
     if (storedDisplayMode === "both" && !this.extraMetrics.includes("dps")) this.extraMetrics.push("dps");
@@ -6506,6 +6510,13 @@ class DpsApp {
         this.renderCurrentRows();
         return;
       }
+      if (mode === "rank") {
+        this.showRank = !this.showRank;
+        this.safeSetStorage(this.storageKeys.showRank, String(this.showRank));
+        document.body.classList.toggle("noRank", !this.showRank);
+        this.renderMetricMenu();
+        return;
+      }
       if (mode === "deaths") {
         this.showDeaths = !this.showDeaths;
         this.safeSetStorage(this.storageKeys.showDeaths, String(this.showDeaths));
@@ -6831,7 +6842,11 @@ class DpsApp {
     const deaths = item("deaths", t("header.display.names.deaths", "Death count"), this.showDeaths === true, {
       sortable: false,
     });
-    menu.append(cp, gs, deaths);
+    const rank = item("rank", t("header.display.names.rank", "Rank numbers"), this.showRank !== false, {
+      sortable: false,
+    });
+    rank.title = t("header.display.rankTip", "Each row's place in the current sort, before the class icon");
+    menu.append(rank, cp, gs, deaths);
     // Parse: only in a build that ranks (build_features).
     if (window.a2Build?.parse) {
       const parse = item("parse", t("header.display.names.parse", "DPS percentile"), this.showParse === true, {

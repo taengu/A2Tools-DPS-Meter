@@ -25,7 +25,8 @@
         "bossStagger": "Aturdimiento del jefe %",
         "statColours": "Colores por estadística",
         "deaths": "Contador de muertes",
-        "parse": "Percentil de DPS"
+        "parse": "Percentil de DPS",
+        "rank": "Números de posición"
       },
       "sortBy": "Ordenar por esto",
       "menuTip": "Elige qué muestran las filas. Rueda o clic derecho: siguiente métrica",
@@ -33,7 +34,8 @@
       "sortCol": "Orden",
       "showCol": "Mostrar",
       "statColoursTip": "Cada estadística en su color en las filas, el menú y el botón",
-      "parseTip": "Dónde queda el DPS de cada jugador, de 0 a 100, entre los registros de a2tools.app de este jefe y clase"
+      "parseTip": "Dónde queda el DPS de cada jugador, de 0 a 100, entre los registros de a2tools.app de este jefe y clase",
+      "rankTip": "La posición de cada fila en el orden actual, antes del icono de clase"
     },
     "updates": {
       "meter": "A2Tools DPS Meter {version} está disponible",

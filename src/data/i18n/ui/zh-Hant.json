@@ -25,7 +25,8 @@
         "bossStagger": "首領破防 %",
         "statColours": "數值配色",
         "deaths": "死亡次數",
-        "parse": "DPS 百分位"
+        "parse": "DPS 百分位",
+        "rank": "名次數字"
       },
       "sortBy": "依此排序",
       "menuTip": "選擇各列顯示的項目。滾輪或右鍵：下一個項目",
@@ -33,7 +34,8 @@
       "sortCol": "排序",
       "showCol": "顯示",
       "statColoursTip": "每項數值在列、選單和按鈕上以各自的顏色顯示",
-      "parseTip": "每位玩家的 DPS 在 a2tools.app 此首領與職業的紀錄中的排名（0～100）"
+      "parseTip": "每位玩家的 DPS 在 a2tools.app 此首領與職業的紀錄中的排名（0～100）",
+      "rankTip": "每列在目前排序中的名次,顯示在職業圖示前"
     },
     "updates": {
       "meter": "A2Tools DPS Meter {version} 可更新",

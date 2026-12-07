@@ -25,7 +25,8 @@
         "bossStagger": "ボスのスタン %",
         "statColours": "項目の色分け",
         "deaths": "死亡回数",
-        "parse": "DPS パーセンタイル"
+        "parse": "DPS パーセンタイル",
+        "rank": "順位番号"
       },
       "sortBy": "この項目で並べ替え",
       "menuTip": "行に表示する項目を選びます。ホイールまたは右クリック：次の項目",
@@ -33,7 +34,8 @@
       "sortCol": "並べ替え",
       "showCol": "表示",
       "statColoursTip": "各項目を行・メニュー・ボタンでそれぞれの色で表示します",
-      "parseTip": "このボスとクラスの a2tools.app のログの中での各プレイヤーの DPS の順位（0〜100）"
+      "parseTip": "このボスとクラスの a2tools.app のログの中での各プレイヤーの DPS の順位（0〜100）",
+      "rankTip": "現在の並び順での各行の順位(職業アイコンの前)"
     },
     "updates": {
       "meter": "A2Tools DPS Meter {version} にアップデートできます",
