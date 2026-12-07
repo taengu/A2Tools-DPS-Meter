@@ -503,8 +503,7 @@ const CLASS_LABELS: [(&str, &str, &str); 9] = [
 /// The page's labels, from the UI text for `lang` (one of `LANGUAGES`).
 fn page_labels(data_dir: Option<&std::path::Path>, lang: &str) -> PageLabels {
     let load = |lang: &str| -> Option<serde_json::Value> {
-        let path = data_dir?.join("i18n").join("ui").join(format!("{lang}.json"));
-        serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()
+        serde_json::from_str(&crate::data_files::read(data_dir, &format!("i18n/ui/{lang}.json"))?).ok()
     };
     let ui = load(lang);
     let en = load("en");

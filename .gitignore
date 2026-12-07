@@ -72,3 +72,5 @@ settings.properties
 
 # Never commit a signing key.
 *.pem
+# A release build's public folder (vite.config.ts): tracked files only.
+/.public-build/

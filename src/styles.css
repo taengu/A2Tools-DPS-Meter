@@ -8201,7 +8201,9 @@ html.settingsWindow .meter {
 }
 @font-face {
   font-family: "A2 Pretendard";
-  src: url("./fonts/PretendardVariable.woff2") format("woff2");
+  /* The file the pages' Pretendard already loads (public/vendor/fonts), so
+     it ships once: a copy of its own here was the same 2 MB again. */
+  src: url("/vendor/fonts/pretendard/files/PretendardVariable.woff2") format("woff2");
   font-weight: 45 920;
   font-display: block;
 }

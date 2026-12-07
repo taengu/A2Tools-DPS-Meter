@@ -168,27 +168,15 @@ pub fn load_language(
         _ => "en",
     };
 
-    let skills_path = data_dir.join("i18n").join("skills").join(format!("{}.json", lang));
-    if let Ok(text) = std::fs::read_to_string(&skills_path) {
+    // Built into the app, else the data folder (crate::data_files).
+    let read = |kind: &str, lang: &str| crate::data_files::read(Some(data_dir), &format!("i18n/{kind}/{lang}.json"));
+    if let Some(text) = read("skills", lang).or_else(|| read("skills", "en")) {
         skill_lookup.load_from_json(&text);
-        tracing::info!("Loaded skills ({}) from {}", lang, skills_path.display());
-    } else {
-        // Fallback to English
-        let en_path = data_dir.join("i18n").join("skills").join("en.json");
-        if let Ok(text) = std::fs::read_to_string(&en_path) {
-            skill_lookup.load_from_json(&text);
-        }
+        tracing::info!("Loaded skills ({})", lang);
     }
-
-    let npcs_path = data_dir.join("i18n").join("npcs").join(format!("{}.json", lang));
-    if let Ok(text) = std::fs::read_to_string(&npcs_path) {
+    if let Some(text) = read("npcs", lang).or_else(|| read("npcs", "en")) {
         npc_lookup.load_from_json(&text);
-        tracing::info!("Loaded NPCs ({}) from {}", lang, npcs_path.display());
-    } else {
-        let en_path = data_dir.join("i18n").join("npcs").join("en.json");
-        if let Ok(text) = std::fs::read_to_string(&en_path) {
-            npc_lookup.load_from_json(&text);
-        }
+        tracing::info!("Loaded NPCs ({})", lang);
     }
 }
 

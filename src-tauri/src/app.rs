@@ -4398,6 +4398,11 @@ pub fn run() {
                 });
             }
 
+            // The translations ship built into the app, not beside it
+            // (crate::data_files): read them from its pages.
+            let resolver = app.asset_resolver();
+            crate::data_files::set_embedded(move |path| resolver.get(path.to_string()).map(|asset| asset.bytes().to_vec()));
+
             // Load resources — try multiple paths (dev vs production)
             let skill_lookup = SkillLookup::new();
             let npc_lookup = NpcLookup::new();
@@ -4416,7 +4421,9 @@ pub fn run() {
             // Find the data directory
             let mut found_data_dir: Option<std::path::PathBuf> = None;
             for data_dir in &candidate_dirs {
-                if data_dir.exists() && data_dir.join("i18n").join("skills").exists() {
+                // A data file every data folder has: the translations may be
+                // built into the app instead (crate::data_files).
+                if data_dir.join("dot_skill_ids.json").exists() {
                     found_data_dir = Some(data_dir.clone());
                     break;
                 }

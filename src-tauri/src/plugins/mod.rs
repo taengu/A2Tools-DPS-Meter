@@ -1503,8 +1503,7 @@ pub(crate) fn ui_text(app: &tauri::AppHandle, section: &[&str], key: &str, fallb
     let lang = state.settings.get("dpsMeter.language").unwrap_or_else(|| "en".into());
     let lang = LANGUAGES.iter().find(|known| known.eq_ignore_ascii_case(&lang)).copied().unwrap_or("en");
     let load = |lang: &str| -> Option<Value> {
-        let path = state.i18n_data_dir.as_ref()?.join("i18n").join("ui").join(format!("{lang}.json"));
-        serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()
+        serde_json::from_str(&crate::data_files::read(state.i18n_data_dir.as_deref(), &format!("i18n/ui/{lang}.json"))?).ok()
     };
     [load(lang), load("en")]
         .iter()
@@ -1516,8 +1515,7 @@ pub(crate) fn ui_text(app: &tauri::AppHandle, section: &[&str], key: &str, fallb
 #[cfg_attr(not(feature = "online"), allow(dead_code))]
 fn prompt_texts(data_dir: Option<&Path>, lang: &str) -> PromptTexts {
     let load = |lang: &str| -> Option<Value> {
-        let path = data_dir?.join("i18n").join("ui").join(format!("{lang}.json"));
-        serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()
+        serde_json::from_str(&crate::data_files::read(data_dir, &format!("i18n/ui/{lang}.json"))?).ok()
     };
     let lang = LANGUAGES.iter().find(|known| known.eq_ignore_ascii_case(lang)).copied().unwrap_or("en");
     let (ui, en) = (load(lang), load("en"));

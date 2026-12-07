@@ -434,10 +434,11 @@ fn remembered<T: Copy>(name: &str, now: Option<T>, last: &mut Option<(String, T)
     last.as_ref().filter(|(n, _)| n == name).map(|(_, v)| *v)
 }
 
-/// The meter's translations: `i18n` inside its data folder. Without it the
-/// class showed under its code name ("Elementalist" for a Spiritmaster).
+/// The meter's data folder, for its translations (`crate::data_files`).
+/// Without them the class showed under its code name ("Elementalist" for a
+/// Spiritmaster).
 fn i18n_dir(state: &AppState) -> Option<PathBuf> {
-    state.i18n_data_dir.as_ref().map(|d| d.join("i18n"))
+    state.i18n_data_dir.clone()
 }
 
 /// The boss being fought right now, by name, if any.
@@ -466,8 +467,7 @@ fn in_dungeon(dungeon_id: i32, dir: Option<&PathBuf>, text: &Texts, lang: &str) 
         return None;
     }
     let read = |l: &str| -> Option<serde_json::Value> {
-        let path = dir?.join("dungeons").join(format!("{l}.json"));
-        serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()
+        serde_json::from_str(&crate::data_files::read(dir.map(|d| d.as_path()), &format!("i18n/dungeons/{l}.json"))?).ok()
     };
     let table = read(lang).or_else(|| read("en"))?;
     let table = table.as_object()?;
@@ -569,8 +569,7 @@ struct Texts {
 impl Texts {
     fn load(dir: Option<&PathBuf>, lang: &str) -> Self {
         let read = |l: &str| -> Option<serde_json::Value> {
-            let path = dir?.join("ui").join(format!("{l}.json"));
-            serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()
+            serde_json::from_str(&crate::data_files::read(dir.map(|d| d.as_path()), &format!("i18n/ui/{l}.json"))?).ok()
         };
         let doc = read(lang).or_else(|| read("en")).unwrap_or_default();
         let section = |name: &str| -> HashMap<String, String> {
@@ -615,7 +614,7 @@ mod tests {
 
     #[test]
     fn a_dungeon_is_named_with_its_difficulty() {
-        let dir = PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../src/data/i18n"));
+        let dir = PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../src/data"));
         assert_eq!(in_dungeon(600012, Some(&dir), &texts(), "en").as_deref(), Some("Urugugu Canyon · Conquest (Normal)"));
         assert_eq!(in_dungeon(600091, Some(&dir), &texts(), "en").as_deref(), Some("Ferocious Horn Den · Expedition"));
         assert_eq!(in_dungeon(0, Some(&dir), &texts(), "en"), None);
@@ -645,7 +644,7 @@ mod tests {
 
     #[test]
     fn classes_are_named_as_the_game_names_them() {
-        let dir = PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../src/data/i18n"));
+        let dir = PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../src/data"));
         assert_eq!(Texts::load(Some(&dir), "en").class(JobClass::Elementalist), "Spiritmaster");
         assert_eq!(Texts::load(Some(&dir), "en").class(JobClass::Fighter), "Brawler");
         assert_eq!(Texts::load(Some(&dir), "ko").class(JobClass::Elementalist), "정령성");

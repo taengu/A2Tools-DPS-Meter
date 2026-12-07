@@ -224,3 +224,11 @@ flate2 = "1"
 zstd = { version = "0.14.3", default-features = false }
 # The log service's pure-Rust zstd decoder, to check it reads what the meter writes.
 ruzstd = "0.9.1"
+
+# Release binaries without their symbol tables: 11.6 MB of the Linux meter's
+# 48.7 (and most of the hotkeys helper's 7.2), which Tauri's Linux packages
+# shipped as they were. Windows keeps symbols out of the .exe anyway. A crash
+# report from Linux names no functions then. Link-time optimisation was
+# measured (2026-12-08) and left off: 0.1 MB of download for a 19-minute build.
+[profile.release]
+strip = "symbols"
