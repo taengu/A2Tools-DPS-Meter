@@ -36,7 +36,8 @@ CLASSES = {
     # Brighter than sampled: its lines are the thinnest, and read only light.
     "spiritmaster": ("정령성", "#D266D4"),
     "cleric": ("치유성", "#CFB15E"),
-    "chanter": ("호법성", "#CB904A"),
+    # A little more orange than sampled.
+    "chanter": ("호법성", "#D98432"),
     "fighter": ("권성", "#BD314C"),
 }
 

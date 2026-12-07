@@ -119,7 +119,7 @@ test("Others renders beside up to 24 real players without a local highlight, ico
   const list = node();
   const context = vm.createContext({ detailsPartyListEl: list, detailsPanel: { classList: { contains: () => false } },
     fillBarsFromZero: false, reducedMotion: () => true, showPeak: true, selectedAttackerIds: null,
-    lastDetails: null, lastUnfilteredDetails: null, lastBarRatio: new Map(), barSteps: null,
+    lastDetails: null, lastUnfilteredDetails: null, lastBarRatio: new Map(), barSteps: null, lastPartyKey: "",
     window: { _dpsApp: { localPlayerId: null } }, document: { createElement: node },
     detailsActors: new Map(), getActorJob: () => "", getJobColor: () => "", cjkRegex: /[\u3400-\u9FFF]/,
     labelText: (_, fallback) => fallback, resolveActorLabel: (id) => `Player ${id}`,

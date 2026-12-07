@@ -189,9 +189,33 @@ pub fn obscure_nickname(name: &str) -> String {
     }
 }
 
+/// A name masked the older way ("Na***a": the first two, the last, stars) as
+/// `obscure_nickname` masks today ("N****"): fights saved before keep theirs,
+/// and are shown in today's form. A name without stars is left as it is.
+pub fn remask(name: &str) -> Option<String> {
+    if !name.contains('*') {
+        return None;
+    }
+    let today = match name.trim().chars().next() {
+        Some(first) if first != '*' => format!("{first}****"),
+        _ => "****".to_string(),
+    };
+    (today != name).then_some(today)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_older_mask_reads_as_todays() {
+        assert_eq!(remask("Na***a").as_deref(), Some("N****"));
+        assert_eq!(remask("Lu****y").as_deref(), Some("L****"));
+        assert_eq!(remask("**"), Some("****".to_string()));
+        assert_eq!(remask("N****"), None, "already today's");
+        assert_eq!(remask("****"), None);
+        assert_eq!(remask("Naicha"), None, "not masked");
+    }
 
     #[test]
     fn a_name_keeps_its_first_character_only() {

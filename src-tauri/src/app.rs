@@ -667,6 +667,12 @@ async fn load_fight(app: tauri::AppHandle, id: String) -> Result<FightRecord, St
         // on each actor precisely so a dbid-keyed roster resolves everyone — see
         // `crate::supporters::KeyKind`.
         crate::supporters::apply_to_record(&mut record, &state.data_storage.supporters());
+        // Party members' names masked the older way, in today's form.
+        for actor in &mut record.actors {
+            if let Some(name) = crate::entity::fight_record::remask(&actor.nickname) {
+                actor.nickname = name;
+            }
+        }
         // Each player's parse against today's pools, beside the one saved at
         // the fight's end (Warcraft Logs shows both).
         if let Some(ranks) = crate::ranks::current(record.server_id) {

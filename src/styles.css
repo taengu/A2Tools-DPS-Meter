@@ -1045,8 +1045,8 @@ body.noRank .list .item .rank { display: none !important; }
   /* Room for the outline inside the box, which hides what spills out (for
      long names' "…"): the last letter's edge and descenders were cut off.
      The layout is unchanged. */
-  padding: 3px;
-  margin: -3px;
+  padding: 5px 3px;
+  margin: -5px -3px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -3119,7 +3119,7 @@ body.mainPlayerNamesBold .settingsPanel .themeDropdownMenu .settingsDropdownItem
 body.noDeaths .list .item .deathCount { display: none !important; }
 /* The parse (meter.js parseView): the percentile in its tier's colour, set
    inline; dimmed while the pool has few logs. */
-.list .item .parseBadge {
+.parseBadge:is(.list .item *, .detailsPanel .detailsPartyBar *) {
   --parse-color: #9097a5;
   display: inline-flex;
   align-items: center;
@@ -3151,7 +3151,7 @@ body.noDeaths .list .item .deathCount { display: none !important; }
   white-space: nowrap;
 }
 /* 100: a plate of gold. */
-.list .item .parseBadge.gold {
+.parseBadge:is(.list .item *, .detailsPanel .detailsPartyBar *).gold {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(0, 0, 0, 0.12) 55%, rgba(0, 0, 0, 0.3) 100%),
     linear-gradient(180deg, #e9d28f, #8a6a22);
@@ -3160,13 +3160,13 @@ body.noDeaths .list .item .deathCount { display: none !important; }
   text-shadow: 0 1px 0 rgba(255, 245, 210, 0.6), 0 -1px 0 rgba(0, 0, 0, 0.35);
 }
 /* Not ranked: a bare plate. */
-.list .item .parseBadge.none { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 2px rgba(0, 0, 0, 0.6); color: #6d7488; }
-.list .item .parseBadge.few { opacity: 0.55; }
+.parseBadge:is(.list .item *, .detailsPanel .detailsPartyBar *).none { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 2px rgba(0, 0, 0, 0.6); color: #6d7488; }
+.parseBadge:is(.list .item *, .detailsPanel .detailsPartyBar *).few { opacity: 0.55; }
 /* A build that doesn't rank (build_features parse): no Parse setting. */
 html.a2-noparse .settingsToggle:has(.parseAnimLabel) { display: none; }
-.list .item .parseBadge { position: relative; overflow: visible; }
+.parseBadge:is(.list .item *, .detailsPanel .detailsPartyBar *) { position: relative; overflow: visible; }
 /* The highest parse's entrance (meter.js parseEntrance): a ring in its tier's colour. */
-.list .item .parseBadge .parseFlash {
+.parseBadge:is(.list .item *, .detailsPanel .detailsPartyBar *) .parseFlash {
   position: absolute;
   inset: -3px;
   border-radius: 6px;
@@ -3271,6 +3271,11 @@ html.supporterFlair .supporterSparkles i:nth-child(5) { animation-delay: 1s; }
 .detailsPanel .detailsPartyBarName.isSupporter {
   padding-block: 5px;
   margin-block: -5px;
+  /* Spaced the same split into letters for the ripple as whole: kerning
+     and ligatures work only within a run of text, so with them the
+     letters closed up again when the burst ended. */
+  font-kerning: none;
+  font-variant-ligatures: none;
 }
 .supporterLetter {
   display: inline-block;
@@ -4694,7 +4699,7 @@ html.supporterFlair .supporterLetter {
 }
 /* Details' crown tucked in against the name (the name space's gap is 5 px). */
 .detailsPanel .detailsPartyBarNameWrap .supporterBadge {
-  margin-left: -4px;
+  margin-left: -1px;
 }
 /* The figure a column at the name space's end, lined up down the list. */
 .detailsPanel .detailsPartyBarNameWrap .detailsPartyBarStat {
@@ -4756,7 +4761,6 @@ html.supporterFlair .supporterLetter {
 }
 .detailsPanel .detailsPartyBarPct {
   width: 40px;
-  opacity: 0.6;
 }
 
 .detailsPanel .detailsBody {
@@ -7118,8 +7122,12 @@ body.isHistoryWindow .historyPanel .historyHeader .closeX {
   height: 22px;
 }
 .detailsPanel .detailsPartyBarName {
+  /* Room for the shadow inside the box, which hides what spills out (for
+     long names' "…"): it was cut off at the end and under descenders. */
+  padding: 5px 3px;
+  margin: -5px -3px;
   font-family: var(--hud-ident);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   letter-spacing: 0.01em;
   color: var(--hud-name);
@@ -7157,7 +7165,9 @@ body.isHistoryWindow .historyPanel .historyHeader .closeX {
   font-weight: 600;
   font-size: 12px;
   opacity: 1;
-  color: var(--hud-sub);
+  /* Light, as the DPS beside it: the faint grey it was turned dark over a
+     coloured bar. */
+  color: rgba(255, 255, 255, 0.86);
 }
 
 /* Stat readouts: as many 150px columns as fit, each a label/figure pair on

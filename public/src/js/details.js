@@ -833,6 +833,8 @@ const createDetailsUI = ({
   // The first time a fight's figures show, its bars slide out from empty
   // (render sets this; see `renderRest`).
   let fillBarsFromZero = false;
+  // The party list last drawn (renderPartyBars).
+  let lastPartyKey = "";
   const renderPartyBars = (stats, battleTimeMs) => {
     if (!detailsPartyListEl) return;
     const sliding = fillBarsFromZero && !reducedMotion();
@@ -840,8 +842,20 @@ const createDetailsUI = ({
     const slides = [];
     const stepping = !sliding && detailsPanel.classList.contains("isReplayPlaying") && !reducedMotion();
     const steps = [];
-    detailsPartyListEl.innerHTML = "";
     const allActors = Array.isArray(stats) ? stats : [];
+    // The list as it would be drawn: when the refresh (every 2 s) brings the
+    // same, nothing is rebuilt, so what plays on it (supporters' crowns)
+    // isn't cut short.
+    const partyKey = JSON.stringify([
+      allActors.map((a) => {
+        const row = detailsActors.get(Number(a.actorId));
+        return [a.actorId, a.totalDmg, a.contributionPct, a.isOthers ? 1 : 0, a.job, row?.nickname, row?.isSupporter ? 1 : 0, row?.parse?.pct, row?.combatPower, row?.gearScore];
+      }),
+      selectedAttackerIds, battleTimeMs, showPeak, getPartyStat?.(), window._dpsApp?.localPlayerId,
+    ]);
+    if (!sliding && !stepping && partyKey === lastPartyKey && detailsPartyListEl.childElementCount) return;
+    lastPartyKey = partyKey;
+    detailsPartyListEl.innerHTML = "";
     if (allActors.length === 0) return;
     // Every player (up to the 24 an upload allows), plus the unattributed
     // aggregate when present. Others must not push a real player out of the
@@ -1011,6 +1025,17 @@ const createDetailsUI = ({
       '<span class="supporterGlint"></span><span class="supporterSparkles"><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i></span>';
         // Beside the name, before the figure's column.
         nameEl.after(badgeEl);
+      }
+      // The DPS percentile, as on the meter's rows (meter.js parseView): the
+      // one saved at the fight's end.
+      if (!actor.isOthers && actorRow?.parse && typeof parseView === "function") {
+        const pv = parseView(actorRow.parse);
+        const parseEl = document.createElement("span");
+        parseEl.className = "parseBadge" + (pv.few ? " few" : "") + (pv.text === "100" ? " gold" : "") + (pv.text === "–" ? " none" : "");
+        parseEl.textContent = pv.text;
+        parseEl.title = pv.title;
+        parseEl.style.setProperty("--parse-color", pv.color);
+        contentEl.appendChild(parseEl);
       }
       contentEl.appendChild(dpsEl);
       contentEl.appendChild(dmgEl);
