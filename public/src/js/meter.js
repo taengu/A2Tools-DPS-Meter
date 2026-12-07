@@ -150,6 +150,9 @@ const createMeterUI = ({
 }) => {
   const MAX_CACHE = 32;
   const cjkRegex = /[\u3400-\u9FFF\uF900-\uFAFF]/;
+  // Rows glide to their new places when the order changes (renderRows); not
+  // where the system asks for less motion.
+  const REORDER_GLIDE = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   // The narrowest a readout column gets, in characters (renderRows).
   const READOUT_MIN_CHARS = 6;
   const classIconSrcByJob = new Map();
@@ -446,6 +449,14 @@ const createMeterUI = ({
 
     const needsReorder = orderKey !== lastOrderKey;
     lastOrderKey = orderKey;
+    // Where each row is on screen before a re-sort (any glide still under
+    // way included), so after it each can glide from there to its new place.
+    const before = needsReorder && REORDER_GLIDE ? new Map() : null;
+    if (before) {
+      for (const [id, view] of rowViewById) {
+        if (view.isVisible) before.set(id, view.rowEl.getBoundingClientRect().top);
+      }
+    }
     const widest = new Map();
     const widen = (mode, text) => {
       if (mode) widest.set(mode, Math.max(widest.get(mode) || 0, String(text).length));
@@ -694,6 +705,24 @@ const createMeterUI = ({
     }
 
     lastVisibleIds = nextVisibleIds;
+
+    // The re-sort's glide: each row that moved slides from where it was to
+    // its new place. Only a transform, which the graphics card does, and
+    // only on a change of order (a few times a fight).
+    if (before?.size) {
+      for (const id of nextVisibleIds) {
+        const from = before.get(id);
+        const view = rowViewById.get(id);
+        if (from == null || !view) continue;
+        view.reorderGlide?.cancel();
+        const dy = from - view.rowEl.getBoundingClientRect().top;
+        if (Math.abs(dy) < 1) continue;
+        view.reorderGlide = view.rowEl.animate(
+          [{ transform: `translateY(${dy.toFixed(1)}px)` }, { transform: "translateY(0)" }],
+          { duration: 260, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+        );
+      }
+    }
 
     // Set only when a column's widest figure changed length. Never under six
     // characters ("123.4k", "12.34m"): as the figures grew the readout
