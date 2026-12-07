@@ -17,6 +17,30 @@ const partyStatText = (row, stat) => {
   return combatPowerText;
 };
 
+// A parse (Rust crate::ranks): its colour as the site's log pages give it
+// (logs_stats.py PARSE_TIERS), the lowest percentile of each tier first
+// matched from the top; none, a dash. Under PARSE_FEW logs in the pool the
+// number is dimmed. Shared with details.js.
+const PARSE_TIERS = [[100, "#e5cc80"], [99, "#e36baa"], [95, "#ff8000"], [75, "#c070f5"], [50, "#4a94ff"], [25, "#1eff00"], [0, "#9097a5"]];
+const PARSE_NONE = "#3a4060";
+const PARSE_FEW = 30;
+const parseView = (parse) => {
+  const t = (key, fallback, vars) => window.i18n?.format?.(key, vars || {}, fallback) ?? fallback;
+  const pct = parse && Number.isFinite(Number(parse.pct)) && parse.pct !== null ? Math.round(Number(parse.pct)) : null;
+  const n = Math.max(0, Number(parse?.n) || 0);
+  if (pct === null) {
+    return { text: "–", color: PARSE_NONE, few: false, title: t("meter.parseNone", "Not ranked: under 5% of the damage, or too few logs for this boss and class") };
+  }
+  const few = n < PARSE_FEW;
+  const title = t("meter.parse", `Parse ${pct}: ahead of ${pct}% of ${n} logs on this boss with this class`, { pct, n });
+  return {
+    text: String(pct),
+    color: (PARSE_TIERS.find(([min]) => pct >= min) || PARSE_TIERS[PARSE_TIERS.length - 1])[1],
+    few,
+    title: few ? `${title}\n${t("meter.parseFew", `Few logs yet (${n})`, { n })}` : title,
+  };
+};
+
 // A row's texture offset, 0-719px, the same every time for the same id.
 const textureOffsetFor = (id) => {
   let hash = 2166136261;
@@ -152,6 +176,11 @@ const createMeterUI = ({
     deathCountEl.className = "deathCount";
     deathCountEl.style.display = "none";
 
+    // The parse (Parse in the metric menu): a coloured percentile.
+    const parseEl = document.createElement("span");
+    parseEl.className = "parseBadge";
+    parseEl.style.display = "none";
+
     const combatPowerEl = document.createElement("span");
     combatPowerEl.className = "combatPower";
     combatPowerEl.style.display = "none";
@@ -177,6 +206,7 @@ const createMeterUI = ({
     contentEl.appendChild(a2toolsBadgeEl);
     contentEl.appendChild(combatPowerEl);
     contentEl.appendChild(deathCountEl);
+    contentEl.appendChild(parseEl);
     contentEl.appendChild(dpsContainer);
     rowEl.appendChild(fillTrackEl);
     rowEl.appendChild(contentEl);
@@ -204,6 +234,8 @@ const createMeterUI = ({
       lastCombatPowerText: "",
       deathCountEl,
       lastDeaths: 0,
+      parseEl,
+      lastParseKey: "",
       lastIsCjk: false,
       lastIsSupporter: false,
       lastMetricText: "",
@@ -442,6 +474,19 @@ const createMeterUI = ({
             `Died ${deaths} times in this fight`
           : "";
         view.lastDeaths = deaths;
+      }
+      // The parse: on a boss with pools (parseAny), a number or a dash; on
+      // anything else nothing, so a trash pull isn't a column of dashes.
+      const parseShown = !!row.parseAny && !row.isOthers;
+      const pv = parseShown ? parseView(row.parse) : null;
+      const parseKey = pv ? `${pv.text}|${pv.color}|${pv.few}|${pv.title}` : "";
+      if (view.lastParseKey !== parseKey) {
+        view.parseEl.textContent = pv ? pv.text : "";
+        view.parseEl.style.display = pv ? "" : "none";
+        view.parseEl.style.color = pv ? pv.color : "";
+        view.parseEl.classList.toggle("few", !!pv?.few);
+        view.parseEl.title = pv ? pv.title : "";
+        view.lastParseKey = parseKey;
       }
 
       // "Unknown" is a row whose class is not known yet: no icon, rather than

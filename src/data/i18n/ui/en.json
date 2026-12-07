@@ -24,14 +24,16 @@
         "stagger": "Stagger",
         "bossStagger": "Boss stagger %",
         "statColours": "Stat colours",
-        "deaths": "Death count"
+        "deaths": "Death count",
+        "parse": "Parse"
       },
       "sortBy": "Sort by this",
       "menuTip": "Pick what the rows show. Wheel or right-click: next metric",
       "bossStaggerTip": "How far the boss's stagger gauge is worn down, on its HP bar",
       "sortCol": "Sort",
       "showCol": "Show",
-      "statColoursTip": "Each stat in its own colour on the rows, the menu and the button"
+      "statColoursTip": "Each stat in its own colour on the rows, the menu and the button",
+      "parseTip": "Where each player's DPS ranks, 0 to 100, among the logs on a2tools.app for this boss and class"
     },
     "updates": {
       "meter": "A2Tools DPS Meter {version} is available",
@@ -165,7 +167,10 @@
       "parriedTakenTip": "Of the hits taken: parried, and in brackets perfectly parried",
       "parryRateTip": "Of your hits: the share the target parried",
       "stagger": "Stagger",
-      "staggerTip": "Stagger dealt to the bosses' gauges, and in brackets the share of all the stagger dealt"
+      "staggerTip": "Stagger dealt to the bosses' gauges, and in brackets the share of all the stagger dealt",
+      "parse": "Parse",
+      "parseTip": "At the fight's end, against the logs then; today's in brackets when it differs",
+      "parseAsOf": "Logs as of {date}"
     },
     "titleFor": "for",
     "titleVs": "vs",
@@ -1254,7 +1259,10 @@
     "a2toolsUser": "Uses A2Tools",
     "dpsSuffix": "/s",
     "others": "Others",
-    "deaths": "Died {count} times in this fight"
+    "deaths": "Died {count} times in this fight",
+    "parse": "Parse {pct}: ahead of {pct}% of {n} logs on this boss with this class",
+    "parseFew": "Few logs yet ({n})",
+    "parseNone": "Not ranked: under 5% of the damage, or too few logs for this boss and class"
   },
   "skills": {
     "fallback": "Skill {code}",

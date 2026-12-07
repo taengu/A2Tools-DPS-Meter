@@ -24,14 +24,16 @@
         "stagger": "スタン",
         "bossStagger": "ボスのスタン %",
         "statColours": "項目の色分け",
-        "deaths": "死亡回数"
+        "deaths": "死亡回数",
+        "parse": "パース"
       },
       "sortBy": "この項目で並べ替え",
       "menuTip": "行に表示する項目を選びます。ホイールまたは右クリック：次の項目",
       "bossStaggerTip": "ボスのスタンゲージの減り具合をHPバーに表示します",
       "sortCol": "並べ替え",
       "showCol": "表示",
-      "statColoursTip": "各項目を行・メニュー・ボタンでそれぞれの色で表示します"
+      "statColoursTip": "各項目を行・メニュー・ボタンでそれぞれの色で表示します",
+      "parseTip": "このボスとクラスの a2tools.app のログの中での各プレイヤーの DPS の順位（0〜100）"
     },
     "updates": {
       "meter": "A2Tools DPS Meter {version} にアップデートできます",
@@ -160,7 +162,10 @@
       "parriedTakenTip": "受けた攻撃のうち、パリィした割合。括弧内は完璧パリィ",
       "parryRateTip": "自分の攻撃のうち、対象にパリィされた割合",
       "stagger": "スタン",
-      "staggerTip": "ボスのスタンゲージに与えた量、括弧内は全体に占める割合"
+      "staggerTip": "ボスのスタンゲージに与えた量、括弧内は全体に占める割合",
+      "parse": "パース",
+      "parseTip": "戦闘終了時点のログに対する値。現在と違う場合は括弧内に現在の値",
+      "parseAsOf": "{date} 時点のログ"
     },
     "titleFor": "対象",
     "titleVs": "対",
@@ -1254,7 +1259,10 @@
     "a2toolsUser": "A2Toolsを使用中",
     "dpsSuffix": "/s",
     "others": "その他",
-    "deaths": "この戦闘で{count}回死亡"
+    "deaths": "この戦闘で{count}回死亡",
+    "parse": "パース {pct}：このボス・クラスのログ {n} 件のうち {pct}% を上回る",
+    "parseFew": "まだログが少ない（{n}）",
+    "parseNone": "ランク外：与ダメージが 5% 未満、またはこのボス・クラスのログが少なすぎます"
   },
   "skills": {
     "fallback": "スキル {code}",

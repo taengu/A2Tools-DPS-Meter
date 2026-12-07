@@ -21,6 +21,7 @@ pub mod i18n;
 pub mod rederive;
 pub mod supporters;
 pub mod pairings;
+pub mod ranks;
 #[cfg(feature = "online")]
 pub mod cdn;
 

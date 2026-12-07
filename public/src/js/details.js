@@ -205,6 +205,39 @@ const createDetailsUI = ({
 
   // Deaths in the fight: the selected players' (the fight's own details are
   // everyone's), or "-" where they aren't known (several targets together).
+  // A history fight's parse for the one player picked (Rust crate::ranks):
+  // the one saved at the fight's end, coloured as in the meter (meter.js
+  // parseView), and today's in brackets when it differs. "-" otherwise.
+  const renderParseStat = (el) => {
+    el.title = "";
+    const ids = Array.isArray(selectedAttackerIds) ? selectedAttackerIds : [];
+    const actor = historyRecord && ids.length === 1 ? detailsActors.get(Number(ids[0])) : null;
+    const then = actor?.parse || null;
+    const now = actor?.parseNow || null;
+    if (!then && !now) {
+      el.textContent = "-";
+      return;
+    }
+    const add = (parse, brackets) => {
+      const v = parseView(parse);
+      const span = document.createElement("span");
+      span.textContent = brackets ? ` (${v.text})` : v.text;
+      span.style.color = v.color;
+      span.style.fontWeight = brackets ? "400" : "700";
+      if (v.few) span.style.opacity = "0.55";
+      span.title = v.title;
+      el.appendChild(span);
+    };
+    if (then) add(then, false);
+    else el.append("-");
+    if (now && (!then || now.pct !== then.pct)) add(now, true);
+    const built = Number(then?.builtMs) || 0;
+    if (built) {
+      const date = new Date(built).toLocaleDateString();
+      el.title = i18n?.format?.("details.stats.parseAsOf", { date }, `Logs as of ${date}`) ?? `Logs as of ${date}`;
+    }
+  };
+
   const deathCount = (d) => {
     if (!Array.isArray(d?.deaths)) return "-";
     const ids = d !== lastUnfilteredDetails && Array.isArray(selectedAttackerIds) && selectedAttackerIds.length
@@ -340,6 +373,12 @@ const createDetailsUI = ({
       getValue: (d) => hitsTakenMet(d, "parry"),
     },
     { key: "details.stats.deaths", fallback: "Deaths", getValue: (d) => deathCount(d) },
+    {
+      key: "details.stats.parse",
+      fallback: "Parse",
+      tip: ["details.stats.parseTip", "At the fight's end, against the logs then; today's in brackets when it differs"],
+      getValue: () => "-",
+    },
     { key: "details.skills.hits", fallback: "Hits", getValue: (d) => formatCount(d?.totalHits) },
     { key: "details.stats.critRate", fallback: "Crit Rate", getValue: (d) => pctText(d?.totalCritPct) },
     { key: "details.stats.multiHitHits", fallback: "Multi-Hits", getValue: (d) => pctText(d?.multiHitPct) },
@@ -609,6 +648,10 @@ const createDetailsUI = ({
         }
         return detailsMode === "heal" ? def.getValue(shown) : resolveStatValue(statKey, shown);
       };
+      if (statKey === "details.stats.parse") {
+        renderParseStat(slot.valueEl);
+        continue;
+      }
       if (showSplit && statKey !== "details.stats.empty") {
         const playerVal = valueOf(details, false);
         const totalVal = valueOf(lastUnfilteredDetails, true);

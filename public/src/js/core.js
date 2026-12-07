@@ -158,6 +158,7 @@ class DpsApp {
       showBossStagger: "dpsMeter.showBossStagger",
       statColours: "dpsMeter.statColours",
       showDeaths: "dpsMeter.showDeaths",
+      showParse: "dpsMeter.showParse",
       showTotalDps: "dpsMeter.showTotalDps",
       roundDps: "dpsMeter.roundDps",
       autoDetectDevice: "dpsMeter.autoDetectDevice",
@@ -743,6 +744,8 @@ class DpsApp {
     });
     // The death count badge (meter.js); off unless turned on.
     this.showDeaths = this.safeGetStorage(this.storageKeys.showDeaths) === "true";
+    // Each player's parse (crate::ranks), off unless ticked in the metric menu.
+    this.showParse = this.safeGetStorage(this.storageKeys.showParse) === "true";
     document.body.classList.toggle("noDeaths", !this.showDeaths);
     const storedDisplayMode = this.safeGetStorage(this.storageKeys.displayMode);
     // "both" was damage with DPS beside it: now damage, with DPS as an extra.
@@ -1974,8 +1977,13 @@ class DpsApp {
         // A party member who runs A2Tools too (party_presence.rs).
         usesA2tools: !!(isObj && value.usesA2tools),
         deaths: isObj ? Math.max(0, Number(value.deaths) || 0) : 0,
+        parse: isObj && value.parse ? value.parse : null,
       });
     }
+    // Parses show on a boss with pools: a number or a dash on each row then,
+    // nothing on any other fight (meter.js).
+    const parseAny = !!this.showParse && rows.some((r) => r.parse);
+    for (const r of rows) r.parseAny = parseAny;
 
     const dedupedByName = new Map();
     for (const row of rows) {
@@ -6414,6 +6422,13 @@ class DpsApp {
         this.renderMetricMenu();
         return;
       }
+      if (mode === "parse") {
+        this.showParse = !this.showParse;
+        this.safeSetStorage(this.storageKeys.showParse, String(this.showParse));
+        this.renderMetricMenu();
+        this.renderCurrentRows();
+        return;
+      }
       if (mode === "deaths") {
         this.showDeaths = !this.showDeaths;
         this.safeSetStorage(this.storageKeys.showDeaths, String(this.showDeaths));
@@ -6739,7 +6754,11 @@ class DpsApp {
     const deaths = item("deaths", t("header.display.names.deaths", "Death count"), this.showDeaths === true, {
       sortable: false,
     });
-    menu.append(cp, gs, deaths);
+    const parse = item("parse", t("header.display.names.parse", "Parse"), this.showParse === true, {
+      sortable: false,
+    });
+    parse.title = t("header.display.parseTip", "Where each player's DPS ranks, 0 to 100, among the logs on a2tools.app for this boss and class");
+    menu.append(cp, gs, deaths, parse);
     const colours = item("statColours", t("header.display.names.statColours", "Stat colours"), this.statColours !== false, {
       sortable: false,
     });

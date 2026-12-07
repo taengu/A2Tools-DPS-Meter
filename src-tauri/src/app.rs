@@ -667,6 +667,11 @@ async fn load_fight(app: tauri::AppHandle, id: String) -> Result<FightRecord, St
         // on each actor precisely so a dbid-keyed roster resolves everyone — see
         // `crate::supporters::KeyKind`.
         crate::supporters::apply_to_record(&mut record, &state.data_storage.supporters());
+        // Each player's parse against today's pools, beside the one saved at
+        // the fight's end (Warcraft Logs shows both).
+        if let Some(ranks) = crate::ranks::current() {
+            crate::ranks::stamp_record(&mut record, &ranks, true);
+        }
         Ok(record)
     }).await?
 }
@@ -5210,6 +5215,12 @@ pub fn run() {
             // Each server's Abyss and Spacetime Rift opponents (a2tools.app).
             #[cfg(feature = "online")]
             crate::pairings::spawn(app.state::<AppState>().http.clone());
+
+            // The parse pools (crate::ranks): the copy on disk at once, then
+            // the CDN's at start and every 6 hours.
+            crate::ranks::load_cached(&app.state::<AppState>().app_data_dir);
+            #[cfg(feature = "online")]
+            crate::ranks::spawn(app.state::<AppState>().http.clone(), app.state::<AppState>().app_data_dir.clone());
 
             // The PC's clock being changed under the meter: the offset to
             // real time (crate::server_clock) follows at once.

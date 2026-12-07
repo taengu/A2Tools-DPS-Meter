@@ -24,14 +24,16 @@
         "stagger": "破防",
         "bossStagger": "首領破防 %",
         "statColours": "數值配色",
-        "deaths": "死亡次數"
+        "deaths": "死亡次數",
+        "parse": "百分位"
       },
       "sortBy": "依此排序",
       "menuTip": "選擇各列顯示的項目。滾輪或右鍵：下一個項目",
       "bossStaggerTip": "在首領的 HP 條上顯示破防量表已削減多少",
       "sortCol": "排序",
       "showCol": "顯示",
-      "statColoursTip": "每項數值在列、選單和按鈕上以各自的顏色顯示"
+      "statColoursTip": "每項數值在列、選單和按鈕上以各自的顏色顯示",
+      "parseTip": "每位玩家的 DPS 在 a2tools.app 此首領與職業的紀錄中的排名（0～100）"
     },
     "updates": {
       "meter": "A2Tools DPS Meter {version} 可更新",
@@ -160,7 +162,10 @@
       "parriedTakenTip": "受到的攻擊中格擋的比例，括號內為完美格擋",
       "parryRateTip": "你的攻擊中被目標格擋的比例",
       "stagger": "破防",
-      "staggerTip": "對首領破防條造成的破防值，括號內為佔全部破防的比例"
+      "staggerTip": "對首領破防條造成的破防值，括號內為佔全部破防的比例",
+      "parse": "百分位",
+      "parseTip": "戰鬥結束時對照當時的紀錄；與現在不同時，括號內為現在的值",
+      "parseAsOf": "{date} 的紀錄"
     },
     "titleFor": "針對",
     "titleVs": "vs",
@@ -1254,7 +1259,10 @@
     "a2toolsUser": "使用 A2Tools",
     "dpsSuffix": "/秒",
     "others": "其他",
-    "deaths": "本場戰鬥中死亡 {count} 次"
+    "deaths": "本場戰鬥中死亡 {count} 次",
+    "parse": "百分位 {pct}：高於此首領、此職業 {n} 筆紀錄中的 {pct}%",
+    "parseFew": "紀錄仍少（{n}）",
+    "parseNone": "未排名：傷害不足 5%，或此首領與職業的紀錄太少"
   },
   "skills": {
     "fallback": "技能 {code}",

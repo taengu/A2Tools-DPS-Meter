@@ -3111,6 +3111,23 @@ body.mainPlayerNamesBold .settingsPanel .themeDropdownMenu .settingsDropdownItem
   white-space: nowrap;
 }
 body.noDeaths .list .item .deathCount { display: none !important; }
+/* The parse (meter.js parseView): the percentile in its tier's colour, set
+   inline; dimmed while the pool has few logs. */
+.list .item .parseBadge {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  margin-left: 2px;
+  padding: 0 3px;
+  height: 14px;
+  border-radius: 3px;
+  background: rgba(10, 12, 20, 0.55);
+  font: 700 10.5px/1 var(--hud-tech, sans-serif);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+}
+.list .item .parseBadge.few { opacity: 0.55; }
 .meter.slim .list .item .deathCount {
   height: 12px;
   font-size: 9px;

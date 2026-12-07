@@ -24,14 +24,16 @@
         "stagger": "Stagger",
         "bossStagger": "Boss-Stagger %",
         "statColours": "Farben je Wert",
-        "deaths": "Todeszähler"
+        "deaths": "Todeszähler",
+        "parse": "Parse"
       },
       "sortBy": "Danach sortieren",
       "menuTip": "Wähle, was die Zeilen zeigen. Mausrad oder Rechtsklick: nächster Wert",
       "bossStaggerTip": "Wie weit die Stagger-Leiste des Bosses abgebaut ist, auf seiner HP-Leiste",
       "sortCol": "Sortieren",
       "showCol": "Zeigen",
-      "statColoursTip": "Jeder Wert in seiner eigenen Farbe in den Zeilen, im Menü und auf der Taste"
+      "statColoursTip": "Jeder Wert in seiner eigenen Farbe in den Zeilen, im Menü und auf der Taste",
+      "parseTip": "Wo die DPS jedes Spielers liegt, 0 bis 100, unter den Logs auf a2tools.app zu diesem Boss und dieser Klasse"
     },
     "updates": {
       "meter": "A2Tools DPS-Meter {version} ist verfügbar",
@@ -160,7 +162,10 @@
       "parriedTakenTip": "Von den erlittenen Treffern: pariert, in Klammern perfekt pariert",
       "parryRateTip": "Von deinen Treffern: der Anteil, den das Ziel pariert hat",
       "stagger": "Stagger",
-      "staggerTip": "Stagger auf die Leisten der Bosse, in Klammern der Anteil am gesamten Stagger"
+      "staggerTip": "Stagger auf die Leisten der Bosse, in Klammern der Anteil am gesamten Stagger",
+      "parse": "Parse",
+      "parseTip": "Zum Ende des Kampfs, gegen die Logs von damals; der heutige in Klammern, wenn er abweicht",
+      "parseAsOf": "Logs vom {date}"
     },
     "titleFor": "für",
     "titleVs": "gegen",
@@ -1254,7 +1259,10 @@
     "a2toolsUser": "Nutzt A2Tools",
     "dpsSuffix": "/s",
     "others": "Andere",
-    "deaths": "In diesem Kampf {count}-mal gestorben"
+    "deaths": "In diesem Kampf {count}-mal gestorben",
+    "parse": "Parse {pct}: vor {pct} % von {n} Logs zu diesem Boss mit dieser Klasse",
+    "parseFew": "Noch wenige Logs ({n})",
+    "parseNone": "Nicht gewertet: unter 5 % des Schadens oder zu wenige Logs zu Boss und Klasse"
   },
   "skills": {
     "fallback": "Skill {code}",

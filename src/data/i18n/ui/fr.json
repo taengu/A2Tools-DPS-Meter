@@ -24,14 +24,16 @@
         "stagger": "Étourdissement",
         "bossStagger": "Étourdissement du boss %",
         "statColours": "Couleurs des stats",
-        "deaths": "Nombre de morts"
+        "deaths": "Nombre de morts",
+        "parse": "Parse"
       },
       "sortBy": "Trier par ceci",
       "menuTip": "Choisissez ce qu'affichent les lignes. Molette ou clic droit : métrique suivante",
       "bossStaggerTip": "L'usure de la jauge d'étourdissement du boss, sur sa barre de PV",
       "sortCol": "Tri",
       "showCol": "Afficher",
-      "statColoursTip": "Chaque stat dans sa couleur, sur les lignes, le menu et le bouton"
+      "statColoursTip": "Chaque stat dans sa couleur, sur les lignes, le menu et le bouton",
+      "parseTip": "Le rang du DPS de chaque joueur, de 0 à 100, parmi les logs d'a2tools.app sur ce boss et cette classe"
     },
     "updates": {
       "meter": "A2Tools DPS Meter {version} est disponible",
@@ -160,7 +162,10 @@
       "parriedTakenTip": "Des coups subis : parés, et entre parenthèses parés parfaitement",
       "parryRateTip": "De vos coups : la part que la cible a parée",
       "stagger": "Étourdissement",
-      "staggerTip": "Étourdissement infligé aux jauges des boss, et entre parenthèses la part de tout l'étourdissement"
+      "staggerTip": "Étourdissement infligé aux jauges des boss, et entre parenthèses la part de tout l'étourdissement",
+      "parse": "Parse",
+      "parseTip": "À la fin du combat, face aux logs d'alors ; celui d'aujourd'hui entre parenthèses s'il diffère",
+      "parseAsOf": "Logs au {date}"
     },
     "titleFor": "pour",
     "titleVs": "contre",
@@ -1254,7 +1259,10 @@
     "a2toolsUser": "Utilise A2Tools",
     "dpsSuffix": "/s",
     "others": "Autres",
-    "deaths": "Mort {count} fois dans ce combat"
+    "deaths": "Mort {count} fois dans ce combat",
+    "parse": "Parse {pct} : devant {pct} % de {n} logs sur ce boss avec cette classe",
+    "parseFew": "Encore peu de logs ({n})",
+    "parseNone": "Non classé : moins de 5 % des dégâts, ou trop peu de logs pour ce boss et cette classe"
   },
   "skills": {
     "fallback": "Compétence {code}",

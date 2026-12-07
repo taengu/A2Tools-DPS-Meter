@@ -28,6 +28,14 @@ impl JobClass {
         }
     }
 
+    /// The class a row names (`class_name`), if any.
+    pub fn from_class_name(name: &str) -> Option<JobClass> {
+        use JobClass::*;
+        [Gladiator, Templar, Ranger, Assassin, Sorcerer, Cleric, Elementalist, Chanter, Fighter]
+            .into_iter()
+            .find(|j| j.class_name() == name)
+    }
+
     pub fn class_prefix(&self) -> i32 {
         match self {
             JobClass::Gladiator => 11,

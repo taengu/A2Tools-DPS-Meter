@@ -24,14 +24,16 @@
         "stagger": "무력화",
         "bossStagger": "보스 무력화 %",
         "statColours": "항목별 색상",
-        "deaths": "사망 횟수"
+        "deaths": "사망 횟수",
+        "parse": "파스"
       },
       "sortBy": "이 항목으로 정렬",
       "menuTip": "행에 표시할 항목을 고릅니다. 휠 또는 우클릭: 다음 항목",
       "bossStaggerTip": "보스 무력화 게이지가 얼마나 깎였는지 HP 바에 표시합니다",
       "sortCol": "정렬",
       "showCol": "표시",
-      "statColoursTip": "각 항목을 행, 메뉴, 버튼에 고유한 색으로 표시합니다"
+      "statColoursTip": "각 항목을 행, 메뉴, 버튼에 고유한 색으로 표시합니다",
+      "parseTip": "이 보스와 직업의 a2tools.app 로그 중 각 플레이어 DPS의 순위(0~100)"
     },
     "updates": {
       "meter": "A2Tools DPS Meter {version} 업데이트가 있습니다",
@@ -160,7 +162,10 @@
       "parriedTakenTip": "받은 공격 중 패리한 비율, 괄호 안은 완벽 패리",
       "parryRateTip": "내 공격 중 대상이 패리한 비율",
       "stagger": "무력화",
-      "staggerTip": "보스 무력화 게이지에 준 수치, 괄호 안은 전체 중 비율"
+      "staggerTip": "보스 무력화 게이지에 준 수치, 괄호 안은 전체 중 비율",
+      "parse": "파스",
+      "parseTip": "전투 종료 시점의 로그 기준. 지금과 다르면 괄호 안에 현재 값",
+      "parseAsOf": "{date} 기준 로그"
     },
     "titleFor": "대상",
     "titleVs": "vs",
@@ -1254,7 +1259,10 @@
     "a2toolsUser": "A2Tools 사용",
     "dpsSuffix": "/초",
     "others": "기타",
-    "deaths": "이번 전투에서 {count}번 사망"
+    "deaths": "이번 전투에서 {count}번 사망",
+    "parse": "파스 {pct}: 이 보스·직업 로그 {n}개 중 {pct}%보다 높음",
+    "parseFew": "아직 로그가 적음 ({n})",
+    "parseNone": "순위 없음: 피해량 5% 미만이거나 이 보스·직업의 로그가 너무 적음"
   },
   "skills": {
     "fallback": "스킬 {code}",

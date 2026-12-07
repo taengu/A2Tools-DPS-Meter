@@ -24,14 +24,16 @@
         "stagger": "Atordoamento",
         "bossStagger": "Atordoamento do chefe %",
         "statColours": "Cores por estatística",
-        "deaths": "Contador de mortes"
+        "deaths": "Contador de mortes",
+        "parse": "Parse"
       },
       "sortBy": "Ordenar por isto",
       "menuTip": "Escolha o que as linhas mostram. Roda ou clique direito: próxima métrica",
       "bossStaggerTip": "Quanto da barra de atordoamento do chefe já foi gasta, na barra de vida dele",
       "sortCol": "Ordem",
       "showCol": "Mostrar",
-      "statColoursTip": "Cada estatística na sua cor nas linhas, no menu e no botão"
+      "statColoursTip": "Cada estatística na sua cor nas linhas, no menu e no botão",
+      "parseTip": "Onde o DPS de cada jogador fica, de 0 a 100, entre os registros do a2tools.app deste chefe e classe"
     },
     "updates": {
       "meter": "A2Tools DPS Meter {version} está disponível",
@@ -160,7 +162,10 @@
       "parriedTakenTip": "Dos golpes recebidos: aparados e, entre parênteses, aparados perfeitamente",
       "parryRateTip": "Dos seus golpes: a parte que o alvo aparou",
       "stagger": "Atordoamento",
-      "staggerTip": "Atordoamento causado às barras dos chefes e, entre parênteses, a parte de todo o atordoamento"
+      "staggerTip": "Atordoamento causado às barras dos chefes e, entre parênteses, a parte de todo o atordoamento",
+      "parse": "Parse",
+      "parseTip": "No fim da luta, contra os registros de então; o de hoje entre parênteses quando difere",
+      "parseAsOf": "Registros de {date}"
     },
     "titleFor": "de",
     "titleVs": "contra",
@@ -1254,7 +1259,10 @@
     "a2toolsUser": "Usa o A2Tools",
     "dpsSuffix": "/s",
     "others": "Outros",
-    "deaths": "Morreu {count} vezes nesta luta"
+    "deaths": "Morreu {count} vezes nesta luta",
+    "parse": "Parse {pct}: à frente de {pct}% de {n} registros deste chefe com esta classe",
+    "parseFew": "Ainda poucos registros ({n})",
+    "parseNone": "Sem classificação: menos de 5% do dano, ou poucos registros deste chefe e classe"
   },
   "skills": {
     "fallback": "Habilidade {code}",

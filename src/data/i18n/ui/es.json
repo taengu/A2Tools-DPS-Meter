@@ -24,14 +24,16 @@
         "stagger": "Aturdimiento",
         "bossStagger": "Aturdimiento del jefe %",
         "statColours": "Colores por estadística",
-        "deaths": "Contador de muertes"
+        "deaths": "Contador de muertes",
+        "parse": "Parse"
       },
       "sortBy": "Ordenar por esto",
       "menuTip": "Elige qué muestran las filas. Rueda o clic derecho: siguiente métrica",
       "bossStaggerTip": "Cuánto se ha vaciado la barra de aturdimiento del jefe, en su barra de vida",
       "sortCol": "Orden",
       "showCol": "Mostrar",
-      "statColoursTip": "Cada estadística en su color en las filas, el menú y el botón"
+      "statColoursTip": "Cada estadística en su color en las filas, el menú y el botón",
+      "parseTip": "Dónde queda el DPS de cada jugador, de 0 a 100, entre los registros de a2tools.app de este jefe y clase"
     },
     "updates": {
       "meter": "A2Tools DPS Meter {version} está disponible",
@@ -160,7 +162,10 @@
       "parriedTakenTip": "De los golpes recibidos: desviados y, entre paréntesis, desviados a la perfección",
       "parryRateTip": "De tus golpes: la parte que el objetivo desvió",
       "stagger": "Aturdimiento",
-      "staggerTip": "Aturdimiento infligido a las barras de los jefes, y entre paréntesis la parte de todo el aturdimiento"
+      "staggerTip": "Aturdimiento infligido a las barras de los jefes, y entre paréntesis la parte de todo el aturdimiento",
+      "parse": "Parse",
+      "parseTip": "Al final del combate, frente a los registros de entonces; el de hoy entre paréntesis si difiere",
+      "parseAsOf": "Registros del {date}"
     },
     "titleFor": "de",
     "titleVs": "contra",
@@ -1254,7 +1259,10 @@
     "a2toolsUser": "Usa A2Tools",
     "dpsSuffix": "/s",
     "others": "Otros",
-    "deaths": "Murió {count} veces en este combate"
+    "deaths": "Murió {count} veces en este combate",
+    "parse": "Parse {pct}: por delante del {pct} % de {n} registros de este jefe con esta clase",
+    "parseFew": "Aún pocos registros ({n})",
+    "parseNone": "Sin clasificar: menos del 5 % del daño, o muy pocos registros de este jefe y clase"
   },
   "skills": {
     "fallback": "Habilidad {code}",
