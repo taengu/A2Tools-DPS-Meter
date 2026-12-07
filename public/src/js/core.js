@@ -980,7 +980,11 @@ class DpsApp {
     if (!trimmed.toLowerCase().startsWith("aion2")) return "";
     const remainder = trimmed.slice(5).trim();
     if (!remainder) return "";
-    return remainder.replace(/^[|l:-]+/i, "").trim();
+    const name = remainder.replace(/^[|l:-]+/i, "").trim();
+    // Only what could be a character's name: one word of letters and
+    // digits. A browser tab titled "AION2 TIMERS — Dashboard ... - Google
+    // Chrome" became a character before 2.1.10's program check (Roster).
+    return /^[\p{L}\p{N}]{1,20}$/u.test(name) ? name : "";
   }
 
   checkAion2WindowTitle() {
