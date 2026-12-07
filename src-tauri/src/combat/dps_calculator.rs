@@ -782,7 +782,7 @@ impl DpsCalculator {
         if mob == 0 || dps_data.target_id == 0 || !self.data_storage.is_dead(dps_data.target_id) {
             return;
         }
-        let Some(ranks) = crate::ranks::current() else { return };
+        let Some(ranks) = crate::ranks::current(self.data_storage.self_record_server()) else { return };
         let dealt = dps_data.map.values().filter(|d| d.amount > 0.0 && !d.is_others).count();
         let total: f64 = dps_data.map.values().map(|d| d.amount).sum();
         for row in dps_data.map.values_mut() {
@@ -1364,7 +1364,7 @@ impl DpsCalculator {
             // Each player's parse against the pools held now: a fight is
             // saved again as it goes, so the one kept is its end's.
             let mut record = record;
-            if let Some(ranks) = crate::ranks::current() {
+            if let Some(ranks) = crate::ranks::current(record.server_id) {
                 crate::ranks::stamp_record(&mut record, &ranks, false);
             }
             // Each player's character key, from their full name before the

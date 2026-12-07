@@ -1,11 +1,14 @@
 //! Parse percentiles, as Warcraft Logs shows them: where a player's DPS on a
 //! boss falls among everyone's logged on that boss with that class, 0 to 100.
 //!
-//! The pools come from a2tools.app as one file, `ranks-v1.json` on the CDN,
-//! fetched whole at start and every 6 hours and kept on disk (`ranks-v1.json`
-//! in the app's folder) so the meter works from the last copy offline.
-//! Fetching all of it means the server never learns which boss you fought,
-//! as with the patrons file. It holds no personal data.
+//! The pools come from a2tools.app as a file per region, each with its own
+//! balance (Korea and Taiwan patch apart from Global): `ranks-v1.json`
+//! (Global), `ranks-v1-kr.json`, `ranks-v1-tw.json` on the CDN, each fetched
+//! whole at start and every 6 hours and kept on disk (same names, in the
+//! app's folder) so the meter works from the last copy offline. All three
+//! are fetched, and each whole, so the server never learns which region or
+//! boss you play, as with the patrons file. They hold no personal data. A
+//! fight is ranked against its server's region's (`Region::of_server`).
 //!
 //! ```text
 //! { "v": 1, "built_ms": <when the pools were built>, "points": 100, "min_ranked": 5,
@@ -27,10 +30,59 @@ use std::sync::{Arc, RwLock};
 
 use serde::{Deserialize, Serialize};
 
-/// The file on the CDN, and its copy on disk.
+/// The regions with pools of their own.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Region {
+    Global,
+    Korea,
+    Taiwan,
+}
+
+impl Region {
+    const ALL: [Region; 3] = [Region::Global, Region::Korea, Region::Taiwan];
+
+    /// A server's region: Korea's and Taiwan's ids are 10xx/20xx (their
+    /// second digit 0), shared between the two, so the PC's time zone tells
+    /// (UTC+9 Korea), as character codes do; any other, or none known (0),
+    /// Global.
+    pub fn of_server(server_id: u16) -> Region {
+        if server_id == 0 || server_id / 100 % 10 != 0 {
+            return Region::Global;
+        }
+        if chrono::Local::now().offset().local_minus_utc() == 9 * 3600 {
+            Region::Korea
+        } else {
+            Region::Taiwan
+        }
+    }
+
+    fn index(self) -> usize {
+        self as usize
+    }
+
+    /// The file's name, on the CDN and on disk.
+    fn file(self) -> &'static str {
+        match self {
+            Region::Global => "ranks-v1.json",
+            Region::Korea => "ranks-v1-kr.json",
+            Region::Taiwan => "ranks-v1-tw.json",
+        }
+    }
+
+    /// Its copy's ETag, beside it.
+    #[cfg(feature = "online")]
+    fn etag_file(self) -> &'static str {
+        match self {
+            Region::Global => "ranks-v1.etag",
+            Region::Korea => "ranks-v1-kr.etag",
+            Region::Taiwan => "ranks-v1-tw.etag",
+        }
+    }
+}
+
+/// Where the files are on the CDN.
 #[cfg(feature = "online")]
-const URL: &str = "https://cdn.a2tools.app/ranks-v1.json";
-const CACHE_FILE: &str = "ranks-v1.json";
+const CDN: &str = "https://cdn.a2tools.app/";
 /// Fetched again this often; after a failure, sooner.
 #[cfg(feature = "online")]
 const EVERY: std::time::Duration = std::time::Duration::from_secs(6 * 3600);
@@ -237,40 +289,43 @@ pub const fn enabled() -> bool {
     cfg!(debug_assertions)
 }
 
-static RANKS: RwLock<Option<Arc<Ranks>>> = RwLock::new(None);
+static RANKS: RwLock<[Option<Arc<Ranks>>; 3]> = RwLock::new([None, None, None]);
 
-/// The pools held now, if any (none in a build that doesn't rank).
-pub fn current() -> Option<Arc<Ranks>> {
+/// The pools held now for a fight on `server_id`'s region, if any (none in a
+/// build that doesn't rank).
+pub fn current(server_id: u16) -> Option<Arc<Ranks>> {
+    held(Region::of_server(server_id))
+}
+
+fn held(region: Region) -> Option<Arc<Ranks>> {
     if !enabled() {
         return None;
     }
-    RANKS.read().ok()?.clone()
+    RANKS.read().ok()?[region.index()].clone()
 }
 
-fn set(ranks: Ranks) {
+fn set(region: Region, ranks: Ranks) {
     if let Ok(mut held) = RANKS.write() {
-        *held = Some(Arc::new(ranks));
+        held[region.index()] = Some(Arc::new(ranks));
     }
 }
 
-/// The copy on disk, read once at start.
+/// The copies on disk, read once at start.
 pub fn load_cached(app_data_dir: &std::path::Path) {
     if !enabled() {
         return;
     }
-    let Ok(bytes) = std::fs::read(app_data_dir.join(CACHE_FILE)) else { return };
-    match Ranks::parse(&bytes) {
-        Some(ranks) => {
-            tracing::info!("Parse pools: {} bosses from the copy on disk", ranks.pools.len());
-            set(ranks);
+    for region in Region::ALL {
+        let Ok(bytes) = std::fs::read(app_data_dir.join(region.file())) else { continue };
+        match Ranks::parse(&bytes) {
+            Some(ranks) => {
+                tracing::info!("Parse pools ({region:?}): {} bosses from the copy on disk", ranks.pools.len());
+                set(region, ranks);
+            }
+            None => tracing::info!("Parse pools ({region:?}): the copy on disk isn't readable"),
         }
-        None => tracing::info!("Parse pools: the copy on disk isn't readable"),
     }
 }
-
-/// The ETag of the copy on disk, beside it.
-#[cfg(feature = "online")]
-const ETAG_FILE: &str = "ranks-v1.etag";
 
 /// What a fetch came back with.
 #[cfg(feature = "online")]
@@ -291,17 +346,26 @@ pub fn spawn(client: reqwest::Client, app_data_dir: std::path::PathBuf) {
     if !enabled() {
         return;
     }
+    for region in Region::ALL {
+        spawn_one(region, client.clone(), app_data_dir.clone());
+    }
+}
+
+/// One region's file, as `spawn`.
+#[cfg(feature = "online")]
+fn spawn_one(region: Region, client: reqwest::Client, app_data_dir: std::path::PathBuf) {
     tauri::async_runtime::spawn(async move {
-        let path = app_data_dir.join(CACHE_FILE);
-        let etag_path = app_data_dir.join(ETAG_FILE);
+        let url = format!("{CDN}{}", region.file());
+        let path = app_data_dir.join(region.file());
+        let etag_path = app_data_dir.join(region.etag_file());
         loop {
             // Only with the file it names still there and read.
             let etag = std::fs::read_to_string(&etag_path)
                 .ok()
                 .map(|t| t.trim().to_string())
-                .filter(|t| !t.is_empty() && path.exists() && current().is_some());
+                .filter(|t| !t.is_empty() && path.exists() && held(region).is_some());
             let fetched = crate::cdn::retry(|| async {
-                let mut request = client.get(URL).timeout(std::time::Duration::from_secs(60));
+                let mut request = client.get(url.as_str()).timeout(std::time::Duration::from_secs(60));
                 if let Some(tag) = &etag {
                     request = request.header(reqwest::header::IF_NONE_MATCH, tag.as_str());
                 }
@@ -318,12 +382,12 @@ pub fn spawn(client: reqwest::Client, app_data_dir: std::path::PathBuf) {
             .await;
             let wait = match fetched {
                 Ok(Fetch::Unchanged) => {
-                    tracing::debug!("Parse pools: unchanged");
+                    tracing::debug!("Parse pools ({region:?}): unchanged");
                     EVERY
                 }
                 Ok(Fetch::New(bytes, tag)) => match Ranks::parse(&bytes) {
                     Some(ranks) => {
-                        tracing::info!("Parse pools: {} bosses, built {}", ranks.pools.len(), ranks.built_ms);
+                        tracing::info!("Parse pools ({region:?}): {} bosses, built {}", ranks.pools.len(), ranks.built_ms);
                         let tmp = path.with_extension("json.tmp");
                         let kept = std::fs::write(&tmp, &bytes).and_then(|_| std::fs::rename(&tmp, &path)).is_ok();
                         // The ETag only with the file it names.
@@ -336,18 +400,18 @@ pub fn spawn(client: reqwest::Client, app_data_dir: std::path::PathBuf) {
                             }
                         }
                         if !kept {
-                            tracing::debug!("Parse pools: not kept on disk");
+                            tracing::debug!("Parse pools ({region:?}): not kept on disk");
                         }
-                        set(ranks);
+                        set(region, ranks);
                         EVERY
                     }
                     None => {
-                        tracing::debug!("Parse pools: the file isn't readable; the copy held stays");
+                        tracing::debug!("Parse pools ({region:?}): the file isn't readable; the copy held stays");
                         RETRY
                     }
                 },
                 Err(_) => {
-                    tracing::debug!("Parse pools: not fetched; the copy held stays");
+                    tracing::debug!("Parse pools ({region:?}): not fetched; the copy held stays");
                     RETRY
                 }
             };
@@ -417,6 +481,18 @@ mod tests {
         assert_eq!(r.pool(1, 2, 11), Some(&Pool::List(vec![100.0, 200.0, 300.0, 400.0, 500.0])));
         assert!(matches!(r.pool(1, 2, 12), Some(Pool::Compact { n: 900, q }) if q == &vec![1.0, 2.0, 3.0]));
         assert_eq!(percentile(r.pool(1, 2, 11).unwrap(), 300.0, 5, 100), Some(50));
+    }
+
+    #[test]
+    fn a_servers_region_picks_its_pools() {
+        assert_eq!(Region::of_server(1304), Region::Global);
+        assert_eq!(Region::of_server(2104), Region::Global);
+        assert_eq!(Region::of_server(0), Region::Global, "none known");
+        let east = if chrono::Local::now().offset().local_minus_utc() == 9 * 3600 { Region::Korea } else { Region::Taiwan };
+        assert_eq!(Region::of_server(1001), east);
+        assert_eq!(Region::of_server(2058), east);
+        assert_eq!(Region::Korea.file(), "ranks-v1-kr.json");
+        assert_eq!(Region::Taiwan.file(), "ranks-v1-tw.json");
     }
 
     #[test]

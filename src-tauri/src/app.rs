@@ -669,7 +669,7 @@ async fn load_fight(app: tauri::AppHandle, id: String) -> Result<FightRecord, St
         crate::supporters::apply_to_record(&mut record, &state.data_storage.supporters());
         // Each player's parse against today's pools, beside the one saved at
         // the fight's end (Warcraft Logs shows both).
-        if let Some(ranks) = crate::ranks::current() {
+        if let Some(ranks) = crate::ranks::current(record.server_id) {
             crate::ranks::stamp_record(&mut record, &ranks, true);
         }
         Ok(record)
