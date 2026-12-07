@@ -1482,8 +1482,18 @@
 
   window.javaBridge.updateOverlaySize = updateWindowSize;
 
-  // Watch all class changes on the container to catch panel open/close instantly
-  const containerObserver = new MutationObserver(() => updateWindowSize());
+  // Watch all class changes on the container to catch panel open/close
+  // instantly: once a frame at most, however many classes changed in it.
+  // Every row update toggles classes, and each call read layout (forcing
+  // it), the busiest function in a profile of the pages (2026-12-08).
+  let sizeFrame = 0;
+  const containerObserver = new MutationObserver(() => {
+    if (sizeFrame) return;
+    sizeFrame = requestAnimationFrame(() => {
+      sizeFrame = 0;
+      updateWindowSize();
+    });
+  });
   const startObserving = () => {
     const container = document.querySelector(".container");
     if (container) {
