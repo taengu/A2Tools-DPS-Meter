@@ -150,6 +150,8 @@ const createMeterUI = ({
 }) => {
   const MAX_CACHE = 32;
   const cjkRegex = /[\u3400-\u9FFF\uF900-\uFAFF]/;
+  // The narrowest a readout column gets, in characters (renderRows).
+  const READOUT_MIN_CHARS = 6;
   const classIconSrcByJob = new Map();
 
   const rowViewById = new Map();
@@ -693,8 +695,11 @@ const createMeterUI = ({
 
     lastVisibleIds = nextVisibleIds;
 
-    // Set only when a column's widest figure changed length.
-    for (const [mode, chars] of widest) {
+    // Set only when a column's widest figure changed length. Never under six
+    // characters ("123.4k", "12.34m"): as the figures grew the readout
+    // widened, and moved the combat power and parse columns beside it.
+    for (const [mode, measured] of widest) {
+      const chars = Math.max(measured, READOUT_MIN_CHARS);
       if (columnWidths.get(mode) === chars) continue;
       columnWidths.set(mode, chars);
       elList.style.setProperty(`--mw-${mode}`, `${chars}ch`);

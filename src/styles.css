@@ -1039,6 +1039,8 @@ body.noRank .list .item .rank { display: none !important; }
      was looked jagged, and darkened the gaps between close letters. */
   -webkit-text-stroke: 2.4px rgba(0, 0, 0, 0.8);
   paint-order: stroke fill;
+  /* A touch more air between letters, for the outline round each. */
+  letter-spacing: 0.02em;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
   /* Room for the outline inside the box, which hides what spills out (for
      long names' "…"): the last letter's edge and descenders were cut off.
@@ -1149,7 +1151,7 @@ body:not(.noStatColours) .detailsPanel .detailsPartyBarDmg { color: var(--metric
   font-family: var(--hud-tech);
   font-variant-numeric: tabular-nums;
   font-variation-settings: "wght" 600, "wdth" 75;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1;
   letter-spacing: 0.02em;
   /* The cyan the game itself uses for combat power, so the number reads as the
@@ -1180,7 +1182,7 @@ body:not(.noStatColours) .detailsPanel .detailsPartyBarDmg { color: var(--metric
   top: 0.5px;
 }
 :is(.meter, .barPreviewPanel).slim .list .item .combatPower {
-  font-size: 9px;
+  font-size: 10px;
   /* Same correction at the slim type scale (11.5px name / 9px figure). */
   top: 1px;
 }
