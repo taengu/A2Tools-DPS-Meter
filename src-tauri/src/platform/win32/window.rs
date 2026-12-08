@@ -592,6 +592,15 @@ mod browser_args_tests {
         let main = &conf["app"]["windows"][0];
         assert_eq!(main["additionalBrowserArgs"].as_str(), Some(super::BROWSER_ARGS));
     }
+
+    /// No debugging port ever ships: a page-profiling session adds one
+    /// (`--remote-debugging-port`) for a while, and a build made from that
+    /// working copy would open it on every player's PC.
+    #[test]
+    fn no_remote_debugging_port_ships() {
+        assert!(!super::BROWSER_ARGS.contains("remote-debugging"), "remove --remote-debugging-port before building");
+        assert!(!include_str!("../../../tauri.conf.json").contains("remote-debugging"), "remove --remote-debugging-port from tauri.conf.json");
+    }
 }
 
 /// Linux only (see the Linux version).
