@@ -365,11 +365,14 @@ const createDetailsUI = ({
       getValue: (d) => peakDps(d),
     },
     { key: "details.stats.damageReceived", fallback: "Damage Taken", getValue: (d) => damageTaken(d) },
+    // The percentile beside Damage Taken, and Parried and Blocked (each two
+    // lines, the perfect share under) side by side, so in two columns the
+    // rows of one height share a row.
     {
-      key: "details.stats.blockedTaken",
-      fallback: "Blocked (Perfect)",
-      tip: ["details.stats.blockedTakenTip", "Of the hits taken: blocked with a shield, and in brackets perfectly blocked"],
-      getValue: (d) => hitsTakenMet(d, "block"),
+      key: "details.stats.parse",
+      fallback: "DPS percentile",
+      tip: ["details.stats.parseTip", "At the fight's end, against the logs then; today's in brackets when it differs"],
+      getValue: () => "-",
     },
     {
       key: "details.stats.parriedTaken",
@@ -377,13 +380,13 @@ const createDetailsUI = ({
       tip: ["details.stats.parriedTakenTip", "Of the hits taken: parried, and in brackets perfectly parried"],
       getValue: (d) => hitsTakenMet(d, "parry"),
     },
-    { key: "details.stats.deaths", fallback: "Deaths", getValue: (d) => deathCount(d) },
     {
-      key: "details.stats.parse",
-      fallback: "DPS percentile",
-      tip: ["details.stats.parseTip", "At the fight's end, against the logs then; today's in brackets when it differs"],
-      getValue: () => "-",
+      key: "details.stats.blockedTaken",
+      fallback: "Blocked (Perfect)",
+      tip: ["details.stats.blockedTakenTip", "Of the hits taken: blocked with a shield, and in brackets perfectly blocked"],
+      getValue: (d) => hitsTakenMet(d, "block"),
     },
+    { key: "details.stats.deaths", fallback: "Deaths", getValue: (d) => deathCount(d) },
     { key: "details.skills.hits", fallback: "Hits", getValue: (d) => formatCount(d?.totalHits) },
     { key: "details.stats.critRate", fallback: "Crit Rate", getValue: (d) => pctText(d?.totalCritPct) },
     { key: "details.stats.multiHitHits", fallback: "Multi-Hits", getValue: (d) => pctText(d?.multiHitPct) },
