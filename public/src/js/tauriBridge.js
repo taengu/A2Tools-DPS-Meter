@@ -866,6 +866,10 @@
     setLockButtonRect(x, y, width, height, scale) {
       invoke("set_lock_button_rect", { x, y, width, height, scale }).catch(() => {});
     },
+    // Every button kept clickable while locked: [x, y, width, height] each.
+    setLockButtonRects(rects, scale) {
+      invoke("set_lock_button_rects", { rects, scale }).catch(() => {});
+    },
     setHotkey(mods, vk) {
       const label = this._buildHotkeyLabel(mods, vk);
       if (label) this.setSetting("dpsMeter.hotkey", label);
@@ -1544,10 +1548,42 @@
     if (target?.closest?.(".settingsPanel, .historyPanel, .detailsBody, .detailsHeader, .detailsSettingsMenu")) return;
     // Let meter bar item clicks pass through for details/hover
     if (target?.closest?.(".item")) return;
-    // Everything else in .meter: native drag
+    // Everything else in .meter: native drag. While the layout is edited, a
+    // press drags only once the pointer moves, so a double-click gets
+    // through: it locks or unlocks the meter, as on a widget's outline (a
+    // native drag at the press took the clicks).
     if (target?.closest?.(".meter")) {
       e.stopImmediatePropagation();
+      if (document.body.classList.contains("layoutEditing")) {
+        layoutPress = { x: e.screenX, y: e.screenY };
+        return;
+      }
       invoke("start_drag");
+    }
+  }, { capture: true });
+  let layoutPress = null;
+  let layoutLastClick = 0;
+  document.addEventListener("mousemove", (e) => {
+    if (!layoutPress) return;
+    if (!(e.buttons & 1)) {
+      layoutPress = null;
+      return;
+    }
+    if (Math.abs(e.screenX - layoutPress.x) + Math.abs(e.screenY - layoutPress.y) >= 4) {
+      layoutPress = null;
+      layoutLastClick = 0;
+      invoke("start_drag");
+    }
+  }, { capture: true });
+  document.addEventListener("mouseup", (e) => {
+    if (e.button !== 0 || !layoutPress) return;
+    layoutPress = null;
+    const now = Date.now();
+    if (now - layoutLastClick <= 400) {
+      layoutLastClick = 0;
+      window._dpsApp?.toggleLockFromLayout?.();
+    } else {
+      layoutLastClick = now;
     }
   }, { capture: true });
 

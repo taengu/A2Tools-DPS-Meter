@@ -17,6 +17,10 @@
     let frame = null;
     let manifest = null;
     let ready = false;
+    // Never ready: most likely a script error at start (see pluginWidget.js).
+    setTimeout(() => {
+      if (!ready) call("plugin_log", { message: "its page has not called a2.ready() 15 s after opening (a script error at start?)" }).catch(() => {});
+    }, 15000);
     let compact = !!folded;
     const queue = [];
     // The dock names the plugin each call is for; a plugin's own window is

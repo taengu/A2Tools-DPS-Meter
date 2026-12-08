@@ -363,9 +363,26 @@
           fn(msg.data, { character: msg.character ?? null, at: msg.at ?? null });
         } catch (e) {
           console.error(e);
+          reportError(`in its a2.on("${msg.event}") handler: ${e?.message || e}`);
         }
       }
     }
+  });
+  // Errors on the page into the meter's debug log (meter 2.1.20 on; a2.log's
+  // limit applies), so a plugin broken on one player's PC shows in their log
+  // report: a widget script that threw at start stayed silent (Boss
+  // Telegraph 0.2.3's box stuck on its sample, 2026-12-09).
+  const reportError = (what) => {
+    call("log", [`page error: ${what}`.slice(0, 1000)]).catch(() => {});
+  };
+  window.addEventListener("error", (e) => {
+    const file = e.filename ? String(e.filename).split(/[/?#]/).filter(Boolean).pop() : "";
+    const where = file ? ` (${file}:${e.lineno}:${e.colno})` : "";
+    reportError(`${e.message || e.error || "error"}${where}`);
+  });
+  window.addEventListener("unhandledrejection", (e) => {
+    const r = e.reason;
+    reportError(`unhandled rejection: ${(r && (r.message || r)) || "?"}`);
   });
   window.a2 = Object.freeze({
     on(event, fn) {

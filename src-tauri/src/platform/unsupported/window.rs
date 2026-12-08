@@ -95,7 +95,7 @@ pub async fn prepare_resize(_window: &tauri::WebviewWindow, _min: tauri::Logical
 /// A window just built: its click-through set again once mapped (Linux only).
 pub fn settle_click_through(_window: &tauri::WebviewWindow) {}
 
-pub fn click_through_except(_window: &tauri::WebviewWindow, _ignore: bool, _keep: Option<(f64, f64, f64, f64, f64)>) -> bool {
+pub fn click_through_except(_window: &tauri::WebviewWindow, _ignore: bool, _keep: Option<(&[(f64, f64, f64, f64)], f64)>) -> bool {
     false
 }
 
