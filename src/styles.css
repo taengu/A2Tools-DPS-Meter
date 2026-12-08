@@ -3136,7 +3136,9 @@ body.noDeaths .list .item .deathCount { display: none !important; }
   /* A column: the same width on every row (three digits fit). */
   width: 30px;
   height: 17px;
-  padding: 0 2px;
+  /* 1px more above: Bahnschrift's digits sit high in their line box, so
+     centred by the box they read high on the plate (measured at 4x). */
+  padding: 1px 2px 0;
   box-sizing: border-box;
   border-radius: 3px;
   /* A small plate of dark metal, its edge in the tier's colour. Darker than
