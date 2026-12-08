@@ -34,6 +34,10 @@
       "sortCol": "Sırala",
       "showCol": "Göster",
       "statColoursTip": "Satırlarda, menüde ve düğmede her istatistiği ayrı renkte gösterir",
+      "parseOverall": "Genel",
+      "parseByCp": "CP’ye göre",
+      "parseOverallTip": "Bu boss ve sınıftaki tüm kayıtlarla karşılaştırır",
+      "parseByCpTip": "Benzer savaş gücüne sahip oyuncuların kayıtlarıyla karşılaştırır",
       "parseTip": "Her oyuncunun DPS’inin bu boss ve sınıf için a2tools.app kayıtlarındaki yüzdelik dilimi (0–100)",
       "rankTip": "Her satırın sırası sınıf simgesinin önünde gösterilir"
     },
@@ -483,6 +487,7 @@
     },
     "partyPresence": "Grubumdaki A2Tools kullanıcılarını göster",
     "debugLogging": "Hata ayıklama kaydı",
+    "watchdog": "Donma izleyici",
     "quit": "Çık",
     "discord": {
       "title": "Discord",
@@ -786,6 +791,7 @@
       "updateRate": "Sayaç değerlerinin yenilenme sıklığı. Daha hızlı yenileme vuruşları daha erken gösterir ve daha çok işlemci kullanır.",
       "partyPresence": "A2Tools kullanan grup üyeleri adınızın yanında küçük bir A2 etiketi görür. Siz de onların etiketini görürsünüz. Böylece grubunuzdaki A2Tools kullanıcıları üçüncü taraf sayaç kullandığınızı bilir. Yalnızca karakter ve sunucu adlarının özet değerleri gönderilir.",
       "debugLogging": "Geliştiricinin sorunları incelemek için kullanabileceği bir tanılama kaydı tutar.",
+      "watchdog": "Birkaç saniyede bir sayacın her bölümünün hâlâ yanıt verip vermediğini denetler, bir bölüm durursa hangisi olduğunu kayda yazar. Donmaları bulmaya yardımcı olur; hata ayıklama kaydıyla birlikte açmak en iyisidir.",
       "saveRawPackets": "Hata bildirimleri için ham oyun trafiğini kaydeder. Hata ayıklama kaydını da açar.",
       "globalHotkeys": "Bu kısayollar oyun ön plandayken de çalışır. Kapalıyken tuşları diğer programlar kullanabilir. Linux’ta kısayolları masaüstünüz kaydeder ve sizden onay isteyebilir.",
       "pluginDevMode": "Geliştirme ve test için bu bilgisayardaki klasörlerden eklenti yükler. Bu eklentiler incelenmemiştir. Yalnızca güvendiğiniz eklentileri yükleyin.",
@@ -1283,8 +1289,26 @@
     "others": "Diğerleri",
     "deaths": "Bu savaşta {count} kez öldü",
     "parse": "{pct}. yüzdelik dilim: Bu boss ve sınıfa ait {n} kaydın %{pct} kadarından daha iyi",
+    "parseCpUnknown": "CP bilinmiyor: tüm oyuncularla karşılaştırıldı",
+    "parseFigures": "{cp} CP’de en iyi DPS: tipik {p50}/s, ilk %25 {p75}/s, ilk %10 {p90}/s",
+    "parseCard": {
+      "head": "{mode} yüzdelik dilim · {n} kayıt",
+      "bestAt": "{cp} CP’de en iyi DPS",
+      "typical": "tipik",
+      "top25": "ilk %25",
+      "top10": "ilk %10",
+      "typicalCp": "50, savaş gücünüz için tipik değerdir",
+      "typicalAll": "50, bu sınıf için tipik değerdir"
+    },
     "parseFew": "Henüz az kayıt var ({n})",
-    "parseNone": "Sıralama dışı: Toplam hasar payı %5’in altında veya bu boss ve sınıf için çok az kayıt var"
+    "parseNone": "Sıralama dışı: Toplam hasar payı %5’in altında veya bu boss ve sınıf için çok az kayıt var",
+    "parseVerdict": {
+      "low": "Gelişime açık",
+      "onTrack": "Yolunda",
+      "great": "Çok iyi",
+      "top": "Olağanüstü"
+    },
+    "parseScale": "50 tipiktir"
   },
   "skills": {
     "fallback": "Yetenek {code}",
