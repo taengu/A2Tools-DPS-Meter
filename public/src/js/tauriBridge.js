@@ -866,6 +866,10 @@
     setLockButtonRect(x, y, width, height, scale) {
       invoke("set_lock_button_rect", { x, y, width, height, scale }).catch(() => {});
     },
+    // Every button kept clickable while locked: [x, y, width, height] each.
+    setLockButtonRects(rects, scale) {
+      invoke("set_lock_button_rects", { rects, scale }).catch(() => {});
+    },
     setHotkey(mods, vk) {
       const label = this._buildHotkeyLabel(mods, vk);
       if (label) this.setSetting("dpsMeter.hotkey", label);

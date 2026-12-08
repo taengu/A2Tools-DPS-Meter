@@ -110,9 +110,11 @@ pub struct AppState {
 #[derive(Default)]
 pub struct OverlayLock {
     locked: std::sync::atomic::AtomicBool,
-    /// The lock button in the main window's page: CSS-pixel x, y, width,
-    /// height, and the page's scale. Sent by the page when it lays out.
-    button: Mutex<Option<(f64, f64, f64, f64, f64)>>,
+    /// What stays clickable while locked, in the main window's page: the
+    /// lock button, or with Settings' "Buttons stay clickable while locked"
+    /// every button on the meter. CSS-pixel x, y, width, height each, and the
+    /// page's scale. Sent by the page when it lays out.
+    button: Mutex<Option<(Vec<(f64, f64, f64, f64)>, f64)>>,
     /// Whether the pointer watch is running.
     watching: std::sync::atomic::AtomicBool,
     /// A card is open in the page (a one-time popup, the update prompt): the
@@ -504,7 +506,8 @@ fn sync_click_through(app: &tauri::AppHandle, lock: &OverlayLock, over_button: b
             && !crate::layout::editing());
     // The region follows the button, so it is set again even unchanged.
     if let Some(main) = app.get_webview_window("main") {
-        if platform::window::click_through_except(&main, ignore, *lock.button.lock()) {
+        let keep = lock.button.lock().clone();
+        if platform::window::click_through_except(&main, ignore, keep.as_ref().map(|(rects, scale)| (rects.as_slice(), *scale))) {
             *applied = Some(ignore);
             return;
         }
@@ -540,13 +543,15 @@ fn click_through(locked: bool, over_button: bool, card_open: bool) -> bool {
 
 fn pointer_over_lock_button(app: &tauri::AppHandle, lock: &OverlayLock) -> bool {
     let Some((px, py)) = platform::window::cursor_position() else { return false };
-    let Some((x, y, w, h, scale)) = *lock.button.lock() else { return false };
+    let Some((rects, scale)) = lock.button.lock().clone() else { return false };
     let Some(origin) = app.get_webview_window("main").and_then(|m| m.inner_position().ok()) else {
         return false;
     };
-    let (left, top) = (origin.x as f64 + x * scale, origin.y as f64 + y * scale);
     let (px, py) = (px as f64, py as f64);
-    px >= left && px < left + w * scale && py >= top && py < top + h * scale
+    rects.iter().any(|&(x, y, w, h)| {
+        let (left, top) = (origin.x as f64 + x * scale, origin.y as f64 + y * scale);
+        px >= left && px < left + w * scale && py >= top && py < top + h * scale
+    })
 }
 
 /// Lock or unlock the overlay. Locking starts the pointer watch, which ends
@@ -1995,8 +2000,27 @@ fn is_overlay_locked(state: tauri::State<'_, AppState>) -> bool {
 #[tauri::command]
 fn set_lock_button_rect(app: tauri::AppHandle, state: tauri::State<'_, AppState>, x: f64, y: f64, width: f64, height: f64, scale: f64) {
     let scale = if scale.is_finite() && scale > 0.0 { scale } else { 1.0 };
-    *state.overlay_lock.button.lock() = Some((x, y, width, height, scale));
+    *state.overlay_lock.button.lock() = Some((vec![(x, y, width, height)], scale));
     // On Linux the button's input region moves with it.
+    if cfg!(target_os = "linux") {
+        let lock = state.overlay_lock.clone();
+        sync_click_through(&app, &lock, false);
+    }
+}
+
+/// What stays clickable while locked, all at once: with Settings' "Buttons
+/// stay clickable while locked", every button on the meter (the lock button
+/// among them); x, y, width, height each in CSS px.
+#[tauri::command]
+fn set_lock_button_rects(app: tauri::AppHandle, state: tauri::State<'_, AppState>, rects: Vec<[f64; 4]>, scale: f64) {
+    let scale = if scale.is_finite() && scale > 0.0 { scale } else { 1.0 };
+    let rects: Vec<(f64, f64, f64, f64)> = rects
+        .into_iter()
+        .filter(|r| r.iter().all(|v| v.is_finite()) && r[2] > 0.0 && r[3] > 0.0)
+        .take(64)
+        .map(|[x, y, w, h]| (x, y, w, h))
+        .collect();
+    *state.overlay_lock.button.lock() = (!rects.is_empty()).then_some((rects, scale));
     if cfg!(target_os = "linux") {
         let lock = state.overlay_lock.clone();
         sync_click_through(&app, &lock, false);
@@ -5520,6 +5544,7 @@ pub fn run() {
             set_overlay_card_open,
             is_overlay_locked,
             set_lock_button_rect,
+            set_lock_button_rects,
             is_capture_suspended,
             resize_window,
             main_window_ready,

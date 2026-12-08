@@ -138,6 +138,7 @@ const REMOTE_APPLIED_SETTING_CONTROLS = {
   "dpsMeter.barTextureMine": ".textureMineCheckbox",
   "dpsMeter.showSuspendBtn": ".showSuspendBtnCheckbox",
   "dpsMeter.showLockBtn": ".showLockBtnCheckbox",
+  "dpsMeter.lockKeepButtons": ".lockKeepButtonsCheckbox",
   "dpsMeter.showDockBtn": ".showDockBtnCheckbox",
   // Set from the main window by the account offer.
   "dpsMeter.autoUpload": ".autoUploadCheckbox",
@@ -255,6 +256,7 @@ class DpsApp {
       detailsMonitor: "dpsMeter.detailsMonitor",
       showSuspendBtn: "dpsMeter.showSuspendBtn",
       showLockBtn: "dpsMeter.showLockBtn",
+      lockKeepButtons: "dpsMeter.lockKeepButtons",
       showDockBtn: "dpsMeter.showDockBtn",
       overlayLocked: "dpsMeter.overlayLocked",
     };
@@ -6580,6 +6582,7 @@ class DpsApp {
       this.setFooterMenuOpen?.(false);
     }
     this.metricMenuOpen = open;
+    if (this._lockKeepButtons && this._overlayLocked) this._sendLockBtnRectSoon();
     this.metricMenuEl.hidden = !open;
     this.metricToggleBtn?.classList.toggle("isOpen", open);
     this.metricToggleBtn?.setAttribute("aria-expanded", String(open));
@@ -6660,6 +6663,7 @@ class DpsApp {
       this.setFooterMenuOpen?.(false);
     }
     this.targetMenuOpen = open;
+    if (this._lockKeepButtons && this._overlayLocked) this._sendLockBtnRectSoon();
     this.targetMenuEl.hidden = !open;
     this.targetModeBtn?.classList.toggle("isOpen", open);
     this.targetModeBtn?.setAttribute("aria-expanded", String(open));
@@ -6753,6 +6757,7 @@ class DpsApp {
       this.setTargetMenuOpen(false);
     }
     this.footerMenuOpen = open;
+    if (this._lockKeepButtons && this._overlayLocked) this._sendLockBtnRectSoon();
     this.footerMenuEl.hidden = !open;
     document.querySelector(".meter .footerInfo")?.classList.toggle("isOpen", open);
     if (open) this.renderFooterMenu();
@@ -8301,9 +8306,29 @@ class DpsApp {
             if (!isChecked) this._setOverlayLocked(false);
           });
         }
+        // Buttons stay clickable while locked (the lock button always is).
+        this._lockKeepButtons = this.safeGetSetting(this.storageKeys.lockKeepButtons) === "true";
+        const keepBox = document.querySelector(".lockKeepButtonsCheckbox");
+        if (keepBox) {
+          keepBox.checked = this._lockKeepButtons;
+          keepBox.addEventListener("change", (event) => {
+            this._lockKeepButtons = !!event.target?.checked;
+            this.safeSetSetting(this.storageKeys.lockKeepButtons, String(this._lockKeepButtons));
+            if (isOverlay) this._sendLockBtnRect();
+          });
+        }
         if (!isOverlay) return;
         this._applyLockBtnVisibility(show);
         window.addEventListener("resize", () => this._sendLockBtnRect());
+        // Buttons shown, hidden or moved (an update, the dock button): where
+        // they are now, while they are kept clickable.
+        if (typeof MutationObserver === "function") {
+          const rows = document.querySelectorAll(".meter .headerBtns, .meter .footerBtns, .meter .footer");
+          const observer = new MutationObserver(() => {
+            if (this._lockKeepButtons && this._overlayLocked) this._sendLockBtnRectSoon();
+          });
+          rows.forEach((row) => observer.observe(row, { attributes: true, childList: true, subtree: true, attributeFilter: ["style", "class", "hidden"] }));
+        }
         this._watchOverlayCards();
         // Stay locked across restarts, as the player left it (Lock all locks
         // it with the button hidden too: it shows while locked).
@@ -8339,12 +8364,39 @@ class DpsApp {
     if (show) requestAnimationFrame(() => this._sendLockBtnRect());
   }
 
-  // Where the button is, so the backend keeps it clickable while locked.
+  // Where the button is, so the backend keeps it clickable while locked;
+  // with "Buttons stay clickable while locked", every button on the meter
+  // and a menu one opened, the rest letting clicks through to the game.
   _sendLockBtnRect() {
+    if (this._lockKeepButtons) {
+      const parts = [
+        ...document.querySelectorAll(".meter .headerBtn, .meter .footerBtn, .meter .footerInfo"),
+        this.metricMenuEl, this.targetMenuEl, this.footerMenuEl,
+      ];
+      const rects = parts
+        .filter((el) => el && !el.hidden && el.style.display !== "none")
+        .map((el) => el.getBoundingClientRect())
+        .filter((r) => r.width > 0 && r.height > 0)
+        .map((r) => [r.left, r.top, r.width, r.height]);
+      if (rects.length) {
+        window.javaBridge?.setLockButtonRects?.(rects, window.devicePixelRatio || 1);
+        return;
+      }
+    }
     if (!this.lockBtn || this.lockBtn.style.display === "none") return;
     const r = this.lockBtn.getBoundingClientRect();
     if (!r.width || !r.height) return;
     window.javaBridge?.setLockButtonRect?.(r.left, r.top, r.width, r.height, window.devicePixelRatio || 1);
+  }
+
+  // Once per frame at most (a menu opening changes several at once).
+  _sendLockBtnRectSoon() {
+    if (this._lockRectQueued) return;
+    this._lockRectQueued = true;
+    requestAnimationFrame(() => {
+      this._lockRectQueued = false;
+      this._sendLockBtnRect();
+    });
   }
 
   _setOverlayLocked(locked) {
@@ -8358,8 +8410,9 @@ class DpsApp {
     this._overlayLocked = !!locked;
     this.safeSetSetting(this.storageKeys.overlayLocked, String(this._overlayLocked));
     document.body.classList.toggle("overlayLocked", this._overlayLocked);
-    // Locked, clicks go through to the game: the menu could not be closed.
-    if (this._overlayLocked) {
+    // Locked, clicks go through to the game: the menu could not be closed
+    // (with the buttons kept clickable, it can, and stays clickable).
+    if (this._overlayLocked && !this._lockKeepButtons) {
       this.setMetricMenuOpen?.(false);
       this.setTargetMenuOpen?.(false);
       this.setFooterMenuOpen?.(false);

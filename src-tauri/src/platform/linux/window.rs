@@ -270,8 +270,8 @@ fn query_pointer() -> Option<(i32, i32, u32)> {
 /// A window `hide_in_place` hid never takes the mouse, whatever asks: it is
 /// invisible but still there, and took every click over it once a screenshot
 /// tool left the front (`screenshot_tool` gives every window the mouse back).
-pub fn click_through_except(window: &tauri::WebviewWindow, ignore: bool, keep: Option<(f64, f64, f64, f64, f64)>) -> bool {
-    input_region(window, ignore, keep.map(|(x, y, w, h, scale)| (vec![(x, y, w, h)], scale)))
+pub fn click_through_except(window: &tauri::WebviewWindow, ignore: bool, keep: Option<(&[(f64, f64, f64, f64)], f64)>) -> bool {
+    input_region(window, ignore, keep.map(|(rects, scale)| (rects.to_vec(), scale)))
 }
 
 /// A plugin widget's click-through: as `click_through_except`, with any
