@@ -9,8 +9,8 @@ const from = source.indexOf("const PARSE_TIERS");
 const to = source.indexOf("// A row's texture offset");
 assert.ok(from >= 0 && to > from);
 const context = vm.createContext({ window: {} });
-vm.runInContext(`${source.slice(from, to)}\nthis.parseView = parseView; this.parsePick = parsePick; this.parseModeSaved = parseModeSaved;`, context);
-const { parseView, parsePick, parseModeSaved } = context;
+vm.runInContext(`${source.slice(from, to)}\nthis.parseView = parseView; this.parsePick = parsePick; this.parseModeSaved = parseModeSaved; this.parseModeAtStart = parseModeAtStart;`, context);
+const { parseView, parsePick, parseModeSaved, parseModeAtStart } = context;
 
 test("a parse takes its tier's colour, as the site's log pages give it", () => {
   const colour = (pct) => parseView({ pct, n: 500 }).color;
@@ -60,6 +60,34 @@ test("By CP shows the parse by combat power, else the overall one marked", () =>
   assert.equal(parseView(byCp).text, "80");
   // Not ranked stays a dash.
   assert.equal(parseView(parsePick({ pct: null, n: 3 }, null, "cp")).text, "–");
-  // Nothing saved (or no storage): Overall.
-  assert.equal(parseModeSaved(), "overall");
+  // Nothing saved (or no storage): By CP.
+  assert.equal(parseModeSaved(), "cp");
+});
+
+const store = (entries) => {
+  const map = new Map(Object.entries(entries));
+  return { map, get: (k) => (map.has(k) ? map.get(k) : null), set: (k, v) => map.set(k, v) };
+};
+
+test("By CP is the default: a fresh install starts on it", () => {
+  const s = store({});
+  assert.equal(parseModeAtStart(s.get, s.set), "cp");
+  assert.equal(s.map.get("dpsMeter.parseMode"), "cp");
+  assert.equal(s.map.get("dpsMeter.parseModeMigrated"), "1");
+});
+
+test("an install that had Overall is switched to By CP once", () => {
+  const s = store({ "dpsMeter.parseMode": "overall" });
+  assert.equal(parseModeAtStart(s.get, s.set), "cp");
+  assert.equal(s.map.get("dpsMeter.parseMode"), "cp");
+  assert.equal(s.map.get("dpsMeter.parseModeMigrated"), "1");
+});
+
+test("Overall picked after the switch stays", () => {
+  const s = store({ "dpsMeter.parseMode": "overall", "dpsMeter.parseModeMigrated": "1" });
+  assert.equal(parseModeAtStart(s.get, s.set), "overall");
+  assert.equal(parseModeAtStart(s.get, s.set), "overall");
+  assert.equal(s.map.get("dpsMeter.parseMode"), "overall");
+  const cp = store({ "dpsMeter.parseMode": "cp", "dpsMeter.parseModeMigrated": "1" });
+  assert.equal(parseModeAtStart(cp.get, cp.set), "cp");
 });

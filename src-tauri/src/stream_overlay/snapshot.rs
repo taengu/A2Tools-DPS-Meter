@@ -141,7 +141,8 @@ pub struct MeterLook {
     pub rank: bool,
     /// DPS percentiles shown (the meter's setting, in a build that ranks).
     pub parse: bool,
-    /// Which: against players of like combat power ("By CP"), else everyone.
+    /// Which: against players of like combat power ("By CP", the default),
+    /// else everyone.
     pub parse_cp: bool,
     pub boss_stagger: bool,
     /// The party total in the footer.
@@ -180,7 +181,7 @@ impl Default for MeterLook {
             deaths: false,
             rank: true,
             parse: false,
-            parse_cp: false,
+            parse_cp: true,
             boss_stagger: false,
             total: true,
             round_dps: true,
@@ -778,11 +779,11 @@ mod tests {
             let r = snap.rows.iter().find(|r| r.name == name).unwrap();
             (r.parse.and_then(|p| p.pct), r.parse_overall)
         };
-        let overall = build_default(&d, ViewOptions::default());
+        let overall = build(&d, ViewOptions::default(), &MeterLook { parse_cp: false, ..Default::default() });
         assert_eq!(row(&overall, "Alpha"), (Some(40), false));
         assert_eq!(row(&overall, "Bravo"), (Some(60), false));
-        let look = MeterLook { parse_cp: true, ..Default::default() };
-        let by_cp = build(&d, ViewOptions::default(), &look);
+        // By CP, the default.
+        let by_cp = build_default(&d, ViewOptions::default());
         assert_eq!(row(&by_cp, "Alpha"), (Some(80), false));
         // None by CP: the overall one, marked.
         assert_eq!(row(&by_cp, "Bravo"), (Some(60), true));

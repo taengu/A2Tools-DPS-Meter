@@ -807,9 +807,14 @@ class DpsApp {
     // Each player's DPS percentile (crate::ranks): on unless turned off in
     // the metric menu (where the build has it).
     this.showParse = this.safeGetStorage(this.storageKeys.showParse) !== "false";
-    // Which: "overall" (every log, the default) or "cp" (logs of like combat
-    // power, the overall one where there is none: meter.js parsePick).
-    this.parseMode = this.safeGetStorage(this.storageKeys.parseMode) === "cp" ? "cp" : "overall";
+    // Which: "cp" (logs of like combat power, the default; the overall one
+    // where there is none: meter.js parsePick) or "overall" (every log).
+    // Switched to By CP once (meter.js parseModeAtStart).
+    const getStored = (key) => this.safeGetStorage(key);
+    const setStored = (key, value) => this.safeSetStorage(key, value);
+    this.parseMode = typeof parseModeAtStart === "function"
+      ? parseModeAtStart(getStored, setStored)
+      : getStored(this.storageKeys.parseMode) === "overall" ? "overall" : "cp";
     document.body.classList.toggle("noDeaths", !this.showDeaths);
     // The numbers before the rows (their place in the sort): on unless turned off.
     this.showRank = this.safeGetStorage(this.storageKeys.showRank) !== "false";
@@ -6504,7 +6509,7 @@ class DpsApp {
       // and on the stream overlay; each fight's own saved numbers.
       const parseChoice = event.target.closest?.("[data-parse-mode]");
       if (parseChoice) {
-        this.parseMode = parseChoice.dataset.parseMode === "cp" ? "cp" : "overall";
+        this.parseMode = parseChoice.dataset.parseMode === "overall" ? "overall" : "cp";
         this.safeSetStorage(this.storageKeys.parseMode, this.parseMode);
         this.renderMetricMenu();
         this.renderCurrentRows();
@@ -6890,8 +6895,8 @@ class DpsApp {
       modes.appendChild(cell("span", "metricMenuSortNone"));
       const choices = cell("span", "metricMenuParseChoices");
       for (const [mode, key, fallback, tipKey, tip] of [
-        ["overall", "header.display.parseOverall", "Overall", "header.display.parseOverallTip", "Against every log on this boss with this class"],
         ["cp", "header.display.parseByCp", "By CP", "header.display.parseByCpTip", "Against logs of players with about the same combat power"],
+        ["overall", "header.display.parseOverall", "Overall", "header.display.parseOverallTip", "Against every log on this boss with this class"],
       ]) {
         const on = this.parseMode === mode;
         const choice = cell("button", "metricMenuParseChoice", t(key, fallback));

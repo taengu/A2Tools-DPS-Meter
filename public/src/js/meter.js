@@ -57,13 +57,27 @@ const parsePick = (parse, parseCp, mode) => {
   return parse ? { ...parse, overall: true } : null;
 };
 
-// The choice as saved, for the Details and history panes.
+// The choice as saved, for the Details and history panes: By CP unless
+// Overall was picked.
 const parseModeSaved = () => {
   try {
-    return localStorage.getItem("dpsMeter.parseMode") === "cp" ? "cp" : "overall";
+    return localStorage.getItem("dpsMeter.parseMode") === "overall" ? "overall" : "cp";
   } catch {
-    return "overall";
+    return "cp";
   }
+};
+
+// The choice at start (core.js), through its storage helpers: By CP is the
+// default. Once, on the first start of the version that made it so, the
+// saved choice is set to By CP and a flag kept; after that a player's
+// Overall stays, whatever later versions do.
+const parseModeAtStart = (get, set) => {
+  if (get("dpsMeter.parseModeMigrated") !== "1") {
+    set("dpsMeter.parseMode", "cp");
+    set("dpsMeter.parseModeMigrated", "1");
+    return "cp";
+  }
+  return get("dpsMeter.parseMode") === "overall" ? "overall" : "cp";
 };
 
 // A parse's entrance, once per row per fight (core.js marks the fight, each
