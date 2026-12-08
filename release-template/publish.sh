@@ -68,6 +68,15 @@ for a in arch-package deb-rpm-packages rpm-repo; do
   timeout 300 gh run download "$RUN" -R "$REPO" -n "$a" -D "dl/$a"
 done
 echo "downloaded the Linux packages"
+# The Linux binaries' symbols (2.1.18 on): not uploaded to the CDN, packed for
+# the GitHub release (gh-release.sh), where they outlive the run's artifacts.
+rm -f a2tools-dps-meter-*-linux-debug-symbols.tar.gz
+if timeout 300 gh run download "$RUN" -R "$REPO" -n linux-debug-symbols -D dl/linux-debug-symbols 2>/dev/null; then
+  tar -C dl/linux-debug-symbols -czf "a2tools-dps-meter-${V}-linux-debug-symbols.tar.gz" .
+  echo "packed the Linux debug symbols"
+else
+  echo "no linux-debug-symbols artifact (a run before 2.1.18's workflow): none attached"
+fi
 cp "$ROOT/src-tauri/target/release/bundle/msi/A2Tools-DPS-Meter_${V}_x64_en-US.msi" .
 cp dl/arch-package/*.zst dl/deb-rpm-packages/* . && cp -r dl/rpm-repo/rpm . && cp "$ROOT/packaging/linux/a2tools.repo" .
 # Since 2.0.87 the repository's rpm is signed (and repomd.xml with it): that
