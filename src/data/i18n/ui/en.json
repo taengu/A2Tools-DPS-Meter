@@ -487,6 +487,7 @@
     },
     "partyPresence": "Show A2Tools users in my party",
     "debugLogging": "Debug logging",
+    "watchdog": "Freeze watchdog",
     "quit": "Quit",
     "discord": {
       "title": "Discord",
@@ -790,6 +791,7 @@
       "updateRate": "How often the meter's numbers refresh. Faster shows hits sooner but uses more CPU.",
       "partyPresence": "Party members who also use A2Tools see a small A2 tag beside your name, and you see theirs. Anyone in your party using A2Tools can see it, so they'll know you use a third-party meter. Only hashes of character names and servers are sent.",
       "debugLogging": "Writes a diagnostic log the developer can use to track down problems.",
+      "watchdog": "Checks every few seconds that each part of the meter still responds, and notes in the log which part stopped if one does. Helps track down freezes; best with debug logging on.",
       "saveRawPackets": "Records raw game traffic for bug reports. Debug logging turns on with it.",
       "globalHotkeys": "The keys below work anywhere, even while the game is in front. Off, they are released for other programs. On Linux your desktop registers them and may ask you to approve them.",
       "pluginDevMode": "Loads plugins from folders on this computer, for building and testing them. They are not reviewed, so only load plugins you trust.",

@@ -479,6 +479,7 @@
     },
     "partyPresence": "Mostrar usuarios de A2Tools en mi grupo",
     "debugLogging": "Registro de depuración",
+    "watchdog": "Vigilancia de bloqueos",
     "quit": "Salir",
     "discord": {
       "title": "Discord",
@@ -781,6 +782,7 @@
       "updateRate": "Cada cuánto se actualizan los números del medidor. Más rápido muestra los golpes antes pero usa más CPU.",
       "partyPresence": "Los miembros del grupo que también usan A2Tools ven una pequeña etiqueta A2 junto a tu nombre, y tú ves la suya. Cualquiera del grupo que use A2Tools puede verla, así que sabrá que usas un medidor de terceros. Solo se envían hashes de nombres de personaje y servidores.",
       "debugLogging": "Escribe un registro de diagnóstico que el desarrollador puede usar para encontrar problemas.",
+      "watchdog": "Comprueba cada pocos segundos que cada parte del medidor sigue respondiendo y anota en el registro cuál se detuvo. Ayuda a encontrar bloqueos; mejor con el registro de depuración activado.",
       "saveRawPackets": "Graba el tráfico bruto del juego para informes de errores. El registro de depuración se activa con él.",
       "globalHotkeys": "Las teclas de abajo funcionan en cualquier momento, incluso con el juego en primer plano. Desactivado, quedan libres para otros programas. En Linux las registra el escritorio, que puede pedirte que las apruebes.",
       "pluginDevMode": "Carga complementos desde carpetas de este equipo, para crearlos y probarlos. No están revisados, así que carga solo los que sean de confianza.",

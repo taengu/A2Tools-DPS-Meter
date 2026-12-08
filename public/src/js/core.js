@@ -3708,6 +3708,17 @@ class DpsApp {
         this.setDebugLogging(isChecked, { persist: true, syncBackend: true });
       });
     }
+    // Freeze watchdog (Rust logging::watchdog): off unless turned on here;
+    // unset, on in a test build (a version with a suffix, 2.1.20-watch2).
+    const watchdogCheckbox = document.querySelector(".watchdogCheckbox");
+    if (watchdogCheckbox) {
+      const stored = this.safeGetSetting("dpsMeter.watchdogEnabled");
+      const testBuild = String(window.dpsData?.getVersion?.() || "").includes("-");
+      watchdogCheckbox.checked = stored === "true" || ((stored === null || stored === undefined || stored === "") && testBuild);
+      watchdogCheckbox.addEventListener("change", (event) => {
+        this.safeSetSetting("dpsMeter.watchdogEnabled", event.target?.checked ? "true" : "false");
+      });
+    }
     // Plugins only: the meter window hidden, the backend keeps it so (and
     // tells every window when it changes, from the hotkey or a plugin bar).
     const showMeterCheckbox = document.querySelector(".showMeterCheckbox");

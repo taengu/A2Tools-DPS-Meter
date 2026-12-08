@@ -79,7 +79,35 @@ fn children() -> String {
 
 /// $XDG_RUNTIME_DIR (/run/user/<uid>): kept in memory, so a write there
 /// can't hang on a stalled disk, and it lasts until logout, past a restart.
+/// Not when running as root: a `sudo -E` start keeps the player's variable,
+/// a folder the player (and anything running as them) can write.
 pub fn volatile_dir() -> Option<PathBuf> {
+    // SAFETY: geteuid takes no parameters and returns the effective user ID.
+    if unsafe { libc::geteuid() } == 0 {
+        return None;
+    }
     let dir = PathBuf::from(std::env::var_os("XDG_RUNTIME_DIR")?);
     dir.is_dir().then_some(dir)
+}
+
+/// The watchdog's report file, to read (`append` false) or add to (made
+/// 0600 if new), only if it is a regular file of this user's: not through a
+/// symlink (O_NOFOLLOW), and a FIFO or device neither blocks the open
+/// (O_NONBLOCK) nor passes the check. Security review of 2.1.20: a planted
+/// link would have had an earlier run's "reports" copied into debug.log, or
+/// a stall appended to whatever it named.
+pub fn open_report(path: &std::path::Path, append: bool) -> Option<std::fs::File> {
+    use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
+    let mut options = std::fs::OpenOptions::new();
+    if append {
+        options.create(true).append(true).mode(0o600);
+    } else {
+        options.read(true);
+    }
+    options.custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK | libc::O_CLOEXEC);
+    let file = options.open(path).ok()?;
+    let meta = file.metadata().ok()?;
+    // SAFETY: geteuid takes no parameters and returns the effective user ID.
+    let me = unsafe { libc::geteuid() };
+    (meta.file_type().is_file() && meta.uid() == me).then_some(file)
 }

@@ -1586,6 +1586,9 @@ fn update_settings(
         return;
     }
     if state.settings.set(&key, &value) {
+        if key == crate::logging::watchdog::SETTING {
+            crate::logging::watchdog::set_enabled(&app, &state.app_data_dir, value == "true");
+        }
         if key == ALL_TARGETS_WINDOW_KEY {
             apply_all_targets_window(&state, &value);
         }
@@ -4625,8 +4628,11 @@ pub fn run() {
             if settings.get("dpsMeter.saveRawPackets").as_deref() == Some("true") {
                 logging::logger::set_packet_log_enabled(true, &app_data_dir);
             }
-            // Says which part of the meter stopped, should one (#205).
-            logging::watchdog::start(app.handle().clone(), app_data_dir.clone());
+            // Says which part of the meter stopped, should one (#205): off
+            // unless turned on in Advanced (on in test builds).
+            if logging::watchdog::wanted(settings.get(logging::watchdog::SETTING).as_deref()) {
+                logging::watchdog::start(app.handle().clone(), app_data_dir.clone());
+            }
             // The game on another PC, its traffic mirrored here (#84).
             crate::capture::pcap_capturer::set_mirrored(settings.get("dpsMeter.mirroredCapture").as_deref() == Some("true"));
             // A capture device the player picked by hand (Settings, Auto-detect
