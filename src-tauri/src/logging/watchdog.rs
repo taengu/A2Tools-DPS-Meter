@@ -22,6 +22,8 @@ use std::sync::atomic::{AtomicBool, AtomicU64, AtomicU8, Ordering};
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
+use tauri::Manager;
+
 const CHECK_EVERY: Duration = Duration::from_secs(2);
 /// A part this long without answering, or this long on one thing, is stalled.
 const STALL_MS: u64 = 10_000;
@@ -145,17 +147,6 @@ fn stalls(now: u64) -> Vec<String> {
             out.push(format!("the plugin-events thread has not come round for {:.1} s", now.saturating_sub(round) as f64 / 1000.0));
         }
     }
-    // Pages: only while the clock still goes out (else that is the stall).
-    if now.saturating_sub(CLOCK_SENT.load(Ordering::Relaxed)) < 3_000 {
-        let mut pages = PAGES.lock().unwrap_or_else(|p| p.into_inner());
-        pages.retain(|(_, at)| now.saturating_sub(*at) < FORGET_PAGE_MS);
-        for (id, at) in pages.iter() {
-            let ms = now.saturating_sub(*at);
-            if ms >= PAGE_STALL_MS {
-                out.push(format!("plugin page {id} has not answered the clock for {:.1} s (the clock still goes out)", ms as f64 / 1000.0));
-            }
-        }
-    }
     if let Some((ms, _)) = DEBUG_WRITE.busy_for(now).filter(|(ms, _)| *ms >= STALL_MS) {
         out.push(format!("a write to debug.log has not returned for {:.1} s (the disk?)", ms as f64 / 1000.0));
     }
@@ -163,6 +154,56 @@ fn stalls(now: u64) -> Vec<String> {
         out.push(format!("a write to the packet log has not returned for {:.1} s (the disk?)", ms as f64 / 1000.0));
     }
     out
+}
+
+/// Plugin pages silent past PAGE_STALL_MS while the clock still goes out
+/// (else the clock is the stall): their ids and how long.
+fn quiet_pages(now: u64) -> Vec<(String, u64)> {
+    if now.saturating_sub(CLOCK_SENT.load(Ordering::Relaxed)) >= 3_000 {
+        return Vec::new();
+    }
+    let mut pages = PAGES.lock().unwrap_or_else(|p| p.into_inner());
+    pages.retain(|(_, at)| now.saturating_sub(*at) < FORGET_PAGE_MS);
+    pages.iter().map(|(id, at)| (id.clone(), now.saturating_sub(*at))).filter(|(_, ms)| *ms >= PAGE_STALL_MS).collect()
+}
+
+/// Of the quiet pages, those whose page still exists (its window, or its tab
+/// in the dock): a plugin turned off, or a docked one closed, stopped its page
+/// and is forgotten, not a stall. Asked on a thread of its own, waited on 1 s
+/// at most: what it reads has locks of its own, and a stuck one must not stop
+/// the watchdog; then all are kept, said as not checked.
+fn running_pages(app: &tauri::AppHandle, quiet: Vec<(String, u64)>) -> Vec<String> {
+    if quiet.is_empty() {
+        return Vec::new();
+    }
+    let (tx, rx) = std::sync::mpsc::channel();
+    let ids: Vec<String> = quiet.iter().map(|(id, _)| id.clone()).collect();
+    let handle = app.clone();
+    let _ = std::thread::Builder::new().name("watchdog-pages".into()).spawn(move || {
+        let docked = crate::plugins::dock::members(&handle);
+        let running: Vec<String> = ids
+            .into_iter()
+            .filter(|id| docked.contains(id) || handle.get_webview_window(&format!("plugin-{id}")).is_some())
+            .collect();
+        let _ = tx.send(running);
+    });
+    let gone = |running: &[String]| {
+        PAGES.lock().unwrap_or_else(|p| p.into_inner()).retain(|(id, _)| !quiet.iter().any(|(q, _)| q == id) || running.contains(id));
+    };
+    match rx.recv_timeout(Duration::from_secs(1)) {
+        Ok(running) => {
+            gone(&running);
+            quiet
+                .iter()
+                .filter(|(id, _)| running.contains(id))
+                .map(|(id, ms)| format!("plugin page {id} has not answered the clock for {:.1} s (the clock still goes out)", *ms as f64 / 1000.0))
+                .collect()
+        }
+        Err(_) => quiet
+            .iter()
+            .map(|(id, ms)| format!("plugin page {id} has not answered the clock for {:.1} s (whether it is still open could not be checked)", *ms as f64 / 1000.0))
+            .collect(),
+    }
 }
 
 fn report_path(log_dir: &Path) -> PathBuf {
@@ -260,7 +301,8 @@ pub fn start(app: tauri::AppHandle, log_dir: PathBuf) {
             }
 
             let now = now_ms();
-            let found = stalls(now);
+            let mut found = stalls(now);
+            found.extend(running_pages(&app, quiet_pages(now)));
             match (found.is_empty(), stalled_since) {
                 (false, None) => {
                     stalled_since = Some(now);

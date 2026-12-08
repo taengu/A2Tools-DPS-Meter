@@ -10,6 +10,12 @@
   let frame = null;
   let ready = false;
   let lastSeq = 0;
+  // A page that never says it's ready threw at start, most likely (Boss
+  // Telegraph 0.2.3, 2026-12-09); WebKit tells the page's own error handler
+  // only "Script error." for it, so this says so in the debug log too.
+  setTimeout(() => {
+    if (!ready) invoke("plugin_log", { message: `widget ${name}: its page has not called a2.ready() 15 s after opening (a script error at start?)` }).catch(() => {});
+  }, 15000);
   const queue = [];
   const send = (msg) => frame?.contentWindow?.postMessage({ a2: 1, ...msg }, "*");
   const deliver = (event, data) => {
@@ -38,6 +44,8 @@
       scale: window.devicePixelRatio || 1,
     }),
     "widget.post": ([data]) => invoke("plugin_widget_post", { data: data ?? null }),
+    // A line in the meter's debug log (2.1.20 on; its page's errors too).
+    log: ([message]) => invoke("plugin_log", { message: String(message).slice(0, 1000) }),
   };
 
   window.addEventListener("message", async (event) => {

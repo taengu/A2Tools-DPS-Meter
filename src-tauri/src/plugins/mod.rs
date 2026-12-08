@@ -2985,7 +2985,11 @@ impl LogBudget {
 #[tauri::command(async)]
 pub fn plugin_log(window: tauri::WebviewWindow, plugin: Option<String>, message: String) -> Result<(), String> {
     static BUDGETS: std::sync::OnceLock<Mutex<HashMap<String, LogBudget>>> = std::sync::OnceLock::new();
-    let id = window_plugin(&window, plugin.as_deref())?;
+    // A widget's too (its page's errors, 2.1.20): its plugin by its window.
+    let id = match widgets::parse_label(window.label()) {
+        Some((id, _)) => id,
+        None => window_plugin(&window, plugin.as_deref())?,
+    };
     let dropped = BUDGETS.get_or_init(Mutex::default).lock().unwrap_or_else(|p| p.into_inner()).entry(id.clone()).or_default().take(Instant::now());
     let Some(dropped) = dropped else { return Ok(()) };
     let line = log_line(&message);
