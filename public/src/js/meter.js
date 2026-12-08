@@ -272,13 +272,14 @@ const createMeterUI = ({
     contentEl.appendChild(nameEl);
     contentEl.appendChild(supporterBadgeEl);
     contentEl.appendChild(a2toolsBadgeEl);
+    // Combat power / gear score beside the name, as part of it (not a column).
+    contentEl.appendChild(combatPowerEl);
     contentEl.appendChild(deathCountEl);
-    // The name and its marks on the left; then combat power and the parse as
-    // columns lined up down the list, against the readout.
+    // The name and its marks on the left; then the parse as a column lined up
+    // down the list, against the readout.
     const spacerEl = document.createElement("span");
     spacerEl.className = "rowSpacer";
     contentEl.appendChild(spacerEl);
-    contentEl.appendChild(combatPowerEl);
     contentEl.appendChild(parseEl);
     contentEl.appendChild(dpsContainer);
     rowEl.appendChild(fillTrackEl);

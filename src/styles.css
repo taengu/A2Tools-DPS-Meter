@@ -1137,7 +1137,7 @@ body:not(.noStatColours) .detailsPanel .detailsPartyBarDmg { color: var(--metric
    information about the player, not something that moves during a fight — and
    it holds its own width so the name ellipsis never fights it for space. Only
    rendered for players the party roster packet covers. */
-/* Between the name (with its crown and deaths) and the columns. */
+/* Between the name (with its crown, combat power and deaths) and the parse column. */
 .list .item .rowSpacer {
   flex: 1 1 0;
   min-width: 0;
@@ -1145,9 +1145,9 @@ body:not(.noStatColours) .detailsPanel .detailsPartyBarDmg { color: var(--metric
 }
 .list .item .combatPower {
   flex: 0 0 auto;
-  /* A column: the same width on every row, figures right-aligned. */
-  min-width: 26px;
-  text-align: right;
+  /* Pulls back against the row's 7px flex gap so the figure reads as part of
+     the name rather than as the leading edge of the DPS readout. */
+  margin-left: -3px;
   font-family: var(--hud-tech);
   font-variant-numeric: tabular-nums;
   font-variation-settings: "wght" 600, "wdth" 75;
