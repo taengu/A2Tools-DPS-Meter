@@ -27,8 +27,16 @@ const partyStatText = (row, stat) => {
 const PARSE_TIERS = [[100, "#e5cc80"], [99, "#e36baa"], [95, "#ff8000"], [75, "#c070f5"], [50, "#4a94ff"], [25, "#1eff00"], [0, "#9097a5"]];
 const PARSE_NONE = "#3a4060";
 const PARSE_FEW = 30;
-// The tooltip's DPS figures, whole numbers grouped as the meter's DPS is.
-const PARSE_NUMBER = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+// The tooltip's CP and DPS figures, short: 102k, 23k, 4.7k, 1.2M (whole
+// thousands from 10k up, one decimal below; a trailing .0 dropped).
+const parseShort = (x) => {
+  const n = Math.round(Number(x));
+  const one = (v) => (Math.round(v * 10) / 10).toString();
+  if (n >= 1e6) return `${one(n / 1e6)}M`;
+  if (n >= 1e4) return `${Math.round(n / 1e3)}k`;
+  if (n >= 1e3) return `${one(n / 1e3)}k`;
+  return String(n);
+};
 const parseView = (parse) => {
   const t = (key, fallback, vars) => window.i18n?.format?.(key, vars || {}, fallback) ?? fallback;
   const pct = parse && Number.isFinite(Number(parse.pct)) && parse.pct !== null ? Math.round(Number(parse.pct)) : null;
@@ -46,8 +54,8 @@ const parseView = (parse) => {
   // viewer's parses.json gives the same "fig"). Never on the overall one.
   const fig = !parse.overall && parse.fig && typeof parse.fig === "object" ? parse.fig : null;
   if (fig && [fig.cp, fig.typ, fig.p75, fig.p90].every((x) => Number.isFinite(Number(x)) && Number(x) > 0)) {
-    const [cp, p50, p75, p90] = [fig.cp, fig.typ, fig.p75, fig.p90].map((x) => PARSE_NUMBER.format(Math.round(Number(x))));
-    lines.push(t("meter.parseFigures", `Players' best DPS at ${cp} CP: typical ${p50}, top 25% ${p75}, top 10% ${p90}`, { cp, p50, p75, p90 }));
+    const [cp, p50, p75, p90] = [fig.cp, fig.typ, fig.p75, fig.p90].map(parseShort);
+    lines.push(t("meter.parseFigures", `Best DPS at ${cp} CP: typical ${p50}/s, top 25% ${p75}/s, top 10% ${p90}/s`, { cp, p50, p75, p90 }));
   }
   return {
     text: parse.overall ? `${pct}°` : String(pct),

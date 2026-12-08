@@ -1288,7 +1288,7 @@
     "deaths": "Died {count} times in this fight",
     "parse": "Percentile {pct}: ahead of {pct}% of {n} logs on this boss with this class",
     "parseCpUnknown": "CP unknown: compared with all players",
-    "parseFigures": "Players' best DPS at {cp} CP: typical {p50}, top 25% {p75}, top 10% {p90}",
+    "parseFigures": "Best DPS at {cp} CP: typical {p50}/s, top 25% {p75}/s, top 10% {p90}/s",
     "parseFew": "Few logs yet ({n})",
     "parseNone": "Not ranked: under 5% of the damage, or too few logs for this boss and class"
   },

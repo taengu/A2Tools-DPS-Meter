@@ -1288,7 +1288,7 @@
     "deaths": "Morreu {count} vezes nesta luta",
     "parse": "Percentil {pct}: à frente de {pct}% de {n} registros deste chefe com esta classe",
     "parseCpUnknown": "Poder de combate desconhecido: comparado com todos os jogadores",
-    "parseFigures": "Melhor DPS dos jogadores com {cp} de poder: típico {p50}, 25% superiores {p75}, 10% superiores {p90}",
+    "parseFigures": "Melhor DPS com {cp} de poder: típico {p50}/s, 25% superiores {p75}/s, 10% superiores {p90}/s",
     "parseFew": "Ainda poucos registros ({n})",
     "parseNone": "Sem classificação: menos de 5% do dano, ou poucos registros deste chefe e classe"
   },

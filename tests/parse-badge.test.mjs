@@ -67,19 +67,19 @@ test("By CP shows the parse by combat power, else the overall one marked", () =>
 test("By CP's tooltip gives players' best DPS at that CP; the overall one none", () => {
   const fig = { cp: 73798, typ: 32046, p75: 38520, p90: 41395 };
   const byCp = { pct: 46, n: 900, builtMs: 1, fig };
-  assert.match(parseView(byCp).title, /Players' best DPS at 73,798 CP: typical 32,046, top 25% 38,520, top 10% 41,395/);
+  assert.match(parseView(byCp).title, /^Best DPS at 74k CP: typical 32k\/s, top 25% 39k\/s, top 10% 41k\/s$/m);
   assert.equal(parseView(byCp).text, "46");
   // The "°" fallback (the overall one) and Overall show none.
-  assert.doesNotMatch(parseView({ ...byCp, overall: true }).title, /best DPS/);
-  assert.doesNotMatch(parseView(parsePick({ pct: 46, n: 900 }, null, "cp")).title, /best DPS/);
-  assert.doesNotMatch(parseView({ pct: 46, n: 900 }).title, /best DPS/);
+  assert.doesNotMatch(parseView({ ...byCp, overall: true }).title, /Best DPS/);
+  assert.doesNotMatch(parseView(parsePick({ pct: 46, n: 900 }, null, "cp")).title, /Best DPS/);
+  assert.doesNotMatch(parseView({ pct: 46, n: 900 }).title, /Best DPS/);
   // The log viewer's "fig" beside the parse: on the by-CP one only.
   const viewer = parsePick({ pct: 10, n: 900 }, { pct: 46, n: 900 }, "cp", fig);
-  assert.match(parseView(viewer).title, /typical 32,046/);
-  assert.doesNotMatch(parseView(parsePick({ pct: 10, n: 900 }, null, "cp", fig)).title, /best DPS/);
-  assert.doesNotMatch(parseView(parsePick({ pct: 10, n: 900 }, { pct: 46, n: 900 }, "overall", fig)).title, /best DPS/);
+  assert.match(parseView(viewer).title, /typical 32k\/s/);
+  assert.doesNotMatch(parseView(parsePick({ pct: 10, n: 900 }, null, "cp", fig)).title, /Best DPS/);
+  assert.doesNotMatch(parseView(parsePick({ pct: 10, n: 900 }, { pct: 46, n: 900 }, "overall", fig)).title, /Best DPS/);
   // Not whole or missing: left out.
-  assert.doesNotMatch(parseView({ ...byCp, fig: { cp: 1, typ: null, p75: 2, p90: 3 } }).title, /best DPS/);
+  assert.doesNotMatch(parseView({ ...byCp, fig: { cp: 1, typ: null, p75: 2, p90: 3 } }).title, /Best DPS/);
 });
 
 const store = (entries) => {
