@@ -1483,7 +1483,7 @@ const UPDATE_ALERT_DELAY: Duration = Duration::from_secs(20);
 
 /// The languages the meter's pages come in.
 #[cfg_attr(not(feature = "online"), allow(dead_code))]
-const LANGUAGES: [&str; 10] = ["de", "en", "es", "fr", "ja", "ko", "pt", "ru", "zh-Hans", "zh-Hant"];
+const LANGUAGES: [&str; 11] = ["de", "en", "es", "fr", "ja", "ko", "pt", "ru", "tr", "zh-Hans", "zh-Hant"];
 
 /// The update prompt's words, in the meter's language
 /// (`pluginUpdatePrompt` in the UI translations; the permissions as Settings
