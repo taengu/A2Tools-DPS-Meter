@@ -1289,6 +1289,13 @@
     "parse": "Perzentil {pct}: vor {pct} % von {n} Logs zu diesem Boss mit dieser Klasse",
     "parseCpUnknown": "Kampfkraft unbekannt: mit allen Spielern verglichen",
     "parseFigures": "Beste DPS bei {cp} Kampfkraft: typisch {p50}/s, beste 25 % {p75}/s, beste 10 % {p90}/s",
+    "parseCard": {
+      "head": "Perzentil ({mode}) · {n} Logs",
+      "bestAt": "Beste DPS bei {cp} Kampfkraft",
+      "typical": "typisch",
+      "top25": "beste 25 %",
+      "top10": "beste 10 %"
+    },
     "parseFew": "Noch wenige Logs ({n})",
     "parseNone": "Nicht gewertet: unter 5 % des Schadens oder zu wenige Logs zu Boss und Klasse"
   },

@@ -1289,6 +1289,13 @@
     "parse": "Percentil {pct}: por delante del {pct} % de {n} registros de este jefe con esta clase",
     "parseCpUnknown": "Poder de combate desconocido: comparado con todos los jugadores",
     "parseFigures": "Mejor DPS con {cp} de poder: típico {p50}/s, 25 % superior {p75}/s, 10 % superior {p90}/s",
+    "parseCard": {
+      "head": "Percentil ({mode}) · {n} registros",
+      "bestAt": "Mejor DPS con {cp} de poder",
+      "typical": "típico",
+      "top25": "25 % superior",
+      "top10": "10 % superior"
+    },
     "parseFew": "Aún pocos registros ({n})",
     "parseNone": "Sin clasificar: menos del 5 % del daño, o muy pocos registros de este jefe y clase"
   },

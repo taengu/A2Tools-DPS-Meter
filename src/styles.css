@@ -5871,6 +5871,61 @@ body.layoutEditing.overlayLocked .layoutLockMark {
   flex-shrink: 0;
 }
 
+.hoverDetailsTooltipParse {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 9px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.hoverDetailsTooltipParse.few .pct {
+  opacity: 0.6;
+}
+.hoverDetailsTooltipParse .pct {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  min-width: 2ch;
+  text-align: center;
+  padding-top: 1px;
+}
+.hoverDetailsTooltipParse .body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.hoverDetailsTooltipParse .head {
+  font-size: 13px;
+  font-weight: 600;
+}
+.hoverDetailsTooltipParse .note,
+.hoverDetailsTooltipParse .bestAt {
+  font-size: 12px;
+  opacity: 0.7;
+}
+.hoverDetailsTooltipParse .figs {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  column-gap: 14px;
+}
+.hoverDetailsTooltipParse .figs span {
+  display: flex;
+  flex-direction: column;
+}
+.hoverDetailsTooltipParse .figs b {
+  font-size: 14px;
+  font-weight: 700;
+}
+.hoverDetailsTooltipParse .figs i {
+  font-size: 11px;
+  font-style: normal;
+  opacity: 0.65;
+}
+
 .hoverDetailsTooltipStats {
   display: flex;
   flex-direction: column;

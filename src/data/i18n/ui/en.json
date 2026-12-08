@@ -1289,6 +1289,13 @@
     "parse": "Percentile {pct}: ahead of {pct}% of {n} logs on this boss with this class",
     "parseCpUnknown": "CP unknown: compared with all players",
     "parseFigures": "Best DPS at {cp} CP: typical {p50}/s, top 25% {p75}/s, top 10% {p90}/s",
+    "parseCard": {
+      "head": "{mode} percentile · {n} logs",
+      "bestAt": "Best DPS at {cp} CP",
+      "typical": "typical",
+      "top25": "top 25%",
+      "top10": "top 10%"
+    },
     "parseFew": "Few logs yet ({n})",
     "parseNone": "Not ranked: under 5% of the damage, or too few logs for this boss and class"
   },

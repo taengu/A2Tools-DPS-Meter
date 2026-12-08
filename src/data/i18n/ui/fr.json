@@ -1289,6 +1289,13 @@
     "parse": "Percentile {pct} : devant {pct} % de {n} logs sur ce boss avec cette classe",
     "parseCpUnknown": "Puissance de combat inconnue : comparé à tous les joueurs",
     "parseFigures": "Meilleur DPS à {cp} de puissance : typique {p50}/s, top 25 % {p75}/s, top 10 % {p90}/s",
+    "parseCard": {
+      "head": "Percentile ({mode}) · {n} logs",
+      "bestAt": "Meilleur DPS à {cp} de puissance",
+      "typical": "typique",
+      "top25": "top 25 %",
+      "top10": "top 10 %"
+    },
     "parseFew": "Encore peu de logs ({n})",
     "parseNone": "Non classé : moins de 5 % des dégâts, ou trop peu de logs pour ce boss et cette classe"
   },

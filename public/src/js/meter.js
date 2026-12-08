@@ -630,7 +630,11 @@ const createMeterUI = ({
         view.parseEl.classList.toggle("few", !!pv?.few);
         view.parseEl.classList.toggle("gold", pv?.text === "100" || pv?.text === "100°");
         view.parseEl.classList.toggle("none", pv?.text === "–");
-        view.parseEl.title = pv ? pv.title : "";
+        // What it means shows at the top of the row's hover card (core.js
+        // renderHoverTooltip), not as a tooltip of the badge's own.
+        view.parseEl.title = "";
+        if (pv) view.parseEl.setAttribute("aria-label", pv.title);
+        else view.parseEl.removeAttribute("aria-label");
         view.lastParseKey = parseKey;
       }
       // Its entrance, the first time it shows in this fight.

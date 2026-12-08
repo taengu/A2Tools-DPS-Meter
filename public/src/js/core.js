@@ -1251,6 +1251,39 @@ class DpsApp {
     return { skills, state: "empty", mode: "stagger" };
   }
 
+  /**
+   * The DPS percentile at the top of the row's hover card, rather than a
+   * tooltip of its own on the badge (meter.js parseView): the number in its
+   * colour; beside it which percentile and from how many logs; then, By CP,
+   * the best DPS players of this CP reach, three figures in columns. A note
+   * (CP unknown, not ranked) is one muted line.
+   */
+  hoverParseHtml(row) {
+    const parse = row?.parse;
+    if (typeof parseView !== "function" || !row?.parseAny || row?.isOthers || !parse) return "";
+    const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const t = (key, fallback, vars) => window.i18n?.format?.(key, vars || {}, fallback) ?? fallback;
+    const pv = parseView(parse);
+    const pct = `<span class="pct" style="color:${pv.color}">${esc(pv.text)}</span>`;
+    if (pv.text === "–") {
+      return `<div class="hoverDetailsTooltipParse">${pct}<div class="body"><div class="note">${esc(t("meter.parseNone", "Not ranked"))}</div></div></div>`;
+    }
+    const byCp = this.parseMode === "cp" && !parse.overall;
+    const mode = byCp ? t("header.display.parseByCp", "By CP") : t("header.display.parseOverall", "Overall");
+    const n = Math.max(0, Number(parse.n) || 0);
+    let body = `<div class="head">${esc(t("meter.parseCard.head", `${mode} percentile · ${n} logs`, { mode, n }))}</div>`;
+    if (parse.overall) body += `<div class="note">${esc(t("meter.parseCpUnknown", "CP unknown: compared with all players"))}</div>`;
+    const fig = byCp && parse.fig && typeof parse.fig === "object" ? parse.fig : null;
+    const short = typeof parseShort === "function" ? parseShort : (x) => String(Math.round(Number(x)));
+    if (fig && [fig.cp, fig.typ, fig.p75, fig.p90].every((x) => Number.isFinite(Number(x)) && Number(x) > 0)) {
+      const per = this.i18n?.t?.("meter.dpsSuffix", "/s") ?? "/s";
+      const col = (value, key, fallback) => `<span><b>${esc(short(value))}${esc(per)}</b><i>${esc(t(key, fallback))}</i></span>`;
+      body += `<div class="bestAt">${esc(t("meter.parseCard.bestAt", `Best DPS at ${short(fig.cp)} CP`, { cp: short(fig.cp) }))}</div>`
+        + `<div class="figs">${col(fig.typ, "meter.parseCard.typical", "typical")}${col(fig.p75, "meter.parseCard.top25", "top 25%")}${col(fig.p90, "meter.parseCard.top10", "top 10%")}</div>`;
+    }
+    return `<div class="hoverDetailsTooltipParse${pv.few ? " few" : ""}">${pct}<div class="body">${body}</div></div>`;
+  }
+
   renderHoverTooltip(details, row, rowEl) {
     if (!this.hoverTooltipEl || !rowEl) return;
     const skills = Array.isArray(details?.skills) ? details.skills.slice(0, 5) : [];
@@ -1291,8 +1324,10 @@ class DpsApp {
         <span>${this.i18n?.t("details.stats.totalDamage", "Total Damage") ?? "Total Damage"}: ${totalDamageText}</span>`
       : `<span>${this.i18n?.t("header.display.dps", "DPS") ?? "DPS"}: ${dpsText}</span>
         <span>${this.i18n?.t("details.stats.totalDamage", "Total Damage") ?? "Total Damage"}: ${totalDamageText}</span>`;
+    const parseHtml = this.hoverParseHtml(row);
     this.hoverTooltipEl.innerHTML = `
       <div class="hoverDetailsTooltipHeader">${tooltipClassIcon}${tooltipNameHtml}</div>
+      ${parseHtml}
       <div class="hoverDetailsTooltipStats">
         ${statsHtml}
       </div>
