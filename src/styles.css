@@ -1150,44 +1150,26 @@ body:not(.noStatColours) .detailsPanel .detailsPartyBarDmg { color: var(--metric
   margin-left: -3px;
   font-family: var(--hud-tech);
   font-variant-numeric: tabular-nums;
-  font-variation-settings: "wght" 600, "wdth" 75;
-  font-size: 11px;
+  font-variation-settings: "wght" 700, "wdth" 80;
+  font-size: 11.5px;
   line-height: 1;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
   /* The cyan the game itself uses for combat power, so the number reads as the
      same stat players already know from the character sheet. */
-  color: #78f2fb;
-  /* Outlined in a dark version of its cyan (a 1 px ring of shadows; a text
-     stroke would thin glyphs this small), a drop shadow under it, so it
-     reads on any bar or texture. */
-  text-shadow:
-    1px 0 0 #073f46, -1px 0 0 #073f46, 0 1px 0 #073f46, 0 -1px 0 #073f46,
-    1px 1px 0 #073f46, -1px 1px 0 #073f46, 1px -1px 0 #073f46, -1px -1px 0 #073f46,
-    0 1px 2px rgba(0, 0, 0, 0.9);
+  color: #8ff6ff;
+  /* On a faint pill, a dark halo round the figures: an outline alone left
+     them hard to read over the bright, sparkling bars, a dark pill stood out
+     too much. Quieter than the percentile's plate beside it. */
+  padding: 2px 4px 1px;
+  border-radius: 4px;
+  background: rgba(4, 12, 18, 0.38);
+  box-shadow: inset 0 0 0 1px rgba(120, 242, 251, 0.12);
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.85), 0 1px 1px rgba(0, 0, 0, 0.8);
   white-space: nowrap;
-  /* Optical centring against the name. The row centres flex items by their
-     boxes, but the name is Pretendard and this is Bahnschrift at a smaller
-     size, and the two fonts put their baselines at different fractions of the
-     box — measured live, that left this number's cap-height midpoint 1.5px
-     above the name's. Nudged rather than baseline-aligned so it centres on the
-     name instead of sitting on its baseline. `relative` keeps it out of layout. */
-  position: relative;
-  top: 1.5px;
-}
-/* A CJK name renders from a different font stack at a different size, which
-   moves the target: measured, the same nudge overshoots by 1px there. The
-   combat power is always the name's next sibling, so it can be corrected
-   per-row without the JS having to know. */
-.list .item .name.isCjk + .combatPower {
-  top: 0.5px;
 }
 :is(.meter, .barPreviewPanel).slim .list .item .combatPower {
-  font-size: 10px;
-  /* Same correction at the slim type scale (11.5px name / 9px figure). */
-  top: 1px;
-}
-:is(.meter, .barPreviewPanel).slim .list .item .name.isCjk + .combatPower {
-  top: 0.5px;
+  font-size: 10.5px;
+  padding: 1px 3px 0;
 }
 
 .meter .item.isIdentifying .content .name {
@@ -1440,6 +1422,36 @@ body:not(.noStatColours) .footerBtns .metricToggleBtn[data-metric="stagger"] { c
 }
 .metricMenuItem.isShown .metricMenuName { color: rgba(255, 255, 255, 0.9); }
 .metricMenuItem.isPrimary .metricMenuName { color: #fff; font-variation-settings: "wght" 700; }
+/* The DPS percentile's Overall / By CP, under it: two small choices in the
+   name column, the chosen one filled; dim while percentiles are hidden. */
+.metricMenuParseMode {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding: 0 4px 3px;
+  opacity: 0.55;
+}
+.metricMenuParseMode.isShown { opacity: 1; }
+.metricMenuParseChoices { display: flex; gap: 3px; }
+.metricMenuParseChoice {
+  padding: 1px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 3px;
+  background: none;
+  color: rgba(255, 255, 255, 0.6);
+  font: inherit;
+  font-size: 10px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.metricMenuParseChoice:hover { border-color: rgba(255, 255, 255, 0.45); color: #fff; }
+.metricMenuParseChoice.isOn {
+  border-color: var(--isUser-fill);
+  background: var(--isUser-fill);
+  color: #fff;
+  cursor: default;
+}
 /* Each metric's name in its colour; dimmer while it isn't shown. */
 .metricMenuItem[data-metric="dps"] { --m: var(--metric-dps); }
 .metricMenuItem[data-metric="totalDamage"] { --m: var(--metric-totalDamage); }
@@ -3125,26 +3137,29 @@ body.noDeaths .list .item .deathCount { display: none !important; }
   /* A column: the same width on every row (three digits fit). */
   width: 30px;
   height: 17px;
-  padding: 0 2px;
+  /* 1px more above: Bahnschrift's digits sit high in their line box, so
+     centred by the box they read high on the plate (measured at 4x). */
+  padding: 1px 2px 0;
   box-sizing: border-box;
   border-radius: 3px;
-  /* A small plate of dark metal, brushed, its edge in the tier's colour. */
+  /* A small plate of dark metal, its edge in the tier's colour. Darker than
+     it was (a grey plate left the purple and blue numbers hard to read). */
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 45%, rgba(0, 0, 0, 0.18) 55%, rgba(0, 0, 0, 0.35) 100%),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px),
-    linear-gradient(180deg, #4a505c, #23272f);
-  border: 1px solid color-mix(in srgb, var(--parse-color) 55%, #0b0d12);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.02) 45%, rgba(0, 0, 0, 0.2) 55%, rgba(0, 0, 0, 0.35) 100%),
+    linear-gradient(180deg, #262a32, #0f1116);
+  border: 1px solid color-mix(in srgb, var(--parse-color) 70%, #0b0d12);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
     inset 0 -1px 0 rgba(0, 0, 0, 0.5),
     0 1px 2px rgba(0, 0, 0, 0.7),
-    0 0 6px color-mix(in srgb, var(--parse-color) 35%, transparent);
-  /* The number engraved: cut in, its lower edge catching the light. */
-  color: var(--parse-color);
-  font: 800 12px/1 var(--hud-tech, sans-serif);
+    0 0 6px color-mix(in srgb, var(--parse-color) 40%, transparent);
+  /* The number in a lighter tint of its tier's colour, so every tier reads
+     against the plate; the edge and glow keep the true colour. */
+  color: color-mix(in srgb, var(--parse-color) 72%, #fff);
+  font: 800 12.5px/1 var(--hud-tech, sans-serif);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
-  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.18);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.9);
   white-space: nowrap;
 }
 /* 100: a plate of gold. */
@@ -5841,10 +5856,105 @@ body.layoutEditing.overlayLocked .layoutLockMark {
   flex-shrink: 0;
 }
 
-.hoverDetailsTooltipStats {
+.hoverDetailsTooltipParse {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 9px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.hoverDetailsTooltipParse.few .pct {
+  opacity: 0.6;
+}
+.hoverDetailsTooltipParse .pct {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  min-width: 2ch;
+  text-align: center;
+  padding-top: 1px;
+}
+.hoverDetailsTooltipParse .body {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
+  min-width: 0;
+}
+.hoverDetailsTooltipParse .head {
+  font-size: 13px;
+  font-weight: 600;
+}
+/* The score against 50: a thin 0-100 track, a tick at 50, a dot at the score. */
+.hoverDetailsTooltipParse .scale {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 1px;
+}
+.hoverDetailsTooltipParse .track {
+  position: relative;
+  width: 96px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.16);
+  flex-shrink: 0;
+}
+.hoverDetailsTooltipParse .track .mid {
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  width: 2px;
+  height: 10px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.55);
+}
+.hoverDetailsTooltipParse .track .dot {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px rgba(10, 14, 20, 0.9);
+}
+.hoverDetailsTooltipParse .verdict {
+  font-size: 12px;
+  font-weight: 700;
+}
+.hoverDetailsTooltipParse .note,
+.hoverDetailsTooltipParse .bestAt {
+  font-size: 12px;
+  opacity: 0.7;
+}
+.hoverDetailsTooltipParse .figs {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  column-gap: 14px;
+}
+.hoverDetailsTooltipParse .figs span {
+  display: flex;
+  flex-direction: column;
+}
+.hoverDetailsTooltipParse .figs b {
+  font-size: 14px;
+  font-weight: 700;
+}
+.hoverDetailsTooltipParse .figs i {
+  font-size: 11px;
+  font-style: normal;
+  opacity: 0.65;
+}
+
+/* DPS and total damage side by side, on one row. */
+.hoverDetailsTooltipStats {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 4px 16px;
   font-size: 14px;
   opacity: 0.95;
   margin-bottom: 8px;

@@ -1985,6 +1985,16 @@ impl DataStorage {
         self.inner.write().self_combat_power = Some((name.to_string(), combat_power));
     }
 
+    /// Your own combat power as the game stated it for the character you
+    /// play (`local_profile`'s, without the roster's): what your row and
+    /// your fights take when no party roster names you (playing solo).
+    pub fn own_combat_power(&self) -> Option<i64> {
+        let inner = self.inner.read();
+        let me = inner.local_character_name.as_deref().map(str::trim);
+        let held = inner.login_combat_power.filter(|(_, at)| now_ms() - at > LOGIN_POWER_CLAIM_MS).map(|(cp, _)| cp);
+        held.or_else(|| stated_for(&inner.self_combat_power, me)).filter(|&c| c > 0)
+    }
+
     /// Your gear score as the game sent it on a change (`1d 56`), for the
     /// character you are playing (as `note_own_combat_power`).
     pub fn note_own_gear_score(&self, gear_score: i32) {

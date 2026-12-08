@@ -34,6 +34,10 @@
       "sortCol": "排序",
       "showCol": "顯示",
       "statColoursTip": "每項數值在列、選單和按鈕上以各自的顏色顯示",
+      "parseOverall": "全部",
+      "parseByCp": "依戰鬥力",
+      "parseOverallTip": "與此首領、此職業的所有紀錄比較",
+      "parseByCpTip": "與戰鬥力相近玩家的紀錄比較",
       "parseTip": "每位玩家的 DPS 在 a2tools.app 此首領與職業的紀錄中的排名（0～100）",
       "rankTip": "每列在目前排序中的名次,顯示在職業圖示前"
     },
@@ -475,6 +479,7 @@
     },
     "partyPresence": "顯示隊伍中的 A2Tools 使用者",
     "debugLogging": "除錯記錄",
+    "watchdog": "卡住監視",
     "quit": "結束",
     "discord": {
       "title": "Discord",
@@ -777,6 +782,7 @@
       "updateRate": "統計數字多久刷新一次。越快越早顯示傷害，但佔用更多 CPU。",
       "partyPresence": "同樣使用 A2Tools 的隊友會在你的名字旁看到小小的 A2 標記，你也會看到他們的。隊伍中任何使用 A2Tools 的人都看得到，因此會知道你使用第三方計量器。只會傳送角色名稱與伺服器的雜湊值。",
       "debugLogging": "寫入開發者用於排查問題的診斷記錄。",
+      "watchdog": "每隔幾秒檢查計量器各部分是否仍有回應，若有部分停住，會在日誌中記錄是哪一部分。有助於找出卡住的原因；建議與除錯日誌一起開啟。",
       "saveRawPackets": "記錄原始遊戲流量以便回報錯誤。除錯記錄會隨之開啟。",
       "globalHotkeys": "下面的按鍵在遊戲位於前景時也能使用。關閉後，這些按鍵會釋放給其他程式。在 Linux 上由桌面註冊這些按鍵，桌面可能會請你核准。",
       "pluginDevMode": "從這台電腦上的資料夾載入外掛程式，用於開發和測試。這些外掛程式未經審核，請只載入你信任的外掛程式。",
@@ -1283,8 +1289,26 @@
     "others": "其他",
     "deaths": "本場戰鬥中死亡 {count} 次",
     "parse": "百分位 {pct}：高於此首領、此職業 {n} 筆紀錄中的 {pct}%",
+    "parseCpUnknown": "戰鬥力不明：與所有玩家比較",
+    "parseFigures": "戰鬥力 {cp} 的最佳 DPS：一般 {p50}/s，前 25% {p75}/s，前 10% {p90}/s",
+    "parseCard": {
+      "head": "百分位（{mode}）· {n} 筆紀錄",
+      "bestAt": "戰鬥力 {cp} 的最佳 DPS",
+      "typical": "一般",
+      "top25": "前 25%",
+      "top10": "前 10%",
+      "typicalCp": "50 為同戰鬥力的一般水準",
+      "typicalAll": "50 為此職業的一般水準"
+    },
     "parseFew": "紀錄仍少（{n}）",
-    "parseNone": "未排名：傷害不足 5%，或此首領與職業的紀錄太少"
+    "parseNone": "未排名：傷害不足 5%，或此首領與職業的紀錄太少",
+    "parseVerdict": {
+      "low": "仍有進步空間",
+      "onTrack": "表現正常",
+      "great": "表現出色",
+      "top": "頂尖"
+    },
+    "parseScale": "50 為一般水準"
   },
   "skills": {
     "fallback": "技能 {code}",

@@ -213,6 +213,7 @@ class DpsApp {
       showDeaths: "dpsMeter.showDeaths",
       showRank: "dpsMeter.showRank",
       showParse: "dpsMeter.showParse",
+      parseMode: "dpsMeter.parseMode",
       showTotalDps: "dpsMeter.showTotalDps",
       roundDps: "dpsMeter.roundDps",
       parseAnim: "dpsMeter.parseAnim",
@@ -806,6 +807,14 @@ class DpsApp {
     // Each player's DPS percentile (crate::ranks): on unless turned off in
     // the metric menu (where the build has it).
     this.showParse = this.safeGetStorage(this.storageKeys.showParse) !== "false";
+    // Which: "cp" (logs of like combat power, the default; the overall one
+    // where there is none: meter.js parsePick) or "overall" (every log).
+    // Switched to By CP once (meter.js parseModeAtStart).
+    const getStored = (key) => this.safeGetStorage(key);
+    const setStored = (key, value) => this.safeSetStorage(key, value);
+    this.parseMode = typeof parseModeAtStart === "function"
+      ? parseModeAtStart(getStored, setStored)
+      : getStored(this.storageKeys.parseMode) === "overall" ? "overall" : "cp";
     document.body.classList.toggle("noDeaths", !this.showDeaths);
     // The numbers before the rows (their place in the sort): on unless turned off.
     this.showRank = this.safeGetStorage(this.storageKeys.showRank) !== "false";
@@ -1242,6 +1251,47 @@ class DpsApp {
     return { skills, state: "empty", mode: "stagger" };
   }
 
+  /**
+   * The DPS percentile at the top of the row's hover card, rather than a
+   * tooltip of its own on the badge (meter.js parseView): the number in its
+   * colour; beside it which percentile and from how many logs; then, By CP,
+   * the best DPS players of this CP reach, three figures in columns. A note
+   * (CP unknown, not ranked) is one muted line.
+   */
+  hoverParseHtml(row) {
+    const parse = row?.parse;
+    if (typeof parseView !== "function" || !row?.parseAny || row?.isOthers || !parse) return "";
+    const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const t = (key, fallback, vars) => window.i18n?.format?.(key, vars || {}, fallback) ?? fallback;
+    const pv = parseView(parse);
+    const pct = `<span class="pct" style="color:${pv.color}">${esc(pv.text)}</span>`;
+    if (pv.text === "–") {
+      return `<div class="hoverDetailsTooltipParse">${pct}<div class="body"><div class="note">${esc(t("meter.parseNone", "Not ranked"))}</div></div></div>`;
+    }
+    const byCp = this.parseMode === "cp" && !parse.overall;
+    const mode = byCp ? t("header.display.parseByCp", "By CP") : t("header.display.parseOverall", "Overall");
+    const n = Math.max(0, Number(parse.n) || 0);
+    let body = `<div class="head">${esc(t("meter.parseCard.head", `${mode} percentile · ${n} logs`, { mode, n }))}</div>`;
+    // Where the score sits against 50, the typical best: a 0 to 100 bar
+    // marked at 50 with the score on it, its word beside, and what 50 is.
+    const at = Math.max(0, Math.min(100, Number(pv.pct) || 0));
+    body += `<div class="scale"><span class="track"><span class="mid"></span><span class="dot" style="left:${at}%;background:${pv.color}"></span></span>`
+      + `<span class="verdict" style="color:${pv.color}">${esc(pv.verdict || "")}</span></div>`
+      + `<div class="note">${esc(byCp
+        ? t("meter.parseCard.typicalCp", "50 is typical for your CP")
+        : t("meter.parseCard.typicalAll", "50 is typical for this class"))}</div>`;
+    if (parse.overall) body += `<div class="note">${esc(t("meter.parseCpUnknown", "CP unknown: compared with all players"))}</div>`;
+    const fig = byCp && parse.fig && typeof parse.fig === "object" ? parse.fig : null;
+    const short = typeof parseShort === "function" ? parseShort : (x) => String(Math.round(Number(x)));
+    if (fig && [fig.cp, fig.typ, fig.p75, fig.p90].every((x) => Number.isFinite(Number(x)) && Number(x) > 0)) {
+      const per = this.i18n?.t?.("meter.dpsSuffix", "/s") ?? "/s";
+      const col = (value, key, fallback) => `<span><b>${esc(short(value))}${esc(per)}</b><i>${esc(t(key, fallback))}</i></span>`;
+      body += `<div class="bestAt">${esc(t("meter.parseCard.bestAt", `Best DPS at ${short(fig.cp)} CP`, { cp: short(fig.cp) }))}</div>`
+        + `<div class="figs">${col(fig.typ, "meter.parseCard.typical", "typical")}${col(fig.p75, "meter.parseCard.top25", "top 25%")}${col(fig.p90, "meter.parseCard.top10", "top 10%")}</div>`;
+    }
+    return `<div class="hoverDetailsTooltipParse${pv.few ? " few" : ""}">${pct}<div class="body">${body}</div></div>`;
+  }
+
   renderHoverTooltip(details, row, rowEl) {
     if (!this.hoverTooltipEl || !rowEl) return;
     const skills = Array.isArray(details?.skills) ? details.skills.slice(0, 5) : [];
@@ -1254,15 +1304,24 @@ class DpsApp {
     const stateText = details?.mode === "stagger"
       ? this.i18n?.t("details.stagger.none", "No stagger gauge was worn down in this fight.") ?? "No stagger gauge was worn down in this fight."
       : this.i18n?.t(`details.hoverTooltip.${tooltipState}`, stateFallback) ?? stateFallback;
+    // Two decimals with k or m, as Details gives them (details.js
+    // formatDamageCompact): 20.60k, 2.14m.
+    const compact = (v) => {
+      const n = Number(v) || 0;
+      const abs = Math.abs(n);
+      if (abs >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}m`;
+      if (abs >= 1_000) return `${(n / 1_000).toFixed(2)}k`;
+      return `${Math.round(n)}`;
+    };
     const dps = Number(row?.dps) || 0;
-    const dpsText = `${this.dpsFormatter.format(dps)}${this.i18n?.t("meter.dpsSuffix", "/s") ?? "/s"}`;
+    const dpsText = `${compact(dps)}${this.i18n?.t("meter.dpsSuffix", "/s") ?? "/s"}`;
     const totalDamage = Number(row?.totalDamage) || 0;
-    const totalDamageText = this.dpsFormatter.format(totalDamage);
+    const totalDamageText = compact(totalDamage);
 
     const skillsHtml = skills
       .map((skill, index) => {
         const name = String(skill?.name || "-").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        const dmg = this.dpsFormatter.format(Number(skill?.dmg) || 0);
+        const dmg = compact(skill?.dmg);
         const theostoneNameColor = window.skillIcons?.getTheostoneNameColor?.(skill) || "";
         const skillColor = theostoneNameColor || this.getJobColor(skill?.job || row?.job);
         const skillStyle = skillColor ? ` style="color:${skillColor}"` : "";
@@ -1282,8 +1341,10 @@ class DpsApp {
         <span>${this.i18n?.t("details.stats.totalDamage", "Total Damage") ?? "Total Damage"}: ${totalDamageText}</span>`
       : `<span>${this.i18n?.t("header.display.dps", "DPS") ?? "DPS"}: ${dpsText}</span>
         <span>${this.i18n?.t("details.stats.totalDamage", "Total Damage") ?? "Total Damage"}: ${totalDamageText}</span>`;
+    const parseHtml = this.hoverParseHtml(row);
     this.hoverTooltipEl.innerHTML = `
       <div class="hoverDetailsTooltipHeader">${tooltipClassIcon}${tooltipNameHtml}</div>
+      ${parseHtml}
       <div class="hoverDetailsTooltipStats">
         ${statsHtml}
       </div>
@@ -2044,7 +2105,9 @@ class DpsApp {
         // A party member who runs A2Tools too (party_presence.rs).
         usesA2tools: !!(isObj && value.usesA2tools),
         deaths: isObj ? Math.max(0, Number(value.deaths) || 0) : 0,
-        parse: isObj && value.parse ? value.parse : null,
+        // Overall or by CP, as chosen in the metric menu (meter.js parsePick).
+        parse: !isObj ? null
+          : typeof parsePick === "function" ? parsePick(value.parse, value.parseCp, this.parseMode, value.fig) : value.parse || null,
       });
     }
     // Parses show on a boss with pools: a number or a dash on each row then,
@@ -3643,6 +3706,17 @@ class DpsApp {
       this.debugLoggingCheckbox.addEventListener("change", (event) => {
         const isChecked = !!event.target?.checked;
         this.setDebugLogging(isChecked, { persist: true, syncBackend: true });
+      });
+    }
+    // Freeze watchdog (Rust logging::watchdog): off unless turned on here;
+    // unset, on in a test build (a version with a suffix, 2.1.20-watch2).
+    const watchdogCheckbox = document.querySelector(".watchdogCheckbox");
+    if (watchdogCheckbox) {
+      const stored = this.safeGetSetting("dpsMeter.watchdogEnabled");
+      const testBuild = String(window.dpsData?.getVersion?.() || "").includes("-");
+      watchdogCheckbox.checked = stored === "true" || ((stored === null || stored === undefined || stored === "") && testBuild);
+      watchdogCheckbox.addEventListener("change", (event) => {
+        this.safeSetSetting("dpsMeter.watchdogEnabled", event.target?.checked ? "true" : "false");
       });
     }
     // Plugins only: the meter window hidden, the backend keeps it so (and
@@ -6495,6 +6569,17 @@ class DpsApp {
       { passive: false },
     );
     menu.addEventListener("click", (event) => {
+      // The parse's Overall / By CP: what each row shows, here, in Details
+      // and on the stream overlay; each fight's own saved numbers.
+      const parseChoice = event.target.closest?.("[data-parse-mode]");
+      if (parseChoice) {
+        this.parseMode = parseChoice.dataset.parseMode === "overall" ? "overall" : "cp";
+        this.safeSetStorage(this.storageKeys.parseMode, this.parseMode);
+        this.renderMetricMenu();
+        this.renderCurrentRows();
+        this.detailsUI?.refreshParse?.();
+        return;
+      }
       const item = event.target.closest?.("[data-metric]");
       if (!item) return;
       const mode = item.dataset.metric;
@@ -6866,6 +6951,29 @@ class DpsApp {
       });
       parse.title = t("header.display.parseTip", "Where each player's DPS ranks, 0 to 100, among the logs on a2tools.app for this boss and class");
       menu.appendChild(parse);
+      // Against whom: everyone, or players of like combat power.
+      const modes = cell("div", "metricMenuParseMode");
+      modes.classList.toggle("isShown", this.showParse === true);
+      modes.setAttribute("role", "group");
+      modes.setAttribute("aria-label", t("header.display.names.parse", "DPS percentile"));
+      modes.appendChild(cell("span", "metricMenuSortNone"));
+      const choices = cell("span", "metricMenuParseChoices");
+      for (const [mode, key, fallback, tipKey, tip] of [
+        ["cp", "header.display.parseByCp", "By CP", "header.display.parseByCpTip", "Against logs of players with about the same combat power"],
+        ["overall", "header.display.parseOverall", "Overall", "header.display.parseOverallTip", "Against every log on this boss with this class"],
+      ]) {
+        const on = this.parseMode === mode;
+        const choice = cell("button", "metricMenuParseChoice", t(key, fallback));
+        choice.type = "button";
+        choice.dataset.parseMode = mode;
+        choice.setAttribute("role", "menuitemradio");
+        choice.setAttribute("aria-checked", String(on));
+        choice.classList.toggle("isOn", on);
+        choice.title = t(tipKey, tip);
+        choices.appendChild(choice);
+      }
+      modes.appendChild(choices);
+      menu.appendChild(modes);
     }
     const colours = item("statColours", t("header.display.names.statColours", "Stat colours"), this.statColours !== false, {
       sortable: false,
@@ -8761,6 +8869,7 @@ class DpsApp {
         deaths: !!this.showDeaths,
         rank: this.showRank !== false,
         parse: !!this.showParse && !!window.a2Build?.parse,
+        parseCp: this.parseMode === "cp",
         bossStagger: !!this.showBossStagger,
         total: this.showTotalDps !== false,
         roundDps: this.roundDps !== false,

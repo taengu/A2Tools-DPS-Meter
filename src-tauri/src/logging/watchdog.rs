@@ -112,6 +112,34 @@ static MAIN_ANSWERED: AtomicU64 = AtomicU64::new(0);
 static ASYNC_ANSWERED: AtomicU64 = AtomicU64::new(0);
 
 static STARTED: AtomicBool = AtomicBool::new(false);
+/// Whether it checks now (Settings → Advanced): off pauses it, no restart.
+static ENABLED: AtomicBool = AtomicBool::new(false);
+
+/// The setting (Advanced): "true" or "false"; unset, `enabled_by_default`.
+pub const SETTING: &str = "dpsMeter.watchdogEnabled";
+
+/// Off in releases unless a player turns it on; on in test builds
+/// (`2.1.20-watch2`), handed out to track a problem down.
+pub fn enabled_by_default() -> bool {
+    env!("CARGO_PKG_VERSION").contains('-')
+}
+
+/// Whether the saved setting turns it on.
+pub fn wanted(setting: Option<&str>) -> bool {
+    match setting {
+        Some(v) => v == "true",
+        None => enabled_by_default(),
+    }
+}
+
+/// Turn it on (starting it the first time) or off.
+pub fn set_enabled(app: &tauri::AppHandle, log_dir: &Path, on: bool) {
+    if on {
+        start(app.clone(), log_dir.to_path_buf());
+    } else if ENABLED.swap(false, Ordering::SeqCst) {
+        tracing::info!("Watchdog: off");
+    }
+}
 
 fn dispatch_stage(stage: u8) -> &'static str {
     match stage {
@@ -217,10 +245,11 @@ fn report(path: &Path, lines: &[String]) {
     for line in lines {
         text.push_str(&format!("{stamp} {line}\n"));
     }
-    if std::fs::metadata(path).is_ok_and(|m| m.len() > MAX_FILE_BYTES) {
+    if std::fs::symlink_metadata(path).is_ok_and(|m| m.file_type().is_file() && m.len() > MAX_FILE_BYTES) {
         let _ = std::fs::remove_file(path);
     }
-    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
+    // Only a plain file of this user's, never through a link (platform).
+    if let Some(mut f) = crate::platform::threads::open_report(path, true) {
         let _ = f.write_all(text.as_bytes());
     }
     for line in lines {
@@ -238,7 +267,14 @@ fn with_threads(mut lines: Vec<String>) -> Vec<String> {
 /// An earlier run's reports into debug.log (once debug logging is on), so a
 /// log report sent after restarting a stuck meter has them.
 fn carry_over(path: &Path) {
-    let Ok(text) = std::fs::read_to_string(path) else { return };
+    // Only a plain file of this user's (platform), and no more of it than
+    // the file is ever let grow to.
+    let Some(file) = crate::platform::threads::open_report(path, false) else { return };
+    let mut bytes = Vec::new();
+    if std::io::Read::read_to_end(&mut std::io::Read::take(file, MAX_FILE_BYTES), &mut bytes).is_err() {
+        return;
+    }
+    let text = String::from_utf8_lossy(&bytes);
     if text.trim().is_empty() || !super::logger::is_debug_enabled() {
         return;
     }
@@ -248,6 +284,9 @@ fn carry_over(path: &Path) {
 
 /// Starts the watchdog (once). `log_dir`: where debug.log is.
 pub fn start(app: tauri::AppHandle, log_dir: PathBuf) {
+    if !ENABLED.swap(true, Ordering::SeqCst) && STARTED.load(Ordering::SeqCst) {
+        tracing::info!("Watchdog: on again");
+    }
     if STARTED.swap(true, Ordering::SeqCst) {
         return;
     }
@@ -263,9 +302,27 @@ pub fn start(app: tauri::AppHandle, log_dir: PathBuf) {
         // When the current stall was first reported, and last snapshotted.
         let mut stalled_since: Option<u64> = None;
         let mut last_snapshot = 0u64;
+        let mut was_off = false;
         loop {
             std::thread::sleep(CHECK_EVERY);
             let now = now_ms();
+            // Turned off (Advanced): nothing checked until it is on again,
+            // then a round to start afresh, so the time it was off isn't
+            // taken for a stall.
+            if !ENABLED.load(Ordering::SeqCst) {
+                was_off = true;
+                continue;
+            }
+            if was_off {
+                was_off = false;
+                last_loop = now;
+                stalled_since = None;
+                for (asked, answered) in [(&MAIN_ASKED, &MAIN_ANSWERED), (&ASYNC_ASKED, &ASYNC_ANSWERED)] {
+                    asked.store(0, Ordering::SeqCst);
+                    answered.store(now, Ordering::Relaxed);
+                }
+                continue;
+            }
             let late = now.saturating_sub(last_loop).saturating_sub(CHECK_EVERY.as_millis() as u64);
             last_loop = now;
             if late >= STALL_MS {
@@ -333,6 +390,36 @@ pub fn start(app: tauri::AppHandle, log_dir: PathBuf) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn its_setting_turns_it_on_and_off_else_the_build_decides() {
+        assert!(wanted(Some("true")));
+        assert!(!wanted(Some("false")));
+        assert!(!wanted(Some("")));
+        assert_eq!(wanted(None), enabled_by_default());
+        assert_eq!(enabled_by_default(), env!("CARGO_PKG_VERSION").contains('-'));
+    }
+
+    #[test]
+    fn the_report_file_is_only_ever_a_plain_file() {
+        let dir = std::env::temp_dir().join(format!("a2t-watchdog-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        // A folder where the file should be: neither read nor written.
+        let folder = dir.join("as-folder.log");
+        std::fs::create_dir(&folder).unwrap();
+        assert!(crate::platform::threads::open_report(&folder, false).is_none());
+        assert!(crate::platform::threads::open_report(&folder, true).is_none());
+        // A plain file: made, added to, read back.
+        let file = dir.join("plain.log");
+        let mut f = crate::platform::threads::open_report(&file, true).expect("made");
+        f.write_all(b"stall\n").unwrap();
+        drop(f);
+        let mut text = String::new();
+        std::io::Read::read_to_string(&mut crate::platform::threads::open_report(&file, false).expect("read"), &mut text).unwrap();
+        assert_eq!(text, "stall\n");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn busy_reports_only_past_the_limit() {

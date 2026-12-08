@@ -34,6 +34,10 @@
       "sortCol": "Sortieren",
       "showCol": "Zeigen",
       "statColoursTip": "Jeder Wert in seiner eigenen Farbe in den Zeilen, im Menü und auf der Taste",
+      "parseOverall": "Gesamt",
+      "parseByCp": "Nach Kampfkraft",
+      "parseOverallTip": "Gegen alle Logs zu diesem Boss mit dieser Klasse",
+      "parseByCpTip": "Gegen Logs von Spielern mit ähnlicher Kampfkraft",
       "parseTip": "Wo die DPS jedes Spielers liegt, 0 bis 100, unter den Logs auf a2tools.app zu diesem Boss und dieser Klasse",
       "rankTip": "Der Platz jeder Zeile in der aktuellen Sortierung, vor dem Klassensymbol"
     },
@@ -475,6 +479,7 @@
     },
     "partyPresence": "A2Tools-Nutzer in meiner Gruppe zeigen",
     "debugLogging": "Debug-Protokoll",
+    "watchdog": "Hänger-Wächter",
     "quit": "Beenden",
     "discord": {
       "title": "Discord",
@@ -777,6 +782,7 @@
       "updateRate": "Wie oft sich die Zahlen des Meters aktualisieren. Schneller zeigt Treffer früher, braucht aber mehr CPU.",
       "partyPresence": "Gruppenmitglieder, die auch A2Tools nutzen, sehen ein kleines A2 neben deinem Namen und du ihres. Jeder in deiner Gruppe mit A2Tools sieht es und weiß damit, dass du ein Drittanbieter-Meter nutzt. Gesendet werden nur Hashes von Charakternamen und Servern.",
       "debugLogging": "Schreibt ein Diagnoseprotokoll, mit dem der Entwickler Probleme finden kann.",
+      "watchdog": "Prüft alle paar Sekunden, ob jeder Teil des Meters noch reagiert, und vermerkt im Log, welcher Teil hängt. Hilft, Hänger aufzuspüren; am besten zusammen mit dem Debug-Log.",
       "saveRawPackets": "Zeichnet rohen Spielverkehr für Fehlerberichte auf. Das Debug-Protokoll wird mit eingeschaltet.",
       "globalHotkeys": "Die Tasten unten funktionieren überall, auch wenn das Spiel im Vordergrund ist. Aus: Sie werden für andere Programme freigegeben. Unter Linux registriert der Desktop sie und fragt eventuell, ob du sie erlaubst.",
       "pluginDevMode": "Lädt Plugins aus Ordnern auf diesem Computer, um sie zu entwickeln und zu testen. Sie sind nicht geprüft, lade also nur Plugins, denen du vertraust.",
@@ -1283,8 +1289,26 @@
     "others": "Andere",
     "deaths": "In diesem Kampf {count}-mal gestorben",
     "parse": "Perzentil {pct}: vor {pct} % von {n} Logs zu diesem Boss mit dieser Klasse",
+    "parseCpUnknown": "Kampfkraft unbekannt: mit allen Spielern verglichen",
+    "parseFigures": "Beste DPS bei {cp} Kampfkraft: typisch {p50}/s, beste 25 % {p75}/s, beste 10 % {p90}/s",
+    "parseCard": {
+      "head": "Perzentil ({mode}) · {n} Logs",
+      "bestAt": "Beste DPS bei {cp} Kampfkraft",
+      "typical": "typisch",
+      "top25": "beste 25 %",
+      "top10": "beste 10 %",
+      "typicalCp": "50 ist typisch für deine Kampfkraft",
+      "typicalAll": "50 ist typisch für diese Klasse"
+    },
     "parseFew": "Noch wenige Logs ({n})",
-    "parseNone": "Nicht gewertet: unter 5 % des Schadens oder zu wenige Logs zu Boss und Klasse"
+    "parseNone": "Nicht gewertet: unter 5 % des Schadens oder zu wenige Logs zu Boss und Klasse",
+    "parseVerdict": {
+      "low": "Luft nach oben",
+      "onTrack": "Auf Kurs",
+      "great": "Stark",
+      "top": "Herausragend"
+    },
+    "parseScale": "50 ist typisch"
   },
   "skills": {
     "fallback": "Skill {code}",

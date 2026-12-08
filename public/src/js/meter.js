@@ -27,6 +27,31 @@ const partyStatText = (row, stat) => {
 const PARSE_TIERS = [[100, "#e5cc80"], [99, "#e36baa"], [95, "#ff8000"], [75, "#c070f5"], [50, "#4a94ff"], [25, "#1eff00"], [0, "#9097a5"]];
 const PARSE_NONE = "#3a4060";
 const PARSE_FEW = 30;
+// The tooltip's CP and DPS figures, short: 102k, 23k, 4.7k, 1.2M (whole
+// thousands from 10k up, one decimal below; a trailing .0 dropped).
+const parseShort = (x) => {
+  const n = Math.round(Number(x));
+  const one = (v) => (Math.round(v * 10) / 10).toString();
+  if (n >= 1e6) return `${one(n / 1e6)}M`;
+  if (n >= 1e4) return `${Math.round(n / 1e3)}k`;
+  if (n >= 1e3) return `${one(n / 1e3)}k`;
+  return String(n);
+};
+// What a percentile means, in a word or two: 50 is the typical best, so
+// "On track" starts well under it (a single ordinary fight lands around 25
+// to 30 By CP, the pools being players' bests), and only past it does the
+// word rise. Highest band first.
+const PARSE_VERDICTS = [
+  [90, "top", "Exceptional"],
+  [65, "great", "Great"],
+  [25, "onTrack", "On track"],
+  [0, "low", "Room to grow"],
+];
+const parseVerdict = (pct) => {
+  const [, key, fallback] = PARSE_VERDICTS.find(([min]) => pct >= min) || PARSE_VERDICTS[PARSE_VERDICTS.length - 1];
+  return window.i18n?.t?.(`meter.parseVerdict.${key}`, fallback) ?? fallback;
+};
+
 const parseView = (parse) => {
   const t = (key, fallback, vars) => window.i18n?.format?.(key, vars || {}, fallback) ?? fallback;
   const pct = parse && Number.isFinite(Number(parse.pct)) && parse.pct !== null ? Math.round(Number(parse.pct)) : null;
@@ -36,12 +61,60 @@ const parseView = (parse) => {
   }
   const few = n < PARSE_FEW;
   const title = t("meter.parse", `Percentile ${pct}: ahead of ${pct}% of ${n} logs on this boss with this class`, { pct, n });
+  const verdict = parseVerdict(pct);
+  const lines = [title, `${verdict}: ${t("meter.parseScale", "50 is typical")}`];
+  if (few) lines.push(t("meter.parseFew", `Few logs yet (${n})`, { n }));
+  // "By CP" chosen, but the overall one shown (parsePick): marked.
+  if (parse.overall) lines.push(t("meter.parseCpUnknown", "CP unknown: compared with all players"));
+  // By CP: the DPS players of this CP reach (Rust ranks::Figures; the log
+  // viewer's parses.json gives the same "fig"). Never on the overall one.
+  const fig = !parse.overall && parse.fig && typeof parse.fig === "object" ? parse.fig : null;
+  if (fig && [fig.cp, fig.typ, fig.p75, fig.p90].every((x) => Number.isFinite(Number(x)) && Number(x) > 0)) {
+    const [cp, p50, p75, p90] = [fig.cp, fig.typ, fig.p75, fig.p90].map(parseShort);
+    lines.push(t("meter.parseFigures", `Best DPS at ${cp} CP: typical ${p50}/s, top 25% ${p75}/s, top 10% ${p90}/s`, { cp, p50, p75, p90 }));
+  }
   return {
-    text: String(pct),
+    text: parse.overall ? `${pct}°` : String(pct),
     color: (PARSE_TIERS.find(([min]) => pct >= min) || PARSE_TIERS[PARSE_TIERS.length - 1])[1],
     few,
-    title: few ? `${title}\n${t("meter.parseFew", `Few logs yet (${n})`, { n })}` : title,
+    pct,
+    verdict,
+    title: lines.join("\n"),
   };
+};
+
+// The parse to show for the metric menu's choice (core.js parseMode):
+// "cp", the one by combat power, or where there is none (no CP known, no
+// pool by CP) the overall one, marked "overall"; else the overall one.
+// `fig`: the figures given beside the parse rather than in it (the log
+// viewer's parses.json, "fig" per player), for the by-CP one only.
+const parsePick = (parse, parseCp, mode, fig) => {
+  if (mode !== "cp") return parse || null;
+  if (parseCp) return fig && !parseCp.fig ? { ...parseCp, fig } : parseCp;
+  return parse ? { ...parse, overall: true } : null;
+};
+
+// The choice as saved, for the Details and history panes: By CP unless
+// Overall was picked.
+const parseModeSaved = () => {
+  try {
+    return localStorage.getItem("dpsMeter.parseMode") === "overall" ? "overall" : "cp";
+  } catch {
+    return "cp";
+  }
+};
+
+// The choice at start (core.js), through its storage helpers: By CP is the
+// default. Once, on the first start of the version that made it so, the
+// saved choice is set to By CP and a flag kept; after that a player's
+// Overall stays, whatever later versions do.
+const parseModeAtStart = (get, set) => {
+  if (get("dpsMeter.parseModeMigrated") !== "1") {
+    set("dpsMeter.parseMode", "cp");
+    set("dpsMeter.parseModeMigrated", "1");
+    return "cp";
+  }
+  return get("dpsMeter.parseMode") === "overall" ? "overall" : "cp";
 };
 
 // A parse's entrance, once per row per fight (core.js marks the fight, each
@@ -573,9 +646,13 @@ const createMeterUI = ({
         if (pv) view.parseEl.style.setProperty("--parse-color", pv.color);
         else view.parseEl.style.removeProperty("--parse-color");
         view.parseEl.classList.toggle("few", !!pv?.few);
-        view.parseEl.classList.toggle("gold", pv?.text === "100");
+        view.parseEl.classList.toggle("gold", pv?.text === "100" || pv?.text === "100°");
         view.parseEl.classList.toggle("none", pv?.text === "–");
-        view.parseEl.title = pv ? pv.title : "";
+        // What it means shows at the top of the row's hover card (core.js
+        // renderHoverTooltip), not as a tooltip of the badge's own.
+        view.parseEl.title = "";
+        if (pv) view.parseEl.setAttribute("aria-label", pv.title);
+        else view.parseEl.removeAttribute("aria-label");
         view.lastParseKey = parseKey;
       }
       // Its entrance, the first time it shows in this fight.

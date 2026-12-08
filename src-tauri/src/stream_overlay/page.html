@@ -99,15 +99,16 @@
   // The narrowest a readout column gets, in characters (as meter.js).
   const READOUT_MIN_CHARS = 6;
   const reducedMotion = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  // A parse as the meter colours it (meter.js parseView).
+  // A parse as the meter colours it (meter.js parseView); "°" after it when
+  // "By CP" is chosen but it is the overall one (no CP known, or no pool).
   const PARSE_TIERS = [[100, "#e5cc80"], [99, "#e36baa"], [95, "#ff8000"], [75, "#c070f5"], [50, "#4a94ff"], [25, "#1eff00"], [0, "#9097a5"]];
   const PARSE_NONE = "#3a4060";
   const PARSE_FEW = 30;
-  const parseView = (parse) => {
+  const parseView = (parse, overall) => {
     const pct = parse && parse.pct != null && Number.isFinite(Number(parse.pct)) ? Math.round(Number(parse.pct)) : null;
     if (pct === null) return { text: "–", color: PARSE_NONE, few: false };
     return {
-      text: String(pct),
+      text: overall ? `${pct}°` : String(pct),
       color: (PARSE_TIERS.find(([min]) => pct >= min) || PARSE_TIERS[PARSE_TIERS.length - 1])[1],
       few: (Number(parse.n) || 0) < PARSE_FEW,
     };
@@ -332,13 +333,13 @@
       setText(v.deaths, r.deaths ? String(r.deaths) : "");
       v.deaths.style.display = r.deaths ? "" : "none";
       setText(v.rank, r.rank ? String(r.rank) : "");
-      const pv = parseAny && !r.others && (r.parse || Number(r.dps) > 0) ? parseView(r.parse) : null;
+      const pv = parseAny && !r.others && (r.parse || Number(r.dps) > 0) ? parseView(r.parse, !!r.parseOverall) : null;
       setText(v.parse, pv ? pv.text : "");
       v.parse.style.display = pv || parseAny ? "" : "none";
       v.parse.style.visibility = pv ? "" : "hidden";
       if (pv) v.parse.style.setProperty("--parse-color", pv.color);
       v.parse.classList.toggle("few", !!(pv && pv.few));
-      v.parse.classList.toggle("gold", !!pv && pv.text === "100");
+      v.parse.classList.toggle("gold", !!pv && (pv.text === "100" || pv.text === "100°"));
       v.parse.classList.toggle("none", !!pv && pv.text === "–");
       const cls = typeof r.cls === "string" && COLORS[r.cls] ? r.cls : null;
       if (v.cls !== cls) {

@@ -34,6 +34,10 @@
       "sortCol": "Sort",
       "showCol": "Show",
       "statColoursTip": "Each stat in its own colour on the rows, the menu and the button",
+      "parseOverall": "Overall",
+      "parseByCp": "By CP",
+      "parseOverallTip": "Against every log on this boss with this class",
+      "parseByCpTip": "Against logs of players with about the same combat power",
       "parseTip": "Where each player's DPS ranks, 0 to 100, among the logs on a2tools.app for this boss and class",
       "rankTip": "Each row's place in the current sort, before the class icon"
     },
@@ -483,6 +487,7 @@
     },
     "partyPresence": "Show A2Tools users in my party",
     "debugLogging": "Debug logging",
+    "watchdog": "Freeze watchdog",
     "quit": "Quit",
     "discord": {
       "title": "Discord",
@@ -786,6 +791,7 @@
       "updateRate": "How often the meter's numbers refresh. Faster shows hits sooner but uses more CPU.",
       "partyPresence": "Party members who also use A2Tools see a small A2 tag beside your name, and you see theirs. Anyone in your party using A2Tools can see it, so they'll know you use a third-party meter. Only hashes of character names and servers are sent.",
       "debugLogging": "Writes a diagnostic log the developer can use to track down problems.",
+      "watchdog": "Checks every few seconds that each part of the meter still responds, and notes in the log which part stopped if one does. Helps track down freezes; best with debug logging on.",
       "saveRawPackets": "Records raw game traffic for bug reports. Debug logging turns on with it.",
       "globalHotkeys": "The keys below work anywhere, even while the game is in front. Off, they are released for other programs. On Linux your desktop registers them and may ask you to approve them.",
       "pluginDevMode": "Loads plugins from folders on this computer, for building and testing them. They are not reviewed, so only load plugins you trust.",
@@ -1283,8 +1289,26 @@
     "others": "Others",
     "deaths": "Died {count} times in this fight",
     "parse": "Percentile {pct}: ahead of {pct}% of {n} logs on this boss with this class",
+    "parseCpUnknown": "CP unknown: compared with all players",
+    "parseFigures": "Best DPS at {cp} CP: typical {p50}/s, top 25% {p75}/s, top 10% {p90}/s",
+    "parseCard": {
+      "head": "{mode} percentile · {n} logs",
+      "bestAt": "Best DPS at {cp} CP",
+      "typical": "typical",
+      "top25": "top 25%",
+      "top10": "top 10%",
+      "typicalCp": "50 is typical for your CP",
+      "typicalAll": "50 is typical for this class"
+    },
     "parseFew": "Few logs yet ({n})",
-    "parseNone": "Not ranked: under 5% of the damage, or too few logs for this boss and class"
+    "parseNone": "Not ranked: under 5% of the damage, or too few logs for this boss and class",
+    "parseVerdict": {
+      "low": "Room to grow",
+      "onTrack": "On track",
+      "great": "Great",
+      "top": "Exceptional"
+    },
+    "parseScale": "50 is typical"
   },
   "skills": {
     "fallback": "Skill {code}",

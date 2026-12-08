@@ -607,6 +607,10 @@ impl DpsCalculator {
 
         // Filter and compute DPS
         let party_members = self.data_storage.get_party_members();
+        // Yours when no roster names you (solo): your row's by your entity
+        // ids or your character's name, never over a roster's.
+        let own_cp = self.data_storage.own_combat_power();
+        let own_name = self.data_storage.local_character_name();
         let fight_deaths = if fight_start <= fight_end { self.data_storage.deaths_between(fight_start, fight_end) } else { Vec::new() };
         let mut to_remove = Vec::new();
         for (&uid, data) in &mut dps_data.map {
@@ -617,6 +621,9 @@ impl DpsCalculator {
             // account-level dbid, not the session entity id keyed here.
             let member = party_members.get(&data.nickname);
             data.combat_power = member.map(|m| m.combat_power).unwrap_or(0);
+            let is_self = local_ids.as_ref().is_some_and(|ids| ids.contains(&uid))
+                || own_name.as_deref().is_some_and(|n| !n.trim().is_empty() && n.trim() == data.nickname.trim());
+            data.combat_power = with_own_cp(data.combat_power, is_self && !data.is_others, own_cp);
             data.gear_score = member.map(|m| m.gear_score).unwrap_or(0);
             if data.job.is_empty() {
                 if local_ids.as_ref().is_some_and(|ids| ids.contains(&uid))
@@ -775,23 +782,30 @@ impl DpsCalculator {
     /// Each row's parse once the fight is won (`crate::ranks`): only when the
     /// target shown has died, as a log is ranked for a kill; then its DPS
     /// against the pool for this boss, instance and class, its share of the
-    /// damage shown, among the rows that did damage. The saved fight gets its
+    /// damage shown, among the rows that did damage; by CP too, with the
+    /// row's combat power (the party roster's). The saved fight gets its
     /// own, from its record (`ranks::stamp_record`).
     fn mark_parses(&self, dps_data: &mut DpsData) {
         let (mob, dungeon) = (dps_data.target_mob_code, dps_data.dungeon_id);
         if mob == 0 || dps_data.target_id == 0 || !self.data_storage.is_dead(dps_data.target_id) {
             return;
         }
-        let Some(ranks) = crate::ranks::current(self.data_storage.self_record_server()) else { return };
+        let server = self.data_storage.self_record_server();
+        let (ranks, cp_ranks) = (crate::ranks::current(server), crate::ranks::current_cp(server));
+        if ranks.is_none() && cp_ranks.is_none() {
+            return;
+        }
         let dealt = dps_data.map.values().filter(|d| d.amount > 0.0 && !d.is_others).count();
         let total: f64 = dps_data.map.values().map(|d| d.amount).sum();
         for row in dps_data.map.values_mut() {
-            row.parse = if row.is_others || row.amount <= 0.0 {
-                None
-            } else {
-                JobClass::from_class_name(&row.job)
-                    .and_then(|job| ranks.parse_for(mob, dungeon, job.class_prefix(), row.dps, row.amount, total, dealt))
-            };
+            let job = if row.is_others || row.amount <= 0.0 { None } else { JobClass::from_class_name(&row.job) };
+            let job = job.map(|j| j.class_prefix());
+            row.parse = job
+                .zip(ranks.as_deref())
+                .and_then(|(job, r)| r.parse_for(mob, dungeon, job, row.dps, row.amount, total, dealt));
+            row.parse_cp = job
+                .zip(cp_ranks.as_deref())
+                .and_then(|(job, r)| r.parse_for(mob, dungeon, job, row.combat_power, row.dps, row.amount, total, dealt));
         }
     }
 
@@ -1238,6 +1252,7 @@ impl DpsCalculator {
             }
 
             let local_id = self.data_storage.local_player_id().unwrap_or(-1) as i32;
+            let (own_cp, own_name) = (self.data_storage.own_combat_power(), self.data_storage.local_character_name());
             let actors: Vec<DetailsActorSummary> = record_actors.iter()
                 .map(|(&id, (nick, job))| {
                     let display_nick = if id == local_id {
@@ -1265,6 +1280,8 @@ impl DpsCalculator {
                     // name, and `display_nick` above has already been masked for
                     // everyone but the local player.
                     let roster = party_members.get(nick.as_str());
+                    let is_self = id == local_id
+                        || own_name.as_deref().is_some_and(|n| !n.trim().is_empty() && n.trim() == nick.trim());
                     DetailsActorSummary {
                         actor_id: id,
                         nickname: display_nick,
@@ -1292,9 +1309,13 @@ impl DpsCalculator {
                         ),
                         level: roster.map(|m| m.level).unwrap_or(0),
                         gear_score: roster.map(|m| m.gear_score).unwrap_or(0),
-                        combat_power: roster.map(|m| m.combat_power).unwrap_or(0),
+                        // Yours from the game's own word when no roster
+                        // names you, so a solo fight is ranked by CP too.
+                        combat_power: with_own_cp(roster.map(|m| m.combat_power).unwrap_or(0), is_self, own_cp),
                         parse: None,
                         parse_now: None,
+                        parse_cp: None,
+                        parse_cp_now: None,
                     }
                 })
                 .collect();
@@ -1364,9 +1385,8 @@ impl DpsCalculator {
             // Each player's parse against the pools held now: a fight is
             // saved again as it goes, so the one kept is its end's.
             let mut record = record;
-            if let Some(ranks) = crate::ranks::current(record.server_id) {
-                crate::ranks::stamp_record(&mut record, &ranks, false);
-            }
+            let (ranks, cp_ranks) = (crate::ranks::current(record.server_id), crate::ranks::current_cp(record.server_id));
+            crate::ranks::stamp_record(&mut record, ranks.as_deref(), cp_ranks.as_deref(), false);
             // Each player's character key, from their full name before the
             // record masked it: kept in memory for the upload, never in the
             // record or on disk (crate::char_keys).
@@ -1431,12 +1451,13 @@ impl DpsCalculator {
         // Each player's parse as the meter's rows show it (mark_parses, on
         // the last rows): the live Details list showed none, only saved
         // fights had them.
-        let parses: HashMap<i32, crate::ranks::Parse> = self
+        type Parses = (Option<crate::ranks::Parse>, Option<crate::ranks::Parse>);
+        let parses: HashMap<i32, Parses> = self
             .last_dps_snapshot
             .clone()
             .map(|mut rows| {
                 self.mark_parses(&mut rows);
-                rows.map.iter().filter_map(|(&id, row)| row.parse.map(|p| (id, p))).collect()
+                rows.map.iter().map(|(&id, row)| (id, (row.parse, row.parse_cp))).collect()
             })
             .unwrap_or_default();
 
@@ -1574,8 +1595,10 @@ impl DpsCalculator {
                     level: 0,
                     gear_score: 0,
                     combat_power: 0,
-                    parse: parses.get(&id).copied(),
+                    parse: parses.get(&id).and_then(|p| p.0),
                     parse_now: None,
+                    parse_cp: parses.get(&id).and_then(|p| p.1),
+                    parse_cp_now: None,
                 }
             })
             .collect();
@@ -2119,10 +2142,49 @@ fn build_nickname_canonical_map_from_aggregates(
     result
 }
 
+/// A row's or a record actor's combat power: the roster's when it gave one,
+/// else, for yours, the one the game stated for you.
+fn with_own_cp(roster_cp: i64, is_self: bool, own: Option<i64>) -> i64 {
+    if roster_cp > 0 || !is_self {
+        roster_cp
+    } else {
+        own.unwrap_or(roster_cp)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::entity::damage_packet::ParsedDamagePacket;
+
+    #[test]
+    fn a_solo_row_takes_your_own_combat_power_and_is_ranked_by_it() {
+        let storage = Arc::new(DataStorage::new());
+        storage.set_local_player_id(Some(2259));
+        storage.set_local_character_name(Some("Naicha".into()));
+        storage.append_nickname(2259, "Naicha");
+        storage.append_nickname(2260, "Faffy");
+        storage.note_self_combat_power("Naicha", 141_421);
+        storage.append_damage(hit(2259, 50_000, 1_000));
+        storage.append_damage(hit(2260, 50_000, 1_100));
+        let mut calc = meter(&storage);
+        calc.set_target_selection_mode("lastHitByMe");
+        let rows = calc.get_dps();
+        // No roster: yours from the game's word, nobody else's.
+        assert_eq!(rows.map.get(&2259).map(|r| r.combat_power), Some(141_421));
+        assert_eq!(rows.map.get(&2260).map(|r| r.combat_power), Some(0));
+        // That CP gives a parse by CP (on the trend: the pool's middle).
+        let pools = crate::ranks::CpRanks::parse(
+            br#"{"v":2,"pools":{"1:2":{"11":{"t":[[100000,100000],[200000,400000]],"r":[-300,-200,-100,0,100,200,300]}}}}"#,
+        )
+        .unwrap();
+        let cp = rows.map[&2259].combat_power;
+        assert_eq!(pools.parse_for(1, 2, 11, cp, 200_000.0, 1.0, 1.0, 1).and_then(|p| p.pct), Some(50));
+        // A roster's CP is never overridden; others never take yours.
+        assert_eq!(with_own_cp(90_000, true, Some(141_421)), 90_000);
+        assert_eq!(with_own_cp(0, false, Some(141_421)), 0);
+        assert_eq!(with_own_cp(0, true, None), 0);
+    }
 
     fn hit(actor: i32, target: i32, at: i64) -> ParsedDamagePacket {
         let mut p = ParsedDamagePacket::new();

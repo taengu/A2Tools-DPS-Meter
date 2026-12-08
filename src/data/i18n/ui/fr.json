@@ -34,6 +34,10 @@
       "sortCol": "Tri",
       "showCol": "Afficher",
       "statColoursTip": "Chaque stat dans sa couleur, sur les lignes, le menu et le bouton",
+      "parseOverall": "Global",
+      "parseByCp": "Par puissance",
+      "parseOverallTip": "Face à tous les logs sur ce boss avec cette classe",
+      "parseByCpTip": "Face aux logs de joueurs de puissance de combat proche",
       "parseTip": "Le rang du DPS de chaque joueur, de 0 à 100, parmi les logs d'a2tools.app sur ce boss et cette classe",
       "rankTip": "La place de chaque ligne dans le tri actuel, avant l'icône de classe"
     },
@@ -475,6 +479,7 @@
     },
     "partyPresence": "Afficher les utilisateurs d'A2Tools de mon groupe",
     "debugLogging": "Journal de débogage",
+    "watchdog": "Surveillance des blocages",
     "quit": "Quitter",
     "discord": {
       "title": "Discord",
@@ -777,6 +782,7 @@
       "updateRate": "À quelle fréquence les chiffres du compteur se rafraîchissent. Plus rapide affiche les coups plus tôt mais utilise plus de CPU.",
       "partyPresence": "Les membres du groupe qui utilisent aussi A2Tools voient une petite étiquette A2 à côté de votre nom, et vous voyez la leur. Tout membre du groupe utilisant A2Tools peut la voir et saura donc que vous utilisez un meter tiers. Seuls des hachages des noms de personnages et des serveurs sont envoyés.",
       "debugLogging": "Écrit un journal de diagnostic que le développeur peut utiliser pour trouver les problèmes.",
+      "watchdog": "Vérifie toutes les quelques secondes que chaque partie du compteur répond encore, et note dans le journal laquelle s'est bloquée. Aide à trouver les blocages ; à utiliser de préférence avec le journal de débogage.",
       "saveRawPackets": "Enregistre le trafic brut du jeu pour les rapports de bug. Le journal de débogage s'active avec.",
       "globalHotkeys": "Les touches ci-dessous fonctionnent partout, même quand le jeu est au premier plan. Désactivé, elles sont libérées pour d'autres programmes. Sous Linux, le bureau les enregistre et peut vous demander de les approuver.",
       "pluginDevMode": "Charge des plugins depuis des dossiers de cet ordinateur, pour les créer et les tester. Ils ne sont pas vérifiés : ne chargez que des plugins de confiance.",
@@ -1283,8 +1289,26 @@
     "others": "Autres",
     "deaths": "Mort {count} fois dans ce combat",
     "parse": "Percentile {pct} : devant {pct} % de {n} logs sur ce boss avec cette classe",
+    "parseCpUnknown": "Puissance de combat inconnue : comparé à tous les joueurs",
+    "parseFigures": "Meilleur DPS à {cp} de puissance : typique {p50}/s, top 25 % {p75}/s, top 10 % {p90}/s",
+    "parseCard": {
+      "head": "Percentile ({mode}) · {n} logs",
+      "bestAt": "Meilleur DPS à {cp} de puissance",
+      "typical": "typique",
+      "top25": "top 25 %",
+      "top10": "top 10 %",
+      "typicalCp": "50 est typique pour votre puissance",
+      "typicalAll": "50 est typique pour cette classe"
+    },
     "parseFew": "Encore peu de logs ({n})",
-    "parseNone": "Non classé : moins de 5 % des dégâts, ou trop peu de logs pour ce boss et cette classe"
+    "parseNone": "Non classé : moins de 5 % des dégâts, ou trop peu de logs pour ce boss et cette classe",
+    "parseVerdict": {
+      "low": "Marge de progression",
+      "onTrack": "Dans la norme",
+      "great": "Excellent",
+      "top": "Exceptionnel"
+    },
+    "parseScale": "50 est typique"
   },
   "skills": {
     "fallback": "Compétence {code}",

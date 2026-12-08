@@ -208,12 +208,17 @@ const createDetailsUI = ({
   // A history fight's parse for the one player picked (Rust crate::ranks):
   // the one saved at the fight's end, coloured as in the meter (meter.js
   // parseView), and today's in brackets when it differs. "-" otherwise.
+  // Overall or by CP as the meter's menu has it (meter.js parsePick).
+  const shownParse = (overall, byCp, fig) =>
+    typeof parsePick === "function" && typeof parseModeSaved === "function"
+      ? parsePick(overall, byCp, parseModeSaved(), fig)
+      : overall || null;
   const renderParseStat = (el) => {
     el.title = "";
     const ids = Array.isArray(selectedAttackerIds) ? selectedAttackerIds : [];
     const actor = historyRecord && ids.length === 1 ? detailsActors.get(Number(ids[0])) : null;
-    const then = actor?.parse || null;
-    const now = actor?.parseNow || null;
+    const then = shownParse(actor?.parse, actor?.parseCp, actor?.fig);
+    const now = shownParse(actor?.parseNow, actor?.parseCpNow);
     if (!then && !now) {
       el.textContent = "-";
       return;
@@ -360,11 +365,14 @@ const createDetailsUI = ({
       getValue: (d) => peakDps(d),
     },
     { key: "details.stats.damageReceived", fallback: "Damage Taken", getValue: (d) => damageTaken(d) },
+    // The percentile beside Damage Taken, and Parried and Blocked (each two
+    // lines, the perfect share under) side by side, so in two columns the
+    // rows of one height share a row.
     {
-      key: "details.stats.blockedTaken",
-      fallback: "Blocked (Perfect)",
-      tip: ["details.stats.blockedTakenTip", "Of the hits taken: blocked with a shield, and in brackets perfectly blocked"],
-      getValue: (d) => hitsTakenMet(d, "block"),
+      key: "details.stats.parse",
+      fallback: "DPS percentile",
+      tip: ["details.stats.parseTip", "At the fight's end, against the logs then; today's in brackets when it differs"],
+      getValue: () => "-",
     },
     {
       key: "details.stats.parriedTaken",
@@ -372,13 +380,13 @@ const createDetailsUI = ({
       tip: ["details.stats.parriedTakenTip", "Of the hits taken: parried, and in brackets perfectly parried"],
       getValue: (d) => hitsTakenMet(d, "parry"),
     },
-    { key: "details.stats.deaths", fallback: "Deaths", getValue: (d) => deathCount(d) },
     {
-      key: "details.stats.parse",
-      fallback: "DPS percentile",
-      tip: ["details.stats.parseTip", "At the fight's end, against the logs then; today's in brackets when it differs"],
-      getValue: () => "-",
+      key: "details.stats.blockedTaken",
+      fallback: "Blocked (Perfect)",
+      tip: ["details.stats.blockedTakenTip", "Of the hits taken: blocked with a shield, and in brackets perfectly blocked"],
+      getValue: (d) => hitsTakenMet(d, "block"),
     },
+    { key: "details.stats.deaths", fallback: "Deaths", getValue: (d) => deathCount(d) },
     { key: "details.skills.hits", fallback: "Hits", getValue: (d) => formatCount(d?.totalHits) },
     { key: "details.stats.critRate", fallback: "Crit Rate", getValue: (d) => pctText(d?.totalCritPct) },
     { key: "details.stats.multiHitHits", fallback: "Multi-Hits", getValue: (d) => pctText(d?.multiHitPct) },
@@ -849,9 +857,9 @@ const createDetailsUI = ({
     const partyKey = JSON.stringify([
       allActors.map((a) => {
         const row = detailsActors.get(Number(a.actorId));
-        return [a.actorId, a.totalDmg, a.contributionPct, a.isOthers ? 1 : 0, a.job, row?.nickname, row?.isSupporter ? 1 : 0, row?.parse?.pct, row?.combatPower, row?.gearScore];
+        return [a.actorId, a.totalDmg, a.contributionPct, a.isOthers ? 1 : 0, a.job, row?.nickname, row?.isSupporter ? 1 : 0, row?.parse?.pct, row?.parseCp?.pct, row?.combatPower, row?.gearScore];
       }),
-      selectedAttackerIds, battleTimeMs, showPeak, getPartyStat?.(), window._dpsApp?.localPlayerId,
+      selectedAttackerIds, battleTimeMs, showPeak, getPartyStat?.(), window._dpsApp?.localPlayerId, window._dpsApp?.parseMode,
     ]);
     if (!sliding && !stepping && partyKey === lastPartyKey && detailsPartyListEl.childElementCount) return;
     lastPartyKey = partyKey;
@@ -1027,11 +1035,15 @@ const createDetailsUI = ({
         nameEl.after(badgeEl);
       }
       // The DPS percentile, as on the meter's rows (meter.js parseView): the
-      // one saved at the fight's end.
-      if (!actor.isOthers && actorRow?.parse && typeof parseView === "function") {
-        const pv = parseView(actorRow.parse);
+      // one saved at the fight's end, overall or by CP as the meter's menu has it.
+      const rowParse =
+        typeof parsePick === "function" && typeof parseModeSaved === "function"
+          ? parsePick(actorRow?.parse, actorRow?.parseCp, parseModeSaved(), actorRow?.fig)
+          : actorRow?.parse;
+      if (!actor.isOthers && rowParse && typeof parseView === "function") {
+        const pv = parseView(rowParse);
         const parseEl = document.createElement("span");
-        parseEl.className = "parseBadge" + (pv.few ? " few" : "") + (pv.text === "100" ? " gold" : "") + (pv.text === "–" ? " none" : "");
+        parseEl.className = "parseBadge" + (pv.few ? " few" : "") + (pv.text === "100" || pv.text === "100°" ? " gold" : "") + (pv.text === "–" ? " none" : "");
         parseEl.textContent = pv.text;
         parseEl.title = pv.title;
         parseEl.style.setProperty("--parse-color", pv.color);
@@ -4250,6 +4262,11 @@ const createDetailsUI = ({
     const ctx = buildPartyBarStats();
     renderPartyBars(ctx?.stats || lastDetails?.perActorStats, ctx?.battleTimeMs || lastDetails?.battleTimeMs);
   };
+  // The parse shown changed (overall or by CP): the bars and the stats again.
+  const refreshParse = () => {
+    refreshPartyStat();
+    if (lastDetails) renderStats(lastDetails, { compact: activeCompactMode });
+  };
 
   // ── Fight replay hooks (fightReplay.js) ──
   // A saved fight replayed to a moment: fightReplay.js cuts the record to it
@@ -4344,5 +4361,5 @@ const createDetailsUI = ({
   });
   fightCompare?.reset();
 
-  return { open, close, isOpen, isPinned, render, updateLabels, refresh, updateGridColumns, openHistoryFight, resetDetailsMode, refreshPartyStat, getChatResult };
+  return { open, close, isOpen, isPinned, render, updateLabels, refresh, updateGridColumns, openHistoryFight, resetDetailsMode, refreshPartyStat, refreshParse, getChatResult };
 };

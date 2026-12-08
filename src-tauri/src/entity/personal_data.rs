@@ -63,6 +63,10 @@ pub struct PersonalData {
     /// no pool for it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parse: Option<crate::ranks::Parse>,
+    /// The same against players of like combat power (`ranks::CpRanks`):
+    /// left out without a CP or a pool for it, the meter showing `parse`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parse_cp: Option<crate::ranks::Parse>,
 }
 
 fn is_zero(n: &i32) -> bool {
@@ -90,6 +94,7 @@ impl PersonalData {
             stagger_skills: HashMap::new(),
             deaths: 0,
             parse: None,
+            parse_cp: None,
         }
     }
 
@@ -113,6 +118,7 @@ impl PersonalData {
             stagger_skills: HashMap::new(),
             deaths: 0,
             parse: None,
+            parse_cp: None,
         }
     }
 

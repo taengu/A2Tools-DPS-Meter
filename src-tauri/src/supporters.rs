@@ -443,6 +443,8 @@ mod tests {
                     combat_power: 0,
                     parse: None,
                     parse_now: None,
+                    parse_cp: None,
+                    parse_cp_now: None,
                 })
                 .collect(),
             is_train: false,
