@@ -1288,6 +1288,7 @@
     "deaths": "本場戰鬥中死亡 {count} 次",
     "parse": "百分位 {pct}：高於此首領、此職業 {n} 筆紀錄中的 {pct}%",
     "parseCpUnknown": "戰鬥力不明：與所有玩家比較",
+    "parseFigures": "戰鬥力 {cp} 玩家的最佳 DPS：一般 {p50}，前 25% {p75}，前 10% {p90}",
     "parseFew": "紀錄仍少（{n}）",
     "parseNone": "未排名：傷害不足 5%，或此首領與職業的紀錄太少"
   },

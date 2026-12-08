@@ -209,15 +209,15 @@ const createDetailsUI = ({
   // the one saved at the fight's end, coloured as in the meter (meter.js
   // parseView), and today's in brackets when it differs. "-" otherwise.
   // Overall or by CP as the meter's menu has it (meter.js parsePick).
-  const shownParse = (overall, byCp) =>
+  const shownParse = (overall, byCp, fig) =>
     typeof parsePick === "function" && typeof parseModeSaved === "function"
-      ? parsePick(overall, byCp, parseModeSaved())
+      ? parsePick(overall, byCp, parseModeSaved(), fig)
       : overall || null;
   const renderParseStat = (el) => {
     el.title = "";
     const ids = Array.isArray(selectedAttackerIds) ? selectedAttackerIds : [];
     const actor = historyRecord && ids.length === 1 ? detailsActors.get(Number(ids[0])) : null;
-    const then = shownParse(actor?.parse, actor?.parseCp);
+    const then = shownParse(actor?.parse, actor?.parseCp, actor?.fig);
     const now = shownParse(actor?.parseNow, actor?.parseCpNow);
     if (!then && !now) {
       el.textContent = "-";
@@ -1035,7 +1035,7 @@ const createDetailsUI = ({
       // one saved at the fight's end, overall or by CP as the meter's menu has it.
       const rowParse =
         typeof parsePick === "function" && typeof parseModeSaved === "function"
-          ? parsePick(actorRow?.parse, actorRow?.parseCp, parseModeSaved())
+          ? parsePick(actorRow?.parse, actorRow?.parseCp, parseModeSaved(), actorRow?.fig)
           : actorRow?.parse;
       if (!actor.isOthers && rowParse && typeof parseView === "function") {
         const pv = parseView(rowParse);

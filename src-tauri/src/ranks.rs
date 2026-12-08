@@ -171,6 +171,22 @@ pub struct Parse {
     pub pct: Option<i32>,
     pub n: u32,
     pub built_ms: i64,
+    /// By CP only: the DPS players of this CP reach on this boss with this
+    /// class (`CpRanks::figures`), for the tooltip. Kept from the fight's
+    /// end with the parse; none in a fight saved before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fig: Option<Figures>,
+}
+
+/// Players' best DPS at a combat power, as the site gives them (its log
+/// viewer reads the same `fig` from `parses.json`): `typ` the middle of
+/// the pool, `p75` and `p90` its top quarter and tenth.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Figures {
+    pub cp: i64,
+    pub typ: i64,
+    pub p75: i64,
+    pub p90: i64,
 }
 
 fn values(v: &serde_json::Value) -> Option<Vec<f64>> {
@@ -225,7 +241,7 @@ impl Ranks {
         let pool = self.pool(mob_code, dungeon_id, job_id)?;
         let shared = total > 0.0 && damage / total >= min_share(party_size);
         let pct = if shared { percentile(pool, dps, self.min_ranked, self.points) } else { None };
-        Some(Parse { pct, n: pool.len(), built_ms: self.built_ms })
+        Some(Parse { pct, n: pool.len(), built_ms: self.built_ms, fig: None })
     }
 }
 
@@ -296,6 +312,7 @@ impl CpRanks {
             points: v.get("points").and_then(serde_json::Value::as_u64).map(|p| p as u32).filter(|&p| p > 0).unwrap_or(100),
             min_ranked: v.get("min_ranked").and_then(serde_json::Value::as_u64).map(|m| m as u32).unwrap_or(5),
             scale: number("scale").filter(|&s| s > 0.0).unwrap_or(1000.0),
+            // Left out: the site's 1.25.
             reach: number("reach").filter(|&r| r >= 1.0).unwrap_or(1.25),
             pools,
         })
@@ -313,7 +330,15 @@ impl CpRanks {
     /// but no further than `reach` beyond its first and last CP; one point
     /// is the same DPS at every CP.
     pub fn residual(&self, pool: &CpPool, cp: f64, dps: f64) -> Option<i64> {
-        if !(cp > 0.0 && dps > 0.0 && cp.is_finite() && dps.is_finite()) {
+        if !(dps > 0.0 && dps.is_finite()) {
+            return None;
+        }
+        Some(round_py((dps.ln() - self.expected_ln(pool, cp)?) * self.scale))
+    }
+
+    /// The trend's ln DPS at `cp`, as `residual` reads it.
+    fn expected_ln(&self, pool: &CpPool, cp: f64) -> Option<f64> {
+        if !(cp > 0.0 && cp.is_finite()) {
             return None;
         }
         let t = &pool.trend;
@@ -327,7 +352,28 @@ impl CpRanks {
             let (a, b) = (t[i], t[i + 1]);
             a.1 + (x - a.0) * (b.1 - a.1) / (b.0 - a.0)
         };
-        Some(round_py((dps.ln() - y) * self.scale))
+        Some(y)
+    }
+
+    /// The DPS of the pool's 50th, 75th and 90th percentiles at `cp`: the
+    /// trend's there, moved by those distances in "r" (its `p`th value of
+    /// the list, or of the quantiles, `round(p * (len - 1) / 100)`), each
+    /// `round(exp(y + r / scale))`, halves to even as the site's Python
+    /// rounds. None for a pool under `min_ranked`.
+    pub fn figures(&self, pool: &CpPool, cp: i64) -> Option<Figures> {
+        let y = self.expected_ln(pool, cp as f64)?;
+        let values = match &pool.entry {
+            Pool::List(v) => v,
+            Pool::Compact { q, .. } => q,
+        };
+        if pool.entry.len() < self.min_ranked || values.is_empty() {
+            return None;
+        }
+        let at = |p: f64| {
+            let r = values[(round_py(p * (values.len() - 1) as f64 / 100.0).max(0) as usize).min(values.len() - 1)];
+            round_py((y + r / self.scale).exp())
+        };
+        Some(Figures { cp, typ: at(50.0), p75: at(75.0), p90: at(90.0) })
     }
 
     /// The parse by CP of `dps` by a `job_id` player of combat power `cp` on
@@ -346,7 +392,7 @@ impl CpRanks {
         } else {
             None
         };
-        Some(Parse { pct, n: pool.entry.len(), built_ms: self.built_ms })
+        Some(Parse { pct, n: pool.entry.len(), built_ms: self.built_ms, fig: self.figures(pool, cp) })
     }
 }
 
@@ -835,11 +881,66 @@ mod tests {
     fn a_fight_saved_before_by_cp_loads() {
         let record: crate::entity::fight_record::FightRecord = serde_json::from_value(killed_record()).unwrap();
         let b = &record.actors[1];
-        assert_eq!(b.parse, Some(Parse { pct: Some(40), n: 10, built_ms: 1 }));
+        assert_eq!(b.parse, Some(Parse { pct: Some(40), n: 10, built_ms: 1, fig: None }));
         assert_eq!((b.parse_cp, b.parse_cp_now), (None, None));
         // Nor written back for it.
         let saved = serde_json::to_value(&record).unwrap();
         assert!(saved["actors"][1].get("parseCp").is_none() && saved["actors"][1].get("parseCpNow").is_none());
+    }
+
+    /// The site's vectors (computed by its own code against the live file of
+    /// built_ms 1796766413232), against the fixture trimmed from that file
+    /// to the one boss they use: percentiles by residual and `percentile`
+    /// (no damage share), and the tooltip's figures.
+    #[test]
+    fn the_sites_by_cp_vectors_come_out_the_same() {
+        let r = CpRanks::parse(include_bytes!("../tests/data/ranks-v2.sample.json")).expect("the v2 sample");
+        assert_eq!((r.built_ms, r.reach, r.scale), (1_796_766_413_232, 1.25, 1000.0));
+        let cases: serde_json::Value = serde_json::from_str(include_str!("../tests/data/ranks-v2.vectors.json")).unwrap();
+        assert_eq!(cases["built_ms"].as_i64(), Some(r.built_ms));
+        let (mut pcts, mut figs) = (0, 0);
+        for v in cases["vectors"].as_array().unwrap() {
+            let (mob, dungeon) = v["pool"].as_str().unwrap().split_once(':').unwrap();
+            let job: i32 = v["job"].as_str().unwrap().parse().unwrap();
+            let pool = r.pool(mob.parse().unwrap(), dungeon.parse().unwrap(), job).expect("the vector's pool");
+            let cp = v["cp"].as_i64().unwrap();
+            if let Some(want) = v.get("figures") {
+                let got = r.figures(pool, cp).expect("figures");
+                let want = Figures {
+                    cp: want["cp"].as_i64().unwrap(),
+                    typ: want["typ"].as_i64().unwrap(),
+                    p75: want["p75"].as_i64().unwrap(),
+                    p90: want["p90"].as_i64().unwrap(),
+                };
+                assert_eq!(got, want, "{v}");
+                figs += 1;
+            } else {
+                let res = r.residual(pool, cp as f64, v["dps"].as_f64().unwrap()).unwrap();
+                let got = percentile(&pool.entry, res as f64, r.min_ranked, r.points);
+                assert_eq!(got, v["pct"].as_i64().map(|p| p as i32), "{v}");
+                pcts += 1;
+            }
+        }
+        assert!(pcts > 0 && figs > 0, "{pcts} percentiles, {figs} figures");
+        // A parse by CP carries them; overall never.
+        let p = r.parse_for(2300104, 600001, 18, 73798, 31130.0, 1.0, 1.0, 1).unwrap();
+        assert_eq!(p.fig.map(|f| (f.typ, f.p75, f.p90)), Some((32046, 38520, 41395)));
+    }
+
+    #[test]
+    fn figures_need_a_ranked_pool() {
+        let r = by_cp();
+        // Under five values: none; on the trend, the middle value is 0.
+        assert_eq!(r.figures(r.pool(3, 4, 11).unwrap(), 100_000), None);
+        let f = r.figures(r.pool(1, 2, 11).unwrap(), 200_000).unwrap();
+        assert_eq!((f.cp, f.typ), (200_000, 400_000));
+        // p75 of 7 values: index round(4.5) = 4 (halves to even), 100 above.
+        assert_eq!(f.p75, (400_000f64 * 0.1f64.exp()).round_ties_even() as i64);
+        assert_eq!(f.p90, (400_000f64 * 0.2f64.exp()).round_ties_even() as i64);
+        // A fight saved before figures: none, nor written.
+        let old: Parse = serde_json::from_str(r#"{"pct":5,"n":9,"builtMs":1}"#).unwrap();
+        assert_eq!(old.fig, None);
+        assert!(serde_json::to_value(old).unwrap().get("fig").is_none());
     }
 
     #[test]

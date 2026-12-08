@@ -770,7 +770,7 @@ mod tests {
 
     #[test]
     fn the_parse_shown_follows_the_meters_choice() {
-        let p = |pct| crate::ranks::Parse { pct: Some(pct), n: 50, built_ms: 1 };
+        let p = |pct| crate::ranks::Parse { pct: Some(pct), n: 50, built_ms: 1, fig: None };
         let mut d = sample();
         d.map.get_mut(&1).unwrap().parse = Some(p(40));
         d.map.get_mut(&1).unwrap().parse_cp = Some(p(80));

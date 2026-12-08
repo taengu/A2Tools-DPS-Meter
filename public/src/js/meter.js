@@ -27,6 +27,8 @@ const partyStatText = (row, stat) => {
 const PARSE_TIERS = [[100, "#e5cc80"], [99, "#e36baa"], [95, "#ff8000"], [75, "#c070f5"], [50, "#4a94ff"], [25, "#1eff00"], [0, "#9097a5"]];
 const PARSE_NONE = "#3a4060";
 const PARSE_FEW = 30;
+// The tooltip's DPS figures, whole numbers grouped as the meter's DPS is.
+const PARSE_NUMBER = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 const parseView = (parse) => {
   const t = (key, fallback, vars) => window.i18n?.format?.(key, vars || {}, fallback) ?? fallback;
   const pct = parse && Number.isFinite(Number(parse.pct)) && parse.pct !== null ? Math.round(Number(parse.pct)) : null;
@@ -40,6 +42,13 @@ const parseView = (parse) => {
   if (few) lines.push(t("meter.parseFew", `Few logs yet (${n})`, { n }));
   // "By CP" chosen, but the overall one shown (parsePick): marked.
   if (parse.overall) lines.push(t("meter.parseCpUnknown", "CP unknown: compared with all players"));
+  // By CP: the DPS players of this CP reach (Rust ranks::Figures; the log
+  // viewer's parses.json gives the same "fig"). Never on the overall one.
+  const fig = !parse.overall && parse.fig && typeof parse.fig === "object" ? parse.fig : null;
+  if (fig && [fig.cp, fig.typ, fig.p75, fig.p90].every((x) => Number.isFinite(Number(x)) && Number(x) > 0)) {
+    const [cp, p50, p75, p90] = [fig.cp, fig.typ, fig.p75, fig.p90].map((x) => PARSE_NUMBER.format(Math.round(Number(x))));
+    lines.push(t("meter.parseFigures", `Players' best DPS at ${cp} CP: typical ${p50}, top 25% ${p75}, top 10% ${p90}`, { cp, p50, p75, p90 }));
+  }
   return {
     text: parse.overall ? `${pct}°` : String(pct),
     color: (PARSE_TIERS.find(([min]) => pct >= min) || PARSE_TIERS[PARSE_TIERS.length - 1])[1],
@@ -51,9 +60,11 @@ const parseView = (parse) => {
 // The parse to show for the metric menu's choice (core.js parseMode):
 // "cp", the one by combat power, or where there is none (no CP known, no
 // pool by CP) the overall one, marked "overall"; else the overall one.
-const parsePick = (parse, parseCp, mode) => {
+// `fig`: the figures given beside the parse rather than in it (the log
+// viewer's parses.json, "fig" per player), for the by-CP one only.
+const parsePick = (parse, parseCp, mode, fig) => {
   if (mode !== "cp") return parse || null;
-  if (parseCp) return parseCp;
+  if (parseCp) return fig && !parseCp.fig ? { ...parseCp, fig } : parseCp;
   return parse ? { ...parse, overall: true } : null;
 };
 

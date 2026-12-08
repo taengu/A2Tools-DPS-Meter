@@ -2055,7 +2055,7 @@ class DpsApp {
         deaths: isObj ? Math.max(0, Number(value.deaths) || 0) : 0,
         // Overall or by CP, as chosen in the metric menu (meter.js parsePick).
         parse: !isObj ? null
-          : typeof parsePick === "function" ? parsePick(value.parse, value.parseCp, this.parseMode) : value.parse || null,
+          : typeof parsePick === "function" ? parsePick(value.parse, value.parseCp, this.parseMode, value.fig) : value.parse || null,
       });
     }
     // Parses show on a boss with pools: a number or a dash on each row then,

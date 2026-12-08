@@ -1288,6 +1288,7 @@
     "deaths": "Murió {count} veces en este combate",
     "parse": "Percentil {pct}: por delante del {pct} % de {n} registros de este jefe con esta clase",
     "parseCpUnknown": "Poder de combate desconocido: comparado con todos los jugadores",
+    "parseFigures": "Mejor DPS de los jugadores con {cp} de poder: típico {p50}, 25 % superior {p75}, 10 % superior {p90}",
     "parseFew": "Aún pocos registros ({n})",
     "parseNone": "Sin clasificar: menos del 5 % del daño, o muy pocos registros de este jefe y clase"
   },

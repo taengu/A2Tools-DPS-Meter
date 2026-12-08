@@ -1288,6 +1288,7 @@
     "deaths": "Mort {count} fois dans ce combat",
     "parse": "Percentile {pct} : devant {pct} % de {n} logs sur ce boss avec cette classe",
     "parseCpUnknown": "Puissance de combat inconnue : comparé à tous les joueurs",
+    "parseFigures": "Meilleur DPS des joueurs à {cp} de puissance : typique {p50}, top 25 % {p75}, top 10 % {p90}",
     "parseFew": "Encore peu de logs ({n})",
     "parseNone": "Non classé : moins de 5 % des dégâts, ou trop peu de logs pour ce boss et cette classe"
   },

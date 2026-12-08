@@ -1288,6 +1288,7 @@
     "deaths": "In diesem Kampf {count}-mal gestorben",
     "parse": "Perzentil {pct}: vor {pct} % von {n} Logs zu diesem Boss mit dieser Klasse",
     "parseCpUnknown": "Kampfkraft unbekannt: mit allen Spielern verglichen",
+    "parseFigures": "Beste DPS der Spieler bei {cp} Kampfkraft: typisch {p50}, beste 25 % {p75}, beste 10 % {p90}",
     "parseFew": "Noch wenige Logs ({n})",
     "parseNone": "Nicht gewertet: unter 5 % des Schadens oder zu wenige Logs zu Boss und Klasse"
   },
