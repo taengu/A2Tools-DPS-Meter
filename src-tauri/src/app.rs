@@ -4586,6 +4586,8 @@ pub fn run() {
             if settings.get("dpsMeter.saveRawPackets").as_deref() == Some("true") {
                 logging::logger::set_packet_log_enabled(true, &app_data_dir);
             }
+            // Says which part of the meter stopped, should one (#205).
+            logging::watchdog::start(app.handle().clone(), app_data_dir.clone());
             // The game on another PC, its traffic mirrored here (#84).
             crate::capture::pcap_capturer::set_mirrored(settings.get("dpsMeter.mirroredCapture").as_deref() == Some("true"));
             // A capture device the player picked by hand (Settings, Auto-detect
@@ -5444,6 +5446,7 @@ pub fn run() {
             crate::plugins::plugin_abyss_siege,
             crate::plugins::plugin_storage_set,
             crate::plugins::plugin_log,
+            crate::plugins::plugin_alive,
             get_dps_snapshot,
             get_skill_details,
             get_details_context,

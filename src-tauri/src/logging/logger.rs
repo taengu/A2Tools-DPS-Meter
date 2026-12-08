@@ -105,10 +105,12 @@ impl<S: tracing::Subscriber> tracing_subscriber::Layer<S> for DebugFileLayer {
 
         let line = format!("{} {} {} - {}\n", now, level, short_module, msg);
         let len = line.len() as u64;
+        super::watchdog::DEBUG_WRITE.enter(0);
         if logger.writer.write_all(line.as_bytes()).is_ok() {
             logger.bytes_written += len;
             let _ = logger.writer.flush();
         }
+        super::watchdog::DEBUG_WRITE.leave();
     }
 }
 
@@ -302,6 +304,8 @@ pub fn log_packet(cap: &CapturedPayload) {
         let key = crate::capture::captured_payload::stream_key(cap.src_port, cap.dst_port);
         let hex: String = cap.data.iter().map(|b| format!("{:02X}", b)).collect();
         let line = format!("{}|{}|{}\n", ts, key, hex);
+        // Timed for the watchdog: a write that never returns is a stall.
+        super::watchdog::PACKET_WRITE.enter(0);
         if logger.writer.write_all(line.as_bytes()).is_ok() {
             // Flushed per packet on purpose: a capture is usually being taken
             // because something is going wrong, and the tail is the part that
@@ -309,6 +313,7 @@ pub fn log_packet(cap: &CapturedPayload) {
             let _ = logger.writer.flush();
             logger.bytes_written += line.len() as u64;
         }
+        super::watchdog::PACKET_WRITE.leave();
 
         if logger.bytes_written >= MAX_PACKET_FILE_SIZE {
             let log_dir = logger.log_dir.clone();

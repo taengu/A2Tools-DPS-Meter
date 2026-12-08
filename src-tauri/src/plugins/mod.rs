@@ -158,7 +158,7 @@ const PLUGIN_SURFACE_COMMANDS: &[&str] = &[
     // a plugin's own window is refused there).
     "dock_close", "dock_fold", "dock_hello", "layout_edit_start", "meter_shown", "open_settings_at", "open_settings_window",
     "open_url", "plugin_abyss_siege", "plugin_boss_follow", "plugin_boss_timers", "plugin_character_sheets", "plugin_close",
-    "plugin_fps_admin", "plugin_fps_watch", "plugin_hello", "plugin_log", "plugin_screenshot", "plugin_set_docked", "plugin_storage_get",
+    "plugin_fps_admin", "plugin_fps_watch", "plugin_alive", "plugin_hello", "plugin_log", "plugin_screenshot", "plugin_set_docked", "plugin_storage_get",
     "plugin_storage_set", "plugin_widget_area", "plugin_widget_close", "plugin_widget_drag",
     "plugin_widget_hello", "plugin_widget_open", "plugin_widget_place", "plugin_widget_post",
     "plugin_widget_send", "plugin_widget_where", "plugin_widgets_lock", "plugin_widgets_locked",
@@ -775,7 +775,9 @@ impl PluginHost {
                 let mut second_told = Instant::now();
                 let mut hp_told: Option<Option<(i32, Option<i32>)>> = None;
                 let mut party_told: Option<Value> = None;
+                use crate::logging::watchdog as wd;
                 loop {
+                    wd::plugins_round();
                     // Woken by each queued event; the timeout lets settling
                     // events go once their wait is over.
                     let ready = {
@@ -799,7 +801,9 @@ impl PluginHost {
                         ready.append(&mut more);
                         ready
                     };
+                    wd::PLUGINS.enter(wd::PLUGINS_EVENTS);
                     host.flush(&app, ready);
+                    wd::PLUGINS.leave();
                     // Once a second to every plugin page, "second": a page's
                     // own timers stop where the web engine thinks it hidden,
                     // as the dock always is on Linux (never shown), and
@@ -808,7 +812,10 @@ impl PluginHost {
                     // here keeps going.
                     if second_told.elapsed() >= Duration::from_secs(1) {
                         second_told = Instant::now();
+                        wd::PLUGINS.enter(wd::PLUGINS_CLOCK);
                         broadcast(&app, "second", serde_json::json!(crate::clock::now_ms()));
+                        wd::PLUGINS.leave();
+                        wd::clock_sent();
                     }
                     // The character as the meter learns it (a login, a switch,
                     // or the meter starting mid-game): open plugins hear it then,
@@ -2987,6 +2994,15 @@ pub fn plugin_log(window: tauri::WebviewWindow, plugin: Option<String>, message:
     } else {
         tracing::info!(target: "plugin_log", "{id}: {line}");
     }
+    Ok(())
+}
+
+/// A plugin's page answering the meter's clock (`a2.js`, every 5 s), for the
+/// stall watchdog: a page that stops while the clock is still sent is said.
+#[tauri::command]
+pub fn plugin_alive(window: tauri::WebviewWindow, plugin: Option<String>) -> Result<(), String> {
+    let id = window_plugin(&window, plugin.as_deref())?;
+    crate::logging::watchdog::page_alive(&id);
     Ok(())
 }
 

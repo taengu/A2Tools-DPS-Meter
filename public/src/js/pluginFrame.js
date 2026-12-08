@@ -122,6 +122,8 @@
       // A line in the meter's debug log (meter 2.1.18): cut and rate-limited
       // by the meter (plugins::plugin_log).
       log: ([message]) => call("plugin_log", { message: String(message).slice(0, 1000) }),
+      // The page answering the meter's clock, for its watchdog (2.1.20).
+      alive: () => call("plugin_alive", {}),
       "window.show": () => {
         if (!allowed("window")) throw new Error('the plugin lacks the "window" permission');
         return call("plugin_window", { visible: true });

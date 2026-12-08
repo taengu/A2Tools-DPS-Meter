@@ -334,6 +334,7 @@
   let clockOffset = 0;
   const pending = new Map();
   let seq = 0;
+  let seconds = 0;
   const call = (name, args) =>
     new Promise((resolve, reject) => {
       const id = ++seq;
@@ -354,6 +355,9 @@
     if (msg.event) {
       if (msg.event === "theme") setTheme(msg.data);
       if (msg.event === "clock") clockOffset = Number(msg.data?.offset) || 0;
+      // The page still runs: told to the meter's watchdog every 5th
+      // "second" (meter 2.1.20 on; older meters refuse it, unheard).
+      if (msg.event === "second" && ++seconds % 5 === 0) call("alive", []).catch(() => {});
       for (const fn of handlers[msg.event] || []) {
         try {
           fn(msg.data, { character: msg.character ?? null, at: msg.at ?? null });

@@ -1,0 +1,314 @@
+//! The stall watchdog (#205): a thread of its own that checks every 2 s that
+//! the meter's parts still run, and says which one stopped, and since when.
+//!
+//! Watched: the UI thread (asked to answer; it also hands every event, the
+//! plugins' once-a-second clock among them, to the pages), the async runtime
+//! (asked to answer), packet handling (busy on one packet too long), the
+//! plugin-events thread (busy, or not coming round) and the writes to
+//! debug.log and the packet log (one write not returning). A report goes to
+//! its own file, in memory where the OS has such a folder (Linux:
+//! $XDG_RUNTIME_DIR), so a stalled disk can't hold the report up as it would
+//! debug.log; it is also put in debug.log when that can be written, and the
+//! next start copies an earlier run's reports into debug.log, so a log report
+//! sent after a restart carries them. With the report, each thread as the OS
+//! sees it (Linux: state, what it waits in, its system call, CPU used).
+//!
+//! The watchdog itself late by far more than its 2 s means the whole process
+//! was paused (stopped, or the PC asleep), which is said too.
+
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicU8, Ordering};
+use std::sync::OnceLock;
+use std::time::{Duration, Instant};
+
+const CHECK_EVERY: Duration = Duration::from_secs(2);
+/// A part this long without answering, or this long on one thing, is stalled.
+const STALL_MS: u64 = 10_000;
+/// While a stall lasts, the threads again after this long (spinning or stuck).
+const AGAIN_MS: u64 = 30_000;
+const FILE: &str = "a2tools-watchdog.log";
+/// The report file's most; past it, it starts over.
+const MAX_FILE_BYTES: u64 = 512 * 1024;
+
+fn now_ms() -> u64 {
+    static START: OnceLock<Instant> = OnceLock::new();
+    // +1: 0 means "not busy / not waiting".
+    START.get_or_init(Instant::now).elapsed().as_millis() as u64 + 1
+}
+
+/// Something busy since a moment (0 = not), on a stage named by number.
+pub struct Busy {
+    since: AtomicU64,
+    stage: AtomicU8,
+}
+
+impl Busy {
+    const fn new() -> Self {
+        Self { since: AtomicU64::new(0), stage: AtomicU8::new(0) }
+    }
+    /// Busy from now (or still, on another stage: the clock restarts).
+    pub fn enter(&self, stage: u8) {
+        self.stage.store(stage, Ordering::Relaxed);
+        self.since.store(now_ms(), Ordering::Relaxed);
+    }
+    pub fn leave(&self) {
+        self.since.store(0, Ordering::Relaxed);
+    }
+    fn busy_for(&self, now: u64) -> Option<(u64, u8)> {
+        let since = self.since.load(Ordering::Relaxed);
+        (since != 0).then(|| (now.saturating_sub(since), self.stage.load(Ordering::Relaxed)))
+    }
+}
+
+/// Packet handling (capture_dispatcher): stages below.
+pub static DISPATCH: Busy = Busy::new();
+pub const DISPATCH_PACKET: u8 = 1;
+pub const DISPATCH_PACKET_LOG: u8 = 2;
+pub const DISPATCH_PARSE: u8 = 3;
+pub const DISPATCH_WINDOW_CHECK: u8 = 4;
+/// The plugin-events thread (plugins/mod.rs): busy sending events or the
+/// once-a-second clock (Event Timers counts from it), and when it last came
+/// round its loop (it waits a second at most).
+pub static PLUGINS: Busy = Busy::new();
+pub const PLUGINS_EVENTS: u8 = 1;
+pub const PLUGINS_CLOCK: u8 = 2;
+static PLUGINS_ROUND: AtomicU64 = AtomicU64::new(0);
+/// Called each time round the plugin-events loop.
+pub fn plugins_round() {
+    PLUGINS_ROUND.store(now_ms(), Ordering::Relaxed);
+}
+/// Called once the clock has been handed out to the pages.
+pub fn clock_sent() {
+    CLOCK_SENT.store(now_ms(), Ordering::Relaxed);
+}
+/// Each plugin page's last answer to the clock (`plugin_alive`).
+static PAGES: std::sync::Mutex<Vec<(String, u64)>> = std::sync::Mutex::new(Vec::new());
+/// A page this long without answering, while the clock goes out, is stalled;
+/// past FORGET_PAGE_MS it is taken for closed (turned off, uninstalled).
+const PAGE_STALL_MS: u64 = 20_000;
+const FORGET_PAGE_MS: u64 = 10 * 60_000;
+pub fn page_alive(id: &str) {
+    let now = now_ms();
+    let mut pages = PAGES.lock().unwrap_or_else(|p| p.into_inner());
+    match pages.iter_mut().find(|(p, _)| p == id) {
+        Some(page) => page.1 = now,
+        None => pages.push((id.to_string(), now)),
+    }
+}
+/// When the clock last went out to the pages.
+static CLOCK_SENT: AtomicU64 = AtomicU64::new(0);
+/// A write to debug.log (logger), and to the packet log.
+pub static DEBUG_WRITE: Busy = Busy::new();
+pub static PACKET_WRITE: Busy = Busy::new();
+
+/// A part asked to answer: since when it was asked and hasn't (0 = answered).
+static MAIN_ASKED: AtomicU64 = AtomicU64::new(0);
+static ASYNC_ASKED: AtomicU64 = AtomicU64::new(0);
+/// When each last answered.
+static MAIN_ANSWERED: AtomicU64 = AtomicU64::new(0);
+static ASYNC_ANSWERED: AtomicU64 = AtomicU64::new(0);
+
+static STARTED: AtomicBool = AtomicBool::new(false);
+
+fn dispatch_stage(stage: u8) -> &'static str {
+    match stage {
+        DISPATCH_PACKET_LOG => "writing it to the packet log",
+        DISPATCH_PARSE => "parsing it",
+        DISPATCH_WINDOW_CHECK => "checking the game is running",
+        _ => "handling it",
+    }
+}
+
+/// What is stalled now, a line each (none: all well).
+fn stalls(now: u64) -> Vec<String> {
+    let mut out = Vec::new();
+    let asked = |a: &AtomicU64| {
+        let at = a.load(Ordering::Relaxed);
+        (at != 0 && now.saturating_sub(at) >= STALL_MS).then(|| now.saturating_sub(at))
+    };
+    if let Some(ms) = asked(&MAIN_ASKED) {
+        out.push(format!("the UI thread has not answered for {:.1} s", ms as f64 / 1000.0));
+    }
+    if let Some(ms) = asked(&ASYNC_ASKED) {
+        out.push(format!("the async runtime has not answered for {:.1} s", ms as f64 / 1000.0));
+    }
+    if let Some((ms, stage)) = DISPATCH.busy_for(now).filter(|(ms, _)| *ms >= STALL_MS) {
+        out.push(format!("packet handling has been on one packet for {:.1} s, {}", ms as f64 / 1000.0, dispatch_stage(stage)));
+    }
+    if let Some((ms, stage)) = PLUGINS.busy_for(now).filter(|(ms, _)| *ms >= STALL_MS) {
+        let what = if stage == PLUGINS_CLOCK { "sending the clock (Event Timers counts from it)" } else { "sending events" };
+        out.push(format!("the plugin-events thread has been {what} for {:.1} s", ms as f64 / 1000.0));
+    } else {
+        let round = PLUGINS_ROUND.load(Ordering::Relaxed);
+        if round != 0 && now.saturating_sub(round) >= STALL_MS {
+            out.push(format!("the plugin-events thread has not come round for {:.1} s", now.saturating_sub(round) as f64 / 1000.0));
+        }
+    }
+    // Pages: only while the clock still goes out (else that is the stall).
+    if now.saturating_sub(CLOCK_SENT.load(Ordering::Relaxed)) < 3_000 {
+        let mut pages = PAGES.lock().unwrap_or_else(|p| p.into_inner());
+        pages.retain(|(_, at)| now.saturating_sub(*at) < FORGET_PAGE_MS);
+        for (id, at) in pages.iter() {
+            let ms = now.saturating_sub(*at);
+            if ms >= PAGE_STALL_MS {
+                out.push(format!("plugin page {id} has not answered the clock for {:.1} s (the clock still goes out)", ms as f64 / 1000.0));
+            }
+        }
+    }
+    if let Some((ms, _)) = DEBUG_WRITE.busy_for(now).filter(|(ms, _)| *ms >= STALL_MS) {
+        out.push(format!("a write to debug.log has not returned for {:.1} s (the disk?)", ms as f64 / 1000.0));
+    }
+    if let Some((ms, _)) = PACKET_WRITE.busy_for(now).filter(|(ms, _)| *ms >= STALL_MS) {
+        out.push(format!("a write to the packet log has not returned for {:.1} s (the disk?)", ms as f64 / 1000.0));
+    }
+    out
+}
+
+fn report_path(log_dir: &Path) -> PathBuf {
+    crate::platform::threads::volatile_dir().unwrap_or_else(|| log_dir.to_path_buf()).join(FILE)
+}
+
+/// To the report file (never blocking on debug.log), and to debug.log too.
+fn report(path: &Path, lines: &[String]) {
+    let stamp = chrono::Local::now().format("%Y-%m-%d %H:%M:%S%.3f");
+    let mut text = String::new();
+    for line in lines {
+        text.push_str(&format!("{stamp} {line}\n"));
+    }
+    if std::fs::metadata(path).is_ok_and(|m| m.len() > MAX_FILE_BYTES) {
+        let _ = std::fs::remove_file(path);
+    }
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
+        let _ = f.write_all(text.as_bytes());
+    }
+    for line in lines {
+        tracing::warn!("Watchdog: {line}");
+    }
+}
+
+fn with_threads(mut lines: Vec<String>) -> Vec<String> {
+    if let Some(threads) = crate::platform::threads::snapshot() {
+        lines.push(format!("threads:\n{}", threads.trim_end()));
+    }
+    lines
+}
+
+/// An earlier run's reports into debug.log (once debug logging is on), so a
+/// log report sent after restarting a stuck meter has them.
+fn carry_over(path: &Path) {
+    let Ok(text) = std::fs::read_to_string(path) else { return };
+    if text.trim().is_empty() || !super::logger::is_debug_enabled() {
+        return;
+    }
+    tracing::warn!("Watchdog: reports from before this start ({}):\n{}", path.display(), text.trim_end());
+    let _ = std::fs::rename(path, path.with_extension("old.log"));
+}
+
+/// Starts the watchdog (once). `log_dir`: where debug.log is.
+pub fn start(app: tauri::AppHandle, log_dir: PathBuf) {
+    if STARTED.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let path = report_path(&log_dir);
+    let _ = std::thread::Builder::new().name("watchdog".into()).spawn(move || {
+        carry_over(&path);
+        tracing::info!(
+            "Watchdog: on (the UI thread, async runtime, packet handling and log writes, every {} s; reports to {})",
+            CHECK_EVERY.as_secs(),
+            path.display()
+        );
+        let mut last_loop = now_ms();
+        // When the current stall was first reported, and last snapshotted.
+        let mut stalled_since: Option<u64> = None;
+        let mut last_snapshot = 0u64;
+        loop {
+            std::thread::sleep(CHECK_EVERY);
+            let now = now_ms();
+            let late = now.saturating_sub(last_loop).saturating_sub(CHECK_EVERY.as_millis() as u64);
+            last_loop = now;
+            if late >= STALL_MS {
+                report(&path, &[format!(
+                    "the whole meter was paused for {:.1} s, this watchdog too (the process stopped, or the PC asleep)",
+                    late as f64 / 1000.0
+                )]);
+                // Every part was paused alike: ask them all afresh.
+                for a in [&MAIN_ASKED, &ASYNC_ASKED] {
+                    if a.load(Ordering::Relaxed) != 0 {
+                        a.store(now, Ordering::Relaxed);
+                    }
+                }
+                continue;
+            }
+
+            // Ask the UI thread and the async runtime to answer, unless the
+            // last question is still unanswered (asking again would pile up).
+            if MAIN_ASKED.compare_exchange(0, now, Ordering::SeqCst, Ordering::SeqCst).is_ok() {
+                let asked = app.run_on_main_thread(|| {
+                    MAIN_ANSWERED.store(now_ms(), Ordering::Relaxed);
+                    MAIN_ASKED.store(0, Ordering::SeqCst);
+                });
+                if asked.is_err() {
+                    MAIN_ASKED.store(0, Ordering::SeqCst);
+                }
+            }
+            if ASYNC_ASKED.compare_exchange(0, now, Ordering::SeqCst, Ordering::SeqCst).is_ok() {
+                tauri::async_runtime::spawn(async {
+                    ASYNC_ANSWERED.store(now_ms(), Ordering::Relaxed);
+                    ASYNC_ASKED.store(0, Ordering::SeqCst);
+                });
+            }
+
+            let now = now_ms();
+            let found = stalls(now);
+            match (found.is_empty(), stalled_since) {
+                (false, None) => {
+                    stalled_since = Some(now);
+                    last_snapshot = now;
+                    let mut lines = vec![format!("STALL: {}", found.join("; "))];
+                    lines.push(format!(
+                        "last answers: UI thread {:.1} s ago, async runtime {:.1} s ago, plugin-events round {:.1} s ago",
+                        now.saturating_sub(MAIN_ANSWERED.load(Ordering::Relaxed)) as f64 / 1000.0,
+                        now.saturating_sub(ASYNC_ANSWERED.load(Ordering::Relaxed)) as f64 / 1000.0,
+                        now.saturating_sub(PLUGINS_ROUND.load(Ordering::Relaxed)) as f64 / 1000.0
+                    ));
+                    report(&path, &with_threads(lines));
+                }
+                (false, Some(_)) if now.saturating_sub(last_snapshot) >= AGAIN_MS => {
+                    last_snapshot = now;
+                    report(&path, &with_threads(vec![format!("still stalled: {}", found.join("; "))]));
+                }
+                (true, Some(since)) => {
+                    stalled_since = None;
+                    report(&path, &[format!("recovered after {:.1} s", now.saturating_sub(since) as f64 / 1000.0)]);
+                }
+                _ => {}
+            }
+        }
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn busy_reports_only_past_the_limit() {
+        let b = Busy::new();
+        assert!(b.busy_for(now_ms()).is_none());
+        b.enter(DISPATCH_PARSE);
+        let (ms, stage) = b.busy_for(now_ms() + STALL_MS).unwrap();
+        assert!(ms >= STALL_MS);
+        assert_eq!(stage, DISPATCH_PARSE);
+        b.leave();
+        assert!(b.busy_for(now_ms()).is_none());
+    }
+
+    #[test]
+    fn a_stalled_dispatch_names_its_stage() {
+        DISPATCH.enter(DISPATCH_PACKET_LOG);
+        let found = stalls(now_ms() + STALL_MS + 1);
+        DISPATCH.leave();
+        assert!(found.iter().any(|l| l.contains("packet log")), "{found:?}");
+    }
+}

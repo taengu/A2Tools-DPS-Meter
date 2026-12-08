@@ -24,6 +24,7 @@ mod game_cursor;
 pub mod pcap;
 pub mod process;
 pub mod screen;
+pub mod threads;
 pub mod secret;
 pub mod updater;
 pub mod window;

@@ -16,6 +16,8 @@ pub mod process;
 pub mod screen;
 pub mod secret;
 pub mod shell;
+#[path = "../unsupported/threads.rs"]
+pub mod threads;
 pub mod updater;
 pub mod window;
 pub mod window_detector;

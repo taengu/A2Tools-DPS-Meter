@@ -260,7 +260,10 @@ impl CaptureDispatcher {
         let mut waiting = WaitingFlows::default();
         let mut replay: std::collections::VecDeque<CapturedPayload> = std::collections::VecDeque::new();
 
+        use crate::logging::watchdog as wd;
         loop {
+            // Waiting for a packet is not a stall (see logging::watchdog).
+            wd::DISPATCH.leave();
             let cap = match replay.pop_front() {
                 Some(cap) => cap,
                 None => match receiver.recv().await {
@@ -268,6 +271,7 @@ impl CaptureDispatcher {
                     None => break,
                 },
             };
+            wd::DISPATCH.enter(wd::DISPATCH_PACKET);
             if self.suspended.load(Ordering::SeqCst) {
                 continue;
             }
@@ -277,7 +281,9 @@ impl CaptureDispatcher {
             let interval = if is_aion_running { WINDOW_CHECK_RUNNING_MS } else { WINDOW_CHECK_STOPPED_MS };
             if now - last_window_check_ms >= interval {
                 last_window_check_ms = now;
+                wd::DISPATCH.enter(wd::DISPATCH_WINDOW_CHECK);
                 let title = window_detector::find_aion2_window_title();
+                wd::DISPATCH.enter(wd::DISPATCH_PACKET);
                 // Mirrored capture: the game is on another PC (#84).
                 let running = title.is_some() || crate::capture::pcap_capturer::mirrored();
                 if window_logged != Some(running) {
@@ -566,7 +572,9 @@ impl CaptureDispatcher {
                             tcp_ack: cap.tcp_ack,
                         };
                         // Log raw packet if packet logging is enabled
+                        wd::DISPATCH.enter(wd::DISPATCH_PACKET_LOG);
                         crate::logging::logger::log_packet(&ordered);
+                        wd::DISPATCH.enter(wd::DISPATCH_PARSE);
                         // And keep it in memory for a while, so a boss fight can be shared
                         // without packet logging having been on. See `share::ring`.
                         // On the hits' clock, as the fight it may be cut for.
