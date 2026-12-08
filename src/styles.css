@@ -5926,10 +5926,12 @@ body.layoutEditing.overlayLocked .layoutLockMark {
   opacity: 0.65;
 }
 
+/* DPS and total damage side by side, on one row. */
 .hoverDetailsTooltipStats {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 4px 16px;
   font-size: 14px;
   opacity: 0.95;
   margin-bottom: 8px;

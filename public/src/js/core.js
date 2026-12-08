@@ -1296,15 +1296,24 @@ class DpsApp {
     const stateText = details?.mode === "stagger"
       ? this.i18n?.t("details.stagger.none", "No stagger gauge was worn down in this fight.") ?? "No stagger gauge was worn down in this fight."
       : this.i18n?.t(`details.hoverTooltip.${tooltipState}`, stateFallback) ?? stateFallback;
+    // Two decimals with k or m, as Details gives them (details.js
+    // formatDamageCompact): 20.60k, 2.14m.
+    const compact = (v) => {
+      const n = Number(v) || 0;
+      const abs = Math.abs(n);
+      if (abs >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}m`;
+      if (abs >= 1_000) return `${(n / 1_000).toFixed(2)}k`;
+      return `${Math.round(n)}`;
+    };
     const dps = Number(row?.dps) || 0;
-    const dpsText = `${this.dpsFormatter.format(dps)}${this.i18n?.t("meter.dpsSuffix", "/s") ?? "/s"}`;
+    const dpsText = `${compact(dps)}${this.i18n?.t("meter.dpsSuffix", "/s") ?? "/s"}`;
     const totalDamage = Number(row?.totalDamage) || 0;
-    const totalDamageText = this.dpsFormatter.format(totalDamage);
+    const totalDamageText = compact(totalDamage);
 
     const skillsHtml = skills
       .map((skill, index) => {
         const name = String(skill?.name || "-").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        const dmg = this.dpsFormatter.format(Number(skill?.dmg) || 0);
+        const dmg = compact(skill?.dmg);
         const theostoneNameColor = window.skillIcons?.getTheostoneNameColor?.(skill) || "";
         const skillColor = theostoneNameColor || this.getJobColor(skill?.job || row?.job);
         const skillStyle = skillColor ? ` style="color:${skillColor}"` : "";
