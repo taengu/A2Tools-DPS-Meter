@@ -1294,10 +1294,19 @@
       "bestAt": "戰鬥力 {cp} 的最佳 DPS",
       "typical": "一般",
       "top25": "前 25%",
-      "top10": "前 10%"
+      "top10": "前 10%",
+      "typicalCp": "50 為同戰鬥力的一般水準",
+      "typicalAll": "50 為此職業的一般水準"
     },
     "parseFew": "紀錄仍少（{n}）",
-    "parseNone": "未排名：傷害不足 5%，或此首領與職業的紀錄太少"
+    "parseNone": "未排名：傷害不足 5%，或此首領與職業的紀錄太少",
+    "parseVerdict": {
+      "low": "仍有進步空間",
+      "onTrack": "表現正常",
+      "great": "表現出色",
+      "top": "頂尖"
+    },
+    "parseScale": "50 為一般水準"
   },
   "skills": {
     "fallback": "技能 {code}",

@@ -1294,10 +1294,19 @@
       "bestAt": "전투력 {cp} 최고 DPS",
       "typical": "보통",
       "top25": "상위 25%",
-      "top10": "상위 10%"
+      "top10": "상위 10%",
+      "typicalCp": "50이 같은 전투력의 평균입니다",
+      "typicalAll": "50이 이 직업의 평균입니다"
     },
     "parseFew": "아직 로그가 적음 ({n})",
-    "parseNone": "순위 없음: 피해량 5% 미만이거나 이 보스·직업의 로그가 너무 적음"
+    "parseNone": "순위 없음: 피해량 5% 미만이거나 이 보스·직업의 로그가 너무 적음",
+    "parseVerdict": {
+      "low": "성장 여지 있음",
+      "onTrack": "순조로움",
+      "great": "훌륭함",
+      "top": "최상위"
+    },
+    "parseScale": "50이 평균입니다"
   },
   "skills": {
     "fallback": "스킬 {code}",

@@ -1294,10 +1294,19 @@
       "bestAt": "Beste DPS bei {cp} Kampfkraft",
       "typical": "typisch",
       "top25": "beste 25 %",
-      "top10": "beste 10 %"
+      "top10": "beste 10 %",
+      "typicalCp": "50 ist typisch für deine Kampfkraft",
+      "typicalAll": "50 ist typisch für diese Klasse"
     },
     "parseFew": "Noch wenige Logs ({n})",
-    "parseNone": "Nicht gewertet: unter 5 % des Schadens oder zu wenige Logs zu Boss und Klasse"
+    "parseNone": "Nicht gewertet: unter 5 % des Schadens oder zu wenige Logs zu Boss und Klasse",
+    "parseVerdict": {
+      "low": "Luft nach oben",
+      "onTrack": "Auf Kurs",
+      "great": "Stark",
+      "top": "Herausragend"
+    },
+    "parseScale": "50 ist typisch"
   },
   "skills": {
     "fallback": "Skill {code}",

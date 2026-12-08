@@ -37,6 +37,21 @@ const parseShort = (x) => {
   if (n >= 1e3) return `${one(n / 1e3)}k`;
   return String(n);
 };
+// What a percentile means, in a word or two: 50 is the typical best, so
+// "On track" starts well under it (a single ordinary fight lands around 25
+// to 30 By CP, the pools being players' bests), and only past it does the
+// word rise. Highest band first.
+const PARSE_VERDICTS = [
+  [90, "top", "Exceptional"],
+  [65, "great", "Great"],
+  [25, "onTrack", "On track"],
+  [0, "low", "Room to grow"],
+];
+const parseVerdict = (pct) => {
+  const [, key, fallback] = PARSE_VERDICTS.find(([min]) => pct >= min) || PARSE_VERDICTS[PARSE_VERDICTS.length - 1];
+  return window.i18n?.t?.(`meter.parseVerdict.${key}`, fallback) ?? fallback;
+};
+
 const parseView = (parse) => {
   const t = (key, fallback, vars) => window.i18n?.format?.(key, vars || {}, fallback) ?? fallback;
   const pct = parse && Number.isFinite(Number(parse.pct)) && parse.pct !== null ? Math.round(Number(parse.pct)) : null;
@@ -46,7 +61,8 @@ const parseView = (parse) => {
   }
   const few = n < PARSE_FEW;
   const title = t("meter.parse", `Percentile ${pct}: ahead of ${pct}% of ${n} logs on this boss with this class`, { pct, n });
-  const lines = [title];
+  const verdict = parseVerdict(pct);
+  const lines = [title, `${verdict}: ${t("meter.parseScale", "50 is typical")}`];
   if (few) lines.push(t("meter.parseFew", `Few logs yet (${n})`, { n }));
   // "By CP" chosen, but the overall one shown (parsePick): marked.
   if (parse.overall) lines.push(t("meter.parseCpUnknown", "CP unknown: compared with all players"));
@@ -61,6 +77,8 @@ const parseView = (parse) => {
     text: parse.overall ? `${pct}°` : String(pct),
     color: (PARSE_TIERS.find(([min]) => pct >= min) || PARSE_TIERS[PARSE_TIERS.length - 1])[1],
     few,
+    pct,
+    verdict,
     title: lines.join("\n"),
   };
 };

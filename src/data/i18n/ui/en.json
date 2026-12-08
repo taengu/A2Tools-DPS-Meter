@@ -1294,10 +1294,19 @@
       "bestAt": "Best DPS at {cp} CP",
       "typical": "typical",
       "top25": "top 25%",
-      "top10": "top 10%"
+      "top10": "top 10%",
+      "typicalCp": "50 is typical for your CP",
+      "typicalAll": "50 is typical for this class"
     },
     "parseFew": "Few logs yet ({n})",
-    "parseNone": "Not ranked: under 5% of the damage, or too few logs for this boss and class"
+    "parseNone": "Not ranked: under 5% of the damage, or too few logs for this boss and class",
+    "parseVerdict": {
+      "low": "Room to grow",
+      "onTrack": "On track",
+      "great": "Great",
+      "top": "Exceptional"
+    },
+    "parseScale": "50 is typical"
   },
   "skills": {
     "fallback": "Skill {code}",

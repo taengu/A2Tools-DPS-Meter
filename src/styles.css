@@ -5901,6 +5901,44 @@ body.layoutEditing.overlayLocked .layoutLockMark {
   font-size: 13px;
   font-weight: 600;
 }
+/* The score against 50: a thin 0-100 track, a tick at 50, a dot at the score. */
+.hoverDetailsTooltipParse .scale {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 1px;
+}
+.hoverDetailsTooltipParse .track {
+  position: relative;
+  width: 96px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.16);
+  flex-shrink: 0;
+}
+.hoverDetailsTooltipParse .track .mid {
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  width: 2px;
+  height: 10px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.55);
+}
+.hoverDetailsTooltipParse .track .dot {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px rgba(10, 14, 20, 0.9);
+}
+.hoverDetailsTooltipParse .verdict {
+  font-size: 12px;
+  font-weight: 700;
+}
 .hoverDetailsTooltipParse .note,
 .hoverDetailsTooltipParse .bestAt {
   font-size: 12px;

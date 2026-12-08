@@ -1272,6 +1272,14 @@ class DpsApp {
     const mode = byCp ? t("header.display.parseByCp", "By CP") : t("header.display.parseOverall", "Overall");
     const n = Math.max(0, Number(parse.n) || 0);
     let body = `<div class="head">${esc(t("meter.parseCard.head", `${mode} percentile · ${n} logs`, { mode, n }))}</div>`;
+    // Where the score sits against 50, the typical best: a 0 to 100 bar
+    // marked at 50 with the score on it, its word beside, and what 50 is.
+    const at = Math.max(0, Math.min(100, Number(pv.pct) || 0));
+    body += `<div class="scale"><span class="track"><span class="mid"></span><span class="dot" style="left:${at}%;background:${pv.color}"></span></span>`
+      + `<span class="verdict" style="color:${pv.color}">${esc(pv.verdict || "")}</span></div>`
+      + `<div class="note">${esc(byCp
+        ? t("meter.parseCard.typicalCp", "50 is typical for your CP")
+        : t("meter.parseCard.typicalAll", "50 is typical for this class"))}</div>`;
     if (parse.overall) body += `<div class="note">${esc(t("meter.parseCpUnknown", "CP unknown: compared with all players"))}</div>`;
     const fig = byCp && parse.fig && typeof parse.fig === "object" ? parse.fig : null;
     const short = typeof parseShort === "function" ? parseShort : (x) => String(Math.round(Number(x)));

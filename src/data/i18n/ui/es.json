@@ -1294,10 +1294,19 @@
       "bestAt": "Mejor DPS con {cp} de poder",
       "typical": "típico",
       "top25": "25 % superior",
-      "top10": "10 % superior"
+      "top10": "10 % superior",
+      "typicalCp": "50 es lo típico para tu poder",
+      "typicalAll": "50 es lo típico para esta clase"
     },
     "parseFew": "Aún pocos registros ({n})",
-    "parseNone": "Sin clasificar: menos del 5 % del daño, o muy pocos registros de este jefe y clase"
+    "parseNone": "Sin clasificar: menos del 5 % del daño, o muy pocos registros de este jefe y clase",
+    "parseVerdict": {
+      "low": "Margen de mejora",
+      "onTrack": "Vas bien",
+      "great": "Muy bien",
+      "top": "Excepcional"
+    },
+    "parseScale": "50 es lo típico"
   },
   "skills": {
     "fallback": "Habilidad {code}",

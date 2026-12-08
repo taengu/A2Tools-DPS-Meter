@@ -1294,10 +1294,19 @@
       "bestAt": "Meilleur DPS à {cp} de puissance",
       "typical": "typique",
       "top25": "top 25 %",
-      "top10": "top 10 %"
+      "top10": "top 10 %",
+      "typicalCp": "50 est typique pour votre puissance",
+      "typicalAll": "50 est typique pour cette classe"
     },
     "parseFew": "Encore peu de logs ({n})",
-    "parseNone": "Non classé : moins de 5 % des dégâts, ou trop peu de logs pour ce boss et cette classe"
+    "parseNone": "Non classé : moins de 5 % des dégâts, ou trop peu de logs pour ce boss et cette classe",
+    "parseVerdict": {
+      "low": "Marge de progression",
+      "onTrack": "Dans la norme",
+      "great": "Excellent",
+      "top": "Exceptionnel"
+    },
+    "parseScale": "50 est typique"
   },
   "skills": {
     "fallback": "Compétence {code}",
