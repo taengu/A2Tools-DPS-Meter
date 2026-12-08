@@ -496,8 +496,12 @@ fn screenshot_tool(app: &tauri::AppHandle, in_front: bool) {
 fn sync_click_through(app: &tauri::AppHandle, lock: &OverlayLock, over_button: bool) {
     use std::sync::atomic::Ordering;
     let mut applied = lock.applied.lock();
+    // While the layout is edited the meter takes the mouse, locked or not,
+    // to be dragged (and double-clicked to lock): its lock stays as set, by
+    // its button, the hotkey or Lock all, and holds again once editing ends.
     let ignore = screenshot_tool_in_front()
-        || click_through(lock.locked.load(Ordering::SeqCst), over_button, lock.card_open.load(Ordering::SeqCst));
+        || (click_through(lock.locked.load(Ordering::SeqCst), over_button, lock.card_open.load(Ordering::SeqCst))
+            && !crate::layout::editing());
     // The region follows the button, so it is set again even unchanged.
     if let Some(main) = app.get_webview_window("main") {
         if platform::window::click_through_except(&main, ignore, *lock.button.lock()) {
@@ -517,6 +521,16 @@ fn sync_click_through(app: &tauri::AppHandle, lock: &OverlayLock, over_button: b
         if main.set_ignore_cursor_events(ignore).is_ok() {
             *applied = Some(ignore);
         }
+    }
+}
+
+/// The meter's click-through set again from its lock (the layout editor
+/// starting or ending changes what it should be).
+pub(crate) fn resync_overlay_click_through(app: &tauri::AppHandle) {
+    if let Some(state) = app.try_state::<AppState>() {
+        let lock = state.overlay_lock.clone();
+        *lock.applied.lock() = None;
+        sync_click_through(app, &lock, false);
     }
 }
 

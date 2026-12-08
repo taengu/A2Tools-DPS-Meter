@@ -629,7 +629,10 @@
     } catch {
       // English fallbacks
     }
-    document.querySelector(".label").textContent = t("damageNumbers.title", "Floating Numbers");
+    // Locked always, outside the layout editor: clicks go through to the
+    // game (damage_numbers.rs), so there is no lock to toggle; shown as a
+    // plugin widget's locked outline is.
+    document.querySelector(".label").textContent = `\u{1F512} ${t("damageNumbers.title", "Floating Numbers")}`;
     apply();
     listen?.("damage-hits", (event) => take(event.payload));
     listen?.("setting-changed", (event) => {

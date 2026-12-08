@@ -140,6 +140,7 @@ fn moved_by_us() -> &'static Mutex<std::collections::HashMap<String, Instant>> {
 /// Every piece's lock as editing says: all unlocked while editing, each as
 /// its own lock says after.
 pub(crate) fn apply_locks(app: &tauri::AppHandle) {
+    crate::app::resync_overlay_click_through(app);
     crate::plugins::widgets::reapply_locks(app);
     crate::fp_pin::apply_lock(app);
     crate::damage_numbers::apply_lock(app);
