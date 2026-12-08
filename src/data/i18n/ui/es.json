@@ -34,6 +34,10 @@
       "sortCol": "Orden",
       "showCol": "Mostrar",
       "statColoursTip": "Cada estadística en su color en las filas, el menú y el botón",
+      "parseOverall": "General",
+      "parseByCp": "Por poder",
+      "parseOverallTip": "Frente a todos los registros de este jefe con esta clase",
+      "parseByCpTip": "Frente a registros de jugadores con un poder de combate similar",
       "parseTip": "Dónde queda el DPS de cada jugador, de 0 a 100, entre los registros de a2tools.app de este jefe y clase",
       "rankTip": "La posición de cada fila en el orden actual, antes del icono de clase"
     },
@@ -1283,6 +1287,7 @@
     "others": "Otros",
     "deaths": "Murió {count} veces en este combate",
     "parse": "Percentil {pct}: por delante del {pct} % de {n} registros de este jefe con esta clase",
+    "parseCpUnknown": "Poder de combate desconocido: comparado con todos los jugadores",
     "parseFew": "Aún pocos registros ({n})",
     "parseNone": "Sin clasificar: menos del 5 % del daño, o muy pocos registros de este jefe y clase"
   },

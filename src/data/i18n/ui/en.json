@@ -34,6 +34,10 @@
       "sortCol": "Sort",
       "showCol": "Show",
       "statColoursTip": "Each stat in its own colour on the rows, the menu and the button",
+      "parseOverall": "Overall",
+      "parseByCp": "By CP",
+      "parseOverallTip": "Against every log on this boss with this class",
+      "parseByCpTip": "Against logs of players with about the same combat power",
       "parseTip": "Where each player's DPS ranks, 0 to 100, among the logs on a2tools.app for this boss and class",
       "rankTip": "Each row's place in the current sort, before the class icon"
     },
@@ -1283,6 +1287,7 @@
     "others": "Others",
     "deaths": "Died {count} times in this fight",
     "parse": "Percentile {pct}: ahead of {pct}% of {n} logs on this boss with this class",
+    "parseCpUnknown": "CP unknown: compared with all players",
     "parseFew": "Few logs yet ({n})",
     "parseNone": "Not ranked: under 5% of the damage, or too few logs for this boss and class"
   },

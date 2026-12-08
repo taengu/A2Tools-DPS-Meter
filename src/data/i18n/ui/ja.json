@@ -34,6 +34,10 @@
       "sortCol": "並べ替え",
       "showCol": "表示",
       "statColoursTip": "各項目を行・メニュー・ボタンでそれぞれの色で表示します",
+      "parseOverall": "全体",
+      "parseByCp": "戦闘力別",
+      "parseOverallTip": "このボス・クラスの全ログと比較",
+      "parseByCpTip": "戦闘力が近いプレイヤーのログと比較",
       "parseTip": "このボスとクラスの a2tools.app のログの中での各プレイヤーの DPS の順位（0〜100）",
       "rankTip": "現在の並び順での各行の順位(職業アイコンの前)"
     },
@@ -1283,6 +1287,7 @@
     "others": "その他",
     "deaths": "この戦闘で{count}回死亡",
     "parse": "パーセンタイル {pct}：このボス・クラスのログ {n} 件のうち {pct}% を上回る",
+    "parseCpUnknown": "戦闘力不明：全プレイヤーと比較",
     "parseFew": "まだログが少ない（{n}）",
     "parseNone": "ランク外：与ダメージが 5% 未満、またはこのボス・クラスのログが少なすぎます"
   },

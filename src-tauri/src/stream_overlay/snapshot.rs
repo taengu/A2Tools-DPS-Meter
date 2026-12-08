@@ -93,6 +93,10 @@ pub struct OverlayRow {
     /// meter shows it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub parse: Option<crate::ranks::Parse>,
+    /// With "By CP" chosen, the parse shown is the overall one: no CP known,
+    /// or no pool by CP for it (the meter marks it "°").
+    #[serde(rename = "parseOverall", skip_serializing_if = "is_false")]
+    pub parse_overall: bool,
 }
 
 fn is_zero(n: &i32) -> bool {
@@ -137,6 +141,8 @@ pub struct MeterLook {
     pub rank: bool,
     /// DPS percentiles shown (the meter's setting, in a build that ranks).
     pub parse: bool,
+    /// Which: against players of like combat power ("By CP"), else everyone.
+    pub parse_cp: bool,
     pub boss_stagger: bool,
     /// The party total in the footer.
     pub total: bool,
@@ -174,6 +180,7 @@ impl Default for MeterLook {
             deaths: false,
             rank: true,
             parse: false,
+            parse_cp: false,
             boss_stagger: false,
             total: true,
             round_dps: true,
@@ -393,6 +400,7 @@ struct Candidate {
     sup: bool,
     a2: bool,
     parse: Option<crate::ranks::Parse>,
+    parse_cp: Option<crate::ranks::Parse>,
 }
 
 impl Candidate {
@@ -446,6 +454,7 @@ pub fn build(dps: &DpsData, opts: ViewOptions, look: &MeterLook) -> OverlaySnaps
             sup: row.is_supporter && opts.supporters,
             a2: row.uses_a2tools,
             parse: row.parse,
+            parse_cp: row.parse_cp,
         };
         // One row per name: the one with a class, then a name, then the
         // newer id — the meter's dedupe.
@@ -491,6 +500,14 @@ pub fn build(dps: &DpsData, opts: ViewOptions, look: &MeterLook) -> OverlaySnaps
     }
 
     let total: i64 = shown.iter().map(|c| c.dmg.max(0)).sum();
+    // The parse the meter shows: by CP when chosen, the overall one where
+    // there is none by CP.
+    let parse_of = |c: &Candidate| match (look.parse_cp, c.parse_cp) {
+        _ if c.others => (None, false),
+        (true, Some(p)) => (Some(p), false),
+        (true, None) => (c.parse, c.parse.is_some()),
+        (false, _) => (c.parse, false),
+    };
     let rows = shown
         .into_iter()
         .map(|c| OverlayRow {
@@ -514,7 +531,8 @@ pub fn build(dps: &DpsData, opts: ViewOptions, look: &MeterLook) -> OverlaySnaps
             a2: c.a2 && !is_you(c),
             others: c.others,
             ident: !c.identified && !c.others && !(is_you(c) && opts.your_name.is_some()),
-            parse: if c.others { None } else { c.parse },
+            parse: parse_of(c).0,
+            parse_overall: parse_of(c).1,
         })
         .collect();
 
@@ -747,5 +765,29 @@ mod tests {
             assert_eq!(class_of_job(class.class_name()), Some(class));
         }
         assert!(class_icon("../secret").is_none());
+    }
+
+    #[test]
+    fn the_parse_shown_follows_the_meters_choice() {
+        let p = |pct| crate::ranks::Parse { pct: Some(pct), n: 50, built_ms: 1 };
+        let mut d = sample();
+        d.map.get_mut(&1).unwrap().parse = Some(p(40));
+        d.map.get_mut(&1).unwrap().parse_cp = Some(p(80));
+        d.map.get_mut(&2).unwrap().parse = Some(p(60));
+        let row = |snap: &OverlaySnapshot, name: &str| {
+            let r = snap.rows.iter().find(|r| r.name == name).unwrap();
+            (r.parse.and_then(|p| p.pct), r.parse_overall)
+        };
+        let overall = build_default(&d, ViewOptions::default());
+        assert_eq!(row(&overall, "Alpha"), (Some(40), false));
+        assert_eq!(row(&overall, "Bravo"), (Some(60), false));
+        let look = MeterLook { parse_cp: true, ..Default::default() };
+        let by_cp = build(&d, ViewOptions::default(), &look);
+        assert_eq!(row(&by_cp, "Alpha"), (Some(80), false));
+        // None by CP: the overall one, marked.
+        assert_eq!(row(&by_cp, "Bravo"), (Some(60), true));
+        assert_eq!(row(&by_cp, "Me"), (None, false));
+        let json = serde_json::to_value(&by_cp).unwrap();
+        assert!(json["rows"].as_array().unwrap().iter().any(|r| r["parseOverall"] == true));
     }
 }

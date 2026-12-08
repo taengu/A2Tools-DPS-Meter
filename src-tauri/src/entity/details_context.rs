@@ -106,6 +106,14 @@ pub struct DetailsActorSummary {
     /// fight; never saved.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parse_now: Option<crate::ranks::Parse>,
+    /// The parse by combat power (`ranks::CpRanks`) at the fight's end, kept
+    /// as `parse` is: none without a CP, a pool for it, or in a fight saved
+    /// before; the meter shows the overall one then.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parse_cp: Option<crate::ranks::Parse>,
+    /// The same against the pools now, as `parse_now`; never saved.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parse_cp_now: Option<crate::ranks::Parse>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

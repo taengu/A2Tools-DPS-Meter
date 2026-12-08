@@ -34,6 +34,10 @@
       "sortCol": "排序",
       "showCol": "显示",
       "statColoursTip": "每项数值在行、菜单和按钮上以各自的颜色显示",
+      "parseOverall": "全部",
+      "parseByCp": "按战斗力",
+      "parseOverallTip": "与此首领、此职业的所有记录比较",
+      "parseByCpTip": "与战斗力相近玩家的记录比较",
       "parseTip": "每位玩家的 DPS 在 a2tools.app 此首领与职业的记录中的排名（0～100）",
       "rankTip": "每行在当前排序中的名次,显示在职业图标前"
     },
@@ -1283,6 +1287,7 @@
     "others": "其他",
     "deaths": "本场战斗中死亡 {count} 次",
     "parse": "百分位 {pct}：高于此首领、此职业 {n} 条记录中的 {pct}%",
+    "parseCpUnknown": "战斗力未知：与所有玩家比较",
     "parseFew": "记录仍少（{n}）",
     "parseNone": "未排名：伤害不足 5%，或此首领与职业的记录太少"
   },

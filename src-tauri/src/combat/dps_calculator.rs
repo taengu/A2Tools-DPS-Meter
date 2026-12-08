@@ -775,23 +775,30 @@ impl DpsCalculator {
     /// Each row's parse once the fight is won (`crate::ranks`): only when the
     /// target shown has died, as a log is ranked for a kill; then its DPS
     /// against the pool for this boss, instance and class, its share of the
-    /// damage shown, among the rows that did damage. The saved fight gets its
+    /// damage shown, among the rows that did damage; by CP too, with the
+    /// row's combat power (the party roster's). The saved fight gets its
     /// own, from its record (`ranks::stamp_record`).
     fn mark_parses(&self, dps_data: &mut DpsData) {
         let (mob, dungeon) = (dps_data.target_mob_code, dps_data.dungeon_id);
         if mob == 0 || dps_data.target_id == 0 || !self.data_storage.is_dead(dps_data.target_id) {
             return;
         }
-        let Some(ranks) = crate::ranks::current(self.data_storage.self_record_server()) else { return };
+        let server = self.data_storage.self_record_server();
+        let (ranks, cp_ranks) = (crate::ranks::current(server), crate::ranks::current_cp(server));
+        if ranks.is_none() && cp_ranks.is_none() {
+            return;
+        }
         let dealt = dps_data.map.values().filter(|d| d.amount > 0.0 && !d.is_others).count();
         let total: f64 = dps_data.map.values().map(|d| d.amount).sum();
         for row in dps_data.map.values_mut() {
-            row.parse = if row.is_others || row.amount <= 0.0 {
-                None
-            } else {
-                JobClass::from_class_name(&row.job)
-                    .and_then(|job| ranks.parse_for(mob, dungeon, job.class_prefix(), row.dps, row.amount, total, dealt))
-            };
+            let job = if row.is_others || row.amount <= 0.0 { None } else { JobClass::from_class_name(&row.job) };
+            let job = job.map(|j| j.class_prefix());
+            row.parse = job
+                .zip(ranks.as_deref())
+                .and_then(|(job, r)| r.parse_for(mob, dungeon, job, row.dps, row.amount, total, dealt));
+            row.parse_cp = job
+                .zip(cp_ranks.as_deref())
+                .and_then(|(job, r)| r.parse_for(mob, dungeon, job, row.combat_power, row.dps, row.amount, total, dealt));
         }
     }
 
@@ -1295,6 +1302,8 @@ impl DpsCalculator {
                         combat_power: roster.map(|m| m.combat_power).unwrap_or(0),
                         parse: None,
                         parse_now: None,
+                        parse_cp: None,
+                        parse_cp_now: None,
                     }
                 })
                 .collect();
@@ -1364,9 +1373,8 @@ impl DpsCalculator {
             // Each player's parse against the pools held now: a fight is
             // saved again as it goes, so the one kept is its end's.
             let mut record = record;
-            if let Some(ranks) = crate::ranks::current(record.server_id) {
-                crate::ranks::stamp_record(&mut record, &ranks, false);
-            }
+            let (ranks, cp_ranks) = (crate::ranks::current(record.server_id), crate::ranks::current_cp(record.server_id));
+            crate::ranks::stamp_record(&mut record, ranks.as_deref(), cp_ranks.as_deref(), false);
             // Each player's character key, from their full name before the
             // record masked it: kept in memory for the upload, never in the
             // record or on disk (crate::char_keys).
@@ -1431,12 +1439,13 @@ impl DpsCalculator {
         // Each player's parse as the meter's rows show it (mark_parses, on
         // the last rows): the live Details list showed none, only saved
         // fights had them.
-        let parses: HashMap<i32, crate::ranks::Parse> = self
+        type Parses = (Option<crate::ranks::Parse>, Option<crate::ranks::Parse>);
+        let parses: HashMap<i32, Parses> = self
             .last_dps_snapshot
             .clone()
             .map(|mut rows| {
                 self.mark_parses(&mut rows);
-                rows.map.iter().filter_map(|(&id, row)| row.parse.map(|p| (id, p))).collect()
+                rows.map.iter().map(|(&id, row)| (id, (row.parse, row.parse_cp))).collect()
             })
             .unwrap_or_default();
 
@@ -1574,8 +1583,10 @@ impl DpsCalculator {
                     level: 0,
                     gear_score: 0,
                     combat_power: 0,
-                    parse: parses.get(&id).copied(),
+                    parse: parses.get(&id).and_then(|p| p.0),
                     parse_now: None,
+                    parse_cp: parses.get(&id).and_then(|p| p.1),
+                    parse_cp_now: None,
                 }
             })
             .collect();

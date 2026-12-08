@@ -213,6 +213,7 @@ class DpsApp {
       showDeaths: "dpsMeter.showDeaths",
       showRank: "dpsMeter.showRank",
       showParse: "dpsMeter.showParse",
+      parseMode: "dpsMeter.parseMode",
       showTotalDps: "dpsMeter.showTotalDps",
       roundDps: "dpsMeter.roundDps",
       parseAnim: "dpsMeter.parseAnim",
@@ -806,6 +807,9 @@ class DpsApp {
     // Each player's DPS percentile (crate::ranks): on unless turned off in
     // the metric menu (where the build has it).
     this.showParse = this.safeGetStorage(this.storageKeys.showParse) !== "false";
+    // Which: "overall" (every log, the default) or "cp" (logs of like combat
+    // power, the overall one where there is none: meter.js parsePick).
+    this.parseMode = this.safeGetStorage(this.storageKeys.parseMode) === "cp" ? "cp" : "overall";
     document.body.classList.toggle("noDeaths", !this.showDeaths);
     // The numbers before the rows (their place in the sort): on unless turned off.
     this.showRank = this.safeGetStorage(this.storageKeys.showRank) !== "false";
@@ -2044,7 +2048,9 @@ class DpsApp {
         // A party member who runs A2Tools too (party_presence.rs).
         usesA2tools: !!(isObj && value.usesA2tools),
         deaths: isObj ? Math.max(0, Number(value.deaths) || 0) : 0,
-        parse: isObj && value.parse ? value.parse : null,
+        // Overall or by CP, as chosen in the metric menu (meter.js parsePick).
+        parse: !isObj ? null
+          : typeof parsePick === "function" ? parsePick(value.parse, value.parseCp, this.parseMode) : value.parse || null,
       });
     }
     // Parses show on a boss with pools: a number or a dash on each row then,
@@ -6494,6 +6500,17 @@ class DpsApp {
       { passive: false },
     );
     menu.addEventListener("click", (event) => {
+      // The parse's Overall / By CP: what each row shows, here, in Details
+      // and on the stream overlay; each fight's own saved numbers.
+      const parseChoice = event.target.closest?.("[data-parse-mode]");
+      if (parseChoice) {
+        this.parseMode = parseChoice.dataset.parseMode === "cp" ? "cp" : "overall";
+        this.safeSetStorage(this.storageKeys.parseMode, this.parseMode);
+        this.renderMetricMenu();
+        this.renderCurrentRows();
+        this.detailsUI?.refreshParse?.();
+        return;
+      }
       const item = event.target.closest?.("[data-metric]");
       if (!item) return;
       const mode = item.dataset.metric;
@@ -6865,6 +6882,29 @@ class DpsApp {
       });
       parse.title = t("header.display.parseTip", "Where each player's DPS ranks, 0 to 100, among the logs on a2tools.app for this boss and class");
       menu.appendChild(parse);
+      // Against whom: everyone, or players of like combat power.
+      const modes = cell("div", "metricMenuParseMode");
+      modes.classList.toggle("isShown", this.showParse === true);
+      modes.setAttribute("role", "group");
+      modes.setAttribute("aria-label", t("header.display.names.parse", "DPS percentile"));
+      modes.appendChild(cell("span", "metricMenuSortNone"));
+      const choices = cell("span", "metricMenuParseChoices");
+      for (const [mode, key, fallback, tipKey, tip] of [
+        ["overall", "header.display.parseOverall", "Overall", "header.display.parseOverallTip", "Against every log on this boss with this class"],
+        ["cp", "header.display.parseByCp", "By CP", "header.display.parseByCpTip", "Against logs of players with about the same combat power"],
+      ]) {
+        const on = this.parseMode === mode;
+        const choice = cell("button", "metricMenuParseChoice", t(key, fallback));
+        choice.type = "button";
+        choice.dataset.parseMode = mode;
+        choice.setAttribute("role", "menuitemradio");
+        choice.setAttribute("aria-checked", String(on));
+        choice.classList.toggle("isOn", on);
+        choice.title = t(tipKey, tip);
+        choices.appendChild(choice);
+      }
+      modes.appendChild(choices);
+      menu.appendChild(modes);
     }
     const colours = item("statColours", t("header.display.names.statColours", "Stat colours"), this.statColours !== false, {
       sortable: false,
@@ -8760,6 +8800,7 @@ class DpsApp {
         deaths: !!this.showDeaths,
         rank: this.showRank !== false,
         parse: !!this.showParse && !!window.a2Build?.parse,
+        parseCp: this.parseMode === "cp",
         bossStagger: !!this.showBossStagger,
         total: this.showTotalDps !== false,
         roundDps: this.roundDps !== false,

@@ -693,9 +693,10 @@ async fn load_fight(app: tauri::AppHandle, id: String) -> Result<FightRecord, St
             }
         }
         // Each player's parse against today's pools, beside the one saved at
-        // the fight's end (Warcraft Logs shows both).
-        if let Some(ranks) = crate::ranks::current(record.server_id) {
-            crate::ranks::stamp_record(&mut record, &ranks, true);
+        // the fight's end (Warcraft Logs shows both); by CP the same.
+        let (ranks, cp_ranks) = (crate::ranks::current(record.server_id), crate::ranks::current_cp(record.server_id));
+        if ranks.is_some() || cp_ranks.is_some() {
+            crate::ranks::stamp_record(&mut record, ranks.as_deref(), cp_ranks.as_deref(), true);
         }
         Ok(record)
     }).await?

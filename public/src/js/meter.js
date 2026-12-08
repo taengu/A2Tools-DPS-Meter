@@ -36,12 +36,34 @@ const parseView = (parse) => {
   }
   const few = n < PARSE_FEW;
   const title = t("meter.parse", `Percentile ${pct}: ahead of ${pct}% of ${n} logs on this boss with this class`, { pct, n });
+  const lines = [title];
+  if (few) lines.push(t("meter.parseFew", `Few logs yet (${n})`, { n }));
+  // "By CP" chosen, but the overall one shown (parsePick): marked.
+  if (parse.overall) lines.push(t("meter.parseCpUnknown", "CP unknown: compared with all players"));
   return {
-    text: String(pct),
+    text: parse.overall ? `${pct}°` : String(pct),
     color: (PARSE_TIERS.find(([min]) => pct >= min) || PARSE_TIERS[PARSE_TIERS.length - 1])[1],
     few,
-    title: few ? `${title}\n${t("meter.parseFew", `Few logs yet (${n})`, { n })}` : title,
+    title: lines.join("\n"),
   };
+};
+
+// The parse to show for the metric menu's choice (core.js parseMode):
+// "cp", the one by combat power, or where there is none (no CP known, no
+// pool by CP) the overall one, marked "overall"; else the overall one.
+const parsePick = (parse, parseCp, mode) => {
+  if (mode !== "cp") return parse || null;
+  if (parseCp) return parseCp;
+  return parse ? { ...parse, overall: true } : null;
+};
+
+// The choice as saved, for the Details and history panes.
+const parseModeSaved = () => {
+  try {
+    return localStorage.getItem("dpsMeter.parseMode") === "cp" ? "cp" : "overall";
+  } catch {
+    return "overall";
+  }
 };
 
 // A parse's entrance, once per row per fight (core.js marks the fight, each
@@ -573,7 +595,7 @@ const createMeterUI = ({
         if (pv) view.parseEl.style.setProperty("--parse-color", pv.color);
         else view.parseEl.style.removeProperty("--parse-color");
         view.parseEl.classList.toggle("few", !!pv?.few);
-        view.parseEl.classList.toggle("gold", pv?.text === "100");
+        view.parseEl.classList.toggle("gold", pv?.text === "100" || pv?.text === "100°");
         view.parseEl.classList.toggle("none", pv?.text === "–");
         view.parseEl.title = pv ? pv.title : "";
         view.lastParseKey = parseKey;

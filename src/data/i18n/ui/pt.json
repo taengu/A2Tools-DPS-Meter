@@ -34,6 +34,10 @@
       "sortCol": "Ordem",
       "showCol": "Mostrar",
       "statColoursTip": "Cada estatística na sua cor nas linhas, no menu e no botão",
+      "parseOverall": "Geral",
+      "parseByCp": "Por poder",
+      "parseOverallTip": "Contra todos os registros deste chefe com esta classe",
+      "parseByCpTip": "Contra registros de jogadores com poder de combate parecido",
       "parseTip": "Onde o DPS de cada jogador fica, de 0 a 100, entre os registros do a2tools.app deste chefe e classe",
       "rankTip": "A posição de cada linha na ordenação atual, antes do ícone da classe"
     },
@@ -1283,6 +1287,7 @@
     "others": "Outros",
     "deaths": "Morreu {count} vezes nesta luta",
     "parse": "Percentil {pct}: à frente de {pct}% de {n} registros deste chefe com esta classe",
+    "parseCpUnknown": "Poder de combate desconhecido: comparado com todos os jogadores",
     "parseFew": "Ainda poucos registros ({n})",
     "parseNone": "Sem classificação: menos de 5% do dano, ou poucos registros deste chefe e classe"
   },

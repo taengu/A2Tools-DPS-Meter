@@ -24,6 +24,23 @@
 //! A fight's parse is the one at its end against the pools then (Warcraft
 //! Logs' "historical" parse), saved with the fight and never worked out
 //! again; history shows today's beside it.
+//!
+//! Beside it, "By CP": the same DPS against players of like combat power
+//! (the site's "For your CP"), from a second set of files, `ranks-v2.json`,
+//! `ranks-v2-kr.json`, `ranks-v2-tw.json`, fetched and kept as the first.
+//! Each class's pool there is a trend, the DPS expected at a combat power,
+//! and the pool of how far above or under it everyone's logs were:
+//!
+//! ```text
+//! { "v": 2, "built_ms", "points": 100, "min_ranked": 5, "scale": 1000, "reach": 1.25,
+//!   "pools": { "<mob code>:<dungeon id>": { "<job id>":
+//!       { "t": [[cp, dps], ...: CP ascending, DPS not falling],
+//!         "r": a pool as v1's, of round((ln dps - ln expected) * scale) } } } }
+//! ```
+//!
+//! A player's place is that same distance for their DPS and CP, ranked in
+//! "r" as a v1 pool ranks a DPS (`CpRanks::parse_for`). Both are worked out
+//! and saved; the meter's menu picks which one shows.
 
 use std::collections::HashMap;
 use std::sync::{Arc, RwLock};
@@ -36,6 +53,17 @@ pub enum Region {
     Global,
     Korea,
     Taiwan,
+}
+
+/// The two sets of pools: against everyone (v1) and by combat power (v2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    Overall,
+    ByCp,
+}
+
+impl Kind {
+    const ALL: [Kind; 2] = [Kind::Overall, Kind::ByCp];
 }
 
 impl Region {
@@ -61,21 +89,27 @@ impl Region {
     }
 
     /// The file's name, on the CDN and on disk.
-    fn file(self) -> &'static str {
-        match self {
-            Region::Global => "ranks-v1.json",
-            Region::Korea => "ranks-v1-kr.json",
-            Region::Taiwan => "ranks-v1-tw.json",
+    fn file(self, kind: Kind) -> &'static str {
+        match (kind, self) {
+            (Kind::Overall, Region::Global) => "ranks-v1.json",
+            (Kind::Overall, Region::Korea) => "ranks-v1-kr.json",
+            (Kind::Overall, Region::Taiwan) => "ranks-v1-tw.json",
+            (Kind::ByCp, Region::Global) => "ranks-v2.json",
+            (Kind::ByCp, Region::Korea) => "ranks-v2-kr.json",
+            (Kind::ByCp, Region::Taiwan) => "ranks-v2-tw.json",
         }
     }
 
     /// Its copy's ETag, beside it.
     #[cfg(feature = "online")]
-    fn etag_file(self) -> &'static str {
-        match self {
-            Region::Global => "ranks-v1.etag",
-            Region::Korea => "ranks-v1-kr.etag",
-            Region::Taiwan => "ranks-v1-tw.etag",
+    fn etag_file(self, kind: Kind) -> &'static str {
+        match (kind, self) {
+            (Kind::Overall, Region::Global) => "ranks-v1.etag",
+            (Kind::Overall, Region::Korea) => "ranks-v1-kr.etag",
+            (Kind::Overall, Region::Taiwan) => "ranks-v1-tw.etag",
+            (Kind::ByCp, Region::Global) => "ranks-v2.etag",
+            (Kind::ByCp, Region::Korea) => "ranks-v2-kr.etag",
+            (Kind::ByCp, Region::Taiwan) => "ranks-v2-tw.etag",
         }
     }
 }
@@ -195,6 +229,127 @@ impl Ranks {
     }
 }
 
+/// One class's pool by combat power on one boss: its trend as (ln CP,
+/// ln DPS) points, CP ascending, and the pool of distances from it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CpPool {
+    trend: Vec<(f64, f64)>,
+    entry: Pool,
+}
+
+/// The by-CP pools as published (v2).
+#[derive(Debug, Clone, Default)]
+pub struct CpRanks {
+    pub built_ms: i64,
+    points: u32,
+    min_ranked: u32,
+    /// The distances' unit: thousandths of a natural log.
+    scale: f64,
+    /// How far past the trend's first and last CP it is read, as a factor
+    /// of CP; beyond, the trend's value there.
+    reach: f64,
+    pools: HashMap<(i32, i32), HashMap<i32, CpPool>>,
+}
+
+/// A trend's points as logs, or none when they aren't what the file
+/// promises (positive, CP rising, DPS not falling): its class left out then.
+fn trend(v: &serde_json::Value) -> Option<Vec<(f64, f64)>> {
+    let mut out = Vec::new();
+    for p in v.as_array()? {
+        let p = p.as_array()?;
+        let (cp, dps) = (p.first()?.as_f64()?, p.get(1)?.as_f64()?);
+        if !(cp > 0.0 && dps > 0.0 && cp.is_finite() && dps.is_finite()) {
+            return None;
+        }
+        out.push((cp.ln(), dps.ln()));
+    }
+    let ordered = out.windows(2).all(|w| w[0].0 < w[1].0 && w[0].1 <= w[1].1);
+    (!out.is_empty() && ordered).then_some(out)
+}
+
+fn cp_pool(v: &serde_json::Value) -> Option<CpPool> {
+    Some(CpPool { trend: trend(v.get("t")?)?, entry: pool(v.get("r")?)? })
+}
+
+impl CpRanks {
+    pub fn parse(json: &[u8]) -> Option<CpRanks> {
+        let v: serde_json::Value = serde_json::from_slice(json).ok()?;
+        if v.get("v")?.as_u64()? != 2 {
+            return None;
+        }
+        let mut pools = HashMap::new();
+        for (key, classes) in v.get("pools")?.as_object()? {
+            let Some((mob, dungeon)) = key.split_once(':') else { continue };
+            let (Ok(mob), Ok(dungeon)) = (mob.parse::<i32>(), dungeon.parse::<i32>()) else { continue };
+            let Some(classes) = classes.as_object() else { continue };
+            let by_job: HashMap<i32, CpPool> = classes
+                .iter()
+                .filter_map(|(job, p)| Some((job.parse::<i32>().ok()?, cp_pool(p)?)))
+                .collect();
+            if !by_job.is_empty() {
+                pools.insert((mob, dungeon), by_job);
+            }
+        }
+        let number = |k: &str| v.get(k).and_then(serde_json::Value::as_f64).filter(|x| x.is_finite());
+        Some(CpRanks {
+            built_ms: v.get("built_ms").and_then(serde_json::Value::as_i64).unwrap_or(0),
+            points: v.get("points").and_then(serde_json::Value::as_u64).map(|p| p as u32).filter(|&p| p > 0).unwrap_or(100),
+            min_ranked: v.get("min_ranked").and_then(serde_json::Value::as_u64).map(|m| m as u32).unwrap_or(5),
+            scale: number("scale").filter(|&s| s > 0.0).unwrap_or(1000.0),
+            reach: number("reach").filter(|&r| r >= 1.0).unwrap_or(1.25),
+            pools,
+        })
+    }
+
+    pub fn pool(&self, mob_code: i32, dungeon_id: i32, job_id: i32) -> Option<&CpPool> {
+        self.pools.get(&(mob_code, dungeon_id))?.get(&job_id)
+    }
+
+    /// How far `dps` is above (or under) the DPS the trend expects at `cp`,
+    /// in the file's unit: `round((ln dps - y) * scale)`, rounded as the v1
+    /// percentile rounds (Python's `round`, halves to even), the site's code
+    /// being Python. The trend is read in logs: linear between the two
+    /// points around ln CP, past its ends along its first or last segment,
+    /// but no further than `reach` beyond its first and last CP; one point
+    /// is the same DPS at every CP.
+    pub fn residual(&self, pool: &CpPool, cp: f64, dps: f64) -> Option<i64> {
+        if !(cp > 0.0 && dps > 0.0 && cp.is_finite() && dps.is_finite()) {
+            return None;
+        }
+        let t = &pool.trend;
+        let (first, last) = (*t.first()?, *t.last()?);
+        let x = cp.ln().clamp(first.0 - self.reach.ln(), last.0 + self.reach.ln());
+        let y = if t.len() == 1 {
+            first.1
+        } else {
+            // The segment around x; the first or last outside the points.
+            let i = t.partition_point(|p| p.0 <= x).clamp(1, t.len() - 1) - 1;
+            let (a, b) = (t[i], t[i + 1]);
+            a.1 + (x - a.0) * (b.1 - a.1) / (b.0 - a.0)
+        };
+        Some(round_py((dps.ln() - y) * self.scale))
+    }
+
+    /// The parse by CP of `dps` by a `job_id` player of combat power `cp` on
+    /// this boss: none when there is no pool for it or the CP isn't known
+    /// (the meter shows the overall one then). Under the damage share, as
+    /// `Ranks::parse_for`: a pool, nobody ranked.
+    #[allow(clippy::too_many_arguments)]
+    pub fn parse_for(&self, mob_code: i32, dungeon_id: i32, job_id: i32, cp: i64, dps: f64, damage: f64, total: f64, party_size: usize) -> Option<Parse> {
+        if cp <= 0 {
+            return None;
+        }
+        let pool = self.pool(mob_code, dungeon_id, job_id)?;
+        let shared = total > 0.0 && damage / total >= min_share(party_size);
+        let pct = if shared {
+            self.residual(pool, cp as f64, dps).and_then(|r| percentile(&pool.entry, r as f64, self.min_ranked, self.points))
+        } else {
+            None
+        };
+        Some(Parse { pct, n: pool.entry.len(), built_ms: self.built_ms })
+    }
+}
+
 /// The share of the boss's damage a player needs to be ranked.
 pub fn min_share(party_size: usize) -> f64 {
     if party_size <= FULL_PARTY { MIN_SHARE } else { MIN_SHARE * FULL_PARTY as f64 / party_size as f64 }
@@ -247,16 +402,18 @@ pub fn percentile(pool: &Pool, dps: f64, min_ranked: u32, points: u32) -> Option
 /// works out a log's (`logs_store.participants`): their damage the sum of
 /// their skills' in the record, their DPS that over the fight's length (the
 /// same for everyone, at least 1 s), their share of the record's total, and
-/// the party everyone with damage in it. `now`: into `parse_now` (history,
-/// against today's pools) instead of `parse` (the fight's end, saved).
-pub fn stamp_record(record: &mut crate::entity::fight_record::FightRecord, ranks: &Ranks, now: bool) {
+/// the party everyone with damage in it; by CP, their combat power as the
+/// record keeps it. `now`: into `parse_now` and `parse_cp_now` (history,
+/// against today's pools) instead of `parse` and `parse_cp` (the fight's
+/// end, saved). Pools not held: none from them.
+pub fn stamp_record(record: &mut crate::entity::fight_record::FightRecord, ranks: Option<&Ranks>, cp_ranks: Option<&CpRanks>, now: bool) {
     // Only a kill is ranked: a wipe, or a fight still going, has none.
     if record.killed != Some(true) {
         for actor in &mut record.actors {
             if now {
-                actor.parse_now = None;
+                (actor.parse_now, actor.parse_cp_now) = (None, None);
             } else {
-                actor.parse = None;
+                (actor.parse, actor.parse_cp) = (None, None);
             }
         }
         return;
@@ -270,13 +427,15 @@ pub fn stamp_record(record: &mut crate::entity::fight_record::FightRecord, ranks
     let total = record.total_damage as f64;
     let (mob, dungeon) = (record.mob_code, record.dungeon_id);
     for actor in &mut record.actors {
-        let parse = damage.get(&actor.actor_id).and_then(|&d| {
-            ranks.parse_for(mob, dungeon, actor.job_id, d as f64 / seconds, d as f64, total, party)
-        });
+        let dealt = damage.get(&actor.actor_id).map(|&d| d as f64);
+        let parse = dealt.zip(ranks).and_then(|(d, r)| r.parse_for(mob, dungeon, actor.job_id, d / seconds, d, total, party));
+        let parse_cp = dealt
+            .zip(cp_ranks)
+            .and_then(|(d, r)| r.parse_for(mob, dungeon, actor.job_id, actor.combat_power, d / seconds, d, total, party));
         if now {
-            actor.parse_now = parse;
+            (actor.parse_now, actor.parse_cp_now) = (parse, parse_cp);
         } else {
-            actor.parse = parse;
+            (actor.parse, actor.parse_cp) = (parse, parse_cp);
         }
     }
 }
@@ -289,11 +448,20 @@ pub const fn enabled() -> bool {
 }
 
 static RANKS: RwLock<[Option<Arc<Ranks>>; 3]> = RwLock::new([None, None, None]);
+static CP_RANKS: RwLock<[Option<Arc<CpRanks>>; 3]> = RwLock::new([None, None, None]);
 
 /// The pools held now for a fight on `server_id`'s region, if any (none in a
 /// build that doesn't rank).
 pub fn current(server_id: u16) -> Option<Arc<Ranks>> {
     held(Region::of_server(server_id))
+}
+
+/// The by-CP pools held now for a fight on `server_id`'s region, if any.
+pub fn current_cp(server_id: u16) -> Option<Arc<CpRanks>> {
+    if !enabled() {
+        return None;
+    }
+    CP_RANKS.read().ok()?[Region::of_server(server_id).index()].clone()
 }
 
 fn held(region: Region) -> Option<Arc<Ranks>> {
@@ -303,9 +471,35 @@ fn held(region: Region) -> Option<Arc<Ranks>> {
     RANKS.read().ok()?[region.index()].clone()
 }
 
-fn set(region: Region, ranks: Ranks) {
-    if let Ok(mut held) = RANKS.write() {
-        held[region.index()] = Some(Arc::new(ranks));
+/// Whether a copy of this file is held.
+#[cfg(feature = "online")]
+fn is_held(region: Region, kind: Kind) -> bool {
+    match kind {
+        Kind::Overall => held(region).is_some(),
+        Kind::ByCp => CP_RANKS.read().is_ok_and(|h| h[region.index()].is_some()),
+    }
+}
+
+/// Reads one file and holds it: its count of bosses and when it was built,
+/// or none when it isn't one of its kind (what is held then stays).
+fn take(region: Region, kind: Kind, bytes: &[u8]) -> Option<(usize, i64)> {
+    match kind {
+        Kind::Overall => {
+            let ranks = Ranks::parse(bytes)?;
+            let seen = (ranks.pools.len(), ranks.built_ms);
+            if let Ok(mut held) = RANKS.write() {
+                held[region.index()] = Some(Arc::new(ranks));
+            }
+            Some(seen)
+        }
+        Kind::ByCp => {
+            let ranks = CpRanks::parse(bytes)?;
+            let seen = (ranks.pools.len(), ranks.built_ms);
+            if let Ok(mut held) = CP_RANKS.write() {
+                held[region.index()] = Some(Arc::new(ranks));
+            }
+            Some(seen)
+        }
     }
 }
 
@@ -314,14 +508,13 @@ pub fn load_cached(app_data_dir: &std::path::Path) {
     if !enabled() {
         return;
     }
-    for region in Region::ALL {
-        let Ok(bytes) = std::fs::read(app_data_dir.join(region.file())) else { continue };
-        match Ranks::parse(&bytes) {
-            Some(ranks) => {
-                tracing::info!("Parse pools ({region:?}): {} bosses from the copy on disk", ranks.pools.len());
-                set(region, ranks);
+    for kind in Kind::ALL {
+        for region in Region::ALL {
+            let Ok(bytes) = std::fs::read(app_data_dir.join(region.file(kind))) else { continue };
+            match take(region, kind, &bytes) {
+                Some((bosses, _)) => tracing::info!("Parse pools ({region:?}, {kind:?}): {bosses} bosses from the copy on disk"),
+                None => tracing::info!("Parse pools ({region:?}, {kind:?}): the copy on disk isn't readable"),
             }
-            None => tracing::info!("Parse pools ({region:?}): the copy on disk isn't readable"),
         }
     }
 }
@@ -345,24 +538,26 @@ pub fn spawn(client: reqwest::Client, app_data_dir: std::path::PathBuf) {
     if !enabled() {
         return;
     }
-    for region in Region::ALL {
-        spawn_one(region, client.clone(), app_data_dir.clone());
+    for kind in Kind::ALL {
+        for region in Region::ALL {
+            spawn_one(region, kind, client.clone(), app_data_dir.clone());
+        }
     }
 }
 
-/// One region's file, as `spawn`.
+/// One region's file of one kind, as `spawn`.
 #[cfg(feature = "online")]
-fn spawn_one(region: Region, client: reqwest::Client, app_data_dir: std::path::PathBuf) {
+fn spawn_one(region: Region, kind: Kind, client: reqwest::Client, app_data_dir: std::path::PathBuf) {
     tauri::async_runtime::spawn(async move {
-        let url = format!("{CDN}{}", region.file());
-        let path = app_data_dir.join(region.file());
-        let etag_path = app_data_dir.join(region.etag_file());
+        let url = format!("{CDN}{}", region.file(kind));
+        let path = app_data_dir.join(region.file(kind));
+        let etag_path = app_data_dir.join(region.etag_file(kind));
         loop {
             // Only with the file it names still there and read.
             let etag = std::fs::read_to_string(&etag_path)
                 .ok()
                 .map(|t| t.trim().to_string())
-                .filter(|t| !t.is_empty() && path.exists() && held(region).is_some());
+                .filter(|t| !t.is_empty() && path.exists() && is_held(region, kind));
             let fetched = crate::cdn::retry(|| async {
                 let mut request = client.get(url.as_str()).timeout(std::time::Duration::from_secs(60));
                 if let Some(tag) = &etag {
@@ -381,12 +576,13 @@ fn spawn_one(region: Region, client: reqwest::Client, app_data_dir: std::path::P
             .await;
             let wait = match fetched {
                 Ok(Fetch::Unchanged) => {
-                    tracing::debug!("Parse pools ({region:?}): unchanged");
+                    tracing::debug!("Parse pools ({region:?}, {kind:?}): unchanged");
                     EVERY
                 }
-                Ok(Fetch::New(bytes, tag)) => match Ranks::parse(&bytes) {
-                    Some(ranks) => {
-                        tracing::info!("Parse pools ({region:?}): {} bosses, built {}", ranks.pools.len(), ranks.built_ms);
+                // Held as soon as it is read; then kept on disk.
+                Ok(Fetch::New(bytes, tag)) => match take(region, kind, &bytes) {
+                    Some((bosses, built)) => {
+                        tracing::info!("Parse pools ({region:?}, {kind:?}): {bosses} bosses, built {built}");
                         let tmp = path.with_extension("json.tmp");
                         let kept = std::fs::write(&tmp, &bytes).and_then(|_| std::fs::rename(&tmp, &path)).is_ok();
                         // The ETag only with the file it names.
@@ -399,18 +595,17 @@ fn spawn_one(region: Region, client: reqwest::Client, app_data_dir: std::path::P
                             }
                         }
                         if !kept {
-                            tracing::debug!("Parse pools ({region:?}): not kept on disk");
+                            tracing::debug!("Parse pools ({region:?}, {kind:?}): not kept on disk");
                         }
-                        set(region, ranks);
                         EVERY
                     }
                     None => {
-                        tracing::debug!("Parse pools ({region:?}): the file isn't readable; the copy held stays");
+                        tracing::debug!("Parse pools ({region:?}, {kind:?}): the file isn't readable; the copy held stays");
                         RETRY
                     }
                 },
                 Err(_) => {
-                    tracing::debug!("Parse pools ({region:?}): not fetched; the copy held stays");
+                    tracing::debug!("Parse pools ({region:?}, {kind:?}): not fetched; the copy held stays");
                     RETRY
                 }
             };
@@ -490,8 +685,161 @@ mod tests {
         let east = if chrono::Local::now().offset().local_minus_utc() == 9 * 3600 { Region::Korea } else { Region::Taiwan };
         assert_eq!(Region::of_server(1001), east);
         assert_eq!(Region::of_server(2058), east);
-        assert_eq!(Region::Korea.file(), "ranks-v1-kr.json");
-        assert_eq!(Region::Taiwan.file(), "ranks-v1-tw.json");
+        assert_eq!(Region::Korea.file(Kind::Overall), "ranks-v1-kr.json");
+        assert_eq!(Region::Taiwan.file(Kind::Overall), "ranks-v1-tw.json");
+        assert_eq!(Region::Global.file(Kind::ByCp), "ranks-v2.json");
+        assert_eq!(Region::Korea.file(Kind::ByCp), "ranks-v2-kr.json");
+        assert_eq!(Region::Taiwan.file(Kind::ByCp), "ranks-v2-tw.json");
+    }
+
+    /// Hand-built by-CP pools (till the site's own cases come): class 11's
+    /// trend doubles DPS per doubling of CP up to 200k CP, then rises as CP
+    /// does; class 12's is one point.
+    const BY_CP: &[u8] = br#"{"v":2,"built_ms":7,"points":100,"min_ranked":5,"scale":1000,"reach":1.25,"pools":{
+        "1:2":{
+            "11":{"t":[[100000,100000],[200000,400000],[400000,800000]],"r":[-300,-200,-100,0,100,200,300]},
+            "12":{"t":[[150000,120000]],"r":[-100,-50,0,50,100]},
+            "13":{"t":[[200000,100000],[100000,200000]],"r":[1,2,3,4,5]},
+            "14":{"t":[[100000,100000],[200000,90000]],"r":[1,2,3,4,5]},
+            "15":{"t":[],"r":[1,2,3,4,5]}},
+        "3:4":{"11":{"t":[[100000,100000]],"r":[1,2,3]}}}}"#;
+
+    fn by_cp() -> CpRanks {
+        CpRanks::parse(BY_CP).expect("the by-CP pools")
+    }
+
+    #[test]
+    fn the_trend_is_linear_in_logs_between_its_points() {
+        let r = by_cp();
+        let p = r.pool(1, 2, 11).unwrap();
+        // On the points, and halfway (in logs) between the first two.
+        assert_eq!(r.residual(p, 100_000.0, 100_000.0), Some(0));
+        assert_eq!(r.residual(p, 200_000.0, 400_000.0), Some(0));
+        assert_eq!(r.residual(p, 100_000.0 * 2f64.sqrt(), 200_000.0), Some(0));
+        assert_eq!(r.residual(p, 300_000.0, 600_000.0), Some(0));
+        // 0.1 above in logs: 100 thousandths; under it, negative.
+        assert_eq!(r.residual(p, 100_000.0 * 2f64.sqrt(), 200_000.0 * 0.1f64.exp()), Some(100));
+        assert_eq!(r.residual(p, 200_000.0, 400_000.0 * (-0.25f64).exp()), Some(-250));
+        // No CP or no DPS: none.
+        assert_eq!(r.residual(p, 0.0, 1.0), None);
+        assert_eq!(r.residual(p, 1.0, 0.0), None);
+    }
+
+    #[test]
+    fn the_trend_extends_past_its_ends_up_to_its_reach() {
+        let r = by_cp();
+        let p = r.pool(1, 2, 11).unwrap();
+        // Below the first point along the first segment (DPS as CP squared),
+        // above the last along the last (DPS as CP).
+        assert_eq!(r.residual(p, 90_000.0, 81_000.0), Some(0));
+        assert_eq!(r.residual(p, 480_000.0, 960_000.0), Some(0));
+        // Past the reach (1.25: 80k to 500k CP), the trend's value there.
+        assert_eq!(r.residual(p, 80_000.0, 64_000.0), Some(0));
+        assert_eq!(r.residual(p, 50_000.0, 64_000.0), Some(0), "clamped to 80k");
+        assert_eq!(r.residual(p, 1_000_000.0, 1_000_000.0), Some(0), "clamped to 500k");
+        assert_eq!(r.residual(p, 2_000_000.0, 1_000_000.0), Some(0));
+    }
+
+    #[test]
+    fn a_one_point_trend_expects_the_same_dps_at_any_cp() {
+        let r = by_cp();
+        let p = r.pool(1, 2, 12).unwrap();
+        for cp in [1_000.0, 150_000.0, 9_000_000.0] {
+            assert_eq!(r.residual(p, cp, 120_000.0), Some(0));
+            assert_eq!(r.residual(p, cp, 120_000.0 * 0.05f64.exp()), Some(50));
+        }
+        assert_eq!(r.parse_for(1, 2, 12, 300_000, 120_000.0 * 0.05f64.exp(), 1.0, 1.0, 1).unwrap().pct, Some(75));
+    }
+
+    #[test]
+    fn a_parse_by_cp_ranks_the_distance_in_its_pool() {
+        let r = by_cp();
+        assert_eq!(r.built_ms, 7);
+        // On the trend: the pool's middle; 100 above: 4 of 6 beaten.
+        let on = r.parse_for(1, 2, 11, 141_421, 200_000.0, 1.0, 1.0, 1).unwrap();
+        assert_eq!((on.pct, on.n, on.built_ms), (Some(50), 7, 7));
+        assert_eq!(r.parse_for(1, 2, 11, 141_421, 200_000.0 * 0.1f64.exp(), 1.0, 1.0, 1).unwrap().pct, Some(67));
+        // Far under: 0; far over: 100.
+        assert_eq!(r.parse_for(1, 2, 11, 200_000, 1_000.0, 1.0, 1.0, 1).unwrap().pct, Some(0));
+        assert_eq!(r.parse_for(1, 2, 11, 200_000, 9e9, 1.0, 1.0, 1).unwrap().pct, Some(100));
+        // Under the damage share, as overall: a pool, not ranked.
+        let low = r.parse_for(1, 2, 11, 141_421, 200_000.0, 4.0, 100.0, 6).unwrap();
+        assert_eq!((low.pct, low.n), (None, 7));
+        // A pool under five: nobody ranked in it.
+        assert_eq!(r.parse_for(3, 4, 11, 100_000, 100_000.0, 1.0, 1.0, 1).unwrap().pct, None);
+    }
+
+    #[test]
+    fn without_a_cp_or_a_pool_there_is_no_parse_by_cp() {
+        let r = by_cp();
+        // CP unknown: none (the meter shows the overall one, marked).
+        assert_eq!(r.parse_for(1, 2, 11, 0, 200_000.0, 1.0, 1.0, 1), None);
+        assert_eq!(r.parse_for(1, 2, 11, -5, 200_000.0, 1.0, 1.0, 1), None);
+        // No pool for the class, the boss or the instance.
+        assert_eq!(r.parse_for(1, 2, 16, 141_421, 200_000.0, 1.0, 1.0, 1), None);
+        assert_eq!(r.parse_for(9, 2, 11, 141_421, 200_000.0, 1.0, 1.0, 1), None);
+        assert_eq!(r.parse_for(1, 9, 11, 141_421, 200_000.0, 1.0, 1.0, 1), None);
+        // Trends not as promised (CP falling, DPS falling, no points): left out.
+        assert!(r.pool(1, 2, 13).is_none());
+        assert!(r.pool(1, 2, 14).is_none());
+        assert!(r.pool(1, 2, 15).is_none());
+    }
+
+    #[test]
+    fn each_kind_refuses_the_others_file() {
+        assert!(CpRanks::parse(include_bytes!("../tests/data/ranks-v1.sample.json")).is_none());
+        assert!(Ranks::parse(BY_CP).is_none());
+        assert!(CpRanks::parse(b"<html>").is_none());
+        // Scale and reach left out: the site's.
+        let bare = CpRanks::parse(br#"{"v":2,"pools":{"1:2":{"11":{"t":[[100,100],[200,200]],"r":[1,2,3,4,5]}}}}"#).unwrap();
+        assert_eq!((bare.scale, bare.reach, bare.points, bare.min_ranked), (1000.0, 1.25, 100, 5));
+    }
+
+    fn killed_record() -> serde_json::Value {
+        let skill = |actor: i32, dmg: i32| {
+            serde_json::json!({"actorId": actor, "code": 11010000, "name": "", "time": 1, "dmg": dmg, "multiHitCount": 0,
+                "multiHitDamage": 0, "crit": 0, "parry": 0, "back": 0, "perfect": 0, "double": 0,
+                "isDot": false, "regen": 0, "job": "", "hitTimestamps": [], "specs": []})
+        };
+        serde_json::json!({
+            "id": "auto_1_2", "bossName": "B", "targetId": 9, "startTimeMs": 0, "durationMs": 1000,
+            "totalDamage": 400_000, "jobs": [], "mobCode": 1, "dungeonId": 2, "killed": true,
+            "details": {"targetId": 9, "maxHp": 0, "totalTargetDamage": 400_000, "battleTime": 1000,
+                        "startTime": 0, "pingHistory": [], "healSkills": [], "skills": [skill(7, 200_000), skill(8, 200_000)]},
+            "actors": [
+                {"actorId": 7, "nickname": "A", "jobId": 11, "combatPower": 141_421},
+                {"actorId": 8, "nickname": "B", "jobId": 11, "parse": {"pct": 40, "n": 10, "builtMs": 1}}
+            ]
+        })
+    }
+
+    #[test]
+    fn a_saved_fight_keeps_both_parses() {
+        let mut record: crate::entity::fight_record::FightRecord = serde_json::from_value(killed_record()).unwrap();
+        let overall = Ranks::parse(br#"{"v":1,"built_ms":3,"pools":{"1:2":{"11":[100000,200000,300000,400000,500000]}}}"#).unwrap();
+        let cp = by_cp();
+        stamp_record(&mut record, Some(&overall), Some(&cp), false);
+        let (a, b) = (&record.actors[0], &record.actors[1]);
+        assert_eq!(a.parse.and_then(|p| p.pct), Some(25));
+        assert_eq!(a.parse_cp.and_then(|p| p.pct), Some(50));
+        assert_eq!(b.parse.and_then(|p| p.pct), Some(25));
+        assert_eq!(b.parse_cp, None, "no CP: none by CP");
+        // History: today's into the _now fields, the saved ones untouched.
+        stamp_record(&mut record, Some(&overall), None, true);
+        let a = &record.actors[0];
+        assert_eq!((a.parse_now.and_then(|p| p.pct), a.parse_cp_now), (Some(25), None));
+        assert_eq!(a.parse_cp.and_then(|p| p.pct), Some(50));
+    }
+
+    #[test]
+    fn a_fight_saved_before_by_cp_loads() {
+        let record: crate::entity::fight_record::FightRecord = serde_json::from_value(killed_record()).unwrap();
+        let b = &record.actors[1];
+        assert_eq!(b.parse, Some(Parse { pct: Some(40), n: 10, built_ms: 1 }));
+        assert_eq!((b.parse_cp, b.parse_cp_now), (None, None));
+        // Nor written back for it.
+        let saved = serde_json::to_value(&record).unwrap();
+        assert!(saved["actors"][1].get("parseCp").is_none() && saved["actors"][1].get("parseCpNow").is_none());
     }
 
     #[test]

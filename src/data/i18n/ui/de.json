@@ -34,6 +34,10 @@
       "sortCol": "Sortieren",
       "showCol": "Zeigen",
       "statColoursTip": "Jeder Wert in seiner eigenen Farbe in den Zeilen, im Menü und auf der Taste",
+      "parseOverall": "Gesamt",
+      "parseByCp": "Nach Kampfkraft",
+      "parseOverallTip": "Gegen alle Logs zu diesem Boss mit dieser Klasse",
+      "parseByCpTip": "Gegen Logs von Spielern mit ähnlicher Kampfkraft",
       "parseTip": "Wo die DPS jedes Spielers liegt, 0 bis 100, unter den Logs auf a2tools.app zu diesem Boss und dieser Klasse",
       "rankTip": "Der Platz jeder Zeile in der aktuellen Sortierung, vor dem Klassensymbol"
     },
@@ -1283,6 +1287,7 @@
     "others": "Andere",
     "deaths": "In diesem Kampf {count}-mal gestorben",
     "parse": "Perzentil {pct}: vor {pct} % von {n} Logs zu diesem Boss mit dieser Klasse",
+    "parseCpUnknown": "Kampfkraft unbekannt: mit allen Spielern verglichen",
     "parseFew": "Noch wenige Logs ({n})",
     "parseNone": "Nicht gewertet: unter 5 % des Schadens oder zu wenige Logs zu Boss und Klasse"
   },
