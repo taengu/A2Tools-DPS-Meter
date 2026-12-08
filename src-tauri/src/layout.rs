@@ -127,6 +127,11 @@ fn move_piece(window: &tauri::WebviewWindow, from: (i32, i32), to: (i32, i32)) {
         // move it on, 75,64 -> 64,67 -> 70,67 on the VM).
         moved_by_us().lock().unwrap_or_else(|p| p.into_inner()).insert(window.label().to_string(), Instant::now());
     } else {
+        // Its own move is reported as a move too (note_moved): that snaps
+        // nothing, or where the window then says it is elsewhere (GNOME's
+        // XWayland: 37 px above where it was put, #205) each snap moved it
+        // on, up the screen 40 px every 50 ms.
+        moved_by_us().lock().unwrap_or_else(|p| p.into_inner()).insert(window.label().to_string(), Instant::now());
         let _ = window.set_position(tauri::PhysicalPosition::new(to.0, to.1));
     }
 }
@@ -396,6 +401,13 @@ pub fn note_moved(app: &tauri::AppHandle, label: &str) {
     // Where the window manager keeps the places, it says when a piece is
     // dropped (`note_dropped`); the window's own moves say nothing there.
     if !editing() || !is_piece(label) || crate::platform::window::window_manager_places_windows() {
+        return;
+    }
+    // The report of the editor's own move (a snap), the button up: no drop.
+    let ours = moved_by_us().lock().unwrap_or_else(|p| p.into_inner()).get(label).copied();
+    if ours.is_some_and(|at| at.elapsed() < Duration::from_millis(400))
+        && crate::platform::window::primary_button_down() != Some(true)
+    {
         return;
     }
     // One watch per piece: a drag sends many moves.
