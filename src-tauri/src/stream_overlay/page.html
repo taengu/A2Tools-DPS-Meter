@@ -409,8 +409,8 @@
     el.time.classList.add("isVisible");
     el.time.classList.toggle("state-fighting", now - lastTimeAt < 3000);
     el.time.classList.toggle("state-ended", now - lastTimeAt >= 3000);
-    // In combat while the timer moves: combat power hidden, crowns still
-    // (styles.css body.inCombat, as the meter).
+    // In combat while the timer moves: the supporter crowns rest (as the
+    // meter, core.js body.inCombat).
     document.body.classList.toggle("inCombat", now - lastTimeAt < 3000);
     setText(el.tick, formatTime(snap.timeMs));
     if (look.total !== false && rows.length > 1) {
