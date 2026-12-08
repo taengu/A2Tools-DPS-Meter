@@ -1150,44 +1150,25 @@ body:not(.noStatColours) .detailsPanel .detailsPartyBarDmg { color: var(--metric
   margin-left: -3px;
   font-family: var(--hud-tech);
   font-variant-numeric: tabular-nums;
-  font-variation-settings: "wght" 600, "wdth" 75;
-  font-size: 11px;
+  font-variation-settings: "wght" 700, "wdth" 80;
+  font-size: 11.5px;
   line-height: 1;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
   /* The cyan the game itself uses for combat power, so the number reads as the
      same stat players already know from the character sheet. */
-  color: #78f2fb;
-  /* Outlined in a dark version of its cyan (a 1 px ring of shadows; a text
-     stroke would thin glyphs this small), a drop shadow under it, so it
-     reads on any bar or texture. */
-  text-shadow:
-    1px 0 0 #073f46, -1px 0 0 #073f46, 0 1px 0 #073f46, 0 -1px 0 #073f46,
-    1px 1px 0 #073f46, -1px 1px 0 #073f46, 1px -1px 0 #073f46, -1px -1px 0 #073f46,
-    0 1px 2px rgba(0, 0, 0, 0.9);
+  color: #8ff6ff;
+  /* On a small dark pill: an outline alone left it hard to read over the
+     bright, sparkling bars. Quieter than the percentile's plate beside it. */
+  padding: 2px 4px 1px;
+  border-radius: 4px;
+  background: rgba(4, 12, 18, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(120, 242, 251, 0.22), 0 1px 2px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.8);
   white-space: nowrap;
-  /* Optical centring against the name. The row centres flex items by their
-     boxes, but the name is Pretendard and this is Bahnschrift at a smaller
-     size, and the two fonts put their baselines at different fractions of the
-     box — measured live, that left this number's cap-height midpoint 1.5px
-     above the name's. Nudged rather than baseline-aligned so it centres on the
-     name instead of sitting on its baseline. `relative` keeps it out of layout. */
-  position: relative;
-  top: 1.5px;
-}
-/* A CJK name renders from a different font stack at a different size, which
-   moves the target: measured, the same nudge overshoots by 1px there. The
-   combat power is always the name's next sibling, so it can be corrected
-   per-row without the JS having to know. */
-.list .item .name.isCjk + .combatPower {
-  top: 0.5px;
 }
 :is(.meter, .barPreviewPanel).slim .list .item .combatPower {
-  font-size: 10px;
-  /* Same correction at the slim type scale (11.5px name / 9px figure). */
-  top: 1px;
-}
-:is(.meter, .barPreviewPanel).slim .list .item .name.isCjk + .combatPower {
-  top: 0.5px;
+  font-size: 10.5px;
+  padding: 1px 3px 0;
 }
 
 .meter .item.isIdentifying .content .name {
