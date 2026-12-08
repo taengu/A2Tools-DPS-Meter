@@ -4,12 +4,38 @@ import test from "node:test";
 import vm from "node:vm";
 
 const source = readFileSync(new URL("../public/src/js/i18n.js", import.meta.url), "utf8");
+const readDictionary = (kind, language) => JSON.parse(new TextDecoder("utf-8", { fatal: true })
+  .decode(readFileSync(new URL(`../src/data/i18n/${kind}/${language}.json`, import.meta.url))));
 
-test("built UI resources support language switching and English dungeon fallback", async () => {
+test("Turkish UI text matches English keys, types and formatting tokens", () => {
+  const en = readDictionary("ui", "en");
+  const tr = readDictionary("ui", "tr");
+  const tokens = (value) => (value.match(/\{\w+\}|https?:\/\/[\w./#?=&%-]+|<[^>]+>|%[sd]|\r|\n|\t/g) ?? []).sort();
+  const check = (english, turkish, path) => {
+    if (typeof english === "string") {
+      assert.equal(typeof turkish, "string", path);
+      assert.ok(turkish.trim(), path);
+      assert.deepEqual(tokens(turkish), tokens(english), path);
+      for (const key of english.match(/\b(?:Ctrl|Alt|Esc)\b/g) ?? []) {
+        assert.ok(turkish.includes(key), path);
+      }
+      return;
+    }
+    assert.ok(turkish && typeof turkish === "object" && !Array.isArray(turkish), path);
+    assert.deepEqual(Object.keys(turkish).sort(), Object.keys(english).sort(), path);
+    for (const key of Object.keys(english)) check(english[key], turkish[key], `${path}.${key}`);
+  };
+  check(en, tr, "ui");
+  assert.deepEqual(tr.classes, en.classes);
+  assert.equal(tr.target.train, en.target.train);
+});
+
+test("built UI resources support language switching and English game-data fallback", async () => {
   const window = {};
+  const attributes = {};
   const document = {
     baseURI: "http://localhost/",
-    documentElement: { setAttribute() {} },
+    documentElement: { setAttribute: (key, value) => { attributes[key] = value; } },
     querySelectorAll: () => [],
   };
   class MissingResource {
@@ -30,6 +56,22 @@ test("built UI resources support language switching and English dungeon fallback
   await window.i18n.setLanguage("ru", { persist: false });
   assert.equal(window.i18n.t("target.all"), ru.target.all);
   assert.match(window.i18n.getDungeonLabel(600001), /^Krao Cave/);
+  const tr = readDictionary("ui", "tr");
+  const builtTr = readFileSync(new URL("../dist/i18n/ui/tr.json", import.meta.url));
+  assert.deepEqual(builtTr, readFileSync(new URL("../src/data/i18n/ui/tr.json", import.meta.url)));
+  await window.i18n.setLanguage("tr", { persist: false });
+  assert.equal(window.i18n.getLanguage(), "tr");
+  assert.equal(attributes.lang, "tr");
+  assert.equal(window.i18n.t("target.all"), tr.target.all);
+  assert.equal(window.i18n.t("header.display.totalHeal"), "İYİL.");
+  assert.equal(window.i18n.t("settings.font.label"), "Yazı tipi");
+  assert.equal(window.i18n.t("settings.appearance"), "Görünüm");
+  assert.equal(window.i18n.getDungeonLabel(600002), "Krao Cave (Keşif)");
+  assert.equal(window.i18n.getSkillName(10000), "Basic Attack");
+  assert.equal(window.i18n.getNpcName(2000002), "Draconute Ranger");
+  const abnormals = await window.i18n.loadAbnormalNames();
+  assert.equal(abnormals.native, false);
+  assert.equal(JSON.stringify(abnormals.names), JSON.stringify(readDictionary("abnormals", "en")));
   await window.i18n.setLanguage("en", { persist: false });
   assert.equal(window.i18n.t("target.all"), en.target.all);
   assert.match(window.i18n.getDungeonLabel(600001), /^Krao Cave/);

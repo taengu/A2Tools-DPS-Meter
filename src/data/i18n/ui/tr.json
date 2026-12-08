@@ -1,0 +1,1535 @@
+{
+  "header": {
+    "title": "A2Tools DPS Meter",
+    "pluginDock": "Eklenti paneli",
+    "display": {
+      "dps": "DPS",
+      "total": "HASAR",
+      "damageReceived": "ALINAN",
+      "ariaDps": "DPS gösteriliyor",
+      "ariaDamage": "Toplam hasar gösteriliyor",
+      "ariaDamageReceived": "Alınan hasar gösteriliyor",
+      "hps": "HPS",
+      "totalHeal": "İYİL.",
+      "stagger": "STAG",
+      "ariaHps": "Saniyedeki ham iyileştirme gösteriliyor (pasif yenilenme hariç)",
+      "ariaHeal": "Toplam ham iyileştirme gösteriliyor (pasif yenilenme hariç)",
+      "ariaStagger": "Boss’un göstergesine uygulanan Stagger gösteriliyor",
+      "names": {
+        "dps": "Saniyedeki hasar",
+        "totalDamage": "Toplam Hasar",
+        "damageReceived": "Alınan Hasar",
+        "hps": "Saniyedeki iyileştirme",
+        "totalHeal": "Toplam İyileştirme",
+        "stagger": "Stagger",
+        "bossStagger": "Boss Stagger %",
+        "statColours": "İstatistik renkleri",
+        "deaths": "Ölüm sayısı",
+        "parse": "DPS yüzdelik dilimi",
+        "rank": "Sıra numaraları"
+      },
+      "sortBy": "Buna göre sırala",
+      "menuTip": "Satırlarda gösterilecek ölçüyü seçin. Sonraki ölçü için tekerleği çevirin veya sağ tıklayın",
+      "bossStaggerTip": "Boss’un Stagger göstergesinin ne kadar azaldığını HP çubuğunda gösterir",
+      "sortCol": "Sırala",
+      "showCol": "Göster",
+      "statColoursTip": "Satırlarda, menüde ve düğmede her istatistiği ayrı renkte gösterir",
+      "parseTip": "Her oyuncunun DPS’inin bu boss ve sınıf için a2tools.app kayıtlarındaki yüzdelik dilimi (0–100)",
+      "rankTip": "Her satırın sırası sınıf simgesinin önünde gösterilir"
+    },
+    "updates": {
+      "meter": "A2Tools DPS Meter {version} çıktı",
+      "plugins": "Eklenti güncellemeleri: {list}"
+    },
+    "targetMode": {
+      "lastHitByMe": "Son vurduğunuz düşman",
+      "bossTargets": "Yalnızca boss’lar",
+      "trainTargets": "Antrenman kuklaları",
+      "allTargets": "Tüm düşmanlar bir arada"
+    }
+  },
+  "details": {
+    "hoverTooltip": {
+      "loading": "Yükleniyor...",
+      "empty": "Bu savaşta yetenek verisi yok",
+      "error": "Yetenekler yüklenemedi"
+    },
+    "header": "Ayrıntılar",
+    "title": "{name} · Ayrıntılar",
+    "tooltip": "DoT vuruşları genel kritik, çift, kusursuz, arkadan saldırı ve savuşturma oranlarına dahil edilmez.",
+    "settings": {
+      "ariaLabel": "Ayrıntı ayarlarını aç"
+    },
+    "panelBackground": "Panel arka planı",
+    "fontSize": {
+      "label": "Yazı boyutu"
+    },
+    "iconSize": {
+      "label": "Yetenek simgesi boyutu"
+    },
+    "screenshots": {
+      "label": "Ekran görüntüleri",
+      "includeMeter": "Ana DPS sayacını dahil et",
+      "saveToFolder": "Ekran görüntülerini klasöre kaydet"
+    },
+    "columns": {
+      "label": "Yetenek sütunları"
+    },
+    "screenshot": {
+      "ariaLabel": "Ekran görüntüsünü panoya kopyala",
+      "captured": "Ekran görüntüsü alındı",
+      "savedToClipboard": "Panoya kopyalandı"
+    },
+    "sort": {
+      "recent": "Son",
+      "time": "Süre",
+      "damage": "Hasar"
+    },
+    "skills": {
+      "skill": "Yetenek",
+      "skillTooltip": "Yetenek adı",
+      "hits": "Kull.",
+      "hitsTooltip": "Kullanım sayısı",
+      "dmg": "Hsr",
+      "dmgTooltip": "Hasar",
+      "dmgPct": "H%",
+      "dmgPctTooltip": "Hasar %",
+      "crit": "Krit",
+      "critTooltip": "Kritik Vuruş %",
+      "parry": "Sav",
+      "parryTooltip": "Savuşturma %",
+      "perfect": "Kus",
+      "perfectTooltip": "Kusursuz Vuruş %",
+      "double": "Çift",
+      "doubleTooltip": "Çift Vuruş %",
+      "back": "Arka",
+      "backTooltip": "Arkadan Saldırı %",
+      "frontal": "Ön",
+      "frontalTooltip": "Önden Saldırı %",
+      "shieldBlock": "Blok",
+      "shieldBlockTooltip": "Kalkan Bloku %",
+      "perfectBlock": "KBlok",
+      "perfectBlockTooltip": "Kusursuz Blok %",
+      "ironWall": "Dyr",
+      "ironWallTooltip": "Dayanıklılık %",
+      "regeneration": "Yen",
+      "regenerationTooltip": "Yenilenme %",
+      "miss": "Iska",
+      "missTooltip": "Iskalar",
+      "resist": "Dir",
+      "resistTooltip": "Dirençler",
+      "regen": "CE",
+      "regenTooltip": "Can emme ile yenilenme",
+      "stagger": "Stg",
+      "staggerTooltip": "Stagger",
+      "multiHit": "ÇV%",
+      "multiHitTooltip": "Çoklu Vuruş %",
+      "multiHitDamage": "ÇVH",
+      "multiHitDamageTooltip": "Çoklu Vuruş Hasarı",
+      "minDmg": "Min",
+      "minDmgTooltip": "En düşük hasar",
+      "avgDmg": "Ort",
+      "avgDmgTooltip": "Ortalama hasar",
+      "maxDmg": "Maks",
+      "maxDmgTooltip": "En yüksek hasar",
+      "heal": "İyil.",
+      "healTooltip": "İyileştirme",
+      "healPct": "İ%",
+      "healPctTooltip": "İyileştirme %"
+    },
+    "peak": {
+      "label": "Grup listesi",
+      "show": "Ortalamanın yanında zirve DPS’i (en iyi 5 sn) göster"
+    },
+    "party": {
+      "activeDps": "Aktif süre DPS’i: {dps} (savaş süresi {total}, aktif süre {active})"
+    },
+    "stats": {
+      "totalDamage": "Toplam Hasar",
+      "contribution": "Katkı",
+      "hits": "Vuruş",
+      "critRate": "Kritik Vuruş Oranı",
+      "perfectRate": "Kusursuz Vuruş Oranı",
+      "doubleRate": "Çift Vuruş Oranı",
+      "backRate": "Arkadan Saldırı Oranı",
+      "parryRate": "Savuşturma Oranı",
+      "combatTime": "Savaş Süresi",
+      "selfHealing": "Kendini İyileştirme",
+      "multiHitDamage": "Çoklu Vuruş Hasarı",
+      "multiHitHits": "Çoklu Vuruşlar",
+      "maxHp": "Maks. HP",
+      "damageReceived": "Alınan Hasar",
+      "deaths": "Ölümler",
+      "avgDps": "Ort. DPS",
+      "peakDps": "Zirve DPS",
+      "peakDpsTip": "Savaştaki en yüksek 5 saniyelik DPS",
+      "blockedTaken": "Blok (Kusursuz)",
+      "blockedTakenTip": "Alınan vuruşlardan kalkanla bloklananlar ve parantez içinde kusursuz bloklananlar",
+      "parriedTaken": "Savuşturma (Kusursuz)",
+      "parriedTakenTip": "Alınan vuruşlardan savuşturulanlar ve parantez içinde kusursuz savuşturulanlar",
+      "parryRateTip": "Vuruşlarınızın hedef tarafından savuşturulan kısmı",
+      "stagger": "Stagger",
+      "staggerTip": "Boss göstergelerine uygulanan Stagger ve parantez içinde toplam Stagger içindeki payı",
+      "parse": "DPS yüzdelik dilimi",
+      "parseTip": "Savaş sonundaki kayıtlara göre dilim. Bugünkü değer farklıysa parantez içinde gösterilir",
+      "parseAsOf": "{date} tarihindeki kayıtlar"
+    },
+    "titleFor": "için",
+    "titleVs": "karşı",
+    "fightVs": "Rakip:",
+    "all": "Tümü",
+    "history": {
+      "allPlayers": "Tüm Oyuncular"
+    },
+    "dpsChart": "Saniyedeki hasar",
+    "historyBtn": "Geçmiş",
+    "timeline": "Zaman Çizelgesi",
+    "buffs": {
+      "title": "Buff’lar",
+      "castByLabel": "Uygulayan",
+      "casterAll": "Tümü",
+      "casterParty": "Grup",
+      "casterSelf": "Kendisi",
+      "sortLabel": "Sırala",
+      "sortUptime": "Aktif Süre",
+      "sortFirst": "İlk uygulama",
+      "showPassives": "Pasifler",
+      "passives": "Pasifler",
+      "uptime": "Aktif %",
+      "onTarget": "Hedefteki Debuff’lar",
+      "selectPlayer": "Buff’larını görmek için yukarıdan bir oyuncu seçin.",
+      "noneShown": "Bu filtrelerle eşleşen etki yok.",
+      "none": "Bu savaşta Buff veya Debuff görülmedi.",
+      "older": "Bu savaşta Buff verisi yok (eski sürümde kaydedilmiş).",
+      "loading": "Yükleniyor...",
+      "unknownCaster": "Bilinmiyor",
+      "summonTag": "Çağrılan varlık",
+      "castBy": "Uygulayan: {name}",
+      "stacks": "Yığın: {n}",
+      "ended": "Bitiş: {reason}",
+      "beforePull": "Savaş başlamadan önce etkindi",
+      "end": {
+        "stacks": "Yığın sayısı değişti",
+        "expired": "Süresi doldu",
+        "takenOff": "Bir yetenekle kaldırıldı",
+        "removed": "Kaldırıldı (nedeni bilinmiyor)",
+        "recast": "Başka biri yeniden uyguladı",
+        "gone": "Hedef öldü veya ayrıldı",
+        "mapLoad": "Harita değişti",
+        "notListed": "Bitişi gözlenmedi",
+        "pushedOut": "Yeni yığın eskisinin yerini aldı",
+        "unseen": "Süresi doldu (bitişi gözlenmedi)",
+        "stillOn": "Savaş sonunda hâlâ etkindi",
+        "replaced": "Yeni seviye eskisinin yerini aldı"
+      }
+    },
+    "stagger": {
+      "title": "Stagger",
+      "unknownActor": "Bilinmiyor",
+      "unknownSkill": "Bilinmeyen yetenek",
+      "older": "Bu savaşta Stagger verisi yok (eski sürümde kaydedilmiş).",
+      "loading": "Yükleniyor...",
+      "none": "Bu savaşta hiçbir Stagger göstergesi azalmadı.",
+      "incomplete": "Başlangıç görülmediği için önceki Stagger eksik.",
+      "ambiguous": "Aynı anda başka biri vurduğu için başka bir oyuncuya ait olabilir.",
+      "ambiguousCount": "{n} vuruş başka bir oyuncuya ait olabilir.",
+      "value": "{n} Stagger",
+      "ended": {
+        "break": "{secs} sn sonra kırıldı",
+        "reset": "Başarısız: {max} üzerinden {missing} kaldı",
+        "death": "Kırılmadan yenildi: {max} üzerinden {missing} kaldı",
+        "despawn": "Kırılmadan ayrıldı: {max} üzerinden {missing} kaldı",
+        "fightEnd": "Savaş bittiğinde kırılmamıştı: {max} üzerinden {missing} kaldı"
+      }
+    },
+    "fightTimeline": "Savaş zaman çizelgesi",
+    "replay": {
+      "noOthersTiming": "Diğerleri için vuruş zamanları kaydedilmediğinden tekrar oynatmada yer almazlar. Kaydedilen toplamı görmek için tekrarı bitirin.",
+      "label": "Tekrar",
+      "title": "Tekrar",
+      "play": "Tekrarı oynat",
+      "pause": "Duraklat",
+      "speed": "Oynatma hızı",
+      "position": "Oynatma konumu",
+      "positionText": "{at} / {total}",
+      "exit": "Tekrarı bitir (tüm savaşı göster)",
+      "wholeFightNote": "Alınan hasar, Min / Maks ve Buff aktif süreleri tüm savaşı kapsar.",
+      "moreSkills": "+{n} tane daha, duraklatıldığında gösterilir",
+      "noHealTiming": "Bu savaşın iyileştirme zamanları eski sürümde kaydedilmediğinden tüm savaşın değerleri gösterilir.",
+      "unavailable": "Vuruş zamanları kaydedilmediği için bu savaş yeniden oynatılamıyor"
+    },
+    "casts": "Kullanım",
+    "resize": "Boyutlandırmak için sürükleyin",
+    "healTimingNote": "Bu savaşta iyileştirme zamanları yok (eski sürümde kaydedilmiş).",
+    "chart": {
+      "bossHp": "Boss HP",
+      "ping": "Ping",
+      "death": "Ölüm",
+      "died": "Ölüm anı:",
+      "downFor": "Ölü kaldığı süre:"
+    },
+    "hpsChart": "Saniyedeki iyileştirme",
+    "sectionChart": "Grafik",
+    "showSections": "Bölümleri göster",
+    "zoom": {
+      "label": "Yakınlaştırma",
+      "in": "Yakınlaştır",
+      "out": "Uzaklaştır",
+      "fit": "Sığdır",
+      "fitTitle": "Tüm savaşı göster",
+      "hint": "Ctrl + fare tekerleği işaretçinin olduğu yere yakınlaştırır. Görünümü kaydırmak için şeritleri sürükleyin.",
+      "position": "Savaşın görünen bölümü"
+    },
+    "compare": {
+      "button": "İki oyuncuyu karşılaştır",
+      "party": "Grup",
+      "vs": "A ve B",
+      "why": "Neden",
+      "skills": "Yetenekler",
+      "name": "Ad",
+      "damage": "Hasar",
+      "dps": "DPS",
+      "share": "Pay",
+      "hits": "Vuruş",
+      "crit": "Krit",
+      "avg": "Ort",
+      "back": "Arka",
+      "perfect": "Kusursuz",
+      "double": "Çift",
+      "multi": "Çoklu",
+      "maxHit": "Maks. vuruş",
+      "diff": "Fark",
+      "swap": "Yer değiştir",
+      "pickHint": "Karşılaştırmak istediğiniz iki oyuncuyu satırlardaki A / B düğmeleriyle seçin",
+      "noData": "Hasar kaydedilmedi",
+      "needTwo": "Karşılaştırma için iki oyuncu gerekli",
+      "ahead": "{winner}, {loser} adlı oyuncudan {pct} daha fazla hasar verdi",
+      "even": "DPS değerleri birbirine yakın",
+      "uptime": "Aktif Süre (saldırıda geçen süre)",
+      "pace": "Tempo (aktif saniye başına vuruş)",
+      "hitsF": "Vuruş",
+      "perHit": "Vuruş başına hasar",
+      "dots": "DoT’un toplam hasardaki payı",
+      "factorHint": "DPS farkı, öndeki oyuncuya göre birbirini çarpan etkenlere ayrılır. Çubuklar en büyük etkene göre ölçeklenir. Fark, tek başına o etkenin lideri ne kadar öne (+) veya geriye (-) taşıdığını gösterir. DoT vuruşları aktif süre, tempo ve vuruş başına hasaba dahil edilmez.",
+      "rateTitle": "Vuruş kalitesi",
+      "rateHint": "Vuruş başına hasarı etkileyen oranlar",
+      "mainCause": "Başlıca etkenler: {list}",
+      "counter": "{name} şu alanlarda önde: {list}",
+      "factor": "{factor} ({pct})",
+      "driver": "Farkı yaratan yetenek: {skill}, {who} {diff}, {why}",
+      "unused": "{name} bu yeteneği hiç kullanmadı",
+      "causeHits": "daha fazla kullanım ({ahead} ve {behind} vuruş)",
+      "causeAvg": "daha güçlü vuruşlar (ortalama {ahead} ve {behind})",
+      "deaths": "{name} {count} kez öldü ({sec} sn ölü kaldı)",
+      "otherClass": "Farklı sınıflardaki oyuncuların yetenekleri yan yana gösterilir",
+      "perSec": "/s",
+      "pt": "puan"
+    }
+  },
+  "history": {
+    "title": "Savaş Geçmişi",
+    "empty": "Henüz boss savaşı kaydedilmedi.",
+    "delete": "Sil",
+    "showTraining": "Antrenmanı göster",
+    "hideTraining": "Antrenmanı gizle",
+    "showTrainingBattles": "Antrenman savaşlarını göster",
+    "hideTrainingBattles": "Antrenman savaşlarını gizle",
+    "trainBadge": "Antrenman",
+    "liveBadge": "Canlı",
+    "filterBoss": "Boss adı...",
+    "filterPlayer": "Oyuncu sınıfı...",
+    "filterDate": "Tarih (YYYY-MM-DD)...",
+    "viewList": "Liste görünümü",
+    "viewDungeon": "Zindana göre grupla",
+    "viewGrouped": "Boss’a göre grupla",
+    "fightCount": "{n} savaş",
+    "best": "En iyi süre: {time}",
+    "top": "En yüksek hasar: {damage}",
+    "showAll": "Tümünü göster ({n})",
+    "showFewer": "Daha az göster",
+    "expandAll": "Tümünü genişlet",
+    "collapseAll": "Tümünü daralt",
+    "training": "Antrenman",
+    "fightCountOne": "1 savaş",
+    "previewUpload": "Yükleme önizlemesi",
+    "previewUploadTip": "Bu savaşı paylaşırsanız yüklenecek verileri dosyaya yazar. Hiçbir veri gönderilmez.",
+    "previewWorking": "Önizleme hazırlanıyor…",
+    "previewDone": "{slice} KB yazıldı (yüklemede gönderilecek sıkıştırılmış boyut: {sent} KB). {seen} paketin {kept} tanesi tutuldu, {blinded} ad gizlendi. Veri gönderilmedi. Kayıt yeri: {dir}",
+    "uploadTip": "Bu savaşı a2tools.app’e yükleyip paylaşım bağlantısı alın",
+    "uploadOpen": "Bu savaşın kaydını a2tools.app’te açın",
+    "uploadWorking": "Yükleniyor…",
+    "uploadDonePublic": "Yüklendi. Bağlantı kopyalandı: {url}",
+    "uploadDonePrivate": "Özel olarak yüklendi. Bağlantı kopyalandı: {url}",
+    "openWorld": "Açık dünya",
+    "tabFights": "Savaşlar",
+    "tabBests": "Kişisel rekorlar",
+    "search": "Boss veya zindan…",
+    "allCharacters": "Tüm karakterler",
+    "allDifficulties": "Tüm zorluklar",
+    "periodAll": "Tüm zamanlar",
+    "periodToday": "Son 24 saat",
+    "period7": "Son 7 gün",
+    "period30": "Son 30 gün",
+    "sort": "Sırala",
+    "sortNewest": "En yeni",
+    "sortFastest": "En hızlı zafer",
+    "sortTotalDps": "Toplam DPS",
+    "sortMyDps": "DPS’iniz",
+    "sortRecent": "En son",
+    "sortTier": "Zindan seviyesi",
+    "killsOnly": "Yalnızca zaferler",
+    "wipe": "Yenilgi",
+    "pb": "PB",
+    "pbTip": "Kişisel rekorlarınızdan biri",
+    "party": "Grup",
+    "allPlayers": "Tüm oyuncular",
+    "you": "Siz",
+    "totalDamage": "Toplam Hasar",
+    "finalBoss": "Son boss",
+    "fightGone": "Savaş kaydı artık yok. Rekor korunuyor.",
+    "unconfirmedTip": "Boss’un yenildiği kaydedilmedi (2.0.87 öncesi savaş). Sonuç verilen hasara göre belirlendi.",
+    "openBest": "Bu savaşı aç",
+    "killOne": "1 zafer",
+    "wipeOne": "1 yenilgi",
+    "kills": "{n} zafer",
+    "wipes": "{n} yenilgi",
+    "otherBosses": "Diğer boss’lar ({n})",
+    "otherLevels": "Diğer seviyeler ({n})",
+    "noBests": "Henüz zindan zaferi yok.",
+    "encounter": "Karşılaşma",
+    "fastestKill": "En hızlı zafer",
+    "yourBest": "En iyi DPS’iniz",
+    "partyBest": "Grup rekoru"
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "lockedPort": "Algılanan bağlantı",
+    "resetDetection": "Yeniden algıla",
+    "mirroredCapture": "Oyun başka bir bilgisayarda çalışıyor (yansıtılmış yakalama)",
+    "characterName": "Karakteriniz",
+    "characterNamePlaceholder": "Karakterinizin adını girin",
+    "pinMeToTop": "Satırımı en üstte tut",
+    "slimMode": "İnce mod",
+    "meterLayout": {
+      "label": "Sayaç düzeni",
+      "standard": "Standart",
+      "slim": "İnce"
+    },
+    "detailsMonitor": {
+      "label": "Ayrıntıları ikinci ekranda göster",
+      "off": "Kapalı",
+      "primary": "birincil",
+      "missing": "Bu ekran bağlı değil.",
+      "single": "Tek ekran algılandı. Bu özelliği kullanmak için ikinci bir ekran bağlayın.",
+      "badge": "Ekran",
+      "side": {
+        "left": "sol",
+        "right": "sağ",
+        "above": "üst",
+        "below": "alt"
+      }
+    },
+    "appearance": "Görünüm",
+    "connection": "Bağlantı",
+    "diagnostics": "Tanılama",
+    "device": {
+      "label": "Ağ bağdaştırıcısı",
+      "autoDetect": "Otomatik algıla"
+    },
+    "advanced": "Gelişmiş",
+    "bossLogs": "Her boss için ayrı kayıt tut",
+    "saveRawPackets": "Paket kaydı",
+    "resetAllSettings": "Tüm ayarları sıfırla",
+    "bold": {
+      "label": "Kalın yazı",
+      "names": "Adlar",
+      "dps": "DPS"
+    },
+    "showPing": "Ping’i göster",
+    "showOdyle": "Odyle enerjisini göster",
+    "odyleEnergy": "Odyle Enerjisi",
+    "showTtk": "Tahmini öldürme süresini göster",
+    "showTotalDps": "Grup toplamını göster",
+    "roundDps": "DPS ve HPS'yi k ile kısalt (13k)",
+    "showDpsSuffix": "DPS ve HPS'ye /s ekle",
+    "autoHideMeter": "AION2 odağı kaybedince gizle",
+    "hideWhenGameClosed": "AION2 kapalıyken sayacı gizle",
+    "hideForGameMenus": "Oyun menüleri açıkken oyun üstü arayüzleri gizle",
+    "hideForGameMenusAlt": "Windows, oyun yönetici olarak çalışırken sayaç yönetici olarak çalışmıyorsa Alt tuşunu sayaçtan gizler. Bu durumda sayaç Alt tuşunu oyun menüsünden ayırt edemez. Alt basılıyken oyun üstü arayüzleri görünür tutmak için Gelişmiş bölümünden Yönetici olarak çalıştır’ı açın.",
+    "closeWithGame": "AION2 kapanınca sayacı kapat",
+    "hideWhenSolo": "Yalnızca gruptayken göster",
+    "hideOutOfCombat": {
+      "label": "Savaş dışında gizle",
+      "off": "Kapalı",
+      "seconds": "{seconds} sn sonra"
+    },
+    "showSuspendBtn": "Yakalamayı duraklatma düğmesini göster",
+    "showLockBtn": "Tıklama kilidi düğmesini göster",
+    "lockKeepButtons": "Kilitliyken düğmeler tıklanabilsin",
+    "editLayout": "Sayaç, sabit göstergeler ve araçları düzenle",
+    "editLayoutBtn": "Düzeni değiştir",
+    "editLayoutUnsupported": "Masaüstü, sayaç pencerelerini kendi yerleştirdiği için düzen burada değiştirilemez.",
+    "showDockBtn": "Eklenti paneli düğmesini göster",
+    "playerLimit": {
+      "label": "En fazla oyuncu"
+    },
+    "meterAnchor": {
+      "label": "Sayacın sabitleneceği yer",
+      "options": {
+        "top": "Üst",
+        "middle": "Orta",
+        "bottom": "Alt"
+      }
+    },
+    "partyPresence": "Grubumdaki A2Tools kullanıcılarını göster",
+    "debugLogging": "Hata ayıklama kaydı",
+    "quit": "Çık",
+    "discord": {
+      "title": "Discord",
+      "activity": "Oynadığım oyunu Discord’da göster",
+      "activityHint": "AION2 açıkken Discord durumunuz karakterinizin adını, sınıfını, seviyesini, sunucusunu ve savaştığınız boss’u gösterir. Bu bilgisayardaki Discord uygulamasını kullanır. Ek hesap gerekmez. Discord’da gösterilecek değer ayarlanırsa savaş gücünüz veya ekipman puanınız da görünür.",
+      "stat": "Discord’da gösterilecek değer",
+      "statHint": "Discord durumunda seviyenizin ardından gösterilecek değer."
+    },
+    "streamOverlay": {
+      "title": "Yayın",
+      "enable": "Yayın katmanı (başka bilgisayardaki OBS)",
+      "enableHint": "Sayacı yerel ağınızda yayınlar. İkinci bilgisayardaki OBS bunu Tarayıcı Kaynağı olarak gösterebilir.",
+      "port": "Port",
+      "url": "Tarayıcı Kaynağı URL’si",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı",
+      "newKey": "Yeni anahtar",
+      "help": "Diğer bilgisayardaki OBS’ye bu URL ile bir Tarayıcı Kaynağı ekleyin. Windows Güvenlik Duvarı ilk seferde sorarsa sayaca özel ağlarda izin verin. Ağınızda bağlantıya sahip herkes sayacı görebilir. Yeni anahtar, eski bağlantıları geçersiz kılar.",
+      "noAddress": "Ağ adresi bulunamadı. Bu bilgisayar ağınıza bağlı mı?",
+      "portInvalid": "1024 ile 65535 arasında bir port girin.",
+      "error": "Yayın katmanı başlatılamadı: {error}",
+      "waiting": "Savaş bekleniyor…",
+      "reconnecting": "Sayaca yeniden bağlanılıyor…",
+      "player": "Oyuncu",
+      "displayName": "Yayında görünen adınız",
+      "displayNamePlaceholder": "Karakterinizin adı",
+      "sources": "Diğer Tarayıcı Kaynakları",
+      "sourcesHelp": "Sayacın oyun üzerinde gösterdiği her öğenin kendi URL’si vardır. Tam düzen, tüm öğeleri ekrandaki yerlerinde gösterir. Kaynağı oyun yakalamanızla aynı boyuta getirip oyunun üzerine yerleştirin.",
+      "sourceLayout": "Tam düzen (oyun alanına sığdırın)",
+      "sourceFpPin": "Sabit uçuş gücü göstergesi",
+      "sourceDamageNumbers": "Uçan sayılar",
+      "sourceWidget": "Araç: {name}"
+    },
+    "version": "Sürüm",
+    "update": {
+      "check": "Güncellemeleri denetle",
+      "checking": "Denetleniyor…",
+      "current": "Güncel",
+      "installing": "Güncelleniyor…",
+      "available": "{version} çıktı",
+      "failed": "Denetlenemedi. Daha sonra tekrar deneyin."
+    },
+    "theme": {
+      "label": "Renk teması",
+      "options": {
+        "aion2": "AION2",
+        "aion2Classes": "AION2 (sınıf renkleri)",
+        "aion2ClassesVivid": "AION2 (canlı sınıf renkleri)",
+        "aion2Spectrum": "Spektrum",
+        "aion2Aurora": "Kutup Işıkları",
+        "aion2Sunset": "Gün Batımı",
+        "asmodian": "Asmodian",
+        "cogni": "Cogni",
+        "elyos": "Elyos",
+        "ember": "Kor",
+        "fera": "Fera",
+        "frost": "Kırağı",
+        "natura": "Natura",
+        "obsidian": "Obsidyen",
+        "varian": "Varian"
+      }
+    },
+    "settingsTheme": {
+      "label": "Ayarlar penceresi renkleri",
+      "tip": "Ayarlar penceresinin renkleri. Sayaç kendi temasını kullanmaya devam eder.",
+      "options": {
+        "meter": "Sayaç teması",
+        "midnight": "Gece Yarısı",
+        "graphite": "Grafit",
+        "violet": "Menekşe",
+        "forest": "Orman",
+        "crimson": "Kızıl",
+        "ocean": "Okyanus",
+        "sapphire": "Safir",
+        "indigo": "Çivit",
+        "rose": "Gül",
+        "sunset": "Gün Batımı",
+        "amber": "Kehribar",
+        "copper": "Bakır",
+        "lime": "Misket Limonu",
+        "ice": "Buz",
+        "slate": "Arduvaz",
+        "onyx": "Oniks"
+      }
+    },
+    "font": {
+      "label": "Yazı tipi",
+      "tip": "Sayaç, Ayarlar, Savaş Geçmişi ve Ayrıntılar’da kullanılan yazı tipi.",
+      "options": {
+        "meter": "Sayaç yazı tipi",
+        "system": "Sistem yazı tipi",
+        "inter": "Inter",
+        "exo2": "Exo 2",
+        "oxanium": "Oxanium",
+        "jetbrains": "JetBrains Mono (eşit genişlikte rakamlar)",
+        "atkinson": "Atkinson Hyperlegible (belirgin harfler ve rakamlar)",
+        "lexend": "Lexend (kolay okuma)",
+        "andika": "Andika (disleksi için)"
+      }
+    },
+    "textureOffset": "Dokuları kaydır",
+    "textureMine": "Yalnızca kendi çubuğuma uygula",
+    "barTexture": {
+      "label": "Çubuk dokusu",
+      "supportersOnly": "Destekçilere özel. Kullanmak için yukarıdaki A2 Tools hesabı bölümünden giriş yapın.",
+      "options": {
+        "none": "Yok",
+        "flames": "Alevler",
+        "crystal": "Buz kristali",
+        "glacier": "Buzul",
+        "feathers": "Tüyler",
+        "wing": "Kanat",
+        "storm": "Fırtına",
+        "nebula": "Bulutsu",
+        "galaxy": "Galaksi",
+        "aura": "Aura"
+      }
+    },
+    "appearanceGroups": {
+      "general": "Genel",
+      "colours": "Renkler",
+      "layout": "Düzen",
+      "opacity": "Opaklık"
+    },
+    "language": {
+      "label": "Dil"
+    },
+    "windowOpacity": {
+      "label": "Arka plan opaklığı"
+    },
+    "titleOpacity": {
+      "label": "Başlık çubuğu opaklığı"
+    },
+    "meterOpacity": {
+      "label": "Çubuk opaklığı"
+    },
+    "barPreview": "Önizleme",
+    "meterSaturation": {
+      "label": "Çubuk renk doygunluğu"
+    },
+    "bossNameSize": {
+      "label": "Başlık boyutu"
+    },
+    "targetSelection": {
+      "label": "Hedef seçimi (deneysel)",
+      "options": {
+        "mostDamage": "En çok hasar (mevcut)",
+        "mostRecent": "En son hasar alan",
+        "lastHitByMe": "Son vurduğum",
+        "allTargets": "Tüm hedefler bir arada"
+      }
+    },
+    "updateRate": {
+      "label": "Sayaç yenileme aralığı",
+      "options": {
+        "100": "0,1 sn",
+        "200": "0,2 sn (varsayılan)",
+        "250": "0,25 sn",
+        "500": "0,5 sn"
+      }
+    },
+    "allTargetsWindow": {
+      "label": "Tüm Hedefler zaman aralığı",
+      "options": {
+        "30s": "30 saniye",
+        "1m": "1 dakika",
+        "2m": "2 dakika",
+        "3m": "3 dakika",
+        "5m": "5 dakika"
+      }
+    },
+    "meterSettings": "Sayaç Ayarları",
+    "keybinds": "Klavye Kısayolları",
+    "keybind": {
+      "reload": "Verileri yeniden yükle",
+      "toggle": "Pencereyi göster/gizle",
+      "pressKeys": "Tuşlara basın...",
+      "tooManyKeys": "En fazla 3 tuş",
+      "unsupportedKey": "Başka bir tuş seçin",
+      "plugins": "Eklenti pencerelerini göster/gizle",
+      "layout": "Düzeni değiştir",
+      "hidePins": "Sabit eklenti göstergelerini de gizle",
+      "notSet": "Atanmamış",
+      "restoreDefaults": "Varsayılanları geri yükle",
+      "hint": "Bir kısayola tıklayıp 1 ila 3 tuşa basın. İptal etmek için Esc’ye basın.",
+      "lock": "Oyun üstü arayüzü kilitle/aç",
+      "openDesktop": "Masaüstü kısayolları",
+      "pluginsGroup": "Eklentiler",
+      "clear": "Temizle"
+    },
+    "defaultMeterMode": {
+      "label": "Başlangıç hedef modu"
+    },
+    "partyStat": {
+      "label": "Oyuncu adlarının yanında",
+      "options": {
+        "combatPower": "Savaş gücü",
+        "gearScore": "Ekipman puanı",
+        "both": "İkisi de",
+        "off": "Kapalı"
+      }
+    },
+    "trainingMode": {
+      "label": "Antrenman ayrıntıları",
+      "options": {
+        "all": "Tümü",
+        "highestDamage": "En Yüksek Hasar"
+      }
+    },
+    "trainTimeLimit": {
+      "label": "Antrenman süresi sınırı",
+      "options": {
+        "off": "Sınırsız"
+      }
+    },
+    "trainAutoReset": {
+      "label": "Antrenmanda otomatik sıfırlama",
+      "options": {
+        "off": "Kapalı"
+      }
+    },
+    "historyLimit": {
+      "label": "Geçmişte tutulacak savaş sayısı",
+      "options": {
+        "unlimited": "Sınırsız"
+      }
+    },
+    "showSupporterColors": "Destekçi renklerini göster",
+    "showSupporterColorsHint": "Destekçilerin adları altın renginde görünür. Yalnızca görünümü etkiler, değerleri değiştirmez.",
+    "account": {
+      "title": "A2 Tools Hesabı",
+      "signedOut": "Oturum açık değil",
+      "signedIn": "{name} olarak giriş yapıldı",
+      "hint": "Karakterlerinizi ve ayarlarınızı a2tools.app ile eşitlemek için giriş yapın.",
+      "connect": "Giriş yap",
+      "signOut": "Çıkış yap",
+      "codePrompt": "Bu kodu tarayıcınızda onaylayın:",
+      "codeHint": "Sayfa açılmış olmalı. Kod 10 dakika içinde geçersiz olur.",
+      "working": "Onay bekleniyor…",
+      "failed": "Giriş yapılamadı: {error}",
+      "supporter": "Destekçi",
+      "autoUpload": "Boss savaşlarını otomatik yükle",
+      "autoUploadHint": "Boss savaşı bittiğinde, a2tools.app’te seçtiğiniz görünürlük ayarıyla hesabınıza yüklenir. Diğer oyuncuların adları gizli kalır. Adının görünmesini seçen grup üyelerinin adı tam gösterilir. Antrenman kuklaları hiçbir zaman yüklenmez.",
+      "partyNames": "Grup kayıtlarında adımı göster",
+      "partyNamesHint": "Grup üyelerinizin yüklediği kayıtlarda karakterinizin adı tam görünür ve sıralamalara dahil edilir. Açınca, giriş yapmış bir grup üyesinin sonraki yüklemesinde karakteriniz ilişkilendirilir, ardından son 30 gün taranır. Kapatınca sıralamalardan hemen çıkarsınız ve kayıtlı savaşlarda adınız birkaç saat içinde yeniden gizlenir.",
+      "guestUpload": "Boss savaşlarını hesapsız yükle",
+      "guestUploadHint": "Boss savaşı bittiğinde hesap gerekmeden herkese açık olarak a2tools.app’e yüklenir. Diğer oyuncuların adları gizli kalır. Adının görünmesini seçen grup üyelerinin adı tam gösterilir. Daha sonra giriş yaparsanız bu bilgisayardan yüklenen savaşlar hesabınıza bağlanır.",
+      "guestClaimHint": "Bu bilgisayardan yüklenen savaşlar sizin için saklanır. Hesabınıza bağlamak için burada giriş yapın veya başka bir cihazdan bağlamak için kod alın.",
+      "guestClaimButton": "Bağlama kodu al",
+      "guestClaimCode": "Oturumunuz açıkken {url} adresinde {code} kodunu girin. Kod 15 dakika içinde geçersiz olur.",
+      "claimed": "Bu bilgisayardan yüklenen {count} savaş artık hesabınıza bağlı."
+    },
+    "sendLogs": {
+      "hint": "Hata bildirimi için hata ayıklama kaydınızı ve en son paket kayıtlarınızı (toplam 3 dosya) geliştiriciye gönderir.",
+      "button": "Kayıtları Geliştiriciye Gönder",
+      "confirm": "Hata ayıklama kaydınız ve en son paket kayıtlarınız A2 Tools geliştiricisine gönderilsin mi?\n\nHata ayıklama kaydı sayacın işlemlerini içerir. Paket kayıtları, paket kaydı açıkken kaydedilen ham oyun trafiğidir. İki kayıt türü de karakter adları içerebilir. Dosyaları yalnızca geliştirici açabilir ve dosyalar 30 gün sonra silinir.",
+      "sending": "Gönderiliyor...",
+      "sent": "Gönderildi. Bildirim kodunuz {code}. Kodu Discord’da geliştiriciye iletin.",
+      "failed": "Gönderilemedi: {error}",
+      "files": "Şu dosyalar gönderilecek:",
+      "contents": "Paket kayıtları sohbeti ve diğer oyuncuların adlarını içerebilir."
+    },
+    "barGap": {
+      "label": "Çubuk aralığı"
+    },
+    "debugLoggingLocked": "Paket kaydı açıkken bu ayar da açıktır. Paket kayıtlarını okumak için hata ayıklama kaydı gerekir.",
+    "tips": {
+      "showOdyle": "Sayaç altında, Odyle enerjiniz oyundaki gibi görünür: temel (+yüklü). Girişte, sunucu değişiminden sonra ve enerji değiştiğinde güncellenir. Örneğin sayaç yeniden başlatıldığında, güncellenene kadar son görülen değer soluk renkte gösterilir.",
+      "characterName": "Sayacın hangi satırın size ait olduğunu bilmesi için oyun içi adınız ve kimliğiniz. Genellikle otomatik bulunur.",
+      "device": "Sayacın oyun trafiğini okuduğu ağ bağlantısı. Otomatik algılama bağlantıyı bulur. VPN kullanıyorsanız elle seçin.",
+      "lockedPort": "Oyunun algılandığı bağdaştırıcı ve port.",
+      "mirroredCapture": "AION2 başka bir bilgisayarda çalışırken oyun trafiğinin yansıtılmış kopyasını okuyan bilgisayarlar için. Adresi olmayanlar da dahil tüm bağdaştırıcılar promiscuous modda okunur ve bu bilgisayarda AION2 penceresi gerekmez. Uygulamak için sayacı yeniden başlatın.",
+      "defaultMeterMode": "Sayacın açılışta kullanacağı mod: Boss, Hedef, Antrenman veya Tümü.",
+      "playerLimit": "Sayaçta gösterilecek oyuncu satırı sayısı. Diğer oyuncular listelenmez.",
+      "meterAnchor": "Oyuncu satırları değişirken sayacın sabit kalacağı kenar.",
+      "pinMeToTop": "Hasarınız ne olursa olsun satırınız en üstte kalır.",
+      "autoHideMeter": "Başka bir pencere oyunun önüne geçince sayaç gizlenir. Oyuna dönünce yeniden görünür.",
+      "detailsMonitor": "Ayrıntılar penceresini seçilen ekranda açar ve orada tutar.",
+      "showTtk": "Boss savaşının toplam tahmini süresini savaş sayacının yanında gösterir.",
+      "showTotalDps": "Satırların altında grubun toplam DPS ve hasarını gösteren çubuk.",
+      "roundDps": "13.412 değeri 13k olarak gösterilir.",
+      "showSuspendBtn": "Yeniden basılana kadar oyun trafiğini okumayı durduran sayaç düğmesi.",
+      "showLockBtn": "Sayacın fare tıklamalarını oyuna iletmesini sağlayan düğme.",
+      "lockKeepButtons": "Sayaç kilitliyken düğmeler tıklanabilir. Diğer alanlardaki tıklamalar oyuna gider.",
+      "editLayout": "Sürükleyip yerleştirebilmeniz için sayacın, sabit uçuş gücü göstergesinin ve tüm eklenti araçlarının kilidini açar. Bitti yeni konumları kaydeder, İptal önceki konumları geri getirir.",
+      "showDockBtn": "Eklenti panelini açıp kapatan sayaç düğmesi.",
+      "windowOpacity": "Sayacın arka plan opaklığı. Çubuklar ve yazılar aynı kalır.",
+      "titleOpacity": "Sayacın başlık çubuğunun arka plandan bağımsız opaklığı. Ayarı değiştirene kadar arka planla aynıdır.",
+      "meterOpacity": "Renkli hasar çubuklarının opaklığı.",
+      "meterSaturation": "Çubuk renklerinin doygunluğu. Düşük değerler daha yumuşak, yüksek değerler daha canlı renkler verir.",
+      "bossNameSize": "Çubukların üstündeki boss veya hedef adının boyutu.",
+      "partyStat": "Sayaçta ve Ayrıntılar’da oyuncu adının yanındaki değer. Yalnızca grubunuzdaki üyeler için görünür.",
+      "barTexture": "Sayaç çubuklarının üzerindeki desen. A2 Tools destekçilerine özel.",
+      "textureOffset": "Çubukların birbirine benzememesi için her çubuktaki desen farklı bir noktadan başlar.",
+      "textureMine": "Doku yalnızca sizin çubuğunuza uygulanır. Diğer çubuklar düz kalır.",
+      "trainingMode": "Antrenman modunda Ayrıntılar penceresinin hangi kuklaları göstereceği: tümü birlikte veya en çok hasar verdiğiniz kukla.",
+      "trainTimeLimit": "Antrenman modunda kuklalara yaptığınız vuruşlar, ilk vuruştan itibaren bu süre boyunca sayılır. Süre dolunca sayaç durur. Yenile düğmesi süreyi yeniden başlatır.",
+      "trainAutoReset": "Antrenman modunda, bu süre boyunca hiçbir kuklaya vurmadıktan sonraki ilk vuruş yeni bir savaş başlatır. O zamana kadar son savaş sayaçta kalır.",
+      "historyLimit": "Geçmişte tutulacak savaş sayısı. Yeni kayıtlar eklendikçe kişisel rekor içermeyen eski savaşlar silinir. Bir savaş yaklaşık 70 KB, 5.000 savaş yaklaşık 350 MB yer kaplar. Sınırı düşürürseniz sonraki kayıtta sınırı aşan en eski savaşlar silinir.",
+      "allTargetsWindow": "Tüm Hedefler modunda sayaç, son vuruştan önce bu süre içinde vurulan tüm hedefleri toplar.",
+      "updateRate": "Sayaç değerlerinin yenilenme sıklığı. Daha hızlı yenileme vuruşları daha erken gösterir ve daha çok işlemci kullanır.",
+      "partyPresence": "A2Tools kullanan grup üyeleri adınızın yanında küçük bir A2 etiketi görür. Siz de onların etiketini görürsünüz. Böylece grubunuzdaki A2Tools kullanıcıları üçüncü taraf sayaç kullandığınızı bilir. Yalnızca karakter ve sunucu adlarının özet değerleri gönderilir.",
+      "debugLogging": "Geliştiricinin sorunları incelemek için kullanabileceği bir tanılama kaydı tutar.",
+      "saveRawPackets": "Hata bildirimleri için ham oyun trafiğini kaydeder. Hata ayıklama kaydını da açar.",
+      "globalHotkeys": "Bu kısayollar oyun ön plandayken de çalışır. Kapalıyken tuşları diğer programlar kullanabilir. Linux’ta kısayolları masaüstünüz kaydeder ve sizden onay isteyebilir.",
+      "pluginDevMode": "Geliştirme ve test için bu bilgisayardaki klasörlerden eklenti yükler. Bu eklentiler incelenmemiştir. Yalnızca güvendiğiniz eklentileri yükleyin.",
+      "showMeter": "Kapalıyken yalnızca eklentiler görünür. Sayaç arka planda savaşları okumaya ve yüklemeye devam eder. Sayacı buradan, göster/gizle kısayoluyla veya eklenti penceresindeki sayaç düğmesiyle geri getirebilirsiniz.",
+      "clearOnZone": "Bölge değişince son savaşın sayaçtan ne zaman kaldırılacağını belirler. Savaş kayıtları Geçmiş’te kalır.",
+      "hideWhenGameClosed": "Oyun çalışmıyorken sayaç gizlenir ve oyun açılınca yeniden görünür.",
+      "hideForGameMenus": "Oyun menüsü, envanter veya harita açıkken sayaç ve tüm oyun üstü arayüzler gizlenir. Menü kapanınca geri gelirler. Fareyi kullanmak ve arayüzleri açık tutmak için Alt tuşuna basılı tutun.",
+      "closeWithGame": "AION2 kapandıktan yaklaşık 10 saniye sonra sayaç da kapanır. Sayaç oyundan önce açılmışsa oyunun başlamasını bekler.",
+      "hidePins": "Yukarıdaki kısayol eklenti pencereleri ve paneliyle birlikte eklenti simgelerini ve sabit göstergelerini gizler. Yeni açılanlar da kısayola yeniden basılana kadar gizli kalır.",
+      "hideWhenSolo": "Grupta değilken sayaç gizlenir, gruba katılınca yeniden görünür. Göster/Gizle kısayoluyla sayacı yine açabilirsiniz.",
+      "hideOutOfCombat": "Sayaç, savaşın dışında bu süre boyunca kaldığınızda gizlenir ve sonraki vuruşta geri gelir. Ayarlar, Geçmiş veya Ayrıntılar açıkken ya da fare sayacın üzerindeyken görünür kalır.",
+      "runAsAdmin": "Oyunun FPS değerini göstermek için gereklidir. Sayaç her açıldığında Windows onay ister.",
+      "shareData": "A2Tools verilerini herkes için güncel tutmak amacıyla sunucunuzdaki saha boss zamanlayıcılarını ve Supply Requests verilerini a2tools.app ile paylaşır. Haritanızdaki boss’lar, yenildiğini gördüğünüz boss’lar ve HP’leri, her sıfırlamadan sonraki istek panoları, açtığınız sıralama tabloları ve topladıklarınızla birlikte toplama yeteneği seviyeleriniz paylaşılır. Roster eklentisi ayrıca oyunun savaş gücünü nasıl hesapladığını belirlemek için savaş gücü ve ekipman puanı değişimlerinizi, değişen istatistik ve eşyaları, sınıfınızı ve seviyenizi paylaşır. Karakterinizin adını belirten hiçbir veri gönderilmez.",
+      "pluginAutoUpdate": "Sayaç açılınca eklenti güncellemeleri arka planda otomatik yüklenir. Yeni izin isteyen güncellemeler için yine onayınız gerekir.",
+      "parseAnim": "Boss ölünce DPS yüzdelik dilimleri sırayla belirir. En yüksek dilim en son ve en büyük boyutta gösterilir."
+    },
+    "globalHotkeys": "Klavye kısayollarını kullan",
+    "hotkeyConsent": {
+      "title": "Klavye kısayolları açılsın mı?",
+      "desktop": "Linux’ta sayaç kısayollarını masaüstünüz ayarlar ve sizden onay isteyebilir.",
+      "anytime": "Kısayolları istediğiniz zaman kapatabilirsiniz.",
+      "confirm": "Aç",
+      "cancel": "Şimdi değil"
+    },
+    "keybindTaken": "Bu tuşları başka bir program kullanıyor. Farklı tuşlar seçin.",
+    "keybindShared": "Bu tuşlar başka bir işleme atanmış. Farklı tuşlar seçin.",
+    "keybindUnset": "Masaüstünüz bu işleme henüz tuş atamadı. Masaüstü kısayollarından atayın.",
+    "keybindAssigned": "Masaüstünüz {key} tuşunu kullanıyor. Masaüstü kısayollarından değiştirebilirsiniz.",
+    "plugins": {
+      "title": "Eklentiler",
+      "devMode": "Eklenti geliştirici modu",
+      "hint": "Buradan yüklenen eklentiler incelenmemiştir. Yalnızca güvendiğiniz eklentileri yükleyin.",
+      "add": "Eklenti klasörü yükle…",
+      "open": "Aç",
+      "remove": "Kaldır",
+      "checkUpdates": "Güncellemeleri denetle",
+      "checking": "Denetleniyor…",
+      "upToDate": "Tüm eklentiler güncel.",
+      "updated": "Güncellenenler: {list}",
+      "updatedFrom": "Önceki sürüm: {version}",
+      "added": "Yeni yüklenenler",
+      "intro": "İncelenmiş eklentiler sayaca yeni özellikler ekler. Her eklentiye yalnızca kurulumda istediği izinler verilir.",
+      "installed": "Yüklü",
+      "none": "Henüz eklenti yüklü değil.",
+      "available": "Kullanılabilir",
+      "catalogLoading": "Eklenti listesi yükleniyor…",
+      "catalogEmpty": "İncelenmiş tüm eklentiler yüklü.",
+      "catalogError": "Eklenti listesi yüklenemedi: {error}",
+      "offline": "Çevrimdışı sürüm eklenti indirmez.",
+      "install": "Yükle",
+      "update": "Güncelle",
+      "updateTo": "{version} sürümüne güncelle",
+      "downloading": "İndiriliyor…",
+      "installing": "Yükleniyor…",
+      "installDone": "{name} {version} yüklendi.",
+      "updatesAvailable": "Güncellemeler hazır: {list}",
+      "unreviewed": "Geliştirici",
+      "by": "Geliştirici: {author}",
+      "consentTitle": "{name} yüklensin mi?",
+      "consentUpdateTitle": "{name} güncellensin mi?",
+      "consentIntro": "Eklenti şunları yapabilecek:",
+      "consentNew": "Yeni sürüm ayrıca şu izinleri istiyor:",
+      "consentNetwork": "Bir eklenti de web sayfaları gibi internete erişebilir.",
+      "consentCancel": "İptal",
+      "permStorage": "Kendi verilerini bu bilgisayara kaydetme",
+      "permNotify": "Kendi penceresinde kısa bildirimler gösterme",
+      "permWindow": "Oyunun odağını almadan kendi penceresini gösterme ve gizleme",
+      "permWidgets": "Taşıyabileceğiniz ve kilitleyebileceğiniz küçük pencereler gösterme",
+      "permBossTimers": "Oyuncuların a2tools.app üzerinden paylaştığı saha boss zamanlayıcılarını okuma",
+      "permCharacter": "Karakterinizin adını, sunucusunu, sınıfını ve seviyesini görme",
+      "permDecoder": "Seçili oyun alanlarını okuma (diğer oyuncuların verilerini içerebilir): {name}",
+      "permNone": "Yalnızca kendi penceresini gösterme",
+      "enabled": "Etkin",
+      "enabledTip": "Açıkken sayaçla birlikte başlar. Kapalıyken yüklü kalır ancak çalışmaz.",
+      "showMeter": "Sayacı göster",
+      "hideClosed": "AION2 kapalıyken gizle",
+      "hideUnfocused": "AION2 odağı kaybedince gizle",
+      "hideInMenus": "Oyun menüleri açıkken sayaçla birlikte gizle",
+      "inDock": "Eklenti panelinde göster (kapalıysa ayrı pencerede açılır)",
+      "search": "Ara",
+      "noMatch": "Eşleşen eklenti yok.",
+      "permsTitle": "Eklenti izinleri:",
+      "permFps": "Oyunun FPS değerini gösterme (Windows’ta sayaç yönetici olarak çalışma izni ister)",
+      "permDeathRecap": "Bir oyuncu sizi öldürdüğünde kim olduğunu ve size ne kadar hasar verdiğini görme",
+      "permLootRolls": "Dice Roll ganimetini görme: eşya, atılan zarlar ve kazanan",
+      "permLoot": "Ganimetlerinizi görme: aldığınız veya topladığınız eşyalar",
+      "permBlackMarket": "Dükkânı açtığınızda Black Cloud Merchants stoklarını, eşyalarını ve fiyatlarını görme",
+      "permKda": "Oyunculara karşı öldürme, asist ve ölüm sayılarını tutma, öldürdüğünüz veya öldürülmesine yardım ettiğiniz oyuncuların adlarını görme",
+      "permStats": "Karakterinizin bekleme süresi azaltma gibi istatistiklerini görme",
+      "permParty": "Grup üyelerinizin adlarını ve sınıflarını görme",
+      "permInventory": "Karakter çantanızdaki ve kişisel deponuzdaki eşyaları görme",
+      "permScreenshot": "Kendi penceresinin ekran görüntülerini panoya ve ekran görüntüsü klasörünüze kaydetme",
+      "permHotkeys": "Ayarlar → Klavye Kısayolları bölümünde kendisine atadığınız kısayolları kullanma (yalnızca bu kısayolları bilir)",
+      "testHint": "Herkesin deneyebileceği, diğerleri gibi imzalanmış erken sürümler. Değişebilir veya eksikleri olabilir. Gözlemlerinizi bize bildirin.",
+      "testTitle": "Test eklentileri",
+      "autoUpdate": "Eklentileri otomatik güncelle",
+      "whatsNew": "{version} sürümündeki yenilikler"
+    },
+    "clearOnZone": {
+      "label": "Sayacı temizle",
+      "options": {
+        "instance": "Zindan giriş/çıkışında",
+        "any": "Her bölge değişiminde",
+        "never": "Hiçbir zaman (son savaşı tut)"
+      }
+    },
+    "runAsAdmin": "Yönetici olarak çalıştır",
+    "runAsAdminTitle": "A2Tools - Yönetici olarak çalıştır",
+    "runAsAdminAsk": "Oyunun FPS değerini göstermek için sayaç yönetici olarak çalışmalıdır.\n\nSayaç şimdi yönetici olarak yeniden başlatılsın mı? Windows her açılışta onay ister. Bu özelliği Ayarlar’dan kapatabilirsiniz.",
+    "shareData": "Verileri A2Tools ile eşitle",
+    "damageNumbers": {
+      "title": "Uçan Sayılar",
+      "hint": "Vuruşlarınızı, yetenek simgesi ve vuruş etiketleriyle oyun üzerinde gösterir. Konumu düzen ekranından ayarlayın.",
+      "enabled": "Uçan sayıları göster",
+      "preview": "Önizleme",
+      "place": "Ekrana yerleştir",
+      "reset": "Seçenekleri sıfırla",
+      "tabs": {
+        "skills": "Yetenekler",
+        "display": "Gösterim",
+        "appearance": "Görünüm"
+      },
+      "hidden": {
+        "hint": "Sayılarını gizlemek istediğiniz yeteneği kapatın. Uçan Sayılar açıkken kullandığınız yetenekler işaretlidir.",
+        "none": "Bu sınıf için listelenen yetenek yok.",
+        "used": "kullanıldı",
+        "active": "Hasar",
+        "other": "Diğer",
+        "healing": "İyileştirme"
+      },
+      "merge": {
+        "label": "Kullanım başına tek sayı",
+        "tip": "Bir yeteneğin aynı anda isabet eden vuruşları tek sayı olarak görünür."
+      },
+      "dot": {
+        "label": "Zamanla Hasar (DoT)",
+        "tip": "DoT yeteneklerinin her vuruşunu daha küçük ve soluk gösterir."
+      },
+      "style": {
+        "label": "Biçim",
+        "tip": "Yay: Sayılar bir yay boyunca düşer. Sütun: Düz aşağı iner. Tek: Sayılar yerinde ve tek tek görünür.",
+        "options": {
+          "arc": "Yay",
+          "column": "Sütun",
+          "single": "Tek"
+        }
+      },
+      "motion": {
+        "label": "Hareket",
+        "tip": "Yukarıdan aşağı: Sayılar yukarıda belirip düşer. Aşağıdan yukarı: Altta belirip yükselir. Ortadan: Sayılar ortada belirir, hasar aşağı iner ve iyileştirme yukarı çıkar.",
+        "options": {
+          "down": "Yukarıdan aşağı",
+          "rise": "Aşağıdan yukarı",
+          "middle": "Ortadan"
+        }
+      },
+      "side": {
+        "label": "Yay yönü",
+        "tip": "Yayın hangi yana doğru kavis alacağı.",
+        "options": {
+          "right": "Sağ",
+          "left": "Sol"
+        }
+      },
+      "distance": {
+        "label": "Mesafe",
+        "tip": "Sayının ekranda göründüğü süre boyunca katettiği mesafe."
+      },
+      "curve": {
+        "label": "Kavis",
+        "tip": "Yayın ne kadar kavis alacağı."
+      },
+      "gap": {
+        "label": "Yaylar arasındaki boşluk",
+        "tip": "Verdiğiniz ve aldığınız değerlerin başlangıç noktaları arasındaki mesafe."
+      },
+      "count": {
+        "label": "Eşzamanlı sayı sınırı",
+        "tip": "Ekranda aynı anda gösterilecek en fazla sayı. Daha hızlı gelen vuruşlar sıraya alınır ve en zayıflar atlanır."
+      },
+      "duration": {
+        "label": "Gösterim süresi",
+        "tip": "Sayının ekranda kalma süresi. Büyük kritik vuruşlar biraz daha uzun görünür."
+      },
+      "icon": {
+        "label": "Yetenek simgesi"
+      },
+      "name": {
+        "label": "Yetenek adı"
+      },
+      "tags": {
+        "label": "Vuruş etiketleri",
+        "tip": "Her sayının altında Kritik, Arka, Kusursuz, Çift vuruş ve vuruş sayısı gösterilir."
+      },
+      "position": {
+        "label": "Arkadan ve önden saldırılar",
+        "tip": "İşaret: Arkadan ve önden saldırılar renkli rozetle, yetenek simgesi aynı renkte kenarlıkla gösterilir. Etiket: Diğer vuruş etiketlerinin yanında renkli görünür. Kapalı: Gösterilmez.",
+        "options": {
+          "mark": "İşaret",
+          "tag": "Etiket",
+          "off": "Kapalı"
+        }
+      },
+      "dps": {
+        "label": "DPS’iniz",
+        "tip": "Bir aradan sonraki ilk vuruşunuzdan itibaren saniyedeki hasarı sayıların üstünde gösterir."
+      },
+      "numbers": {
+        "label": "Sayılar",
+        "options": {
+          "short": "Kısa (12.3K)",
+          "full": "Tam (12,345)"
+        }
+      },
+      "look": {
+        "label": "Stil",
+        "options": {
+          "classic": "Klasik",
+          "clean": "Sade",
+          "neon": "Neon",
+          "ink": "Mürekkep"
+        }
+      },
+      "size": {
+        "label": "Boyut"
+      },
+      "critSize": {
+        "label": "Kritik Vuruş boyutu",
+        "tip": "Kritik vuruşun normal vuruştan ne kadar büyük gösterileceği."
+      },
+      "bigCritSize": {
+        "label": "Büyük Kritik boyutu",
+        "tip": "Büyük kritik vuruşun normal vuruştan ne kadar büyük gösterileceği."
+      },
+      "bigCritTop": {
+        "label": "Büyük kritik eşiği",
+        "tip": "Son vuruşlarınız arasında, seçilen orana göre en güçlüler arasına giren kritik vuruşlar büyük gösterilir."
+      },
+      "color": {
+        "label": "Renk"
+      },
+      "critColor": {
+        "label": "Kritik Vuruş rengi"
+      },
+      "bigCritColor": {
+        "label": "Büyük Kritik rengi"
+      },
+      "backColor": {
+        "label": "Arkadan Saldırı rengi"
+      },
+      "frontColor": {
+        "label": "Önden Saldırı rengi"
+      },
+      "outline": {
+        "label": "Kenarlık",
+        "tip": "Parlak efektlerin üstündeki sayıları okunur kılan koyu kenarlık."
+      },
+      "effects": {
+        "label": "Efektler",
+        "tip": "Sayılar belirirken büyüme, titreme ve parlama. Kapalıyken sayılar belirip solar.",
+        "options": {
+          "full": "Tam",
+          "subtle": "Hafif",
+          "off": "Kapalı"
+        }
+      },
+      "font": {
+        "label": "Yazı tipi",
+        "options": {
+          "meter": "Sayaç"
+        }
+      },
+      "fps": {
+        "label": "Animasyon FPS’i",
+        "tip": "Düşük hızda animasyon daha büyük adımlarla ilerler ve daha az işlemci ile grafik gücü kullanır.",
+        "options": {
+          "15": "15 FPS",
+          "30": "30 FPS",
+          "45": "45 FPS",
+          "60": "60 FPS"
+        }
+      },
+      "heals": {
+        "label": "Yaptığınız iyileştirme",
+        "tip": "Yaptığınız iyileştirmeleri, kalkanları ve can emme etkilerini yeşil sayılarla gösterir. Varsayılan olarak kapalıdır."
+      },
+      "minDamage": {
+        "label": "Hasar eşiği",
+        "tip": "Bir yeteneğin vuruşları toplandıktan sonra bu değerin altındaki sayılar gösterilmez.",
+        "options": {
+          "0": "Tümünü göster",
+          "1000": "1K",
+          "5000": "5K",
+          "10000": "10K",
+          "50000": "50K",
+          "100000": "100K"
+        }
+      },
+      "minHeal": {
+        "label": "İyileştirme eşiği",
+        "tip": "Bu değerin altındaki iyileştirmeler gösterilmez.",
+        "options": {
+          "0": "Tümünü göster",
+          "500": "500",
+          "2000": "2K",
+          "10000": "10K"
+        }
+      },
+      "mergeWindow": {
+        "label": "Vuruş birleştirme süresi",
+        "tip": "Eşzamanlı: Bir yeteneğin aynı anda isabet eden vuruşları tek sayı olur. Daha uzun süre seçerseniz o aralıktaki vuruşlar da toplanır ve çoklu vuruşlu yetenekler tek toplam olarak görünür.",
+        "options": {
+          "0": "Eşzamanlı",
+          "250": "0,25 sn",
+          "500": "0,5 sn",
+          "1000": "1 sn"
+        }
+      },
+      "dotEvery": {
+        "label": "Periyodik etki aralığı",
+        "tip": "Zamanla hasar veya iyileştirme etkilerinin her vuruşunu ayrı gösterir ya da birkaç saniyede bir toplayıp gösterir.",
+        "options": {
+          "0": "Her vuruş",
+          "2": "2 sn",
+          "3": "3 sn",
+          "5": "5 sn"
+        }
+      },
+      "sticky": {
+        "label": "Kritik Hasar Sayılarını Sabitle",
+        "tip": "Kritik vuruşlar üst tarafta belirir ve hareket etmeden yerinde solup kaybolur."
+      },
+      "iconSide": {
+        "label": "Simge konumu",
+        "tip": "Yetenek simgesinin sayının hangi tarafında duracağı. Otomatik: Sayıdan sonra, sayılar sağa hizalıysa önce.",
+        "options": {
+          "auto": "Otomatik",
+          "left": "Sol",
+          "right": "Sağ"
+        }
+      },
+      "decimals": {
+        "label": "Ondalık basamak",
+        "tip": "Kısaltılmış sayıların ondalık basamak sayısı. Otomatik: Oyundaki gibi gösterir.",
+        "options": {
+          "auto": "Otomatik",
+          "0": "12K",
+          "1": "12.3K",
+          "2": "12.34K"
+        }
+      },
+      "opacity": {
+        "label": "Opaklık",
+        "tip": "Sayıların opaklığı. Düşük değerlerde oyun daha çok görünür."
+      },
+      "outlineWeight": {
+        "label": "Kenarlık kalınlığı",
+        "options": {
+          "thin": "İnce",
+          "thick": "Kalın"
+        }
+      },
+      "shadow": {
+        "label": "Gölge",
+        "tip": "Her sayının, simgenin ve etiketlerinin altında yumuşak gölge."
+      },
+      "critFont": {
+        "label": "Kritik Vuruş yazı tipi",
+        "tip": "Kritik vuruşlar için ayrı bir yazı tipi seçin veya diğer sayılarla aynı yazı tipini kullanın.",
+        "options": {
+          "same": "Aynı",
+          "meter": "Sayaç"
+        }
+      },
+      "incoming": {
+        "label": "Aldığınız hasar ve iyileştirme",
+        "tip": "Aldığınız hasarı ve başkalarından gelen iyileştirmeleri karşı tarafta, ters yöne kıvrılan ikinci bir yayda gösterir."
+      },
+      "incomingHeals": {
+        "label": "Aldığınız iyileştirme",
+        "tip": "Grup üyelerinden aldığınız iyileştirmeler yeşil görünür."
+      },
+      "incomingColor": {
+        "label": "Alınan Hasar rengi"
+      },
+      "incomingHits": {
+        "label": "Aldığınız vuruşlar",
+        "tip": "Canavarların ve oyuncuların vuruşları."
+      },
+      "incomingDots": {
+        "label": "Aldığınız DoT hasarı",
+        "tip": "Zehir ve kanama gibi etkilerin her vuruşunu ayrı gösterir veya Periyodik etki aralığı ayarına göre toplar."
+      },
+      "incomingHots": {
+        "label": "Aldığınız zamanla iyileştirme",
+        "tip": "Grup üyelerinden aldığınız zamanla iyileştirmeler yeşil görünür."
+      },
+      "hots": {
+        "label": "Yaptığınız zamanla iyileştirme",
+        "tip": "Zamanla iyileştirmelerinizin her adımını diğer iyileştirmelerinizle birlikte gösterir."
+      },
+      "potions": {
+        "label": "İksirler ve yiyecekler",
+        "tip": "İksir, serum ve yiyeceklerden gelen iyileştirmeler yeşil görünür. Aldığınız değerlerin tarafı açıksa orada gösterilir."
+      },
+      "groups": {
+        "yours": "Verdiğiniz değerler",
+        "onYou": "Aldığınız değerler",
+        "combine": "Birleştirme ve gizleme",
+        "motion": "Hareket",
+        "onEach": "Sayı başına öğeler",
+        "format": "Sayı biçimi",
+        "theme": "Tema",
+        "size": "Boyut",
+        "colours": "Renkler",
+        "text": "Metin",
+        "shown": "Gösterilen yetenekler"
+      }
+    },
+    "backup": {
+      "title": "Yedekleme",
+      "label": "Her şeyi A2 Tools’a yedekle",
+      "promo": "A2 Tools’u bağışla destekleyerek (yılda $5) ayarlarınızı, savaş geçmişinizi ve tüm eklenti verilerinizi (PvP, toplama, üretim) A2 Tools hesabınızda özel olarak saklayabilirsiniz.",
+      "support": "A2 Tools’u destekle",
+      "now": "Şimdi yedekle",
+      "auto": "Otomatik yedekle",
+      "autoHint": "Savaş kaydedildikten sonra ve sayaç açıldığında, en fazla saatte bir.",
+      "slices": "Yükleme paketlerini dahil et (büyük)",
+      "slicesHint": "Her savaşı yüklemek veya doğrulamak için tutulan paketler savaş başına yaklaşık 0,5 MB yer kaplar. Yalnızca savaşları sonradan tekrar yüklemek için gerekir.",
+      "restore": "Yedekten geri yükle",
+      "restoreHint": "Sayaç yeniden başlar ve yedeği geri yükler. Değiştirilen dosyalar restore-previous klasöründe tutulur.",
+      "snapshot": "Yedek",
+      "restoreButton": "Geri Yükle",
+      "delete": "Yedeği sil",
+      "last": "Son yedek: {when} ({files} dosya)",
+      "never": "Bu bilgisayardan henüz yedek alınmadı.",
+      "used": "{quota} MB alanın {used} MB’ı kullanılıyor",
+      "readOnly": "Destekçiliğiniz sona erdi. Eski yedekler geri yüklenebilir ancak yeni yedek oluşturulmaz.",
+      "running": "Yedekleniyor…",
+      "restoreConfirm": "Geri yüklemek için tekrar basın",
+      "deleteConfirm": "Silmek için tekrar basın",
+      "restoring": "Yedek indiriliyor… İndirme bitince sayaç yeniden başlar."
+    },
+    "parseAnim": "DPS yüzdelik dilimlerini animasyonla göster",
+    "groups": {
+      "fights": "Savaşlar",
+      "hide": "Sayacı gizleme ve kapatma",
+      "numbers": "Sayılar",
+      "layout": "Düzen ve düğmeler"
+    }
+  },
+  "support": {
+    "button": "Beni Destekle",
+    "title": "Geliştiriciyi Ko-fi’da destekleyin",
+    "linksHint": "Ko-fi, Patreon, Afdian ve PayPal kendi sitelerini tarayıcınızda açar. Kripto para düğmeleri adresi kopyalar.",
+    "perks": "Her $5, 12 aylık destekçi ayrıcalığı sağlar. Ödeme başına en fazla 2 yıl eklenir. Ko-fi mesajınıza A2 Tools hesap sayfanızdaki kodu yazın veya Patreon’da aynı e-posta adresini kullanın.",
+    "titleWechat": "Geliştiriciyi WeChat’te destekleyin",
+    "label": {
+      "wechat": "WeChat"
+    },
+    "copy": {
+      "btc": "BTC adresi kopyalandı",
+      "eth": "ETH adresi kopyalandı",
+      "usdc": "USDC adresi kopyalandı"
+    },
+    "aria": {
+      "afdian": "Afdian’ı aç",
+      "kofi": "Ko-fi’ı aç",
+      "patreon": "Patreon’u aç",
+      "close": "Destek penceresini kapat",
+      "wechat": "WeChat QR kodunu göster",
+      "paypal": "PayPal’ı aç",
+      "btc": "BTC adresini kopyala",
+      "eth": "ETH adresini kopyala",
+      "usdc": "USDC adresini kopyala"
+    },
+    "sponsorLabel": "Sponsorlu",
+    "sponsorShort": "ExitLag ile ping’inizi düşürün",
+    "sponsorCode": "Kodu kullanın",
+    "sponsorDisclosure": "Ortaklık bağlantısı. Abone olursanız A2 Tools komisyon kazanır. Bu gelir araçların ücretsiz kalmasına yardımcı olur.",
+    "more": "Diğer bağış seçenekleri a2tools.app’te"
+  },
+  "battleTime": {
+    "analysing": "İzleniyor",
+    "ttkTooltip": "Kalan HP ve grup hasarına göre boss savaşının toplam tahmini süresi",
+    "idle": "Beklemede",
+    "notRunning": "AION2 kapalı",
+    "suspended": "Duraklatıldı",
+    "waitingBoss": "Boss bekleniyor"
+  },
+  "meter": {
+    "identifyingPlayer": "#{id}",
+    "a2toolsUser": "A2Tools kullanıyor",
+    "dpsSuffix": "/s",
+    "others": "Diğerleri",
+    "deaths": "Bu savaşta {count} kez öldü",
+    "parse": "{pct}. yüzdelik dilim: Bu boss ve sınıfa ait {n} kaydın %{pct} kadarından daha iyi",
+    "parseFew": "Henüz az kayıt var ({n})",
+    "parseNone": "Sıralama dışı: Toplam hasar payı %5’in altında veya bu boss ve sınıf için çok az kayıt var"
+  },
+  "skills": {
+    "fallback": "Yetenek {code}",
+    "dot": "{name} - DoT"
+  },
+  "update": {
+    "title": "Güncelleme mevcut",
+    "install": "Şimdi Yükle",
+    "notes": "Sürüm Notları",
+    "manual": "Elle Yükle",
+    "later": "Daha Sonra Güncelle",
+    "text": "Yeni güncelleme hazır!\n\nMevcut sürüm: {current}\nSon sürüm: {latest}",
+    "installing": "Güncelleme yükleniyor...",
+    "downloadError": "İndirme başarısız. Tekrar deneyin veya elle yükleyin."
+  },
+  "connection": {
+    "auto": "Otomatik",
+    "detecting": "Bağlanıyor...",
+    "loopback": "Yerel bağlantı (Loopback)"
+  },
+  "target": {
+    "all": "Tüm Hedefler",
+    "identifying": "Karakter belirleniyor...",
+    "train": "Training Scarecrow",
+    "trainLimitReached": "Süre doldu",
+    "timed": "Süre sınırı: {time}",
+    "timedSeconds": "{n} sn",
+    "timedMinutes": "{n} dk",
+    "boss": "Boss Hedefleri"
+  },
+  "classes": {
+    "GLADIATOR": "Gladiator",
+    "TEMPLAR": "Templar",
+    "RANGER": "Ranger",
+    "ASSASSIN": "Assassin",
+    "SORCERER": "Sorcerer",
+    "CLERIC": "Cleric",
+    "ELEMENTALIST": "Spiritmaster",
+    "CHANTER": "Chanter",
+    "FIGHTER": "Brawler"
+  },
+  "dungeon": {
+    "difficulty": {
+      "exploration": "Keşif",
+      "normal": "Normal",
+      "hard": "Zor",
+      "level": "Seviye {n}"
+    }
+  },
+  "presence": {
+    "level": "Lv {level}",
+    "combatPower": "CP {cp}",
+    "gearScore": "GS {gs}",
+    "fighting": "{boss} ile savaşıyor",
+    "inGame": "Oyunda",
+    "elyos": "Elyos",
+    "asmodian": "Asmodian",
+    "korea": "Kore",
+    "taiwan": "Tayvan",
+    "tierExpedition": "Sefer",
+    "tierConquestNormal": "Fetih (Normal)",
+    "tierConquestHard": "Fetih (Zor)"
+  },
+  "partyPromo": {
+    "title": "Yeni: Grubunuzdaki A2Tools kullanıcılarını görün",
+    "text": "A2Tools kullanan grup üyelerinin adının yanında küçük bir A2 etiketi görünür. Onların sayacında sizin adınızın yanında da aynı etiket görünür.",
+    "hint": "Grubunuzda A2Tools kullanan herkes üçüncü taraf sayaç kullandığınızı görebilir. Yalnızca karakter ve sunucu adlarının özet değerleri gönderilir. Bu özelliği istediğiniz zaman Ayarlar’dan değiştirebilirsiniz."
+  },
+  "discordPromo": {
+    "title": "Yeni: Discord etkinliği",
+    "text": "Arkadaşlarınız karakterinizi, sınıfınızı, seviyenizi, sunucunuzu ve bulunduğunuz boss savaşını veya zindanı Discord durumunuzda görebilir.",
+    "hint": "Bu bilgisayardaki Discord uygulaması kullanılır. Ek hesap gerekmez. Bu özelliği istediğiniz zaman Ayarlar’dan değiştirebilirsiniz.",
+    "done": "Bitti",
+    "close": "Kapat"
+  },
+  "accountPromo": {
+    "title": "Boss savaşlarınızı a2tools.app’te saklayın",
+    "text": "Ücretsiz hesap oluşturun veya giriş yapın. Her boss savaşı çevrimiçi kaydedilir. Paylaşım bağlantılarına, savaş kayıtlarınıza ve sıralamadaki yerinize her cihazdan ulaşın.",
+    "hint": "Diğer oyuncuların adları gizli kalır ve antrenman kuklaları hiçbir zaman yüklenmez. Bu özelliği istediğiniz zaman Ayarlar’dan değiştirebilirsiniz.",
+    "signIn": "Giriş yap",
+    "later": "Şimdi değil",
+    "close": "Kapat",
+    "guest": "Hesapsız devam et",
+    "guestHint": "Hesabınız olmasa da savaşlar yüklenir. Giriş yaptığınızda hesabınıza bağlanır."
+  },
+  "npcapPrompt": {
+    "ask": "A2Tools DPS Meter, oyun trafiğini okumak için Npcap’e ihtiyaç duyar. Npcap yüklü değil veya çalışmıyor.\n\nŞimdi yüklensin mi? Sayaç, Npcap kurulum dosyasını npcap.com’dan indirip açar. Npcap kurulunca sayaç otomatik olarak veri yakalamaya başlar.\n\nKendiniz kurmak için Hayır’ı seçin ve https://npcap.com/#download adresine gidin",
+    "downloadFailed": "Npcap kurulum dosyası indirilemedi ({error}).\n\nhttps://npcap.com/#download adresinden kendiniz kurup sayacı yeniden açın.",
+    "stillMissing": "Npcap hâlâ çalışmıyor. Kurulum tamamlanmadan kapatıldıysa Npcap’i https://npcap.com/#download adresinden kurup sayacı yeniden açın."
+  },
+  "pluginUpdatePrompt": {
+    "title": "A2Tools - Eklenti Güncellemesi",
+    "one": "Bir eklenti güncellemesi hazır:",
+    "many": "Eklenti güncellemeleri hazır:",
+    "alsoAsks": "Yeni sürüm ayrıca şu izinleri istiyor:",
+    "updateNow": "Şimdi güncellensin mi?",
+    "failed": "Güncellenemedi:"
+  },
+  "pluginDock": {
+    "tabs": "Eklentileri sekmelerde göster",
+    "stack": "Eklentileri alt alta diz",
+    "fold": "Paneli daralt",
+    "unfold": "Paneli genişlet",
+    "hideControls": "Kontrolleri gizle",
+    "showControls": "Kontrolleri göster",
+    "popOut": "Ayrı pencerede aç",
+    "pluginSettings": "Eklenti ayarları",
+    "editLayout": "Düzeni değiştir",
+    "hide": "Gizle (eklenti çalışmaya devam eder)",
+    "close": "Paneli gizle (eklentiler çalışmaya devam eder)",
+    "hideMeter": "DPS sayacını gizle",
+    "showMeter": "DPS sayacını göster",
+    "settings": "Sayaç ayarları",
+    "opacity": "Arka plan opaklığı",
+    "failed": "Bu eklenti başlatılamadı: {error}"
+  },
+  "sharing": {
+    "title": "Sıralama tablolarına katkıda bulunmak ister misiniz?",
+    "sub": "Başlamak için bir seçenek belirleyin. Daha sonra Ayarlar → Gizlilik bölümünden değiştirebilirsiniz.",
+    "shareTitle": "Savaşları anonim paylaş",
+    "recommended": "Önerilen",
+    "shareText": "Boss savaşlarınız tüm adlar gizlenerek a2tools.app’te herkese açık kayıtlara eklenir. Hesap gerekmez.",
+    "noTitle": "Paylaşma",
+    "noText": "Savaşlarınızla ilgili hiçbir veri bu bilgisayardan gönderilmez.",
+    "signInBefore": "Savaşlarınız kendi adınızla mı görünsün?",
+    "signIn": "A2 Tools ile giriş yap",
+    "signInAfter": "Daha önce paylaştığınız savaşlar hesabınıza aktarılır.",
+    "previewTitle": "Paylaşılan savaşın a2tools.app’teki görünümü",
+    "never": "Bilgisayarınızın adı ve karakterinizin tam adı hiçbir zaman gönderilmez.",
+    "policy": "Gizlilik politikası",
+    "continue": "Devam et"
+  },
+  "layout": {
+    "title": "Düzeni değiştir",
+    "hint": "Öğeleri sürükleyerek yerleştirin. Kenara yakın bırakılan öğeler kenara hizalanır. Bir eklenti öğesini kilitlemek veya kilidini açmak için çift tıklayın.",
+    "snap": "Hizala",
+    "gridOff": "Izgara: kapalı",
+    "gridOn": "Izgara: {px} px",
+    "cancel": "İptal",
+    "done": "Bitti",
+    "lockAll": "Tümünü kilitle",
+    "unlockAll": "Tüm kilitleri aç",
+    "lockAllTip": "Sayacı ve tüm eklenti araçlarını kilitler. Tıklamalar oyuna gider.",
+    "unlockAllTip": "Sayacın ve tüm eklenti araçlarının kilidini açar."
+  },
+  "netNotice": {
+    "title": "A2 Tools sunucularına ulaşılamıyor",
+    "text": "Tekrar denenmesine rağmen eklentiler, güncellemeler ve boss zamanlayıcıları indirilemedi. Sorun genellikle internet bağlantısından kaynaklanır. Cloudflare’in ücretsiz 1.1.1.1 uygulaması çoğu oyuncuda sorunu çözer.",
+    "ok": "Tamam",
+    "help": "Nasıl düzeltilir?"
+  },
+  "sharingNotice": {
+    "title": "Savaşlarınız sıralama tablolarına katkı sağlıyor",
+    "text": "Tamamladığınız boss savaşları, sizinki dahil tüm adlar gizlenerek (ör. Na***a) a2tools.app ile paylaşılır. Hesap gerekmez. Ayarlar → Gizlilik bölümünden paylaşımı istediğiniz zaman durdurabilirsiniz.",
+    "stop": "Paylaşımı durdur",
+    "details": "Ayrıntılar",
+    "keep": "Paylaşmaya devam et",
+    "stopped": "Paylaşım durduruldu. Önceden paylaştığınız savaşlar a2tools.app’ten kaldırılıyor."
+  },
+  "privacy": {
+    "title": "Gizlilik",
+    "intro": "Sayacın a2tools.app ile paylaştığı verileri buradan seçebilirsiniz.",
+    "share": "Boss savaşlarını anonim paylaş",
+    "shareHint": "Boss savaşı bittiğinde a2tools.app’teki herkese açık kayıtlara ve sıralamalara eklenir. Sizinki dahil tüm adlar gizlenir. Hesap gerekmez.",
+    "signedIn": "Oturum açıkken boss savaşlarınız A2 Tools hesabınıza yüklenir (bkz. A2 Tools Hesabı).",
+    "never": "Sohbet, bilgisayarınızın adı ve karakterinizin tam adı hiçbir zaman gönderilmez. Kayıtları Geliştiriciye Gönder (Gelişmiş) yalnızca düğmeye bastığınızda kayıt gönderir.",
+    "policy": "Gizlilik politikasının tamamı"
+  },
+  "changelog": {
+    "title": "Yenilikler",
+    "intro": "En yeni sürümden başlayarak son sürümler.",
+    "allReleases": "GitHub’daki tüm sürümler",
+    "installed": "Yüklü",
+    "available": "Güncelleme hazır",
+    "loading": "Sürüm notları yükleniyor…",
+    "none": "Henüz sürüm notu yok.",
+    "failed": "Sürüm notları yüklenemedi. Aşağıdaki GitHub bağlantısından da ulaşabilirsiniz."
+  },
+  "feedback": {
+    "title": "Geri Bildirim",
+    "intro": "Hata mı buldunuz veya bir öneriniz mi var? Geliştiriciye bildirin. Yalnızca buraya yazdıklarınız, sayaç sürümü ve işletim sisteminiz (ör. Windows) gönderilir. Kayıtlar ve karakter adları gönderilmez.",
+    "message": "Mesaj",
+    "messagePlaceholder": "Ne oldu veya ne görmek istersiniz?",
+    "contact": "İletişim (isteğe bağlı)",
+    "contactPlaceholder": "E-posta veya Discord adı",
+    "contactHint": "Yalnızca yanıt vermek için kullanılır. Anonim kalmak için boş bırakın.",
+    "send": "Gönder",
+    "sending": "Gönderiliyor...",
+    "sent": "Gönderildi. Teşekkürler!",
+    "empty": "Önce bir mesaj yazın.",
+    "tooLong": "Mesaj en fazla {max} karakter olabilir.",
+    "contactTooLong": "İletişim bilgisi çok uzun.",
+    "rateLimited": "Kısa sürede çok fazla geri bildirim gönderdiniz. Biraz sonra tekrar deneyin.",
+    "unavailable": "Şu anda geri bildirim gönderilemiyor. Lütfen daha sonra tekrar deneyin.",
+    "offline": "a2tools.app’e bağlanılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+    "invalid": "a2tools.app geri bildirimi kabul etmedi: {error}",
+    "failed": "Gönderilemedi. Lütfen daha sonra tekrar deneyin."
+  },
+  "footerMenu": {
+    "tip": "Alt çubukta gösterilecekleri seçin",
+    "ttk": "Tahmini öldürme süresi",
+    "partyTotal": "Grup toplamı",
+    "odyle": "Odyle enerjisi",
+    "ping": "Ping",
+    "jitter": "Gecikme dalgalanması: {ms} ms",
+    "fpTimer": "Uçuş gücü dolum süresi",
+    "fpPin": "Sabit uçuş gücü göstergesi",
+    "fpDetailed": "Ayrıntılı uçuş sayacı"
+  },
+  "chatCopy": {
+    "title": "Sonucunuzu oyun sohbeti için kopyalayın",
+    "copied": "Kopyalandı. Oyun sohbetine yapıştırabilirsiniz.",
+    "nothing": "Kopyalanacak sonuç yok. Bu savaşta hasar vermediniz",
+    "line": "{name} - {target} ({time}) | {dps} DPS | {damage} hasar | {pct} | #{rank}/{count}",
+    "lineSolo": "{name} - {target} ({time}) | {dps} DPS | {damage} hasar"
+  },
+  "fpTimer": {
+    "tip": "Uçuş gücü: {now} / {max} (%{pct}), {time} sonra dolacak",
+    "tipFlying": "Uçuş gücü: {now} / {max} (%{pct}), kalan uçuş süresi {time}"
+  },
+  "damageNumbers": {
+    "title": "Uçan Sayılar",
+    "dps": "DPS",
+    "tags": {
+      "crit": "Kritik",
+      "back": "Arka",
+      "front": "Ön",
+      "perfect": "Kusursuz",
+      "double": "Çift vuruş",
+      "crits": "{n} kritik"
+    }
+  },
+  "fpPin": {
+    "forward": "İleri",
+    "glide": "Süzülme",
+    "sprint": "Hızlanma",
+    "flying": "Uçuyor",
+    "refilling": "Doluyor",
+    "of": "tam doluyken {time}",
+    "seconds": "{n} sn"
+  },
+  "backupPrompt": {
+    "title": "Sayaç verileriniz yedeklensin mi?",
+    "text": "Destekçi olarak ayarlarınızı, savaş geçmişinizi ve eklenti verilerinizi (PvP, toplama, üretim) A2 Tools hesabınıza özel olarak, saatte en fazla bir kez otomatik yedekleyebilirsiniz. Bu seçeneği Ayarlar → A2 Tools Hesabı bölümünden değiştirebilirsiniz.",
+    "later": "Şimdi değil",
+    "on": "Yedeklemeyi aç"
+  }
+}

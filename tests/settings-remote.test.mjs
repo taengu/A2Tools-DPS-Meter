@@ -248,7 +248,7 @@ async function pair({ holdLanguage = null, features = null } = {}) {
   const settings = await makeWindow("settings");
   calls.length = 0;
   broadcasts.length = 0;
-  return { main, settings, values, calls, broadcasts, heldLanguages, writes: () => calls.filter((call) => call.command === "update_settings") };
+  return { main, settings, makeWindow, values, calls, broadcasts, heldLanguages, writes: () => calls.filter((call) => call.command === "update_settings") };
 }
 
 function assertSelected(surface, name, value) {
@@ -451,6 +451,32 @@ test("a late dictionary response cannot restore an older remotely selected langu
     assertSelected(surface, "language", "de");
   }
   assert.equal(fixture.writes().length, 2);
+});
+
+test("Türkçe persists, synchronizes across windows and survives a late dictionary response", async () => {
+  const fixture = await pair({ holdLanguage: "de" });
+  const choice = fixture.settings.dropdowns.get("language").menu.children.find((item) => item.dataset.value === "tr");
+  assert.equal(choice?.textContent, "Türkçe");
+  fixture.settings.pick("language", "de");
+  await settle();
+  assert.ok(fixture.heldLanguages.length > 0, "the previous selection is still loading");
+  fixture.settings.pick("language", "tr");
+  await settle();
+  fixture.heldLanguages.forEach((release) => release());
+  await settle();
+
+  assert.equal(fixture.values.get("dpsMeter.language"), "tr");
+  const reopened = await fixture.makeWindow("settings");
+  for (const surface of [fixture.main, fixture.settings, reopened]) {
+    assert.equal(surface.app.i18n.getLanguage(), "tr");
+    assert.equal(surface.root.getAttribute("lang"), "tr");
+    assert.equal(surface.translated.textContent, "translated-tr");
+    assertSelected(surface, "language", "tr");
+    surface.assertCombatIntact();
+  }
+  assert.equal(fixture.writes().length, 2);
+  assert.ok(fixture.writes().every((call) => call.view === "settings"));
+  assert.deepEqual(fixture.calls.filter((call) => call.command === "set_language").map((call) => call.args.language), ["de", "tr"]);
 });
 
 test("hidden settings stays paused and reopen refills newer values without writes or duplicate handlers", async () => {

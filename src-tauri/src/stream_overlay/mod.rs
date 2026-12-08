@@ -43,7 +43,7 @@ pub const TOKEN_KEY: &str = "dpsMeter.streamOverlayKey";
 pub const DEFAULT_PORT: u16 = 18731;
 
 /// Languages the meter ships UI text for; anything else falls back to English.
-const LANGUAGES: [&str; 10] = ["de", "en", "es", "fr", "ja", "ko", "pt", "ru", "zh-Hans", "zh-Hant"];
+const LANGUAGES: [&str; 11] = ["de", "en", "es", "fr", "ja", "ko", "pt", "ru", "tr", "zh-Hans", "zh-Hant"];
 
 /// What Settings shows.
 #[derive(Debug, Clone, Serialize, PartialEq)]
@@ -643,6 +643,7 @@ mod tests {
         let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/data");
         let de = page_labels(Some(&data), "de");
         let en = page_labels(Some(&data), "en");
+        let tr = page_labels(Some(&data), "tr");
         assert_eq!(de.lang, "de");
         assert!(!de.waiting.is_empty() && !en.waiting.is_empty());
         assert_ne!(de.waiting, en.waiting);
@@ -653,6 +654,11 @@ mod tests {
         assert_eq!(en.metrics["totalDamage"], "DMG");
         assert_eq!(en.metrics.len(), 6);
         assert_ne!(de.classes["gladiator"], "", "class names in the page's language");
+        assert!(LANGUAGES.contains(&"tr"));
+        assert_eq!(tr.lang, "tr");
+        assert_eq!(tr.waiting, "Savaş bekleniyor…");
+        assert_eq!(tr.metrics["totalHeal"], "İYİL.");
+        assert_eq!(tr.classes, en.classes);
         let none = page_labels(None, "en");
         assert_eq!(none.waiting, "Waiting for combat…");
     }

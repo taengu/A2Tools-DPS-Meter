@@ -7,7 +7,7 @@ const source = (name) => readFileSync(new URL("../" + name, import.meta.url), "u
 const i18nSource = source("public/src/js/i18n.js");
 const historySource = source("public/src/js/history.js");
 const classes = { "검성": "GLADIATOR", "수호성": "TEMPLAR", "궁성": "RANGER", "살성": "ASSASSIN", "마도성": "SORCERER", "치유성": "CLERIC", "정령성": "ELEMENTALIST", "호법성": "CHANTER", "권성": "FIGHTER" };
-const locales = ["en", "ko", "ja", "de", "fr", "es", "pt", "ru", "zh-Hant", "zh-Hans"];
+const locales = ["en", "ko", "ja", "de", "fr", "es", "pt", "ru", "tr", "zh-Hant", "zh-Hans"];
 const between = (text, start, end) => {
   const from = text.indexOf(start), to = text.indexOf(end, from);
   assert.ok(from >= 0 && to > from, "production renderer boundaries exist");
@@ -72,7 +72,7 @@ async function setup(language = "en") {
   return { ...d, window, context, i18n: window.i18n };
 }
 
-test("all nine class icons use existing class names in all ten languages", async () => {
+test("all nine class icons use existing class names in all supported languages", async () => {
   const h = await setup();
   const icons = Object.keys(classes).map(job => {
     const icon = new h.Element("img");

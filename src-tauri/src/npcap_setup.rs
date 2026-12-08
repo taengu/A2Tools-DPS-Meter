@@ -29,7 +29,7 @@ struct Texts {
 }
 
 #[cfg(feature = "online")]
-const LANGUAGES: [&str; 10] = ["de", "en", "es", "fr", "ja", "ko", "pt", "ru", "zh-Hans", "zh-Hant"];
+const LANGUAGES: [&str; 11] = ["de", "en", "es", "fr", "ja", "ko", "pt", "ru", "tr", "zh-Hans", "zh-Hant"];
 
 #[cfg(feature = "online")]
 fn texts(data_dir: Option<&Path>, lang: &str) -> Texts {
