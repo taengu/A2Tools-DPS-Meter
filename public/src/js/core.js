@@ -4660,7 +4660,9 @@ class DpsApp {
       { value: "ko", label: "한국어" },
       { value: "pt", label: "Português" },
       { value: "ru", label: "Русский" },
-      { value: "tr", label: "Türkçe" },
+      // Turkish (tr.json, #216) is held back from the picker until its
+      // newest strings are reviewed: put back for the release that ships it.
+      // { value: "tr", label: "Türkçe" },
       { value: "zh-Hant", label: "繁體中文" },
       { value: "zh-Hans", label: "简体中文" },
     ];

@@ -453,7 +453,9 @@ test("a late dictionary response cannot restore an older remotely selected langu
   assert.equal(fixture.writes().length, 2);
 });
 
-test("Türkçe persists, synchronizes across windows and survives a late dictionary response", async () => {
+// Skipped while Turkish is held back from the language picker (core.js
+// languageOptions): put back with it.
+test.skip("Türkçe persists, synchronizes across windows and survives a late dictionary response", async () => {
   const fixture = await pair({ holdLanguage: "de" });
   const choice = fixture.settings.dropdowns.get("language").menu.children.find((item) => item.dataset.value === "tr");
   assert.equal(choice?.textContent, "Türkçe");
