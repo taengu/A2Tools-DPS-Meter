@@ -360,8 +360,8 @@ const createI18n = ({
   // The stage is the tier's place among the instance's (by its name across
   // ids: Shattered Arkanis is 60006x and 610062), not the table's number:
   // the game lists Deus Research Base and Shattered Arkanis as Stages 1-4,
-  // which the table numbers 1, 3, 6, 9. Where it numbers them 1-4 already,
-  // nothing changes. The number in the table's own wording is replaced, so
+  // which the table numbers 1, 3, 6, 9 (the internal name suffix,
+  // DeusCenter_G_06). Where it numbers them 1-4 already, nothing changes. The number in the table's own wording is replaced, so
   // "Stage 9" reads "Stage 4", "9단계" "4단계".
   let dungeonTiers = null;
   let dungeonTiersFrom = null;
@@ -385,8 +385,14 @@ const createI18n = ({
         numbers.get(name).add(Number(tier.match(/\d+/)[0]));
       }
       const order = new Map([...numbers].map(([name, set]) => [name, [...set].sort((a, b) => a - b)]));
+      // Only where the table's numbers pass 4 (no instance has more than four
+      // stages: Dungeon.json): Deus and Arkanis' 1/3/6/9. Elsewhere they are
+      // the stages already, and a stage missing from the table (Noiran's
+      // Hidden Legacy's 2) mustn't move the others down.
       dungeonTiers = new Map([...single].map(([id, tier]) => {
-        const rank = order.get(nameOf(id)).indexOf(Number(tier.match(/\d+/)[0])) + 1;
+        const sorted = order.get(nameOf(id));
+        if (sorted[sorted.length - 1] <= 4) return [id, tier];
+        const rank = sorted.indexOf(Number(tier.match(/\d+/)[0])) + 1;
         return [id, tier.replace(/\d+/, String(rank))];
       }));
       dungeonTiers.names = !!dungeonStrings && Object.keys(dungeonStrings).length > 0;

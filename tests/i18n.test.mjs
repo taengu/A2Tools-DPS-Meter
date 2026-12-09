@@ -47,6 +47,9 @@ test("built UI resources support language switching and English dungeon fallback
   assert.equal(window.i18n.getDungeonLabel(600068), "Shattered Arkanis (Stage 3)");
   assert.equal(window.i18n.getDungeonLabel(610062), "Shattered Arkanis (Stage 4)");
   assert.equal(window.i18n.getDungeonLabel(610012), "Submerged Life Temple (Stage 3)", "already 1-4: unchanged");
+  // Noiran's Hidden Legacy: the table lacks its Stage 2 (610031); its 3 and 4 stay 3 and 4.
+  assert.equal(window.i18n.getDungeonLabel(610032), "Noiran's Hidden Legacy (Stage 3)");
+  assert.equal(window.i18n.getDungeonLabel(610033), "Noiran's Hidden Legacy (Stage 4)");
   // Conquest dungeons keep their labels.
   assert.equal(window.i18n.getDungeonLabel(600072), "Vakron Sky Island (Normal)");
   assert.equal(window.i18n.getDungeonLabel(600004), "Krao Cave (Hard)");
