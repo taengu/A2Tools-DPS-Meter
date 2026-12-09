@@ -10,7 +10,7 @@ The **[AION 2 DPS Meter website, a2tools.app](https://a2tools.app)** has the dow
 
 **[Download Latest Release](https://github.com/taengu/A2Tools-DPS-Meter/releases)** | **[A2Tools.app](https://a2tools.app)** | [Code signing policy](#code-signing-policy)
 
-[한국어](README_KO.md) | [简体中文](README_ZH.md) | [繁體中文](README_ZH-TW.md)
+[한국어](README_KO.md) | [简体中文](README_ZH.md) | [繁體中文](README_ZH-TW.md) | [Türkçe](README_TR.md)
 
 ## Features
 
@@ -22,7 +22,7 @@ The **[AION 2 DPS Meter website, a2tools.app](https://a2tools.app)** has the dow
 - DPS chart and timeline visualization
 - Battle history with auto-save for boss fights
 - Ping monitoring
-- Ten languages: English, Korean, Chinese (Traditional and Simplified), Japanese, German, French, Spanish, Portuguese and Russian
+- Eleven languages: English, Korean, Chinese (Traditional and Simplified), Japanese, German, French, Spanish, Portuguese, Russian and Turkish
 - Always-on-top transparent overlay
 - Themes and customization
 - Meter anchor setting (Top, Centre, Bottom)
