@@ -1,7 +1,9 @@
 //! Which window is active, on KDE. Wayland tells no application about another
 //! application's windows, but KWin runs scripts and a script can call D-Bus:
 //! the one loaded here tells the meter each time the active window changes,
-//! for "Hide when AION2 isn't focused". Other desktops are not covered.
+//! for "Hide when AION2 isn't focused". On other X11 desktops the X server
+//! says which window is active (`watch_x11`); other Wayland desktops are not
+//! covered.
 //!
 //! On Wayland it also keeps the meter's windows where they were left (#76):
 //! no application may place its own windows there, but a KWin script may.
@@ -843,15 +845,7 @@ impl Focus {
             }
         }
         let who = classify(pid.parse().unwrap_or(0), &class, &caption);
-        if who == Who::Game && !SEEN_GAME.swap(true, Ordering::Relaxed) {
-            tracing::info!("KWin: the game's window is active (class {class:?})");
-        }
-        let was = ACTIVE.swap(if who == Who::Other { 2 } else { 1 }, Ordering::Relaxed);
-        if was != ACTIVE.load(Ordering::Relaxed) && SEEN_GAME.load(Ordering::Relaxed) {
-            if let Some(on_change) = ON_CHANGE.get() {
-                on_change();
-            }
-        }
+        record(who, "KWin", &format!("class {class:?}"));
     }
 
     /// One of the meter's windows was moved or resized by the player.
@@ -931,6 +925,68 @@ impl Focus {
     }
 }
 
+/// Note who is active now, as `source` (KWin, or the X server) told it, and
+/// tell `ON_CHANGE` when the game or the meter gains or loses the front.
+fn record(who: Who, source: &str, detail: &str) {
+    if who == Who::Game && !SEEN_GAME.swap(true, Ordering::Relaxed) {
+        tracing::info!("{source}: the game's window is active ({detail})");
+    }
+    let was = ACTIVE.swap(if who == Who::Other { 2 } else { 1 }, Ordering::Relaxed);
+    if was != ACTIVE.load(Ordering::Relaxed) && SEEN_GAME.load(Ordering::Relaxed) {
+        if let Some(on_change) = ON_CHANGE.get() {
+            on_change();
+        }
+    }
+}
+
+/// How often the X server is asked which window is active.
+const X11_POLL: std::time::Duration = std::time::Duration::from_millis(250);
+
+/// An X11 session (not Wayland, where `_NET_ACTIVE_WINDOW` only covers
+/// XWayland's windows and says nothing of the rest).
+fn x11_session(session_type: Option<&str>, wayland_display: Option<&str>) -> bool {
+    match session_type.map(str::trim).filter(|s| !s.is_empty()) {
+        Some(t) => t.eq_ignore_ascii_case("x11"),
+        None => wayland_display.is_none_or(str::is_empty),
+    }
+}
+
+/// Outside KDE on X11, the window manager keeps the active window on the
+/// root window (`_NET_ACTIVE_WINDOW`) for any client to read: asked four
+/// times a second on a thread of its own (with its own X connection).
+/// Cinnamon took the game as always in front, so "Hide when AION2 isn't
+/// focused" never hid (Plutia, 2026-12-09).
+fn watch_x11(on_change: impl Fn() + Send + Sync + 'static) -> Result<(), String> {
+    if super::game_cursor::active_window().is_none() {
+        return Err("the window manager doesn't say which window is active (_NET_ACTIVE_WINDOW)".into());
+    }
+    let _ = ON_CHANGE.set(Box::new(on_change));
+    std::thread::Builder::new()
+        .name("x11-focus".into())
+        .spawn(|| {
+            let mut warned = false;
+            loop {
+                match super::game_cursor::active_window() {
+                    Some(Some((game, pid, title))) => {
+                        let who = if game { Who::Game } else { classify(pid, "", &title) };
+                        record(who, "X11", &format!("pid {pid}"));
+                        warned = false;
+                    }
+                    Some(None) => record(Who::Other, "X11", "no window"),
+                    None if !warned => {
+                        tracing::info!("X11: the active window can't be read now");
+                        warned = true;
+                    }
+                    None => {}
+                }
+                std::thread::sleep(X11_POLL);
+            }
+        })
+        .map_err(|e| format!("starting the X11 focus thread: {e}"))?;
+    tracing::info!("The X server reports the active window (_NET_ACTIVE_WINDOW)");
+    Ok(())
+}
+
 #[derive(Debug, PartialEq)]
 enum Who {
     Game,
@@ -956,10 +1012,19 @@ fn classify(pid: u32, class: &str, caption: &str) -> Who {
     if crate::platform::procfs::is_aion2_process(&comm, &cmdline) { Who::Game } else { Who::Other }
 }
 
-/// Serve `Focus` on the session bus and load the script into KWin. Does
-/// nothing outside KDE: there the game is taken as always focused.
+/// Serve `Focus` on the session bus and load the script into KWin. Outside
+/// KDE on X11 the X server is asked instead (`watch_x11`); elsewhere (other
+/// Wayland desktops) the game is taken as always focused.
 pub fn watch(on_change: impl Fn() + Send + Sync + 'static) -> Result<(), String> {
-    if !super::process::is_kde() || CONNECTION.get().is_some() {
+    if CONNECTION.get().is_some() || ON_CHANGE.get().is_some() {
+        return Ok(());
+    }
+    if !super::process::is_kde() {
+        let session = std::env::var("XDG_SESSION_TYPE").ok();
+        let wayland = std::env::var("WAYLAND_DISPLAY").ok();
+        if x11_session(session.as_deref(), wayland.as_deref()) {
+            return watch_x11(on_change);
+        }
         return Ok(());
     }
     let connection = zbus::blocking::connection::Builder::session()
@@ -998,6 +1063,17 @@ pub fn watch(on_change: impl Fn() + Send + Sync + 'static) -> Result<(), String>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn active_window_is_read_from_x_only_in_x11_sessions() {
+        assert!(x11_session(Some("x11"), None));
+        assert!(x11_session(Some("X11"), Some("wayland-0")));
+        assert!(!x11_session(Some("wayland"), Some("wayland-0")));
+        assert!(!x11_session(Some("wayland"), None));
+        assert!(x11_session(None, None));
+        assert!(x11_session(Some(""), Some("")));
+        assert!(!x11_session(None, Some("wayland-0")));
+    }
 
     #[test]
     fn hyprland_monitors_are_in_layout_coordinates() {

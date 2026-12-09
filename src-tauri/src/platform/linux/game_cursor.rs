@@ -21,6 +21,8 @@ struct Conn {
     fixes: xfixes::Xlib,
     display: *mut xlib::Display,
     pid_atom: xlib::Atom,
+    /// `_NET_ACTIVE_WINDOW`, 0 where the server has no such atom.
+    active_atom: xlib::Atom,
     /// The Alt keys' keycodes (Alt_L, Alt_R), 0 where there is none.
     alt_codes: [u8; 2],
 }
@@ -68,7 +70,7 @@ fn open() -> Option<Conn> {
     // SAFETY: installs a handler for the process; see `on_x_error`.
     let previous = unsafe { (x.XSetErrorHandler)(Some(on_x_error)) };
     let _ = PREVIOUS_HANDLER.set(previous);
-    let mut conn = Conn { x, fixes, display, pid_atom: 0, alt_codes: [0; 2] };
+    let mut conn = Conn { x, fixes, display, pid_atom: 0, active_atom: 0, alt_codes: [0; 2] };
     let (mut event_base, mut error_base) = (0, 0);
     let (mut major, mut minor): (c_int, c_int) = (4, 0);
     let ok = unsafe {
@@ -80,6 +82,7 @@ fn open() -> Option<Conn> {
         return None;
     }
     conn.pid_atom = unsafe { (conn.x.XInternAtom)(display, c"_NET_WM_PID".as_ptr(), xlib::True) };
+    conn.active_atom = unsafe { (conn.x.XInternAtom)(display, c"_NET_ACTIVE_WINDOW".as_ptr(), xlib::True) };
     // XK_Alt_L, XK_Alt_R.
     for (slot, sym) in conn.alt_codes.iter_mut().zip([0xffe9u64, 0xffea]) {
         *slot = unsafe { (conn.x.XKeysymToKeycode)(display, sym as xlib::KeySym) };
@@ -107,6 +110,62 @@ pub fn shown() -> Option<bool> {
             return Some(false);
         }
         Some(cursor_visible(c))
+    })
+}
+
+/// The window the window manager calls active (`_NET_ACTIVE_WINDOW` on the
+/// root window, EWMH): `Some(None)` when none is (the desktop, or all
+/// minimised), `Some(Some(game, pid, title))` otherwise, `game` when it is
+/// the game's (by class or process, as `shown` tells it). `None` with no X
+/// display, or a window manager that doesn't say.
+pub fn active_window() -> Option<Option<(bool, u32, String)>> {
+    CONN.with(|conn| {
+        let c = conn.as_ref()?;
+        if c.active_atom == 0 {
+            return None;
+        }
+        let window = unsafe {
+            let root = (c.x.XDefaultRootWindow)(c.display);
+            let (mut actual_type, mut actual_format) = (0, 0);
+            let (mut items, mut after): (c_ulong, c_ulong) = (0, 0);
+            let mut data: *mut c_uchar = std::ptr::null_mut();
+            let status = (c.x.XGetWindowProperty)(
+                c.display,
+                root,
+                c.active_atom,
+                0,
+                1,
+                xlib::False,
+                xlib::XA_WINDOW,
+                &mut actual_type,
+                &mut actual_format,
+                &mut items,
+                &mut after,
+                &mut data,
+            );
+            if status != 0 || data.is_null() {
+                // No property at all: the window manager doesn't keep it.
+                return None;
+            }
+            let window = (actual_format == 32 && items >= 1).then(|| *(data as *const c_ulong) as xlib::Window);
+            (c.x.XFree)(data.cast());
+            window?
+        };
+        if window == 0 {
+            return Some(None);
+        }
+        let title = unsafe {
+            let mut name: *mut std::os::raw::c_char = std::ptr::null_mut();
+            if (c.x.XFetchName)(c.display, window, &mut name) != 0 && !name.is_null() {
+                let s = CStr::from_ptr(name).to_string_lossy().into_owned();
+                (c.x.XFree)(name.cast());
+                s
+            } else {
+                String::new()
+            }
+        };
+        let pid = pid_of(c, window).unwrap_or(0);
+        Some(Some((is_game_window(c, window), pid, title)))
     })
 }
 

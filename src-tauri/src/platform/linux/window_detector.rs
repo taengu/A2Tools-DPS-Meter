@@ -61,9 +61,10 @@ pub fn alt_readable() -> Option<bool> {
     alt_held().map(|_| true)
 }
 
-/// Which window has focus, as KWin reports it (see `focus`). Elsewhere it is
-/// not knowable on Wayland and not wired up for X11, so the game is reported
-/// as focused: auto-hide then never hides the meter, rather than always.
+/// Which window has focus, as KWin reports it, or on other X11 desktops the
+/// X server (`_NET_ACTIVE_WINDOW`; see `focus`). On other Wayland desktops it
+/// is not knowable, so the game is reported as focused: auto-hide then never
+/// hides the meter, rather than always.
 pub fn is_aion2_foreground() -> bool {
     super::focus::game_or_meter_active().unwrap_or(true)
 }
