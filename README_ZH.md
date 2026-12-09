@@ -10,7 +10,7 @@
 
 **[下载最新版本](https://github.com/taengu/A2Tools-DPS-Meter/releases)** | **[A2Tools.app](https://a2tools.app)**
 
-[English](README.md) | [한국어](README_KO.md) | [繁體中文](README_ZH-TW.md)
+[English](README.md) | [한국어](README_KO.md) | [繁體中文](README_ZH-TW.md) | [Türkçe](README_TR.md)
 
 ---
 
@@ -24,7 +24,7 @@
 - DPS 图表和时间线
 - Boss 战斗历史自动保存
 - 延迟监控
-- 十种语言：中文简体/繁体、英语、韩语、日语、德语、法语、西班牙语、葡萄牙语、俄语
+- 十一种语言：中文简体/繁体、英语、韩语、日语、德语、法语、西班牙语、葡萄牙语、俄语、土耳其语
 - 置顶透明悬浮窗
 - 主题和自定义设置
 - 用另一台电脑上的 OBS 直播的直播叠加层：作为浏览器源添加，可以自定义直播中显示的你的名字
