@@ -39,6 +39,13 @@ test("built UI resources support language switching and English dungeon fallback
   assert.equal(window.i18n.getDungeonLabel(600065), "Shattered Arkanis (Stage 3)");
   assert.equal(window.i18n.getDungeonLabel(600053), "Deus Research Base (Stage 1)");
   assert.equal(window.i18n.getDungeonLabel(600064), "Shattered Arkanis", "a stage the table doesn't know: the name alone");
+  // Smaller Transcendence families too: their last digit read as
+  // Exploration / Normal / Hard.
+  assert.equal(window.i18n.getDungeonLabel(610011), "Submerged Life Temple (Stage 2)");
+  assert.equal(window.i18n.getDungeonLabel(610052), "Deus Research Base (Stage 9)");
+  // Conquest dungeons keep their labels.
+  assert.equal(window.i18n.getDungeonLabel(600072), "Vakron Sky Island (Normal)");
+  assert.equal(window.i18n.getDungeonLabel(600004), "Krao Cave (Hard)");
 });
 
 function settingsI18n({ ready, fetchJson, elements = [] } = {}) {
