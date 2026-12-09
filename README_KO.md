@@ -10,7 +10,7 @@ AION 2 실시간 DPS 미터 오버레이. 게임 네트워크 패킷을 캡처�
 
 **[최신 버전 다운로드](https://github.com/taengu/A2Tools-DPS-Meter/releases)** | **[A2Tools.app](https://a2tools.app)**
 
-[English](README.md) | [简体中文](README_ZH.md) | [繁體中文](README_ZH-TW.md)
+[English](README.md) | [简体中文](README_ZH.md) | [繁體中文](README_ZH-TW.md) | [Türkçe](README_TR.md)
 
 ## 주요 기능
 
@@ -22,7 +22,7 @@ AION 2 실시간 DPS 미터 오버레이. 게임 네트워크 패킷을 캡처�
 - DPS 차트 및 타임라인
 - 보스전 자동 저장
 - 핑 모니터링
-- 10개 언어: 한국어, 영어, 중국어(번체/간체), 일본어, 독일어, 프랑스어, 스페인어, 포르투갈어, 러시아어
+- 11개 언어: 한국어, 영어, 중국어(번체/간체), 일본어, 독일어, 프랑스어, 스페인어, 포르투갈어, 러시아어, 튀르키예어
 - 항상 위 투명 오버레이
 - 테마 및 커스터마이징
 - 다른 PC의 OBS로 방송하는 방송 오버레이: 브라우저 소스로 추가하며, 방송에 표시할 내 이름을 정할 수 있음
