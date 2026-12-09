@@ -630,7 +630,18 @@
     };
 
     // The list comes with whether developer mode is on.
-    invoke("plugin_list").then((v) => { render(v); loadCatalog(); }).catch(() => {});
+    let listed = false;
+    invoke("plugin_list").then((v) => { listed = true; render(v); loadCatalog(); }).catch(() => {});
+    // Its words once the dictionary has loaded, and again on a language
+    // switch: drawn before it (an offline build's message at once), they
+    // stayed English, and a switch left both lists in the old language.
+    // Not before the list itself has come (until then there is nothing
+    // drawn, and the catalog would read as offline).
+    window.i18n?.onChange?.(() => {
+      if (!listed) return;
+      render();
+      renderCatalog();
+    });
     // An update installed from the prompt at start (plugins::alert_updates_at_start).
     window.__TAURI__?.window?.getCurrentWindow?.().listen("plugins-changed", () => {
       invoke("plugin_list").then((v) => { render(v); loadCatalog(); }).catch(() => {});
