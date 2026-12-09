@@ -7681,10 +7681,13 @@ class DpsApp {
       (rawIp === "127.0.0.1" || rawIp === "::1"
         ? this.i18n?.t("connection.loopback", "Local Loopback") ?? "Local Loopback"
         : rawIp);
-    const hasPort = Number.isFinite(Number(info?.port));
+    // No port until game traffic is seen: the backend sends null, and
+    // Number(null) is 0, which passed as a port and showed "null".
+    const portNumber = info?.port == null ? NaN : Number(info.port);
+    const hasPort = Number.isInteger(portNumber) && portNumber > 0;
     this.isDetectingPort = this.aionRunning && !hasPort;
     const port = hasPort
-      ? String(info.port)
+      ? String(portNumber)
       : this.isDetectingPort
         ? this.i18n?.t("connection.detecting", "Connecting...")
         : this.i18n?.t("connection.auto", "Auto");
