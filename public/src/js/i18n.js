@@ -352,6 +352,25 @@ const createI18n = ({
   // are Exploration, Conquest Normal and Conquest Hard; a dungeon with nine
   // ids (Deus Research Base, Shattered Arkanis) has levels instead; the older
   // dungeons' fourth id is not named yet.
+  // The tier the NPC table gives an instance's bosses ("Stage 1", in the
+  // table's language), when they all agree; built once per language.
+  let dungeonTiers = null;
+  let dungeonTiersFrom = null;
+  const npcTierOfDungeon = (dungeonId) => {
+    if (dungeonTiersFrom !== npcStrings) {
+      dungeonTiersFrom = npcStrings;
+      const found = new Map();
+      for (const value of Object.values(npcStrings || {})) {
+        if (!value || typeof value !== "object" || !value.tier || !value.dungeonId) continue;
+        const key = Number(value.dungeonId);
+        if (!found.has(key)) found.set(key, new Set());
+        found.get(key).add(String(value.tier));
+      }
+      dungeonTiers = new Map([...found].filter(([, tiers]) => tiers.size === 1).map(([key, tiers]) => [key, [...tiers][0]]));
+    }
+    return dungeonTiers.get(Number(dungeonId)) || "";
+  };
+
   const getDungeonDifficulty = (dungeonId) => {
     const id = Number(dungeonId) || 0;
     const entry = dungeonStrings?.[String(id)];
@@ -360,8 +379,12 @@ const createI18n = ({
     const group = id - n;
     const size = Object.keys(dungeonStrings).filter((k) => Number(k) - (Number(k) % 10) === group).length;
     if (size >= 9) {
-      const label = format("dungeon.difficulty.level", { n }, "");
-      return label ? { key: "level", label } : null;
+      // A family of nine (Transcendence: Deus Research Base 60005x,
+      // Shattered Arkanis 60006x): its stage is the one the NPC table gives
+      // the instance's bosses ("Stage 1" for 600063), not the id's last
+      // digit, which ran two ahead (600063 showed Level 3). Unknown: none.
+      const stage = npcTierOfDungeon(id);
+      return stage ? { key: "level", label: stage } : null;
     }
     const key = entry.difficulty || { 1: "exploration", 2: "normal", 3: "hard" }[n];
     const label = key ? t(`dungeon.difficulty.${key}`, "") : "";

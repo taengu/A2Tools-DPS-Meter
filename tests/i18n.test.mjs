@@ -33,6 +33,12 @@ test("built UI resources support language switching and English dungeon fallback
   await window.i18n.setLanguage("en", { persist: false });
   assert.equal(window.i18n.t("target.all"), en.target.all);
   assert.match(window.i18n.getDungeonLabel(600001), /^Krao Cave/);
+  // A Transcendence family of nine ids: the stage its bosses' table gives,
+  // not the id's last digit (600063 showed "Level 3" for Stage 1).
+  assert.equal(window.i18n.getDungeonLabel(600063), "Shattered Arkanis (Stage 1)");
+  assert.equal(window.i18n.getDungeonLabel(600065), "Shattered Arkanis (Stage 3)");
+  assert.equal(window.i18n.getDungeonLabel(600053), "Deus Research Base (Stage 1)");
+  assert.equal(window.i18n.getDungeonLabel(600064), "Shattered Arkanis", "a stage the table doesn't know: the name alone");
 });
 
 function settingsI18n({ ready, fetchJson, elements = [] } = {}) {
