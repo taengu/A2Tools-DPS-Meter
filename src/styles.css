@@ -9525,13 +9525,21 @@ html.a2-offline .historyUploadBtn {
   font-size: 11px;
   font-weight: 500;
 }
-/* What a plugin may do, in the install prompt. */
-.settingsPanel .pluginConsentList {
-  margin: 0 0 12px;
-  padding-left: 18px;
-  font-size: 13px;
-  line-height: 1.5;
+/* The install prompt: never taller than the window; what the plugin may do
+   scrolls inside it, and Cancel / Install stay in view. */
+.settingsPanel .pluginConsent .hotkeyConsentCard {
+  display: flex;
+  flex-direction: column;
+  width: min(460px, 100%);
+  max-height: calc(100vh - 32px);
 }
+.settingsPanel .pluginConsentList {
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 0 12px;
+  font-size: 12px;
+}
+.settingsPanel .pluginConsent .hotkeyConsentActions { flex: none; }
 .settingsPanel .hotkeyConsentCard .pluginConsentNote {
   font-size: 12px;
   opacity: 0.75;
@@ -10076,28 +10084,102 @@ html.a2-offline .historyUploadBtn {
   color: rgba(255, 255, 255, 0.45);
   word-break: break-all;
 }
+/* A plugin's description: three lines, More for the rest. */
+.settingsPanel .pluginDescBox { margin: 0 0 12px; }
+.settingsPanel .pluginDescBox .pluginDescFull { margin: 0; }
+.settingsPanel .pluginDescFull.isClamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.settingsPanel .pluginMoreBtn {
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--settings-accent, #22b8cf);
+  font: inherit;
+  cursor: pointer;
+}
+.settingsPanel .pluginMoreBtn:hover { text-decoration: underline; }
+.settingsPanel .pluginMoreBtn[hidden] { display: none; }
+
+/* Its details in titled parts (Settings, Access), a rule between them. */
+.settingsPanel .pluginSection {
+  margin: 0 0 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.settingsPanel .pluginDetailTitle {
+  margin-bottom: 7px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 11px;
+  font-weight: 600;
+}
+/* Its four switches, two to a row where there is room. */
 .settingsPanel .pluginOptions {
   display: grid;
-  gap: 6px;
-  margin-bottom: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 7px 24px;
 }
 .settingsPanel .pluginOption {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  max-width: 340px;
   cursor: pointer;
 }
-.settingsPanel .pluginOptionText { color: rgba(255, 255, 255, 0.82); }
-.settingsPanel .pluginDetailTitle {
-  margin-bottom: 3px;
-  color: rgba(255, 255, 255, 0.5);
+.settingsPanel .pluginOptionText {
+  color: rgba(255, 255, 255, 0.82);
+  line-height: 1.35;
 }
-.settingsPanel .pluginPerms ul {
-  margin: 0 0 12px;
-  padding-left: 16px;
+
+/* What it may do: a row of chips for what it sees, one for what it can do. */
+.settingsPanel .pluginAccess { display: grid; gap: 6px; }
+.settingsPanel .pluginAccessRow {
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  align-items: start;
+  gap: 8px;
+}
+.settingsPanel .pluginAccessLabel {
+  padding-top: 3px;
+  color: rgba(255, 255, 255, 0.45);
+}
+.settingsPanel .pluginChips { display: flex; flex-wrap: wrap; gap: 4px; }
+.settingsPanel .pluginChip {
+  padding: 2px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.85);
+  font: inherit;
+  line-height: 1.4;
+  cursor: help;
+}
+.settingsPanel button.pluginChipMore { cursor: pointer; }
+.settingsPanel .pluginChipMore::after { content: " ▾"; opacity: 0.6; }
+.settingsPanel .pluginChipMore[aria-expanded="true"]::after { content: " ▴"; }
+.settingsPanel .pluginChipMore:hover { border-color: rgba(255, 255, 255, 0.3); }
+.settingsPanel .pluginFieldList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  margin-left: 50px;
+  color: rgba(255, 255, 255, 0.55);
   line-height: 1.5;
+}
+.settingsPanel .pluginFieldList[hidden] { display: none; }
+.settingsPanel .pluginAccessNote {
+  margin-left: 50px;
+  color: #f0c46c;
+  line-height: 1.4;
+}
+.settingsPanel .pluginAccessNone { color: rgba(255, 255, 255, 0.6); }
+.settingsPanel .pluginDetailActions {
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
 }
 .settingsPanel .pluginDetailActions { display: flex; gap: 8px; }
 .settingsPanel .pluginRemoveBtn { height: 24px; padding: 0 10px; font-size: 12px; }

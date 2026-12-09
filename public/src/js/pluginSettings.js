@@ -110,56 +110,84 @@
       return box;
     };
 
-    // A permission, in plain words.
-    const describe = (permission) => {
-      if (permission === "storage") return t("settings.plugins.permStorage", "Save its own data on this computer");
-      if (permission === "notify") return t("settings.plugins.permNotify", "Show short messages in its window");
-      if (permission === "widgets") {
-        return t("settings.plugins.permWidgets", "Show small windows of its own, which you can move anywhere and lock in place");
+    // Each permission: its sentence (a chip's tooltip), its chip's short
+    // label, and its group: what the plugin sees, or what it can do.
+    const PERMISSIONS = {
+      "events:character": ["permCharacter", "See your character's name, server, class and level", "chipCharacter", "Your character", "sees"],
+      "events:party": ["permParty", "See your party members' names and classes", "chipParty", "Your party", "sees"],
+      "events:stats": ["permStats", "See your character's stats, such as cooldown reduction", "chipStats", "Your stats", "sees"],
+      "events:loot": ["permLoot", "See your loot: the items you pick up or receive, and what you gather", "chipLoot", "Your loot", "sees"],
+      "events:inventory": ["permInventory", "See the items in your character's bag and personal warehouse", "chipInventory", "Bag and warehouse", "sees"],
+      "events:loot-rolls": ["permLootRolls", "See Dice Roll loot: the item, who rolled what, and who won it", "chipLootRolls", "Dice rolls", "sees"],
+      "events:black-market": ["permBlackMarket", "See the Black Cloud Merchants' stock when you open their shop: the items and their prices", "chipBlackMarket", "Black Cloud Merchants", "sees"],
+      "events:kda": ["permKda", "Count your kills, assists and deaths against players, naming the players you kill or help kill", "chipKda", "PvP kills and deaths", "sees"],
+      "events:death-recap": ["permDeathRecap", "After a player kills you: who they were and the damage they did to you", "chipDeathRecap", "Who killed you", "sees"],
+      "feed:boss-timers": ["permBossTimers", "Read the field boss timers players share through a2tools.app", "chipBossTimers", "Boss timers", "sees"],
+      fps: ["permFps", "Show the game's frame rate (on Windows, the meter asks to run as administrator for it)", "chipFps", "Frame rate", "sees"],
+      window: ["permWindow", "Show and hide its own window, without taking focus from the game", "chipWindow", "Its own window", "can"],
+      widgets: ["permWidgets", "Show small windows of its own, which you can move anywhere and lock in place", "chipWidgets", "Widgets", "can"],
+      notify: ["permNotify", "Show short messages in its window", "chipNotify", "Messages", "can"],
+      storage: ["permStorage", "Save its own data on this computer", "chipStorage", "Save data", "can"],
+      screenshot: ["permScreenshot", "Take screenshots of its own window, to the clipboard and your screenshot folder", "chipScreenshot", "Screenshots", "can"],
+      hotkeys: ["permHotkeys", "Use keybinds you set for it in Settings → Keybinds (it is told only of those)", "chipHotkeys", "Keybinds", "can"],
+    };
+
+    // What a plugin may do, as two rows of chips (Sees, Can), each chip's
+    // sentence in its tooltip. Its game fields (decoder:*) are one chip,
+    // opened to list them: Shugo's Ledger has 18, which as a line each ran
+    // the install prompt off the window.
+    const accessView = (permissions) => {
+      const box = el("div", "pluginAccess");
+      if (!permissions.length) {
+        box.append(el("div", "pluginAccessNone", t("settings.plugins.permNone", "Nothing beyond showing its window")));
+        return box;
       }
-      if (permission === "window") {
-        return t("settings.plugins.permWindow", "Show and hide its own window, without taking focus from the game");
+      const groups = { sees: [], can: [] };
+      const fields = [];
+      for (const p of permissions) {
+        if (p.startsWith("decoder:")) {
+          fields.push(p.slice(8));
+          continue;
+        }
+        const known = PERMISSIONS[p];
+        const chip = el("span", "pluginChip", known ? t(`settings.plugins.${known[2]}`, known[3]) : p);
+        if (known) chip.title = t(`settings.plugins.${known[0]}`, known[1]);
+        groups[known ? known[4] : "can"].push(chip);
       }
-      if (permission === "events:character") {
-        return t("settings.plugins.permCharacter", "See your character's name, server, class and level");
+      let fieldList = null;
+      if (fields.length) {
+        const chip = el("button", "pluginChip pluginChipMore",
+          t("settings.plugins.chipDecoder", "Game data ({n})", { n: fields.length }));
+        chip.type = "button";
+        chip.setAttribute("aria-expanded", "false");
+        fieldList = el("div", "pluginFieldList");
+        fieldList.hidden = true;
+        fieldList.append(...fields.map((f) => el("span", "pluginField", f.replace(/-/g, " "))));
+        chip.title = t("settings.plugins.decoderTip", "Reads selected game fields, which may include other players");
+        chip.addEventListener("click", (e) => {
+          e.stopPropagation();
+          fieldList.hidden = !fieldList.hidden;
+          chip.setAttribute("aria-expanded", String(!fieldList.hidden));
+        });
+        groups.sees.push(chip);
       }
-      if (permission === "feed:boss-timers") {
-        return t("settings.plugins.permBossTimers", "Read the field boss timers players share through a2tools.app");
+      for (const [group, key, fallback] of [["sees", "accessSees", "Sees"], ["can", "accessCan", "Can"]]) {
+        if (!groups[group].length) continue;
+        const row = el("div", "pluginAccessRow");
+        const chips = el("div", "pluginChips");
+        chips.append(...groups[group]);
+        row.append(el("span", "pluginAccessLabel", t(`settings.plugins.${key}`, fallback)), chips);
+        box.append(row);
+        if (group === "sees" && fieldList) {
+          // Said in full under what it sees, not only in a tooltip: the game
+          // data it reads can be about other players too.
+          box.append(
+            el("div", "pluginAccessNote", t("settings.plugins.decoderIntro", "The game data it reads may include other players.")),
+            fieldList,
+          );
+        }
       }
-      if (permission === "fps") {
-        return t("settings.plugins.permFps", "Show the game's frame rate (on Windows, the meter asks to run as administrator for it)");
-      }
-      if (permission === "screenshot") {
-        return t("settings.plugins.permScreenshot", "Take screenshots of its own window, to the clipboard and your screenshot folder");
-      }
-      if (permission === "events:death-recap") {
-        return t("settings.plugins.permDeathRecap", "After a player kills you: who they were and the damage they did to you");
-      }
-      if (permission === "events:loot-rolls") {
-        return t("settings.plugins.permLootRolls", "See Dice Roll loot: the item, who rolled what, and who won it");
-      }
-      if (permission === "events:loot") {
-        return t("settings.plugins.permLoot", "See your loot: the items you pick up or receive, and what you gather");
-      }
-      if (permission === "events:black-market") {
-        return t("settings.plugins.permBlackMarket", "See the Black Cloud Merchants' stock when you open their shop: the items and their prices");
-      }
-      if (permission === "events:kda") {
-        return t("settings.plugins.permKda", "Count your kills, assists and deaths against players, naming the players you kill or help kill");
-      }
-      if (permission === "events:stats") {
-        return t("settings.plugins.permStats", "See your character's stats, such as cooldown reduction");
-      }
-      if (permission === "events:inventory") {
-        return t("settings.plugins.permInventory", "See the items in your character's bag and personal warehouse");
-      }
-      if (permission === "hotkeys") {
-        return t("settings.plugins.permHotkeys", "Use keybinds you set for it in Settings → Keybinds (it is told only of those)");
-      }
-      if (permission.startsWith("decoder:")) {
-        return t("settings.plugins.permDecoder", "Read selected game fields (may include other players): {name}", { name: permission.slice(8) });
-      }
-      return permission;
+      return box;
     };
 
     // Ask before installing, listing what the plugin may do. Resolves true to go ahead.
@@ -167,12 +195,7 @@
       new Promise((resolve) => {
         consent.querySelector(".hotkeyConsentTitle").textContent = title;
         consent.querySelector(".pluginConsentIntro").textContent = intro;
-        const items = permissions.length
-          ? permissions.map(describe)
-          : [t("settings.plugins.permNone", "Nothing beyond showing its window")];
-        consent.querySelector(".pluginConsentList").replaceChildren(
-          ...items.map((text) => Object.assign(document.createElement("li"), { textContent: text })),
-        );
+        consent.querySelector(".pluginConsentList").replaceChildren(accessView(permissions));
         const yes = consent.querySelector(".pluginConsentConfirm");
         const no = consent.querySelector(".pluginConsentCancel");
         yes.textContent = confirm;
@@ -288,16 +311,39 @@
       return item;
     };
 
+    // A titled part of a plugin's details (Settings, Access).
+    const section = (title, ...children) => {
+      const box = el("div", "pluginSection");
+      box.append(el("div", "pluginDetailTitle", title), ...children);
+      return box;
+    };
+
     // What it may do, in its details.
-    const permissionList = (permissions, installed) => {
-      const box = el("div", "pluginPerms");
-      box.append(el("div", "pluginDetailTitle", installed
-        ? t("settings.plugins.permsTitle", "It can:")
-        : t("settings.plugins.consentIntro", "It will be able to:")));
-      const ul = el("ul");
-      const items = permissions.length ? permissions.map(describe) : [t("settings.plugins.permNone", "Nothing beyond showing its window")];
-      ul.append(...items.map((text) => el("li", "", text)));
-      box.append(ul);
+    const permissionList = (permissions) =>
+      section(t("settings.plugins.accessTitle", "Access"), accessView(permissions));
+
+    // The whole description, cut to three lines with More to read the rest
+    // (shown only when it is cut).
+    const longText = (text, className = "pluginDescFull") => {
+      const box = el("div", "pluginDescBox");
+      const p = el("p", `${className} isClamped`, text);
+      const more = el("button", "pluginMoreBtn", t("settings.plugins.more", "More"));
+      more.type = "button";
+      more.hidden = true;
+      more.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const clamped = p.classList.toggle("isClamped");
+        more.textContent = clamped ? t("settings.plugins.more", "More") : t("settings.plugins.less", "Less");
+      });
+      box.append(p, more);
+      // Measured once it is laid out (its details may still be folded).
+      const measure = () => {
+        if (!p.isConnected || !p.offsetParent) return false;
+        more.hidden = p.scrollHeight <= p.clientHeight + 1;
+        return true;
+      };
+      const watch = new ResizeObserver(() => { if (measure()) watch.disconnect(); });
+      watch.observe(p);
       return box;
     };
 
@@ -409,7 +455,8 @@
       const tests = offered.filter((e) => e.test);
       const rowFor = (entry) => {
         if (!matches(entry.name, entry.description, entry.id, entry.author)) return;
-        const details = [el("p", "pluginDescFull", entry.description || "")];
+        const details = [];
+        if (entry.description) details.push(longText(entry.description));
         if (entry.author) details.push(el("div", "pluginAuthor", t("settings.plugins.by", "by {author}", { author: entry.author })));
         details.push(permissionList(entry.permissions || []));
         catalogList.append(
@@ -576,7 +623,7 @@
           if (notes.length) details.push(whatsNew(notes, newer ? newer.to : p.version));
         }
         if (p.error) details.push(el("p", "pluginDescFull pluginError", p.error));
-        else if (p.description) details.push(el("p", "pluginDescFull", p.description));
+        else if (p.description) details.push(longText(p.description));
         if (!p.reviewed && p.path) details.push(el("div", "pluginAuthor", p.path));
         if (!p.error) {
           // Its windows and widgets hidden while AION2 is closed, or with the
@@ -600,7 +647,7 @@
             !(view.ownWindow || []).includes(p.id),
             (docked) => run(invoke("plugin_set_docked", { id: p.id, docked }).then(() => invoke("plugin_list"))),
           ));
-          details.push(options, permissionList(p.permissions || [], true));
+          details.push(section(t("settings.plugins.optionsTitle", "Settings"), options), permissionList(p.permissions || []));
         }
         const actions = el("div", "pluginDetailActions");
         actions.append(button(t("settings.plugins.remove", "Remove"), () => {
