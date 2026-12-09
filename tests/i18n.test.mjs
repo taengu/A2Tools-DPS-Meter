@@ -36,13 +36,17 @@ test("built UI resources support language switching and English dungeon fallback
   // A Transcendence family of nine ids: the stage its bosses' table gives,
   // not the id's last digit (600063 showed "Level 3" for Stage 1).
   assert.equal(window.i18n.getDungeonLabel(600063), "Shattered Arkanis (Stage 1)");
-  assert.equal(window.i18n.getDungeonLabel(600065), "Shattered Arkanis (Stage 3)");
+  assert.equal(window.i18n.getDungeonLabel(600065), "Shattered Arkanis (Stage 2)");
   assert.equal(window.i18n.getDungeonLabel(600053), "Deus Research Base (Stage 1)");
   assert.equal(window.i18n.getDungeonLabel(600064), "Shattered Arkanis", "a stage the table doesn't know: the name alone");
   // Smaller Transcendence families too: their last digit read as
   // Exploration / Normal / Hard.
   assert.equal(window.i18n.getDungeonLabel(610011), "Submerged Life Temple (Stage 2)");
-  assert.equal(window.i18n.getDungeonLabel(610052), "Deus Research Base (Stage 9)");
+  assert.equal(window.i18n.getDungeonLabel(610052), "Deus Research Base (Stage 4)");
+  // Deus and Arkanis: the game's Stages 1-4, which the table numbers 1, 3, 6, 9.
+  assert.equal(window.i18n.getDungeonLabel(600068), "Shattered Arkanis (Stage 3)");
+  assert.equal(window.i18n.getDungeonLabel(610062), "Shattered Arkanis (Stage 4)");
+  assert.equal(window.i18n.getDungeonLabel(610012), "Submerged Life Temple (Stage 3)", "already 1-4: unchanged");
   // Conquest dungeons keep their labels.
   assert.equal(window.i18n.getDungeonLabel(600072), "Vakron Sky Island (Normal)");
   assert.equal(window.i18n.getDungeonLabel(600004), "Krao Cave (Hard)");
