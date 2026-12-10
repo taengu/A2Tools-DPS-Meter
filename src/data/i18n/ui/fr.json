@@ -2,6 +2,7 @@
   "header": {
     "title": "A2Tools DPS Meter",
     "pluginDock": "Dock des plugins",
+    "refreshPlugins": "Recharger les extensions",
     "display": {
       "dps": "DPS",
       "total": "DGT",
@@ -474,6 +475,8 @@
     "editLayoutBtn": "Modifier la disposition",
     "editLayoutUnsupported": "Ce bureau place lui-même les fenêtres du compteur : la disposition ne peut pas être modifiée ici.",
     "showDockBtn": "Afficher le bouton du dock des plugins",
+    "showRefreshPluginsBtn": "Afficher le bouton de rechargement des extensions",
+    "showEditLayoutBtn": "Afficher le bouton de modification de la disposition",
     "playerLimit": {
       "label": "Joueurs affichés max."
     },

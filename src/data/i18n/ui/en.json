@@ -2,6 +2,7 @@
   "header": {
     "title": "A2Tools DPS Meter",
     "pluginDock": "Plugin dock",
+    "refreshPlugins": "Refresh plugins",
     "display": {
       "dps": "DPS",
       "total": "DMG",
@@ -474,6 +475,8 @@
     "editLayoutBtn": "Edit layout",
     "editLayoutUnsupported": "This desktop places the meter's windows itself, so the layout can't be edited here.",
     "showDockBtn": "Show plugin dock button",
+    "showRefreshPluginsBtn": "Show refresh plugins button",
+    "showEditLayoutBtn": "Show edit layout button",
     "playerLimit": {
       "label": "Max players shown"
     },

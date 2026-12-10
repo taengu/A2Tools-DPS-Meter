@@ -57,7 +57,7 @@ function element(tag = "div") {
   return node;
 }
 
-async function pair({ holdLanguage = null, features = null } = {}) {
+async function pair({ holdLanguage = null, features = null, actions = {} } = {}) {
   const values = new Map(Object.entries({
     "dpsMeter.betaUi": "true", "dpsMeter.slimMode": "false", "dpsMeter.theme": "aion2",
     "dpsMeter.playerLimit": "6", "dpsMeter.meterFillOpacity": "80", "dpsMeter.windowOpacity": "40",
@@ -77,6 +77,8 @@ async function pair({ holdLanguage = null, features = null } = {}) {
   async function makeWindow(view) {
     const nodes = new Map();
     const listeners = new Map();
+    const observers = new Map();
+    const frames = [];
     const events = new Map();
     const timers = new Map();
     const domHandlers = new Map();
@@ -88,6 +90,7 @@ async function pair({ holdLanguage = null, features = null } = {}) {
     const body = element();
     const root = element();
     const meter = element();
+    const header = element();
     const settingsPanel = element();
     const dropdowns = new Map();
     nodes.set(".meter", meter);
@@ -121,6 +124,12 @@ async function pair({ holdLanguage = null, features = null } = {}) {
     }
     const character = element("input");
     nodes.set(".characterNameInput", character);
+    for (const selector of [".showRefreshPluginsBtnCheckbox", ".showEditLayoutBtnCheckbox"]) {
+      nodes.set(selector, element("input"));
+    }
+    for (const selector of [".refreshPluginsShortcut", ".editLayoutShortcut", ".editLayoutBtn"]) {
+      nodes.set(selector, element("button"));
+    }
     const translated = element("span");
     translated.dataset.i18n = "remote.label";
     const document = {
@@ -134,6 +143,7 @@ async function pair({ holdLanguage = null, features = null } = {}) {
       createElement: element,
       querySelector: (selector) => nodes.get(selector) || null,
       querySelectorAll: (selector) => selector === "[data-i18n]" ? [translated]
+        : selector === ".meter .headerBtns, .meter .footerBtns, .meter .footer" ? [header]
         : selector === ".settingsDropdownMenu.isOpen"
           ? [...dropdowns.values()].map((dropdown) => dropdown.menu).filter((menu) => menu.classList.contains("isOpen")) : [],
     };
@@ -163,6 +173,7 @@ async function pair({ holdLanguage = null, features = null } = {}) {
         window: { getCurrentWindow: () => ({ label: view, show() {}, setFocus() {} }) },
         core: { invoke: (command, args) => {
           calls.push({ view, command, args });
+          if (actions[command]) return actions[command]();
           if (command === "update_settings") {
             if (values.get(args.key) !== args.value) { values.set(args.key, args.value); broadcast(args.key, args.value); }
           }
@@ -183,9 +194,12 @@ async function pair({ holdLanguage = null, features = null } = {}) {
         removeItem: (key) => storage.delete(key), clear: () => storage.clear(),
       },
       console: { log() {}, error() {}, warn() {} },
-      setTimeout: () => ++timerId, clearTimeout() {}, requestAnimationFrame() {},
+      setTimeout: () => ++timerId, clearTimeout() {}, requestAnimationFrame: (fn) => frames.push(fn),
       setInterval: (callback, ms) => { timers.set(++timerId, { callback, ms }); return timerId; },
-      clearInterval: (id) => timers.delete(id), MutationObserver: class { observe() {} },
+      clearInterval: (id) => timers.delete(id), MutationObserver: class {
+        constructor(callback) { this.callback = callback; }
+        observe(node, options) { observers.set(node, { options, notify: this.callback }); }
+      },
       getComputedStyle: (node) => {
         if (node === boss) { bossMeasures++; return { fontSize: boss.style.fontSize || (meter.classList.contains("slim") ? "12px" : "15px") }; }
         return { getPropertyValue: (key) => root.style.getPropertyValue(key) || ({
@@ -200,7 +214,7 @@ async function pair({ holdLanguage = null, features = null } = {}) {
         return response;
       },
     });
-    const surface = { view, window, document, nodes, dropdowns, listeners, timers, body, meter, root, boss, translated, domHandlers, get rendered() { return rendered; }, get bossMeasures() { return bossMeasures; } };
+    const surface = { view, window, document, nodes, dropdowns, listeners, timers, body, meter, root, boss, translated, domHandlers, header, observers, frames, get rendered() { return rendered; }, get bossMeasures() { return bossMeasures; } };
     windows.push(surface);
     vm.runInContext(bridge, context);
     await window.a2SettingsReady;
@@ -250,6 +264,220 @@ async function pair({ holdLanguage = null, features = null } = {}) {
   broadcasts.length = 0;
   return { main, settings, makeWindow, values, calls, broadcasts, heldLanguages, writes: () => calls.filter((call) => call.command === "update_settings") };
 }
+
+test("meter shortcuts default to hidden and synchronize independently across windows and restarts", async () => {
+  const { main, settings, makeWindow, values, writes } = await pair();
+  const refresh = ".refreshPluginsShortcut";
+  const layout = ".editLayoutShortcut";
+  assert.equal(main.nodes.get(refresh).hidden, true);
+  assert.equal(main.nodes.get(layout).hidden, true);
+  for (const name of ["showRefreshPluginsBtn", "showEditLayoutBtn"]) {
+    const box = settings.nodes.get(`.${name}Checkbox`);
+    assert.equal(box.checked, false);
+    box.checked = true;
+    box.emit("change");
+    await settle();
+    assert.equal(values.get(`dpsMeter.${name}`), "true");
+    assert.equal(main.nodes.get(refresh).hidden, false);
+    assert.equal(main.nodes.get(layout).hidden, name === "showRefreshPluginsBtn");
+  }
+  const box = settings.nodes.get(".showRefreshPluginsBtnCheckbox");
+  box.checked = false;
+  box.emit("change");
+  await settle();
+  const shortcutWrites = () => writes().filter(({ args }) =>
+    ["dpsMeter.showRefreshPluginsBtn", "dpsMeter.showEditLayoutBtn"].includes(args.key));
+  assert.equal(shortcutWrites().length, 3);
+  const restarted = await makeWindow("main");
+  assert.equal(restarted.nodes.get(refresh).hidden, true);
+  assert.equal(restarted.nodes.get(layout).hidden, false);
+  assert.equal(settings.nodes.get(layout).hidden, true);
+  assert.equal(shortcutWrites().length, 3);
+});
+
+test("meter actions use their existing bridges and become available after rejected IPC", async () => {
+  let rejectRefresh;
+  let refreshCount = 0;
+  let editCount = 0;
+  const { main, settings, calls } = await pair({ actions: {
+    plugin_refresh: () => ++refreshCount === 1
+      ? new Promise((_resolve, reject) => { rejectRefresh = reject; }) : Promise.resolve(),
+    layout_edit_start: () => {
+      if (++editCount === 1) return Promise.reject("this desktop places the meter's windows itself");
+      if (editCount === 2) return Promise.reject("window unavailable");
+      return Promise.resolve();
+    },
+  } });
+  const refresh = main.nodes.get(".refreshPluginsShortcut");
+  refresh.emit("click");
+  refresh.emit("click");
+  assert.equal(refreshCount, 1);
+  assert.equal(refresh.getAttribute("aria-disabled"), "true");
+  rejectRefresh("reload failed");
+  await settle();
+  assert.equal(refresh.getAttribute("aria-disabled"), null);
+  assert.equal(refresh.title, "reload failed");
+  refresh.emit("click");
+  assert.equal(refreshCount, 2);
+  assert.ok(!calls.some(({ command }) => ["plugin_catalog", "plugin_check_updates"].includes(command)));
+  const edit = main.nodes.get(".editLayoutShortcut");
+  edit.emit("click");
+  await settle();
+  assert.match(edit.title, /layout can't be edited/);
+  assert.equal(edit.getAttribute("aria-disabled"), null);
+  edit.emit("click");
+  await settle();
+  assert.equal(edit.title, "window unavailable");
+  assert.equal(edit.getAttribute("aria-disabled"), null);
+  edit.emit("click");
+  settings.nodes.get(".editLayoutBtn").emit("click");
+  assert.deepEqual(calls.filter(({ command }) => command === "layout_edit_start").map(({ view }) => view), ["main", "main", "main", "settings"]);
+  assert.ok(!calls.some(({ command }) => command === "set_overlay_locked"));
+});
+
+test("shortcut visibility mutations update the lock hit regions in both locked modes", async () => {
+  const { main } = await pair({ actions: { overlay_lock_supported: () => Promise.resolve(true) } });
+  const lock = element("button");
+  const refresh = main.nodes.get(".refreshPluginsShortcut");
+  const layout = main.nodes.get(".editLayoutShortcut");
+  lock.getBoundingClientRect = () => ({ left: refresh.hidden ? 15 : 0, top: 0, width: 15, height: 15 });
+  refresh.getBoundingClientRect = () => ({ left: 15, top: 0, width: 15, height: 15, right: 30, bottom: 15 });
+  const { options, notify } = main.observers.get(main.header);
+  assert.ok(options.subtree && options.attributes && options.attributeFilter.includes("hidden"));
+  let hidden = refresh.hidden;
+  Object.defineProperty(refresh, "hidden", {
+    get: () => hidden,
+    set: (value) => {
+      if (value === hidden) return;
+      hidden = value;
+      notify();
+    },
+  });
+  main.app.lockBtn = lock;
+  main.document.querySelectorAll = () => [lock, refresh, layout];
+  main.app._overlayLocked = true;
+  const rects = [];
+  main.window.javaBridge.setLockButtonRect = (...args) => rects.push(args);
+  main.window.javaBridge.setLockButtonRects = (parts) => rects.push(Array.from(parts, (part) => Array.from(part)));
+  main.frames.length = 0;
+  const toggle = (value) => {
+    main.app.applyRemoteSettingChange("dpsMeter.showRefreshPluginsBtn", value);
+    assert.equal(main.frames.length, 1);
+    main.frames.shift()();
+    return rects.pop();
+  };
+  main.app._lockKeepButtons = false;
+  assert.deepEqual(toggle("true"), [0, 0, 15, 15, 1]);
+  assert.deepEqual(toggle("false"), [15, 0, 15, 15, 1]);
+  main.app._lockKeepButtons = true;
+  assert.deepEqual(toggle("true"), [[0, 0, 15, 15], [15, 0, 15, 15]]);
+  assert.deepEqual(toggle("false"), [[15, 0, 15, 15]]);
+});
+
+test("local refresh updates the installed list and cached catalog rows without a catalog call", async () => {
+  const script = readFileSync(new URL("../public/src/js/pluginSettings.js", import.meta.url), "utf8");
+  const nodes = new Map();
+  const listeners = new Map();
+  const calls = [];
+  const makeNode = (tag) => {
+    const node = element(tag);
+    node.append = (...children) => node.children.push(...children);
+    node.replaceChildren = () => { node.children.length = 0; };
+    Object.defineProperty(node, "childElementCount", { get: () => node.children.length });
+    return node;
+  };
+  const select = (selector) => {
+    if (!nodes.has(selector)) nodes.set(selector, makeNode("div"));
+    return nodes.get(selector);
+  };
+  let plugins = [];
+  let online = true;
+  let delayCatalog = false;
+  let finishCatalog;
+  const view = () => ({ plugins, online });
+  const window = {
+    __A2_VIEW__: "settings",
+    A2_PLUGIN_ICON: () => ({ hue: 0, letter: "P" }),
+    __TAURI__: {
+      window: { getCurrentWindow: () => ({ listen: (name, listener) => listeners.set(name, listener) }) },
+      core: { invoke: async (command) => {
+        calls.push(command);
+        if (command === "plugin_list") return view();
+        if (command === "plugin_catalog") {
+          const catalog = [
+            { id: "ping", name: "Ping", version: "3.0.0", installed: plugins[0]?.version ?? null },
+            { id: "timer", name: "Timer", version: "1.0.0", installed: null },
+          ];
+          return delayCatalog ? new Promise((resolve) => { finishCatalog = () => resolve(catalog); }) : catalog;
+        }
+        if (command === "plugin_check_updates") return {
+          view: view(), updated: [], available: [{ id: "ping", from: plugins[0].version, to: "3.0.0" }],
+        };
+        assert.fail(`Unexpected command ${command}`);
+      } },
+    },
+  };
+  const start = () => vm.runInNewContext(script, {
+    window,
+    document: { readyState: "complete", createElement: makeNode, querySelector: select, querySelectorAll: () => [] },
+  });
+  delayCatalog = true;
+  start();
+  await settle();
+  assert.deepEqual(calls.splice(0), ["plugin_list", "plugin_catalog"]);
+
+  const localRefresh = async (next) => {
+    plugins = next;
+    listeners.get("plugins-refreshed-locally")();
+    await settle();
+    assert.deepEqual(calls.splice(0), ["plugin_list"]);
+  };
+  const ping = { id: "ping", name: "Ping", version: "1.0.0", reviewed: true };
+  const catalogIds = () => select(".pluginCatalog").children.map((row) => row.dataset.id);
+  const hasText = (text, node = select(".pluginList")) =>
+    node.textContent === text || node.children.some((child) => hasText(text, child));
+  await localRefresh([ping]);
+  assert.equal(select(".pluginList").children[0].dataset.id, "ping");
+  assert.match(select(".pluginCatalogStatus").textContent, /Loading/);
+  delayCatalog = false;
+  finishCatalog();
+  await settle();
+  assert.deepEqual(catalogIds(), ["timer"]);
+
+  const checkUpdates = async () => {
+    select(".pluginUpdateBtn").emit("click");
+    await settle();
+    assert.deepEqual(calls.splice(0), ["plugin_check_updates", "plugin_catalog"]);
+    assert.ok(hasText("Update to 3.0.0"));
+  };
+  await checkUpdates();
+  const newerPing = { ...ping, version: "2.0.0" };
+  await localRefresh([newerPing]);
+  assert.ok(!hasText("Update to 3.0.0"));
+  assert.deepEqual(catalogIds(), ["timer"]);
+  await checkUpdates();
+  await localRefresh([{ ...newerPing, error: "Verification failed" }]);
+  assert.ok(!hasText("Update to 3.0.0"));
+  assert.ok(hasText("Verification failed"));
+  assert.deepEqual(catalogIds(), ["ping", "timer"]);
+  await localRefresh([ping]);
+  assert.deepEqual(catalogIds(), ["timer"]);
+  await localRefresh([]);
+  assert.equal(select(".pluginList").childElementCount, 0);
+  assert.deepEqual(catalogIds(), ["ping", "timer"]);
+
+  listeners.get("plugins-changed")();
+  await settle();
+  assert.deepEqual(calls.splice(0), ["plugin_list", "plugin_catalog"]);
+  online = false;
+  nodes.clear();
+  start();
+  await settle();
+  assert.deepEqual(calls.splice(0), ["plugin_list"]);
+  await localRefresh([ping]);
+  assert.equal(select(".pluginList").childElementCount, 1);
+  assert.match(select(".pluginCatalogStatus").textContent, /offline/);
+});
 
 function assertSelected(surface, name, value) {
   const dropdown = surface.dropdowns.get(name);

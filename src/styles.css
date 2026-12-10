@@ -584,6 +584,16 @@ html:not(.detailsWindow):not(.historyWindow):not(.settingsWindow) .meter {
 }
 .header .headerBtns .headerBtn svg { width: 15px; height: 15px; }
 .header .headerBtns .headerBtn:hover { color: #fff; }
+.header .headerBtns .meterShortcutBtn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+.header .headerBtns .meterShortcutBtn[hidden] { display: none; }
+.header .headerBtns .meterShortcutBtn:hover { color: #fff; }
+.header .headerBtns .meterShortcutBtn:focus-visible { outline: 1px solid currentColor; }
+.header .headerBtns .meterShortcutBtn[aria-disabled="true"] { opacity: 0.5; }
 .header .headerBtns.hasSuspendBtn, .header .headerBtns.hasDockBtn { gap: 6px; }
 .header .headerBtns .suspendBtn { color: rgba(255, 255, 255, 0.55); }
 .header .headerBtns .suspendBtn.isSuspended { color: #ff6b6b; }
