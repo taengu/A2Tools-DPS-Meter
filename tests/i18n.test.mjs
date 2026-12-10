@@ -7,6 +7,15 @@ const source = readFileSync(new URL("../public/src/js/i18n.js", import.meta.url)
 const readDictionary = (kind, language) => JSON.parse(new TextDecoder("utf-8", { fatal: true })
   .decode(readFileSync(new URL(`../src/data/i18n/${kind}/${language}.json`, import.meta.url))));
 
+test("the shortcut labels and tooltips are defined in all UI dictionaries", () => {
+  for (const locale of ["de", "en", "es", "fr", "ja", "ko", "pt", "ru", "tr", "zh-Hans", "zh-Hant"]) {
+    const { header, settings } = readDictionary("ui", locale);
+    for (const value of [header.refreshPlugins, settings.editLayoutBtn, settings.showRefreshPluginsBtn, settings.showEditLayoutBtn]) {
+      assert.ok(typeof value === "string" && value.trim(), locale);
+    }
+  }
+});
+
 test("Turkish UI text matches English keys, types and formatting tokens", () => {
   const en = readDictionary("ui", "en");
   const tr = readDictionary("ui", "tr");
@@ -33,10 +42,20 @@ test("Turkish UI text matches English keys, types and formatting tokens", () => 
 test("built UI resources support language switching and English game-data fallback", async () => {
   const window = {};
   const attributes = {};
+  const markup = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const shortcuts = [...markup.matchAll(/<button class="headerBtn meterShortcutBtn [^>]+>/g)].map(([tag]) => {
+    const attrs = new Map([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, name, value]) => [name, value]));
+    return {
+      dataset: { i18nTitle: attrs.get("data-i18n-title"), i18nAriaLabel: attrs.get("data-i18n-aria-label") },
+      getAttribute: (name) => attrs.get(name),
+      setAttribute: (name, value) => attrs.set(name, value),
+    };
+  });
+  assert.equal(shortcuts.length, 2);
   const document = {
     baseURI: "http://localhost/",
     documentElement: { setAttribute: (key, value) => { attributes[key] = value; } },
-    querySelectorAll: () => [],
+    querySelectorAll: (selector) => ["[data-i18n-title]", "[data-i18n-aria-label]"].includes(selector) ? shortcuts : [],
   };
   class MissingResource {
     open() {}
@@ -55,6 +74,8 @@ test("built UI resources support language switching and English game-data fallba
   const en = JSON.parse(readFileSync(new URL("../src/data/i18n/ui/en.json", import.meta.url)));
   await window.i18n.setLanguage("ru", { persist: false });
   assert.equal(window.i18n.t("target.all"), ru.target.all);
+  assert.equal(shortcuts[0].getAttribute("title"), ru.header.refreshPlugins);
+  assert.equal(shortcuts[1].getAttribute("aria-label"), ru.settings.editLayoutBtn);
   assert.match(window.i18n.getDungeonLabel(600001), /^Krao Cave/);
   const tr = readDictionary("ui", "tr");
   const builtTr = readFileSync(new URL("../dist/i18n/ui/tr.json", import.meta.url));
@@ -63,6 +84,8 @@ test("built UI resources support language switching and English game-data fallba
   assert.equal(window.i18n.getLanguage(), "tr");
   assert.equal(attributes.lang, "tr");
   assert.equal(window.i18n.t("target.all"), tr.target.all);
+  assert.equal(shortcuts[0].getAttribute("aria-label"), "Eklentileri yenile");
+  assert.equal(shortcuts[1].getAttribute("title"), "Yerleşimi düzenle");
   assert.equal(window.i18n.t("header.display.totalHeal"), "İYİL.");
   assert.equal(window.i18n.t("settings.font.label"), "Yazı tipi");
   assert.equal(window.i18n.t("settings.appearance"), "Görünüm");

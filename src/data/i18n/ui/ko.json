@@ -2,6 +2,7 @@
   "header": {
     "title": "A2Tools DPS Meter",
     "pluginDock": "플러그인 독",
+    "refreshPlugins": "플러그인 다시 불러오기",
     "display": {
       "dps": "DPS",
       "total": "DMG",
@@ -474,6 +475,8 @@
     "editLayoutBtn": "레이아웃 편집",
     "editLayoutUnsupported": "이 데스크톱은 미터 창의 위치를 직접 정하므로 여기서는 레이아웃을 편집할 수 없습니다.",
     "showDockBtn": "플러그인 독 버튼 표시",
+    "showRefreshPluginsBtn": "플러그인 다시 불러오기 버튼 표시",
+    "showEditLayoutBtn": "레이아웃 편집 버튼 표시",
     "playerLimit": {
       "label": "최대 표시 인원"
     },

@@ -5428,6 +5428,7 @@ pub fn run() {
             crate::plugins::plugin_add_folder,
             crate::plugins::plugin_remove_folder,
             crate::plugins::plugin_check_updates,
+            crate::plugins::plugin_refresh,
             crate::plugins::plugin_pending_updates,
             crate::plugins::plugin_offer_updates,
             crate::plugins::plugin_catalog,

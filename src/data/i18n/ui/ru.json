@@ -2,6 +2,7 @@
   "header": {
     "title": "A2Tools DPS Meter",
     "pluginDock": "Док плагинов",
+    "refreshPlugins": "Перезагрузить плагины",
     "display": {
       "dps": "DPS",
       "total": "УРН",
@@ -474,6 +475,8 @@
     "editLayoutBtn": "Изменить раскладку",
     "editLayoutUnsupported": "Этот рабочий стол сам размещает окна метра, поэтому раскладку здесь изменить нельзя.",
     "showDockBtn": "Показывать кнопку дока плагинов",
+    "showRefreshPluginsBtn": "Показывать кнопку перезагрузки плагинов",
+    "showEditLayoutBtn": "Показывать кнопку редактирования раскладки",
     "playerLimit": {
       "label": "Макс. игроков на экране"
     },

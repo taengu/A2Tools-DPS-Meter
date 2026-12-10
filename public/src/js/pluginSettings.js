@@ -490,11 +490,19 @@
       refreshBar();
     };
 
+    const syncCatalogInstalled = (plugins) => {
+      if (!catalog) return;
+      const versions = new Map(plugins.filter((p) => p.reviewed && !p.error).map((p) => [p.id, p.version]));
+      for (const entry of catalog) entry.installed = versions.get(entry.id) ?? null;
+    };
+
     const loadCatalog = async () => {
       if (!view.online) return renderCatalog();
       if (!catalog) catalogStatus.textContent = t("settings.plugins.catalogLoading", "Loading the plugin list…");
+      const requestedView = view;
       try {
         catalog = await invoke("plugin_catalog");
+        if (view !== requestedView) syncCatalogInstalled(view.plugins);
         // The installed list again, with each one's notes.
         render();
       } catch (e) {
@@ -692,6 +700,20 @@
     // An update installed from the prompt at start (plugins::alert_updates_at_start).
     window.__TAURI__?.window?.getCurrentWindow?.().listen("plugins-changed", () => {
       invoke("plugin_list").then((v) => { render(v); loadCatalog(); }).catch(() => {});
+    });
+    window.__TAURI__?.window?.getCurrentWindow?.().listen("plugins-refreshed-locally", () => {
+      invoke("plugin_list").then((next) => {
+        listed = true;
+        const reviewed = new Map(next.plugins.filter((p) => p.reviewed).map((p) => [p.id, p]));
+        for (const [id, update] of available) {
+          const plugin = reviewed.get(id);
+          const previous = view.plugins.find((p) => p.id === id);
+          if (plugin?.version !== update.from || !!plugin?.error !== !!previous?.error) available.delete(id);
+        }
+        syncCatalogInstalled(next.plugins);
+        render(next);
+        if (catalog) renderCatalog();
+      }).catch((e) => say(String(e)));
     });
 
     toggle.addEventListener("change", () => {

@@ -2,6 +2,7 @@
   "header": {
     "title": "A2Tools DPS-Meter",
     "pluginDock": "Plugin-Dock",
+    "refreshPlugins": "Plugins neu laden",
     "display": {
       "dps": "DPS",
       "total": "SCH",
@@ -474,6 +475,8 @@
     "editLayoutBtn": "Layout bearbeiten",
     "editLayoutUnsupported": "Dieser Desktop platziert die Fenster des Meters selbst, daher lässt sich das Layout hier nicht bearbeiten.",
     "showDockBtn": "Plugin-Dock-Taste anzeigen",
+    "showRefreshPluginsBtn": "Schaltfläche zum Neuladen der Plugins anzeigen",
+    "showEditLayoutBtn": "Schaltfläche zum Bearbeiten des Layouts anzeigen",
     "playerLimit": {
       "label": "Max. angezeigte Spieler"
     },

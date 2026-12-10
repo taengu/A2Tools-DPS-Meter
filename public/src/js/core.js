@@ -123,6 +123,11 @@ const TARGET_MENU_MODES = [
   ["allTargets", "ALL", "header.targetMode.allTargets", "Every enemy, combined"],
 ];
 
+const METER_SHORTCUTS = {
+  "dpsMeter.showRefreshPluginsBtn": [".showRefreshPluginsBtnCheckbox", ".refreshPluginsShortcut"],
+  "dpsMeter.showEditLayoutBtn": [".showEditLayoutBtnCheckbox", ".editLayoutShortcut"],
+};
+
 // Settings whose change in the Settings window must redraw the meter, mapped to
 // the control that applies them. See DpsApp.applyRemoteSettingChange().
 const REMOTE_APPLIED_SETTING_CONTROLS = {
@@ -3909,6 +3914,7 @@ class DpsApp {
       });
     }
     this.initOverlayLock();
+    this.initMeterShortcuts();
     this.initLayoutEditor();
     // Restore suspend state from backend on load
     this._captureSuspended = !!window.javaBridge?.isCaptureSuspended?.();
@@ -6106,6 +6112,9 @@ class DpsApp {
       const value = this.safeGetSetting(key);
       if (isSet(value)) this.applyRemoteSettingChange(key, value);
     }
+    for (const key of Object.keys(METER_SHORTCUTS)) {
+      this.applyMeterShortcutVisibility(key, this.safeGetSetting(key));
+    }
     for (const [box, name, defaultOn] of [
       [this.bossLogsCheckbox, "bossLogs", false],
       [this.autoHideMeterCheckbox, "autoHideMeter", false],
@@ -7247,6 +7256,10 @@ class DpsApp {
   }
 
   applyRemoteSettingChange(key, value) {
+    if (Object.hasOwn(METER_SHORTCUTS, key)) {
+      this.applyMeterShortcutVisibility(key, value);
+      return;
+    }
     // A name typed in the Settings window. That window already told the
     // backend; this one only has to stop believing the old name, or it would
     // push the old one straight back.
@@ -8434,12 +8447,11 @@ class DpsApp {
         if (!isOverlay) return;
         this._applyLockBtnVisibility(show);
         window.addEventListener("resize", () => this._sendLockBtnRect());
-        // Buttons shown, hidden or moved (an update, the dock button): where
-        // they are now, while they are kept clickable.
+        // Showing or hiding another button can also move the lock button.
         if (typeof MutationObserver === "function") {
           const rows = document.querySelectorAll(".meter .headerBtns, .meter .footerBtns, .meter .footer");
           const observer = new MutationObserver(() => {
-            if (this._lockKeepButtons && this._overlayLocked) this._sendLockBtnRectSoon();
+            if (this._overlayLocked) this._sendLockBtnRectSoon();
           });
           rows.forEach((row) => observer.observe(row, { attributes: true, childList: true, subtree: true, attributeFilter: ["style", "class", "hidden"] }));
         }
@@ -8544,6 +8556,51 @@ class DpsApp {
     window.lucide?.createIcons?.({ root: this.lockBtn });
   }
 
+  applyMeterShortcutVisibility(key, value) {
+    const [checkboxSelector, buttonSelector] = METER_SHORTCUTS[key];
+    const show = value === "true";
+    const checkbox = document.querySelector(checkboxSelector);
+    if (checkbox) checkbox.checked = show;
+    const button = document.querySelector(buttonSelector);
+    if (button) button.hidden = window.A2_VIEW !== "main" || !show;
+  }
+
+  initMeterShortcuts() {
+    for (const [key, [checkboxSelector]] of Object.entries(METER_SHORTCUTS)) {
+      this.applyMeterShortcutVisibility(key, this.safeGetSetting(key));
+      document.querySelector(checkboxSelector)?.addEventListener("change", (event) => {
+        const value = String(event.target.checked);
+        this.safeSetSetting(key, value);
+        this.applyMeterShortcutVisibility(key, value);
+      });
+    }
+    if (window.A2_VIEW === "main") {
+      this.bindMeterAction(document.querySelector(".refreshPluginsShortcut"), () => window.javaBridge?.refreshPlugins?.());
+    }
+  }
+
+  bindMeterAction(button, action) {
+    let running = false;
+    button?.addEventListener("click", async () => {
+      if (running) return;
+      button.title = button.getAttribute("aria-label") || button.textContent.trim();
+      running = true;
+      button.setAttribute("aria-disabled", "true");
+      try {
+        await action();
+      } catch (error) {
+        const message = String(error?.message ?? error);
+        const unsupported = "This desktop places the meter's windows itself, so the layout can't be edited here.";
+        button.title = message === "this desktop places the meter's windows itself"
+          ? this.i18n?.t("settings.editLayoutUnsupported", unsupported) ?? unsupported : message;
+        console.warn(message);
+      } finally {
+        running = false;
+        button.removeAttribute("aria-disabled");
+      }
+    });
+  }
+
   // ===== Layout editor (layout.rs) =====
   // Settings -> Meter Settings -> Edit layout: the meter, the FP pin and every
   // plugin widget unlocked at once to drag into place, with a bar for Done
@@ -8551,15 +8608,11 @@ class DpsApp {
   // lifted, then put back as it was.
 
   initLayoutEditor() {
-    const button = document.querySelector(".editLayoutBtn");
-    button?.addEventListener("click", () => {
-      Promise.resolve(window.javaBridge?.editLayout?.()).catch(() => {
-        const t = (key, fallback) => this.i18n?.t(key, fallback) ?? fallback;
-        button.title = t("settings.editLayoutUnsupported",
-          "This desktop places the meter's windows itself, so the layout can't be edited here.");
-        button.disabled = true;
-      });
-    });
+    const edit = () => window.javaBridge?.editLayout?.();
+    this.bindMeterAction(document.querySelector(".editLayoutBtn"), edit);
+    if (window.A2_VIEW === "main") {
+      this.bindMeterAction(document.querySelector(".editLayoutShortcut"), edit);
+    }
   }
 
   setLayoutEditing(on) {

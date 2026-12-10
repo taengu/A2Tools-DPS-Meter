@@ -59,6 +59,8 @@
             <div class="headerBtn updatesBtn" role="button" hidden><i data-lucide="circle-arrow-down"></i></div>
             <div class="headerBtn suspendBtn" style="display:none"><i data-lucide="power"></i></div>
             <div class="headerBtn dockBtn" style="display:none" role="button" tabindex="0" aria-label="Plugin dock" title="Plugin dock" data-i18n-aria-label="header.pluginDock" data-i18n-title="header.pluginDock"><i data-lucide="puzzle"></i></div>
+            <button class="headerBtn meterShortcutBtn refreshPluginsShortcut" type="button" hidden aria-label="Refresh plugins" title="Refresh plugins" data-i18n-aria-label="header.refreshPlugins" data-i18n-title="header.refreshPlugins"><i data-lucide="refresh-cw" aria-hidden="true"></i></button>
+            <button class="headerBtn meterShortcutBtn editLayoutShortcut" type="button" hidden aria-label="Edit layout" title="Edit layout" data-i18n-aria-label="settings.editLayoutBtn" data-i18n-title="settings.editLayoutBtn"><i data-lucide="layout-grid" aria-hidden="true"></i></button>
             <div class="headerBtn chatCopyBtn" role="button" tabindex="0" aria-label="Copy your result for the game's chat" title="Copy your result for the game's chat" data-i18n-aria-label="chatCopy.title" data-i18n-title="chatCopy.title"><i data-lucide="message-square-text"></i></div>
             <div class="headerBtn historyBtn" role="button" tabindex="0" aria-label="Fight history" data-i18n-aria-label="history.title"><i data-lucide="scroll-text"></i></div>
             <div class="headerBtn resetBtn"><i data-lucide="rotate-ccw"></i></div>
@@ -830,6 +832,20 @@
                     <span class="settingsToggleLabel settingsLabel" data-i18n="settings.showDockBtn" title="A button on the meter that opens and closes the plugin dock." data-i18n-title="settings.tips.showDockBtn">Show plugin dock button</span>
                     <span class="settingsToggleControl">
                       <input type="checkbox" class="showDockBtnCheckbox" />
+                      <span class="settingsToggleTrack" aria-hidden="true"></span>
+                    </span>
+                  </label>
+                  <label class="settingsToggle">
+                    <span class="settingsToggleLabel settingsLabel" data-i18n="settings.showRefreshPluginsBtn">Show refresh plugins button</span>
+                    <span class="settingsToggleControl">
+                      <input type="checkbox" class="showRefreshPluginsBtnCheckbox" />
+                      <span class="settingsToggleTrack" aria-hidden="true"></span>
+                    </span>
+                  </label>
+                  <label class="settingsToggle">
+                    <span class="settingsToggleLabel settingsLabel" data-i18n="settings.showEditLayoutBtn">Show edit layout button</span>
+                    <span class="settingsToggleControl">
+                      <input type="checkbox" class="showEditLayoutBtnCheckbox" />
                       <span class="settingsToggleTrack" aria-hidden="true"></span>
                     </span>
                   </label>

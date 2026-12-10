@@ -2,6 +2,7 @@
   "header": {
     "title": "A2Tools DPS Meter",
     "pluginDock": "Eklenti paneli",
+    "refreshPlugins": "Eklentileri yenile",
     "display": {
       "dps": "DPS",
       "total": "HASAR",
@@ -471,9 +472,11 @@
     "showLockBtn": "Tıklama kilidi düğmesini göster",
     "lockKeepButtons": "Kilitliyken düğmeler tıklanabilsin",
     "editLayout": "Sayaç, sabit göstergeler ve araçları düzenle",
-    "editLayoutBtn": "Düzeni değiştir",
+    "editLayoutBtn": "Yerleşimi düzenle",
     "editLayoutUnsupported": "Masaüstü, sayaç pencerelerini kendi yerleştirdiği için düzen burada değiştirilemez.",
     "showDockBtn": "Eklenti paneli düğmesini göster",
+    "showRefreshPluginsBtn": "Eklenti yenileme düğmesini göster",
+    "showEditLayoutBtn": "Yerleşim düzenleme düğmesini göster",
     "playerLimit": {
       "label": "En fazla oyuncu"
     },
@@ -893,19 +896,19 @@
       "accessSees": "Görür",
       "accessCan": "Yapabilir",
       "optionsTitle": "Ayarlar",
-      "more": "Daha fazla",
-      "less": "Daha az",
+      "more": "Daha fazla göster",
+      "less": "Daha az göster",
       "chipCharacter": "Karakteriniz",
       "chipParty": "Grubunuz",
       "chipStats": "İstatistikleriniz",
-      "chipLoot": "Ganimetiniz",
+      "chipLoot": "Ganimetleriniz",
       "chipInventory": "Çanta ve depo",
       "chipLootRolls": "Dice Roll",
       "chipBlackMarket": "Black Cloud Merchants",
-      "chipKda": "PvP öldürme ve ölümler",
+      "chipKda": "PvP öldürme ve ölüm sayıları",
       "chipDeathRecap": "Sizi kimin öldürdüğü",
       "chipBossTimers": "Boss zamanlayıcıları",
-      "chipFps": "Kare hızı",
+      "chipFps": "FPS",
       "chipWindow": "Kendi penceresi",
       "chipWidgets": "Widget’lar",
       "chipNotify": "Mesajlar",
@@ -913,8 +916,8 @@
       "chipScreenshot": "Ekran görüntüleri",
       "chipHotkeys": "Klavye kısayolları",
       "chipDecoder": "Oyun verileri ({n})",
-      "decoderIntro": "Okuduğu oyun verileri diğer oyuncuları da içerebilir.",
-      "decoderTip": "Seçili oyun alanlarını okur (diğer oyuncuları da içerebilir)"
+      "decoderIntro": "Eklentinin okuduğu oyun verileri, diğer oyunculara ait bilgileri de içerebilir.",
+      "decoderTip": "Belirli oyun verisi alanlarını okur. Bu veriler diğer oyunculara ait bilgileri de içerebilir."
     },
     "clearOnZone": {
       "label": "Sayacı temizle",
