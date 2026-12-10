@@ -698,6 +698,9 @@
     setFpPin(on) {
       invoke("fp_pin_show", { on: !!on }).catch(() => {});
     },
+    refreshPlugins() {
+      return invoke("plugin_refresh");
+    },
     // The layout editor (layout.rs): every piece unlocked to arrange. A
     // promise, refused where the desktop places the windows itself.
     editLayout() {

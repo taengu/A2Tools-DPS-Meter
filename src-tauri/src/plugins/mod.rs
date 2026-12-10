@@ -172,6 +172,9 @@ const PLUGIN_SURFACE_COMMANDS: &[&str] = &[
 /// meter's own windows anything, a plugin's window, the dock or a widget only
 /// `PLUGIN_SURFACE_COMMANDS`.
 pub fn allowed_from(label: &str, command: &str) -> bool {
+    if command == "plugin_refresh" {
+        return label == "main";
+    }
     let plugin_surface = is_plugin_window(label) || widgets::parse_label(label).is_some();
     !plugin_surface || PLUGIN_SURFACE_COMMANDS.contains(&command)
 }
@@ -457,6 +460,7 @@ struct Pending {
 pub struct PluginHost {
     loaded: RwLock<Vec<Loaded>>,
     errors: RwLock<Vec<PluginInfo>>,
+    local_refresh: Mutex<()>,
     pending: Mutex<Vec<Pending>>,
     /// Wakes the flusher when an event is queued.
     queued: Condvar,
@@ -484,6 +488,7 @@ impl Default for PluginHost {
         PluginHost {
             loaded: RwLock::default(),
             errors: RwLock::default(),
+            local_refresh: Mutex::default(),
             pending: Mutex::default(),
             queued: Condvar::new(),
             log: Mutex::default(),
@@ -1406,6 +1411,33 @@ fn refresh_windows(app: &tauri::AppHandle, host: &PluginHost) {
     }
 }
 
+fn begin_local_refresh(host: &PluginHost) -> Result<std::sync::MutexGuard<'_, ()>, String> {
+    match host.local_refresh.try_lock() {
+        Ok(guard) => Ok(guard),
+        Err(std::sync::TryLockError::WouldBlock) => Err("Plugins are already refreshing.".into()),
+        Err(std::sync::TryLockError::Poisoned(error)) => Ok(error.into_inner()),
+    }
+}
+
+/// Shared by the manual refresh and the local phase of Check for updates.
+fn refresh_local(app: &tauri::AppHandle, host: &Arc<PluginHost>) {
+    host.reload(app);
+    refresh_windows(app, host);
+    restore_windows(app);
+}
+
+/// Main-meter only (allowed_from). Async so window creation can run on the UI thread.
+#[tauri::command]
+pub async fn plugin_refresh(app: tauri::AppHandle) -> Result<(), String> {
+    let host = host(&app)?;
+    {
+        let _refresh = begin_local_refresh(&host)?;
+        refresh_local(&app, &host);
+    }
+    let _ = app.emit_to("settings", "plugins-refreshed-locally", ());
+    Ok(())
+}
+
 /// The catalog's newer versions of installed plugins, each with the entry
 /// to install.
 #[cfg(feature = "online")]
@@ -1446,18 +1478,20 @@ async fn available_updates(app: &tauri::AppHandle, host: &Arc<PluginHost>) -> Re
 #[tauri::command]
 pub async fn plugin_check_updates(app: tauri::AppHandle) -> Result<UpdateCheck, String> {
     let host = host(&app)?;
-    let before: HashMap<String, String> =
-        host.list().into_iter().filter(|p| p.error.is_none()).map(|p| (p.id, p.version)).collect();
-    host.reload(&app);
-    let view = view(&app, &host);
-    let updated = view
-        .plugins
-        .iter()
-        .filter(|p| p.error.is_none() && before.get(&p.id) != Some(&p.version))
-        .map(|p| PluginUpdate { id: p.id.clone(), name: p.name.clone(), from: before.get(&p.id).cloned(), to: p.version.clone() })
-        .collect();
-    refresh_windows(&app, &host);
-    restore_windows(&app);
+    let (view, updated) = {
+        let _refresh = begin_local_refresh(&host)?;
+        let before: HashMap<String, String> =
+            host.list().into_iter().filter(|p| p.error.is_none()).map(|p| (p.id, p.version)).collect();
+        refresh_local(&app, &host);
+        let view = view(&app, &host);
+        let updated = view
+            .plugins
+            .iter()
+            .filter(|p| p.error.is_none() && before.get(&p.id) != Some(&p.version))
+            .map(|p| PluginUpdate { id: p.id.clone(), name: p.name.clone(), from: before.get(&p.id).cloned(), to: p.version.clone() })
+            .collect();
+        (view, updated)
+    };
     #[cfg(feature = "online")]
     let (available, catalog_error) = match available_updates(&app, &host).await {
         Ok(available) => (available, None),
@@ -3356,6 +3390,23 @@ mod tests {
             assert!(allowed_from(label, "plugin_add_folder"), "{label}");
             assert!(allowed_from(label, "show_update_window"), "{label}");
         }
+    }
+
+    #[test]
+    fn only_the_main_meter_can_refresh_plugins() {
+        assert!(allowed_from("main", "plugin_refresh"));
+        for label in ["settings", "history", "details-123", "plugin-ping", "plugins-dock", "pw_ping_ping"] {
+            assert!(!allowed_from(label, "plugin_refresh"), "{label}");
+        }
+    }
+
+    #[test]
+    fn a_manual_refresh_can_be_retried_after_the_guard_is_released() {
+        let host = super::PluginHost::default();
+        let refresh = super::begin_local_refresh(&host).unwrap();
+        assert!(super::begin_local_refresh(&host).is_err());
+        drop(refresh);
+        assert!(super::begin_local_refresh(&host).is_ok());
     }
 
     #[test]

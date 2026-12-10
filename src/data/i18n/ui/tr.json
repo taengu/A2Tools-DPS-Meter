@@ -2,6 +2,7 @@
   "header": {
     "title": "A2Tools DPS Meter",
     "pluginDock": "Eklenti paneli",
+    "refreshPlugins": "Eklentileri yenile",
     "display": {
       "dps": "DPS",
       "total": "HASAR",
@@ -471,9 +472,11 @@
     "showLockBtn": "Tıklama kilidi düğmesini göster",
     "lockKeepButtons": "Kilitliyken düğmeler tıklanabilsin",
     "editLayout": "Sayaç, sabit göstergeler ve araçları düzenle",
-    "editLayoutBtn": "Düzeni değiştir",
+    "editLayoutBtn": "Yerleşimi düzenle",
     "editLayoutUnsupported": "Masaüstü, sayaç pencerelerini kendi yerleştirdiği için düzen burada değiştirilemez.",
     "showDockBtn": "Eklenti paneli düğmesini göster",
+    "showRefreshPluginsBtn": "Eklenti yenileme düğmesini göster",
+    "showEditLayoutBtn": "Yerleşim düzenleme düğmesini göster",
     "playerLimit": {
       "label": "En fazla oyuncu"
     },

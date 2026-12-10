@@ -2,6 +2,7 @@
   "header": {
     "title": "A2Tools DPS Meter",
     "pluginDock": "プラグインドック",
+    "refreshPlugins": "プラグインを再読み込み",
     "display": {
       "dps": "DPS",
       "total": "ダメージ",
@@ -474,6 +475,8 @@
     "editLayoutBtn": "レイアウト編集",
     "editLayoutUnsupported": "このデスクトップではメーターのウィンドウ位置をデスクトップ側が決めるため、ここではレイアウトを編集できません。",
     "showDockBtn": "プラグインドックのボタンを表示",
+    "showRefreshPluginsBtn": "プラグインの再読み込みボタンを表示",
+    "showEditLayoutBtn": "レイアウト編集ボタンを表示",
     "playerLimit": {
       "label": "表示する最大プレイヤー数"
     },

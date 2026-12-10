@@ -2,6 +2,7 @@
   "header": {
     "title": "A2Tools DPS Meter",
     "pluginDock": "插件停靠栏",
+    "refreshPlugins": "重新加载插件",
     "display": {
       "dps": "DPS",
       "total": "DMG",
@@ -474,6 +475,8 @@
     "editLayoutBtn": "编辑布局",
     "editLayoutUnsupported": "此桌面会自行决定计量器窗口的位置，因此无法在这里编辑布局。",
     "showDockBtn": "显示插件停靠栏按钮",
+    "showRefreshPluginsBtn": "显示重新加载插件按钮",
+    "showEditLayoutBtn": "显示编辑布局按钮",
     "playerLimit": {
       "label": "最大显示人数"
     },

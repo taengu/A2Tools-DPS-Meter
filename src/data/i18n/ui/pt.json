@@ -2,6 +2,7 @@
   "header": {
     "title": "A2Tools DPS Meter",
     "pluginDock": "Painel de plugins",
+    "refreshPlugins": "Recarregar plugins",
     "display": {
       "dps": "DPS",
       "total": "DAN",
@@ -474,6 +475,8 @@
     "editLayoutBtn": "Editar layout",
     "editLayoutUnsupported": "Esta área de trabalho posiciona as janelas do medidor sozinha, então o layout não pode ser editado aqui.",
     "showDockBtn": "Mostrar o botão do painel de plugins",
+    "showRefreshPluginsBtn": "Mostrar o botão de recarregar plugins",
+    "showEditLayoutBtn": "Mostrar o botão de editar o layout",
     "playerLimit": {
       "label": "Máx. de jogadores exibidos"
     },
