@@ -59,6 +59,32 @@ fn open_debug_log(path: &std::path::Path) -> Option<DebugFileWriter> {
     Some(DebugFileWriter { writer: std::io::BufWriter::new(file), bytes_written, path: path.to_path_buf() })
 }
 
+/// Log every panic, with its thread and place, before the default hook runs.
+/// A release build on Windows has no console, so a panic that ended the meter
+/// left nothing behind: the log just stopped (Kenski, YGDDHH, 2026-12-11).
+pub fn log_panics() {
+    let default_hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        let thread = std::thread::current();
+        log_panic(&format!("PANIC on thread {}: {info}", thread.name().unwrap_or("unnamed")));
+        default_hook(info);
+    }));
+}
+
+/// The panic's line, on stderr and in debug.log while debug logging is on.
+/// Waits a moment for the log, which another thread may be writing (the
+/// tracing layer would drop the line); never forever, as the panic may be the
+/// logger's own.
+fn log_panic(message: &str) {
+    eprintln!("{message}");
+    let Some(mut guard) = DEBUG_WRITER.try_lock_for(std::time::Duration::from_millis(500)) else { return };
+    if let Some(logger) = guard.as_mut() {
+        let now = chrono::Local::now().format("%H:%M:%S%.3f");
+        let _ = writeln!(logger.writer, "{now} ERROR panic - {message}");
+        let _ = logger.writer.flush();
+    }
+}
+
 /// Custom tracing layer that writes debug+ events to debug.log when enabled.
 struct DebugFileLayer;
 

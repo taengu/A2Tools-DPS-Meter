@@ -4264,6 +4264,7 @@ pub fn run() {
     // Before anything starts a thread: it may set environment variables.
     let process_note = platform::process::prepare();
     logging::logger::init_logging();
+    logging::logger::log_panics();
     if let Some(note) = process_note {
         tracing::info!("{note}");
     }
