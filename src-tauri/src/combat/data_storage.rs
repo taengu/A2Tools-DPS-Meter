@@ -2715,6 +2715,12 @@ impl DataStorage {
             // enemy in PvP) a hit.
             let healer = summon_resolver::resolve(actor_id, &inner.summon_storage);
             self.capture_incoming(&inner, &pdp, in_party(&inner, healer));
+            // Yours on a player outside your party: a hit on an enemy in
+            // PvP, for Floating Numbers, as the incoming side and assists
+            // read it (Kenski, 2026-12-11).
+            if !in_party(&inner, summon_resolver::resolve(target_id, &inner.summon_storage)) {
+                self.capture_own_hit(&inner, &pdp, healer);
+            }
             let heal_amount = pdp.total_damage();
             if heal_amount > 0 {
                 if let Some(actor_data) = fight_of(&mut inner, actor_id, None) {
@@ -5792,6 +5798,30 @@ mod tests {
         s.want_own_hits(false);
         s.append_damage(hit(1454, 500, 3_000, 100, false));
         assert!(s.take_own_hits().is_empty());
+    }
+
+    /// Kenski (2026-12-11): no floating numbers on players in PvP. A hit
+    /// between two players went the party-heal way only.
+    #[test]
+    fn damage_numbers_get_your_hits_on_players_outside_your_party() {
+        let s = DataStorage::new();
+        s.set_local_player_id(Some(1454));
+        s.append_nickname_authoritative(1454, "Me");
+        s.append_nickname_authoritative(2000, "Friend");
+        s.append_nickname_authoritative(3000, "Foe");
+        s.set_party_roster(vec![("Me".into(), member(1)), ("Friend".into(), member(2))], true);
+        // Each known as a player by a player skill of their own.
+        for (actor, at) in [(1454, 900), (2000, 910), (3000, 920)] {
+            s.append_damage(hit(actor, 500, at, 10, false));
+        }
+        s.want_own_hits(true);
+        s.append_damage(hit(1454, 3000, 1_000, 4_200, false));
+        s.append_damage(hit(1454, 2000, 1_100, 800, false));
+        s.append_damage(hit(2000, 3000, 1_200, 999, false));
+        s.append_damage(hit(1454, 1454, 1_300, 50, false));
+        let hits = s.take_own_hits();
+        assert_eq!(hits.len(), 1, "yours on the enemy only, not your heal on your party, another's hit or one on you");
+        assert!(hits[0].target == 3000 && hits[0].damage == 4_200 && !hits[0].heal && !hits[0].incoming);
     }
 
     #[test]
