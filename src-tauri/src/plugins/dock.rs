@@ -382,14 +382,18 @@ pub async fn dock_toggle(app: tauri::AppHandle) -> Result<bool, String> {
             if crate::platform::window::is_on_screen(&window) { "on screen" } else { "not on screen" },
             window.is_visible().ok(), window.is_minimized().ok(),
         );
-        if crate::platform::window::is_on_screen(&window) {
-            // Hidden in place by the plugin windows hotkey: shown again.
-            if crate::platform::window::is_hidden_in_place(&window) {
-                if !crate::platform::window::reveal_in_place(&window) {
-                    crate::platform::window::show_on_top_without_focus(&window);
-                }
-                return Ok(true);
+        let hidden_in_place = crate::platform::window::is_hidden_in_place(&window);
+        // Hidden in place by the plugin windows hotkey, its tabs still open:
+        // shown again. Hidden in place by its own × (Linux conceals the dock
+        // rather than unmapping it), its tabs closed: opened again below with
+        // the tabs it had. Revealing it showed an empty dock (2026-12-10).
+        if hidden_in_place && !shown_members(&app).is_empty() {
+            if !crate::platform::window::reveal_in_place(&window) {
+                crate::platform::window::show_on_top_without_focus(&window);
             }
+            return Ok(true);
+        }
+        if !hidden_in_place && crate::platform::window::is_on_screen(&window) {
             // Open on another screen than the meter's: brought beside the
             // meter, not closed. It opens again where it was left at start,
             // and the button's first press closed it out of sight on the
