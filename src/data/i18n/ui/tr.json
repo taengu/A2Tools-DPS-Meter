@@ -489,6 +489,7 @@
       }
     },
     "partyPresence": "Grubumdaki A2Tools kullanıcılarını göster",
+    "crashDiagnostics": "Çökme tanılama",
     "debugLogging": "Hata ayıklama kaydı",
     "watchdog": "Donma izleyicisi",
     "quit": "Çık",
@@ -793,6 +794,7 @@
       "allTargetsWindow": "Tüm Hedefler modunda sayaç, son vuruştan önce bu süre içinde vurulan tüm hedefleri toplar.",
       "updateRate": "Sayaç değerlerinin yenilenme sıklığı. Daha hızlı yenileme vuruşları daha erken gösterir ve daha çok işlemci kullanır.",
       "partyPresence": "A2Tools kullanan grup üyeleri adınızın yanında küçük bir A2 etiketi görür. Siz de onların etiketini görürsünüz. Böylece grubunuzdaki A2Tools kullanıcıları üçüncü taraf sayaç kullandığınızı bilir. Yalnızca karakter ve sunucu adlarının özet değerleri gönderilir.",
+      "crashDiagnostics": "Sayaç kendiliğinden kapanıyorsa: hata ayıklama kaydını, paket kaydını, donma izleyicisini ve çökme dökümlerini açar; böylece bir çökmeden sonra Kayıtları Geliştiriciye Gönder gereken her şeyi içerir. Windows bir kez yönetici izni ister. Çökme dökümü, sayacın bellekte tuttuklarının bir kısmını içerir; buna isimler veya sohbet de girebilir.",
       "debugLogging": "Geliştiricinin sorunları incelemek için kullanabileceği bir tanılama kaydı tutar.",
       "watchdog": "Birkaç saniyede bir sayacın tüm bileşenlerinin yanıt verip vermediğini kontrol eder. Bir bileşen yanıt vermeyi bırakırsa hangisinin durduğunu kayda yazar. Donma sorunlarını belirlemeye yardımcı olur. Hata ayıklama kaydı açıkken daha etkilidir.",
       "saveRawPackets": "Hata bildirimleri için ham oyun trafiğini kaydeder. Hata ayıklama kaydını da açar.",

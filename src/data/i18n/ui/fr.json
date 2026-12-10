@@ -481,6 +481,7 @@
       "label": "Joueurs affichés max."
     },
     "partyPresence": "Afficher les utilisateurs d'A2Tools de mon groupe",
+    "crashDiagnostics": "Diagnostic des plantages",
     "debugLogging": "Journal de débogage",
     "watchdog": "Surveillance des blocages",
     "quit": "Quitter",
@@ -784,6 +785,7 @@
       "allTargetsWindow": "En mode Toutes les cibles, le compteur additionne chaque cible touchée dans ce délai avant le dernier coup.",
       "updateRate": "À quelle fréquence les chiffres du compteur se rafraîchissent. Plus rapide affiche les coups plus tôt mais utilise plus de CPU.",
       "partyPresence": "Les membres du groupe qui utilisent aussi A2Tools voient une petite étiquette A2 à côté de votre nom, et vous voyez la leur. Tout membre du groupe utilisant A2Tools peut la voir et saura donc que vous utilisez un meter tiers. Seuls des hachages des noms de personnages et des serveurs sont envoyés.",
+      "crashDiagnostics": "Si le compteur se ferme tout seul : active le journal de débogage, le journal des paquets, la surveillance des blocages et les vidages de plantage, pour qu’après un plantage « Envoyer les journaux au dev » ait tout le nécessaire. Windows demande une fois les droits d’administrateur. Un vidage contient une partie de ce que le compteur avait en mémoire, dont parfois des noms ou du chat.",
       "debugLogging": "Écrit un journal de diagnostic que le développeur peut utiliser pour trouver les problèmes.",
       "watchdog": "Vérifie toutes les quelques secondes que chaque partie du compteur répond encore, et note dans le journal laquelle s'est bloquée. Aide à trouver les blocages ; à utiliser de préférence avec le journal de débogage.",
       "saveRawPackets": "Enregistre le trafic brut du jeu pour les rapports de bug. Le journal de débogage s'active avec.",

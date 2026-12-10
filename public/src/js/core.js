@@ -3940,6 +3940,7 @@ class DpsApp {
       this.syncLoggingLock();
     }
     this.initSendLogs();
+    this.initCrashDiagnostics();
     if (this.pinMeToTopCheckbox) {
       this.pinMeToTopCheckbox.checked = this.pinMeToTop;
       this.pinMeToTopCheckbox.addEventListener("change", (event) => {
@@ -7496,6 +7497,53 @@ class DpsApp {
 
   // "Send logs to dev": the newest packet captures, for a bug report. Packet
   // logs are raw game traffic, names included, so it asks first, every time.
+  // Crash diagnostics (Windows): all a crash needs in one switch. Debug
+  // logging, packet logging, the freeze watchdog, and crash dumps kept by
+  // Windows (platform::crash_dumps), which Send Logs to Dev sends with the
+  // logs. On only once Windows' administrator prompt is accepted; it shows
+  // whether Windows keeps the dumps (Kenski, 2026-12-11: crashes that leave
+  // nothing in the log).
+  async initCrashDiagnostics() {
+    const box = document.querySelector(".crashDiagnosticsCheckbox");
+    const bridge = window.javaBridge;
+    if (!box || !bridge?.crashDumpsStatus) return;
+    let status;
+    try {
+      status = await bridge.crashDumpsStatus();
+    } catch {
+      return;
+    }
+    if (!status?.supported) return;
+    box.closest(".crashDiagnosticsRow")?.removeAttribute("hidden");
+    box.checked = !!status.on;
+    // Another switch set as if clicked, so its own handler does the rest.
+    const follow = (selector, on) => {
+      const other = document.querySelector(selector);
+      if (!other || other.checked === on) return;
+      other.checked = on;
+      other.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    box.addEventListener("change", async () => {
+      const on = box.checked;
+      box.disabled = true;
+      try {
+        if ((await bridge.setCrashDumps(on)) === false) {
+          box.checked = !on;
+          return;
+        }
+        // Debug logging follows packet logging on and off.
+        follow(".saveRawPacketsCheckbox", on);
+        follow(".debugLoggingCheckbox", on);
+        follow(".watchdogCheckbox", on);
+      } catch (e) {
+        box.checked = !on;
+        console.warn("[A2Tools] Crash diagnostics:", e);
+      } finally {
+        box.disabled = false;
+      }
+    });
+  }
+
   initSendLogs() {
     const btn = this.sendLogsBtn;
     const status = this.sendLogsStatus;

@@ -481,6 +481,7 @@
       "label": "Máx. jugadores mostrados"
     },
     "partyPresence": "Mostrar usuarios de A2Tools en mi grupo",
+    "crashDiagnostics": "Diagnóstico de cierres",
     "debugLogging": "Registro de depuración",
     "watchdog": "Vigilancia de bloqueos",
     "quit": "Salir",
@@ -784,6 +785,7 @@
       "allTargetsWindow": "En el modo Todos los objetivos, el medidor suma cada objetivo golpeado dentro de este tiempo antes del último golpe.",
       "updateRate": "Cada cuánto se actualizan los números del medidor. Más rápido muestra los golpes antes pero usa más CPU.",
       "partyPresence": "Los miembros del grupo que también usan A2Tools ven una pequeña etiqueta A2 junto a tu nombre, y tú ves la suya. Cualquiera del grupo que use A2Tools puede verla, así que sabrá que usas un medidor de terceros. Solo se envían hashes de nombres de personaje y servidores.",
+      "crashDiagnostics": "Si el medidor se cierra solo: activa el registro de depuración, el registro de paquetes, la vigilancia de bloqueos y los volcados de fallo, para que tras un cierre «Enviar registros al dev» tenga todo lo necesario. Windows pide permisos de administrador una vez. Un volcado guarda parte de lo que el medidor tenía en memoria, que puede incluir nombres o chat.",
       "debugLogging": "Escribe un registro de diagnóstico que el desarrollador puede usar para encontrar problemas.",
       "watchdog": "Comprueba cada pocos segundos que cada parte del medidor sigue respondiendo y anota en el registro cuál se detuvo. Ayuda a encontrar bloqueos; mejor con el registro de depuración activado.",
       "saveRawPackets": "Graba el tráfico bruto del juego para informes de errores. El registro de depuración se activa con él.",

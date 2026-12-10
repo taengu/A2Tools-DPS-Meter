@@ -34,12 +34,52 @@ pub struct SendResult {
 /// don't say), then the newest captures, `SEND_FILES` in all (the site takes
 /// three, and `debug.log` by that name).
 pub fn files_to_send(app_data_dir: &Path) -> Vec<PathBuf> {
+    let mut files = log_files(app_data_dir);
+    files.extend(crash_dump());
+    files
+}
+
+/// The logs a report sends: the debug log, then the newest captures.
+fn log_files(app_data_dir: &Path) -> Vec<PathBuf> {
     let debug = app_data_dir.join("debug.log");
     let mut files: Vec<PathBuf> =
         std::fs::metadata(&debug).is_ok_and(|m| m.is_file() && m.len() > 0).then_some(debug).into_iter().collect();
     let room = SEND_FILES - files.len();
     files.extend(newest_captures(app_data_dir).into_iter().take(room));
     files
+}
+
+/// A crash dump is sent only this fresh: older, it is of a crash the report
+/// isn't about.
+const CRASH_DUMP_MAX_AGE: Duration = Duration::from_secs(14 * 24 * 60 * 60);
+/// Nor one bigger than this (a minidump is a few MB; the site takes 40 MB).
+const CRASH_DUMP_MAX_BYTES: u64 = 32 * 1024 * 1024;
+
+/// The newest crash dump Windows kept of the meter, with Settings → Advanced
+/// → Save crash dumps on (only then: the player chose to send them).
+fn crash_dump() -> Option<PathBuf> {
+    if !crate::platform::crash_dumps::enabled() {
+        return None;
+    }
+    let (path, written) = crate::platform::crash_dumps::newest()?;
+    let fresh = written.elapsed().is_ok_and(|age| age <= CRASH_DUMP_MAX_AGE);
+    let small = std::fs::metadata(&path).is_ok_and(|m| m.len() <= CRASH_DUMP_MAX_BYTES);
+    (fresh && small).then_some(path)
+}
+
+/// The name a file is sent by: its own, but a crash dump's (`<exe>.<pid>.dmp`)
+/// is `crash_YYYYMMDD_HHMMSS.dmp`, when it was written, as the site takes it.
+pub fn send_name(path: &Path) -> String {
+    let name = path.file_name().and_then(|n| n.to_str()).unwrap_or_default().to_string();
+    if !name.to_ascii_lowercase().ends_with(".dmp") {
+        return name;
+    }
+    let written = std::fs::metadata(path).and_then(|m| m.modified()).unwrap_or_else(|_| std::time::SystemTime::now());
+    crash_dump_name(chrono::DateTime::<chrono::Local>::from(written))
+}
+
+fn crash_dump_name(at: chrono::DateTime<chrono::Local>) -> String {
+    format!("crash_{}.dmp", at.format("%Y%m%d_%H%M%S"))
 }
 
 /// The most of the debug log a report sends: its newest part, under the
@@ -78,7 +118,7 @@ pub async fn send(client: &reqwest::Client, app_data_dir: &Path) -> Result<SendR
         paths
             .iter()
             .map(|p| {
-                let name = p.file_name().and_then(|n| n.to_str()).unwrap_or_default().to_string();
+                let name = send_name(p);
                 let mut raw = std::fs::read(p).map_err(|e| format!("Could not read {name}: {e}"))?;
                 if name == "debug.log" && raw.len() > DEBUG_LOG_MAX_BYTES {
                     raw.drain(..raw.len() - DEBUG_LOG_MAX_BYTES);
@@ -202,6 +242,18 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    /// The site takes a crash dump only as crash_YYYYMMDD_HHMMSS.dmp
+    /// (A2-Tools src/dev_reports.py); logs keep their own names.
+    #[test]
+    fn a_crash_dump_is_sent_by_the_name_the_site_takes() {
+        use chrono::TimeZone;
+        let at = chrono::Local.with_ymd_and_hms(2026, 12, 11, 4, 30, 5).unwrap();
+        assert_eq!(crash_dump_name(at), "crash_20261211_043005.dmp");
+        assert_eq!(send_name(Path::new("C:/x/packets_20261211_043000.txt")), "packets_20261211_043000.txt");
+        assert_eq!(send_name(Path::new("C:/x/debug.log")), "debug.log");
+        assert!(send_name(Path::new("C:/missing/a2tools-dps-meter.exe.4004.dmp")).starts_with("crash_"));
+    }
+
     #[test]
     fn the_debug_log_goes_first_then_the_newest_captures() {
         let dir = std::env::temp_dir().join(format!("a2t-devlogs-dbg-{}", std::process::id()));
@@ -211,7 +263,7 @@ mod tests {
         touch(&dir, "packets_20261002_000000.txt", "b");
         touch(&dir, "packets_20261003_000000.txt", "c");
         let names = |dir: &Path| -> Vec<String> {
-            files_to_send(dir).iter().map(|p| p.file_name().unwrap().to_string_lossy().to_string()).collect()
+            log_files(dir).iter().map(|p| p.file_name().unwrap().to_string_lossy().to_string()).collect()
         };
         assert_eq!(names(&dir), vec!["packets_20261003_000000.txt", "packets_20261002_000000.txt", "packets_20261001_000000.txt"], "no debug log: captures only");
         touch(&dir, "debug.log", "what the meter did");

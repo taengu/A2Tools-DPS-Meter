@@ -944,6 +944,15 @@
     setRunAsAdmin(enabled) {
       return invoke("set_run_as_admin", { enabled: !!enabled });
     },
+    // Crash diagnostics: whether Windows keeps crash dumps of the meter
+    // ({ supported, on }), and turning them on or off (Windows asks for
+    // administrator; resolves false when the prompt was refused).
+    crashDumpsStatus() {
+      return invoke("crash_dumps_status");
+    },
+    setCrashDumps(on) {
+      return invoke("set_crash_dumps", { on: !!on });
+    },
     setDebugLoggingEnabled(enabled) {
       invoke("set_debug_logging", { enabled: !!enabled }).catch(() => {});
     },

@@ -1830,6 +1830,29 @@ async fn set_run_as_admin(app: tauri::AppHandle, enabled: bool) -> Result<bool, 
     tokio::task::spawn_blocking(move || restart_as_admin(&app)).await.map_err(|e| e.to_string())?
 }
 
+/// Settings → Advanced → Crash diagnostics: whether Windows can keep crash
+/// dumps here (the switch is hidden where not), and whether it does.
+#[tauri::command]
+fn crash_dumps_status() -> serde_json::Value {
+    serde_json::json!({
+        "supported": platform::crash_dumps::supported(),
+        "on": platform::crash_dumps::enabled(),
+    })
+}
+
+/// Crash dumps on or off. Windows asks for administrator first: false when
+/// that prompt was refused. The page turns the logs on and off with it.
+#[tauri::command]
+async fn set_crash_dumps(on: bool) -> Result<bool, String> {
+    let done = tokio::task::spawn_blocking(move || platform::crash_dumps::set(on)).await.map_err(|e| e.to_string())?;
+    match &done {
+        Ok(true) => tracing::info!("Crash dumps turned {}", if on { "on" } else { "off" }),
+        Ok(false) => tracing::info!("Crash dumps not turned {}: the administrator prompt was refused", if on { "on" } else { "off" }),
+        Err(e) => tracing::warn!("Crash dumps not turned {}: {e}", if on { "on" } else { "off" }),
+    }
+    done
+}
+
 #[tauri::command]
 fn set_packet_logging(state: tauri::State<'_, AppState>, enabled: bool) {
     logging::logger::set_packet_log_enabled(enabled, &state.app_data_dir);
@@ -4261,6 +4284,11 @@ pub(crate) fn restart_as_admin(app: &tauri::AppHandle) -> Result<bool, String> {
 }
 
 pub fn run() {
+    // Started as administrator only to turn crash dumps on or off: that, and
+    // nothing else (no window, no lock, no log).
+    if let Some(code) = platform::crash_dumps::elevated_request() {
+        std::process::exit(code);
+    }
     // Before anything starts a thread: it may set environment variables.
     let process_note = platform::process::prepare();
     logging::logger::init_logging();
@@ -5480,6 +5508,8 @@ pub fn run() {
             crate::plugins::boss_live::plugin_boss_follow,
             crate::plugins::fps::plugin_fps_watch,
             set_run_as_admin,
+            crash_dumps_status,
+            set_crash_dumps,
             crate::plugins::fps::plugin_fps_admin,
             crate::plugins::plugin_screenshot,
             crate::plugins::widgets::plugin_widget_area,
