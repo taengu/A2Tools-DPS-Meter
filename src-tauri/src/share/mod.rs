@@ -1227,6 +1227,12 @@ pub async fn upload_claiming(
 /// The service's code for a fight whose slice holds no boss fight.
 pub const NO_FIGHT: &str = "no_fight";
 
+/// The service's code for a slice past what it reads. Since 2026-12-11 it
+/// reads one again with its prelude trimmed (`evidence_slice::decode_trimmed`),
+/// so a long run before a boss, refused so from meters before 2.1.23, goes
+/// through when sent again (the claim sweep).
+pub const TOO_LARGE: &str = "too_large";
+
 /// `"claim": {"mob", "dungeon"}` in an upload.
 #[cfg_attr(not(feature = "online"), allow(dead_code))]
 fn claim_json(claim: Claim) -> serde_json::Value {
@@ -1234,7 +1240,8 @@ fn claim_json(claim: Claim) -> serde_json::Value {
 }
 
 /// The fights to send again once with the boss this meter saw (2.0.98 on):
-/// refused for no boss fight (`no_fight`), or, refused before the meter kept
+/// refused for no boss fight (`no_fight`) or, from 2.1.23, as too large for
+/// the service (`too_large`, which it now trims), or, refused before the meter kept
 /// why, left by the automatic upload with no log; never sent so yet; their
 /// slice still on disk; a dungeon's (never the open world's) and a boss's
 /// fight, not a training dummy's. `record_of` loads a saved fight, `is_boss`
@@ -1254,7 +1261,7 @@ pub fn claim_sweep_candidates(
         .filter_map(|id| {
             let meta = read_meta(app_data_dir, &id);
             let refused = match meta.refused.as_deref() {
-                Some(code) => code == NO_FIGHT,
+                Some(code) => code == NO_FIGHT || code == TOO_LARGE,
                 None => meta.gave_up,
             };
             if meta.url.is_some() || meta.claim_swept || !refused || !slice_path(app_data_dir, &id).exists() {
@@ -1380,19 +1387,25 @@ mod upload_tests {
         refused("e-short", Some("short_fight"), true);
         refused("f-old", None, true);
         refused("g-not-a-boss", Some(NO_FIGHT), true);
+        // Too large, from a meter before 2.1.23: the service now trims it.
+        refused("h-too-large", Some(TOO_LARGE), true);
+        refused("i-too-large-open-world", Some(TOO_LARGE), true);
         let record_of = |id: &str| {
             let mut r = fight(id, 0, 60_000, id == "c-dummy");
             r.mob_code = if id == "g-not-a-boss" { 2_000_001 } else { 2_301_014 };
-            r.dungeon_id = if id == "b-open-world" { 0 } else { 600_082 };
+            r.dungeon_id = if id == "b-open-world" || id == "i-too-large-open-world" { 0 } else { 600_082 };
             Some(r)
         };
         let is_boss = |code: i32| code == 2_301_014;
         let claim = Claim { mob: 2_301_014, dungeon: 600_082 };
         let picked = claim_sweep_candidates(&dir, record_of, is_boss);
-        assert_eq!(picked, vec![("a-boss".to_string(), claim), ("f-old".to_string(), claim)],
-            "refused for no boss fight, or before the reason was kept");
+        assert_eq!(
+            picked,
+            vec![("a-boss".to_string(), claim), ("f-old".to_string(), claim), ("h-too-large".to_string(), claim)],
+            "refused for no boss fight or as too large, or before the reason was kept"
+        );
         assert_eq!(claim_json(claim), serde_json::json!({"mob": 2_301_014, "dungeon": 600_082}));
-        for id in ["b-open-world", "c-dummy", "g-not-a-boss"] {
+        for id in ["b-open-world", "c-dummy", "g-not-a-boss", "i-too-large-open-world"] {
             assert!(read_meta(&dir, id).claim_swept, "{id}: not loaded again at the next start");
         }
         assert!(!read_meta(&dir, "a-boss").claim_swept, "marked only once sent");
@@ -1407,6 +1420,7 @@ mod upload_tests {
 
         note_claim_swept(&dir, "a-boss");
         note_claim_swept(&dir, "f-old");
+        note_claim_swept(&dir, "h-too-large");
         assert!(claim_sweep_candidates(&dir, record_of, is_boss).is_empty(), "once each");
         let _ = std::fs::remove_dir_all(&dir);
     }
