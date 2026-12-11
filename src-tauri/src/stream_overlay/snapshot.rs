@@ -94,7 +94,7 @@ pub struct OverlayRow {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub parse: Option<crate::ranks::Parse>,
     /// With "By CP" chosen, the parse shown is the overall one: no CP known,
-    /// or no pool by CP for it (the meter marks it "°").
+    /// or no pool by CP for it (the meter marks it "~", as ~85).
     #[serde(rename = "parseOverall", skip_serializing_if = "is_false")]
     pub parse_overall: bool,
 }

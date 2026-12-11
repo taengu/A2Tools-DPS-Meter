@@ -74,7 +74,7 @@ const parseView = (parse) => {
     lines.push(t("meter.parseFigures", `Best DPS at ${cp} CP: typical ${p50}/s, top 25% ${p75}/s, top 10% ${p90}/s`, { cp, p50, p75, p90 }));
   }
   return {
-    text: parse.overall ? `${pct}°` : String(pct),
+    text: parse.overall ? `~${pct}` : String(pct),
     color: (PARSE_TIERS.find(([min]) => pct >= min) || PARSE_TIERS[PARSE_TIERS.length - 1])[1],
     few,
     pct,
@@ -646,7 +646,7 @@ const createMeterUI = ({
         if (pv) view.parseEl.style.setProperty("--parse-color", pv.color);
         else view.parseEl.style.removeProperty("--parse-color");
         view.parseEl.classList.toggle("few", !!pv?.few);
-        view.parseEl.classList.toggle("gold", pv?.text === "100" || pv?.text === "100°");
+        view.parseEl.classList.toggle("gold", pv?.text === "100" || pv?.text === "~100");
         view.parseEl.classList.toggle("none", pv?.text === "–");
         // What it means shows at the top of the row's hover card (core.js
         // renderHoverTooltip), not as a tooltip of the badge's own.

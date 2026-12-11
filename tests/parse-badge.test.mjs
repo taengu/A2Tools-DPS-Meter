@@ -54,7 +54,7 @@ test("By CP shows the parse by combat power, else the overall one marked", () =>
   assert.equal(overall.overall, undefined, "the row's own isn't changed");
   assert.equal(parsePick(null, undefined, "cp"), null);
   const view = parseView(marked);
-  assert.equal(view.text, "40°");
+  assert.equal(view.text, "~40");
   assert.equal(view.color, "#1eff00");
   assert.match(view.title, /CP unknown: compared with all players/);
   assert.equal(parseView(byCp).text, "80");
@@ -69,7 +69,7 @@ test("By CP's tooltip gives players' best DPS at that CP; the overall one none",
   const byCp = { pct: 46, n: 900, builtMs: 1, fig };
   assert.match(parseView(byCp).title, /^Best DPS at 74k CP: typical 32k\/s, top 25% 39k\/s, top 10% 41k\/s$/m);
   assert.equal(parseView(byCp).text, "46");
-  // The "°" fallback (the overall one) and Overall show none.
+  // The "~" fallback (the overall one) and Overall show none.
   assert.doesNotMatch(parseView({ ...byCp, overall: true }).title, /Best DPS/);
   assert.doesNotMatch(parseView(parsePick({ pct: 46, n: 900 }, null, "cp")).title, /Best DPS/);
   assert.doesNotMatch(parseView({ pct: 46, n: 900 }).title, /Best DPS/);

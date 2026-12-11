@@ -1043,7 +1043,7 @@ const createDetailsUI = ({
       if (!actor.isOthers && rowParse && typeof parseView === "function") {
         const pv = parseView(rowParse);
         const parseEl = document.createElement("span");
-        parseEl.className = "parseBadge" + (pv.few ? " few" : "") + (pv.text === "100" || pv.text === "100°" ? " gold" : "") + (pv.text === "–" ? " none" : "");
+        parseEl.className = "parseBadge" + (pv.few ? " few" : "") + (pv.text === "100" || pv.text === "~100" ? " gold" : "") + (pv.text === "–" ? " none" : "");
         parseEl.textContent = pv.text;
         parseEl.title = pv.title;
         parseEl.style.setProperty("--parse-color", pv.color);
