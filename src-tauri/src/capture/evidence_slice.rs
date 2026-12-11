@@ -1263,95 +1263,132 @@ const PLAYER_SPAWNS: [[u8; 2]; 2] = [[0x44, 0x36], [0x45, 0x36]];
 /// the prelude. `records` is in capture order; those before `lead_in_dt` are
 /// the prelude. Returns how many packets went.
 fn trim_prelude(records: &mut Vec<(i32, Vec<u8>)>, lead_in_dt: i32) -> usize {
-    use super::abnormal::{parse, Record};
+    let mut trim = PreludeTrim::new(lead_in_dt);
+    for (dt, record) in records.iter() {
+        trim.note(*dt, record);
+    }
+    trim.finish();
+    if trim.gone.is_empty() {
+        return 0;
+    }
+    *records = records.drain(..).filter_map(|(dt, record)| trim.apply(dt, record).map(|r| (dt, r))).collect();
+    trim.gone.len()
+}
 
-    let prelude = records.iter().take_while(|(dt, _)| *dt < lead_in_dt).count();
+/// `trim_prelude` a record at a time, in two passes over the same records in
+/// the same order (`note` each, `finish`, then `apply` each), so the log
+/// service can trim a slice it reads twice as it is unpacked, never whole.
+pub struct PreludeTrim {
+    lead_in_dt: i32,
+    /// Still in the prelude: it is the records before the first at or past
+    /// the lead-in.
+    in_prelude: bool,
+    nth: usize,
+    open: HashMap<(i32, i32), usize>,
+    ended: HashSet<usize>,
+    gone: HashSet<usize>,
+    player_spawns: Vec<(usize, i32)>,
+}
 
-    // Which packets go: numbered in prelude order.
-    let mut open: HashMap<(i32, i32), usize> = HashMap::new();
-    let mut ended: HashSet<usize> = HashSet::new();
-    let mut gone: HashSet<usize> = HashSet::new();
-    let mut player_spawns: Vec<(usize, i32)> = Vec::new();
-    let mut nth = 0usize;
-    for (_, record) in &records[..prelude] {
-        let Some((_, packets)) = record_packets(record) else { continue };
+impl PreludeTrim {
+    pub fn new(lead_in_dt: i32) -> Self {
+        PreludeTrim {
+            lead_in_dt,
+            in_prelude: true,
+            nth: 0,
+            open: HashMap::new(),
+            ended: HashSet::new(),
+            gone: HashSet::new(),
+            player_spawns: Vec::new(),
+        }
+    }
+
+    /// First pass: one record.
+    pub fn note(&mut self, dt: i32, record: &[u8]) {
+        use super::abnormal::{parse, Record};
+        self.in_prelude &= dt < self.lead_in_dt;
+        if !self.in_prelude {
+            return;
+        }
+        let Some((_, packets)) = record_packets(record) else { return };
         for packet in packets {
+            let nth = self.nth;
+            self.nth += 1;
             if let Some(entity) = first_entity(&packet, &PLAYER_SPAWNS) {
-                player_spawns.push((nth, entity));
-                nth += 1;
+                self.player_spawns.push((nth, entity));
                 continue;
             }
             match parse(&packet) {
                 Some(Record::Added(a)) => {
                     // A reused number ends the instance before it.
-                    if let Some(before) = open.insert((a.entity, a.instance), nth) {
-                        ended.insert(before);
+                    if let Some(before) = self.open.insert((a.entity, a.instance), nth) {
+                        self.ended.insert(before);
                     }
                 }
                 Some(Record::Removed { entity, list }) => {
-                    let paired: Vec<usize> = list.iter().filter_map(|r| open.remove(&(entity, r.instance))).collect();
+                    let paired: Vec<usize> = list.iter().filter_map(|r| self.open.remove(&(entity, r.instance))).collect();
                     // The whole removal goes only when each of its entries
                     // ends an add that goes with it.
                     if !list.is_empty() && paired.len() == list.len() {
-                        gone.insert(nth);
+                        self.gone.insert(nth);
                     }
-                    ended.extend(paired);
+                    self.ended.extend(paired);
                 }
                 _ => {}
             }
-            nth += 1;
         }
-    }
-    gone.extend(ended);
-    // Each player's latest spawn, and no other. Not cut at a map load: in a
-    // crowd players stay in view across one without being sent again, and
-    // a fight of 797 then read as 781 (2026-12-11).
-    let mut latest: HashMap<i32, usize> = HashMap::new();
-    for &(n, entity) in &player_spawns {
-        latest.insert(entity, n);
-    }
-    gone.extend(player_spawns.iter().filter(|(n, entity)| latest.get(entity) != Some(n)).map(|(n, _)| *n));
-    if gone.is_empty() {
-        return 0;
     }
 
-    let mut nth = 0usize;
-    let mut kept: Vec<(i32, Vec<u8>)> = Vec::with_capacity(records.len());
-    for (i, (dt, record)) in records.drain(..).enumerate() {
-        if i >= prelude {
-            kept.push((dt, record));
-            continue;
+    /// Between the passes: what goes.
+    pub fn finish(&mut self) {
+        self.gone.extend(self.ended.drain());
+        // Each player's latest spawn, and no other. Not cut at a map load: in a
+        // crowd players stay in view across one without being sent again, and
+        // a fight of 797 then read as 781 (2026-12-11).
+        let mut latest: HashMap<i32, usize> = HashMap::new();
+        for &(n, entity) in &self.player_spawns {
+            latest.insert(entity, n);
         }
-        let Some((bundled, packets)) = record_packets(&record) else {
-            kept.push((dt, record));
-            continue;
-        };
-        let first = nth;
-        nth += packets.len();
-        if !(first..nth).any(|n| gone.contains(&n)) {
-            kept.push((dt, record));
-            continue;
+        let older: Vec<usize> = self.player_spawns.iter().filter(|(n, entity)| latest.get(entity) != Some(n)).map(|(n, _)| *n).collect();
+        self.gone.extend(older);
+        self.player_spawns = Vec::new();
+        self.open = HashMap::new();
+        self.in_prelude = true;
+        self.nth = 0;
+    }
+
+    /// How many packets go.
+    pub fn dropped(&self) -> usize {
+        self.gone.len()
+    }
+
+    /// Second pass: the record as kept, or None when nothing of it is.
+    pub fn apply(&mut self, dt: i32, record: Vec<u8>) -> Option<Vec<u8>> {
+        self.in_prelude &= dt < self.lead_in_dt;
+        if !self.in_prelude || self.gone.is_empty() {
+            return Some(record);
+        }
+        let Some((bundled, packets)) = record_packets(&record) else { return Some(record) };
+        let first = self.nth;
+        self.nth += packets.len();
+        if !(first..self.nth).any(|n| self.gone.contains(&n)) {
+            return Some(record);
         }
         let left: Vec<u8> = packets
             .iter()
             .enumerate()
-            .filter(|(j, _)| !gone.contains(&(first + j)))
+            .filter(|(j, _)| !self.gone.contains(&(first + j)))
             .flat_map(|(_, p)| p.iter().copied())
             .collect();
         if left.is_empty() {
-            continue;
+            return None;
         }
         if !bundled {
-            kept.push((dt, record));
-        } else if let Some(bundle) = rewrap_bundle(&left) {
-            kept.push((dt, bundle));
-        } else {
-            // Not re-wrapped: the record as it was, buffs and all.
-            kept.push((dt, record));
+            return Some(record);
         }
+        // Not re-wrapped: the record as it was, buffs and all.
+        Some(rewrap_bundle(&left).unwrap_or(record))
     }
-    *records = kept;
-    gone.len()
 }
 
 /// A record's packets, a bundle's opened (`true`); None for a bundle holding
@@ -1638,7 +1675,66 @@ pub fn decode(data: &[u8]) -> Option<(Vec<(i32, Vec<u8>)>, HashMap<String, u64>)
 /// it, so one fight has one size in every version and a limit on it takes or
 /// refuses the fight whichever version carries it. The record-count allowance
 /// also scales with this budget, with room for the initial 4,096 records at least.
-pub fn decode_from(mut r: impl std::io::Read, max_record_bytes: usize) -> Option<(Vec<(i32, Vec<u8>)>, HashMap<String, u64>)> {
+pub fn decode_from(r: impl std::io::Read, max_record_bytes: usize) -> Option<(Vec<(i32, Vec<u8>)>, HashMap<String, u64>)> {
+    let mut records = Vec::new();
+    let mut total = 0usize;
+    let blind_map = decode_each(r, max_record_bytes, |dt, record| {
+        total = total.checked_add(record.len())?;
+        if total > max_record_bytes {
+            return None;
+        }
+        records.push((dt, record));
+        Some(())
+    })?;
+    Some((records, blind_map))
+}
+
+/// `decode_from`, and a slice past `max_record_bytes` read again with its
+/// prelude trimmed as meters cut it since 2.1.23 (`trim_prelude`): its older
+/// player spawns and the buffs that came and went before the lead-in. Old
+/// meters kept them, and a long run before a boss came to 61 MB and was
+/// refused (2026-12-07). `open` gives the slice's stream from its start,
+/// each time: it is read three times at most, never whole.
+pub fn decode_trimmed<R: std::io::Read>(
+    open: impl Fn() -> Option<R>,
+    max_record_bytes: usize,
+) -> Option<(Vec<(i32, Vec<u8>)>, HashMap<String, u64>)> {
+    if let Some(decoded) = decode_from(open()?, max_record_bytes) {
+        return Some(decoded);
+    }
+    let mut trim = PreludeTrim::new(-(LEAD_IN_MS as i32));
+    decode_each(open()?, max_record_bytes, |dt, record| {
+        trim.note(dt, &record);
+        Some(())
+    })?;
+    trim.finish();
+    if trim.dropped() == 0 {
+        return None;
+    }
+    let mut records = Vec::new();
+    let mut total = 0usize;
+    let blind_map = decode_each(open()?, max_record_bytes, |dt, record| {
+        if let Some(record) = trim.apply(dt, record) {
+            total = total.checked_add(record.len())?;
+            if total > max_record_bytes {
+                return None;
+            }
+            records.push((dt, record));
+        }
+        Some(())
+    })?;
+    Some((records, blind_map))
+}
+
+/// Each record of a slice in turn, handed to `each` (None from it stops the
+/// read): the blind map, or None for anything that is not a slice this build
+/// reads. A record past `max_record_bytes`, an empty one or more records than
+/// that could hold stop it too.
+fn decode_each(
+    mut r: impl std::io::Read,
+    max_record_bytes: usize,
+    mut each: impl FnMut(i32, Vec<u8>) -> Option<()>,
+) -> Option<HashMap<String, u64>> {
     use std::io::Read;
     fn array<const N: usize>(r: &mut impl Read) -> Option<[u8; N]> {
         let mut b = [0u8; N];
@@ -1677,9 +1773,6 @@ pub fn decode_from(mut r: impl std::io::Read, max_record_bytes: usize) -> Option
     if rec_count > (max_record_bytes / 32).max(1 << 12) {
         return None;
     }
-    // The count is the sender's word: grow as records arrive, not ahead.
-    let mut records = Vec::with_capacity(rec_count.min(1 << 12));
-    let mut total = 0usize;
     for _ in 0..rec_count {
         let dt = i32::from_le_bytes(array(&mut r)?);
         let record = if version >= 3 {
@@ -1704,13 +1797,9 @@ pub fn decode_from(mut r: impl std::io::Read, max_record_bytes: usize) -> Option
         if record.is_empty() {
             return None;
         }
-        total = total.checked_add(record.len())?;
-        if total > max_record_bytes {
-            return None;
-        }
-        records.push((dt, record));
+        each(dt, record)?;
     }
-    Some((records, blind_map))
+    Some(blind_map)
 }
 
 /// Re-frame a version 1 record for the current walk.
@@ -2038,6 +2127,24 @@ mod tests {
         ]);
     }
 
+    /// The log service reads a slice from an old meter, too big as it came,
+    /// with its prelude trimmed; one that fits, as it came.
+    #[test]
+    fn a_slice_past_the_limit_is_read_again_with_its_prelude_trimmed() {
+        let player = |entity: u8, tag: u8| frame_packet(&[0x45, 0x36, entity, tag, 0x00]).unwrap();
+        let mut records: Vec<(i32, Vec<u8>)> = (0..50u8).map(|i| (-600_000 + i32::from(i), player(5, i))).collect();
+        records.push((-30_000, buff_added(1, 1)));
+        let slice = EvidenceSlice { records, blind_map: HashMap::new(), stats: SliceStats::default() };
+        let data = encode(&slice);
+        let total: usize = slice.records.iter().map(|(_, r)| r.len()).sum();
+        let limit = total - 1;
+        assert!(decode_from(&data[..], limit).is_none(), "too big as it came");
+        let (read, _) = decode_trimmed(|| Some(&data[..]), limit).unwrap();
+        assert_eq!(read, vec![(-600_000 + 49, player(5, 49)), (-30_000, buff_added(1, 1))]);
+        assert_eq!(decode_trimmed(|| Some(&data[..]), total).unwrap().0, slice.records, "one that fits: untouched");
+        assert!(decode_trimmed(|| Some(&b"not a slice"[..]), limit).is_none());
+    }
+
     /// Before and after sizes of a real slice: `A2T_TRIM_SLICE` (a .slice as
     /// uploaded, zstd, or an .a2es), the trimmed one written to `A2T_TRIM_OUT`
     /// (zstd) for `a2t-why`.
@@ -2068,6 +2175,9 @@ mod tests {
             raw.len() as f64 / 1048576.0,
             packed.len() as f64 / 1048576.0,
         );
+        // As the log service reads it (36 MiB, log-service/src/lib.rs).
+        let service = decode_trimmed(|| Some(&data[..]), 36 * 1024 * 1024).map(|(r, _)| r.len());
+        println!("log service: as it came {}, trimmed {:?}", decode_from(&data[..], 36 * 1024 * 1024).is_some(), service);
         if let Ok(out) = std::env::var("A2T_TRIM_OUT") {
             std::fs::write(out, packed).unwrap();
         }

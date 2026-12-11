@@ -57,12 +57,20 @@ const MAX_ZSTD_WINDOW: u64 = MAX_RECORD_BYTES as u64;
 /// is unpacked, never whole: version 3 stores bundles unpacked and is larger
 /// so, but its records read back as version 2's, and only those are counted.
 /// A bomb stops at the limit. None for anything that is not a slice.
+///
+/// One past the limit is read again with its prelude trimmed, as meters cut
+/// it since 2.1.23 (`evidence_slice::decode_trimmed`): a slice from an older
+/// meter, 61 MB after a 31-minute run before the boss, comes to 10-18 MB and
+/// is no longer refused (2026-12-11).
 fn read_slice(body: &[u8]) -> Option<Decoded> {
-    if body.starts_with(&[0x28, 0xB5, 0x2F, 0xFD]) {
-        evidence_slice::decode_from(StreamingDecoder::new_with_max_window_size(body, MAX_ZSTD_WINDOW).ok()?, MAX_RECORD_BYTES)
-    } else {
-        evidence_slice::decode_from(GzDecoder::new(body), MAX_RECORD_BYTES)
-    }
+    let open = || -> Option<Box<dyn std::io::Read + '_>> {
+        if body.starts_with(&[0x28, 0xB5, 0x2F, 0xFD]) {
+            Some(Box::new(StreamingDecoder::new_with_max_window_size(body, MAX_ZSTD_WINDOW).ok()?))
+        } else {
+            Some(Box::new(GzDecoder::new(body)))
+        }
+    };
+    evidence_slice::decode_trimmed(open, MAX_RECORD_BYTES)
 }
 
 /// Whether what `read_slice` refused begins as a slice does: then it was
