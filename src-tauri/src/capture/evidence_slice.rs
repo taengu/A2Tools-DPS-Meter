@@ -373,6 +373,10 @@ pub struct SliceStats {
     pub bytes_kept: usize,
     pub names_blinded: usize,
     pub bundles_expanded: usize,
+    /// Packets of the prelude the fight never needs: buffs that came and
+    /// went, players' older spawns
+    /// (`trim_prelude`).
+    pub prelude_dropped: usize,
 }
 
 #[derive(Debug)]
@@ -1241,6 +1245,129 @@ fn filter_stream(
     walk.consumed
 }
 
+/// Player spawns (`44 36`, `45 36`): each lists the player's gear and every
+/// abnormal on them, some 2 KB.
+const PLAYER_SPAWNS: [[u8; 2]; 2] = [[0x44, 0x36], [0x45, 0x36]];
+
+/// What the prelude holds that the fight never needs:
+/// - a player's spawn other than their latest: each time a player comes into
+///   view the whole record comes again;
+/// - a buff the fight never sees: an add (`2a 38`) whose instance ends in
+///   the prelude too (a removal, or the same number added again), and that
+///   removal. What is still on at the lead-in keeps its add; a removal with
+///   no add in the slice stays, as it may end a buff a spawn record lists.
+///
+/// A 31-minute run before a 77 s boss came to 61 MB, past the 36 MB the log
+/// service reads, and the fight was refused (2.1.17, 2026-12-07): 49.5 MB of
+/// it 25,078 player spawns, 7.4 MB 217,655 buff adds and removals, all in
+/// the prelude. `records` is in capture order; those before `lead_in_dt` are
+/// the prelude. Returns how many packets went.
+fn trim_prelude(records: &mut Vec<(i32, Vec<u8>)>, lead_in_dt: i32) -> usize {
+    use super::abnormal::{parse, Record};
+
+    let prelude = records.iter().take_while(|(dt, _)| *dt < lead_in_dt).count();
+
+    // Which packets go: numbered in prelude order.
+    let mut open: HashMap<(i32, i32), usize> = HashMap::new();
+    let mut ended: HashSet<usize> = HashSet::new();
+    let mut gone: HashSet<usize> = HashSet::new();
+    let mut player_spawns: Vec<(usize, i32)> = Vec::new();
+    let mut nth = 0usize;
+    for (_, record) in &records[..prelude] {
+        let Some((_, packets)) = record_packets(record) else { continue };
+        for packet in packets {
+            if let Some(entity) = first_entity(&packet, &PLAYER_SPAWNS) {
+                player_spawns.push((nth, entity));
+                nth += 1;
+                continue;
+            }
+            match parse(&packet) {
+                Some(Record::Added(a)) => {
+                    // A reused number ends the instance before it.
+                    if let Some(before) = open.insert((a.entity, a.instance), nth) {
+                        ended.insert(before);
+                    }
+                }
+                Some(Record::Removed { entity, list }) => {
+                    let paired: Vec<usize> = list.iter().filter_map(|r| open.remove(&(entity, r.instance))).collect();
+                    // The whole removal goes only when each of its entries
+                    // ends an add that goes with it.
+                    if !list.is_empty() && paired.len() == list.len() {
+                        gone.insert(nth);
+                    }
+                    ended.extend(paired);
+                }
+                _ => {}
+            }
+            nth += 1;
+        }
+    }
+    gone.extend(ended);
+    // Each player's latest spawn, and no other. Not cut at a map load: in a
+    // crowd players stay in view across one without being sent again, and
+    // a fight of 797 then read as 781 (2026-12-11).
+    let mut latest: HashMap<i32, usize> = HashMap::new();
+    for &(n, entity) in &player_spawns {
+        latest.insert(entity, n);
+    }
+    gone.extend(player_spawns.iter().filter(|(n, entity)| latest.get(entity) != Some(n)).map(|(n, _)| *n));
+    if gone.is_empty() {
+        return 0;
+    }
+
+    let mut nth = 0usize;
+    let mut kept: Vec<(i32, Vec<u8>)> = Vec::with_capacity(records.len());
+    for (i, (dt, record)) in records.drain(..).enumerate() {
+        if i >= prelude {
+            kept.push((dt, record));
+            continue;
+        }
+        let Some((bundled, packets)) = record_packets(&record) else {
+            kept.push((dt, record));
+            continue;
+        };
+        let first = nth;
+        nth += packets.len();
+        if !(first..nth).any(|n| gone.contains(&n)) {
+            kept.push((dt, record));
+            continue;
+        }
+        let left: Vec<u8> = packets
+            .iter()
+            .enumerate()
+            .filter(|(j, _)| !gone.contains(&(first + j)))
+            .flat_map(|(_, p)| p.iter().copied())
+            .collect();
+        if left.is_empty() {
+            continue;
+        }
+        if !bundled {
+            kept.push((dt, record));
+        } else if let Some(bundle) = rewrap_bundle(&left) {
+            kept.push((dt, bundle));
+        } else {
+            // Not re-wrapped: the record as it was, buffs and all.
+            kept.push((dt, record));
+        }
+    }
+    *records = kept;
+    gone.len()
+}
+
+/// A record's packets, a bundle's opened (`true`); None for a bundle holding
+/// anything but whole packets (a nested bundle, a trailing part), which the
+/// prelude trim leaves as it is.
+fn record_packets(record: &[u8]) -> Option<(bool, Vec<Vec<u8>>)> {
+    let Some(inner) = bundle_inner(record) else {
+        return Some((false, vec![record.to_vec()]));
+    };
+    let walk = framing::walk_inner(&inner);
+    if walk.consumed != inner.len() || walk.frames.iter().any(|f| f.kind != FrameKind::Packet) {
+        return None;
+    }
+    Some((true, walk.frames.iter().map(|f| f.bytes(&inner).to_vec()).collect()))
+}
+
 /// Build a slice for one fight.
 ///
 /// `names` should carry every character name the meter resolved during the
@@ -1349,6 +1476,7 @@ pub fn build(
         }
     }
 
+    stats.prelude_dropped = trim_prelude(&mut records, -(LEAD_IN_MS as i32));
     if records.is_empty() {
         return Err(SliceError::Empty);
     }
@@ -1819,6 +1947,130 @@ mod tests {
         assert!(!is_allowed(&damage, Keep::State));
         assert!(is_allowed(&damage, Keep::All));
         assert!(is_allowed(&spawn, Keep::State));
+    }
+
+    fn buff_added(entity: u8, instance: u8) -> Vec<u8> {
+        let mut body = vec![0x2A, 0x38, entity, 0x01, 0x00, instance];
+        body.extend_from_slice(&42u32.to_le_bytes());
+        body.extend_from_slice(&10_000i64.to_le_bytes());
+        body.extend_from_slice(&1_700_000_000_000i64.to_le_bytes());
+        body.extend_from_slice(&[0x05, 0x01, 0x00]); // caster, level, not restarted
+        body.extend_from_slice(&[0u8; 12]); // x, y, z
+        frame_packet(&body).unwrap()
+    }
+
+    fn buff_removed(entity: u8, instances: &[u8]) -> Vec<u8> {
+        let mut body = vec![0x2C, 0x38, entity, instances.len() as u8];
+        for &i in instances {
+            body.extend_from_slice(&[0x01, i, 0x01]);
+        }
+        frame_packet(&body).unwrap()
+    }
+
+    #[test]
+    fn the_test_buff_packets_read_as_buffs() {
+        assert!(matches!(super::super::abnormal::parse(&buff_added(7, 1)), Some(super::super::abnormal::Record::Added(_))));
+        assert!(matches!(super::super::abnormal::parse(&buff_removed(7, &[1, 2])), Some(super::super::abnormal::Record::Removed { .. })));
+    }
+
+    /// A 31-minute dungeon run's prelude was 217,655 buff adds and removals,
+    /// 61 MB, and its boss was refused (2026-12-07): what came and went
+    /// before the lead-in goes; what is on at the pull stays.
+    #[test]
+    fn the_prelude_keeps_only_the_buffs_still_on_at_the_lead_in() {
+        let lead = -60_000;
+        let spawn = frame_packet(&[0x41, 0x36, 0x09, 0x02, 0x03]).unwrap();
+        let mut records = vec![
+            (-600_000, buff_added(7, 1)),    // on and off before the lead-in: goes
+            (-590_000, buff_added(7, 2)),    // still on at the lead-in: stays
+            (-580_000, buff_removed(7, &[1])), // ends instance 1: goes
+            (-570_000, buff_removed(7, &[3])), // ends one the slice never added: stays
+            (-560_000, buff_added(8, 1)),    // its number used again below: goes
+            (-550_000, buff_added(8, 1)),    // stays
+            (-540_000, rewrap_bundle(&[buff_added(9, 1), spawn.clone(), buff_removed(9, &[1])].concat()).unwrap()),
+            (-30_000, buff_added(10, 1)),    // the lead-in: never touched
+            (-20_000, buff_removed(10, &[1])),
+        ];
+        let dropped = trim_prelude(&mut records, lead);
+        assert_eq!(dropped, 5);
+        let at: Vec<i32> = records.iter().map(|(dt, _)| *dt).collect();
+        assert_eq!(at, vec![-590_000, -570_000, -550_000, -540_000, -30_000, -20_000]);
+        // The bundle keeps its spawn, re-wrapped without the buff pair.
+        let bundle = &records[3].1;
+        assert_eq!(record_packets(bundle), Some((true, vec![spawn])));
+        assert_eq!(records[4].1, buff_added(10, 1));
+    }
+
+    #[test]
+    fn a_removal_ending_a_buff_the_slice_holds_and_one_it_does_not_stays() {
+        let mut records = vec![(-600_000, buff_added(7, 1)), (-590_000, buff_removed(7, &[1, 2]))];
+        // Instance 2 was never added in the slice: the removal stays for it.
+        // The add of instance 1 goes; the removal's entry for it then ends
+        // nothing, as for any instance the replay never saw.
+        assert_eq!(trim_prelude(&mut records, -60_000), 1);
+        assert_eq!(records, vec![(-590_000, buff_removed(7, &[1, 2]))]);
+    }
+
+    /// 25,078 player spawns, 49.5 of a slice's 61 MB, were the same few
+    /// players coming into view again and again before the pull (2026-12-07).
+    #[test]
+    fn the_prelude_keeps_each_players_latest_spawn() {
+        let player = |entity: u8, tag: u8| frame_packet(&[0x45, 0x36, entity, tag, 0x00]).unwrap();
+        let monster = frame_packet(&[0x41, 0x36, 0x09, 0x02, 0x03]).unwrap();
+        let load = frame_packet(&[0x21, 0x36, 0x01, 0x02, 0x03]).unwrap();
+        let mut records = vec![
+            (-900_000, player(3, 1)),  // before a map load, but their latest: stays
+            (-800_000, load.clone()),
+            (-700_000, player(5, 1)),  // seen again later: goes
+            (-650_000, monster.clone()),
+            (-600_000, player(5, 2)),  // the latest of 5: stays
+            (-550_000, player(6, 1)),  // the only one of 6: stays
+            (-30_000, player(5, 3)),   // the lead-in: never touched
+        ];
+        assert_eq!(trim_prelude(&mut records, -60_000), 1);
+        assert_eq!(records, vec![
+            (-900_000, player(3, 1)),
+            (-800_000, load),
+            (-650_000, monster),
+            (-600_000, player(5, 2)),
+            (-550_000, player(6, 1)),
+            (-30_000, player(5, 3)),
+        ]);
+    }
+
+    /// Before and after sizes of a real slice: `A2T_TRIM_SLICE` (a .slice as
+    /// uploaded, zstd, or an .a2es), the trimmed one written to `A2T_TRIM_OUT`
+    /// (zstd) for `a2t-why`.
+    #[test]
+    #[ignore]
+    fn trim_a_real_slice() {
+        use std::io::Read;
+        let Ok(path) = std::env::var("A2T_TRIM_SLICE") else { return };
+        let raw = std::fs::read(&path).unwrap();
+        let data = if raw.starts_with(&[0x28, 0xB5, 0x2F, 0xFD]) {
+            let mut out = Vec::new();
+            zstd::stream::read::Decoder::new(&raw[..]).unwrap().read_to_end(&mut out).unwrap();
+            out
+        } else {
+            raw.clone()
+        };
+        let (mut records, blind_map) = decode(&data).unwrap();
+        let before = records.len();
+        let dropped = trim_prelude(&mut records, -(LEAD_IN_MS as i32));
+        let slice = EvidenceSlice { records, blind_map, stats: SliceStats::default() };
+        let encoded = encode(&slice);
+        let packed = zstd::encode_all(&encoded[..], 19).unwrap();
+        println!(
+            "records {before} -> {}, buff packets dropped {dropped}; decoded {:.1} MB -> {:.1} MB; zstd {:.2} MB -> {:.2} MB",
+            slice.records.len(),
+            data.len() as f64 / 1048576.0,
+            encoded.len() as f64 / 1048576.0,
+            raw.len() as f64 / 1048576.0,
+            packed.len() as f64 / 1048576.0,
+        );
+        if let Ok(out) = std::env::var("A2T_TRIM_OUT") {
+            std::fs::write(out, packed).unwrap();
+        }
     }
 
     #[test]
