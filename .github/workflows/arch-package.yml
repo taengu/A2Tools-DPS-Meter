@@ -109,10 +109,20 @@ jobs:
       # mold links far faster than ld, and the meter's link is a large share
       # of an incremental build. GCC 11 (Ubuntu 22.04) has no -fuse-ld=mold;
       # -B points it at mold's `ld` instead, as mold's README says.
+      # The cached apt packages can come back without mold's `ld` symlink
+      # (2.1.21 and 2.1.23 failed here, twice for 2.1.23): made again from
+      # mold itself, and without mold the default linker, never a failed build.
       - name: Link with mold
         run: |
-          test -x /usr/libexec/mold/ld
-          echo "RUSTFLAGS=-C link-arg=-B/usr/libexec/mold" >> "$GITHUB_ENV"
+          if [ ! -x /usr/libexec/mold/ld ] && command -v mold >/dev/null; then
+            sudo mkdir -p /usr/libexec/mold
+            sudo ln -sf "$(command -v mold)" /usr/libexec/mold/ld
+          fi
+          if [ -x /usr/libexec/mold/ld ]; then
+            echo "RUSTFLAGS=-C link-arg=-B/usr/libexec/mold" >> "$GITHUB_ENV"
+          else
+            echo "::warning::mold not installed: linking with the default linker"
+          fi
       # Files a clean checkout lacks (gitignored mirrors of src/data), as in
       # the PKGBUILD's build().
       - name: Frontend data
