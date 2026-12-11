@@ -1,0 +1,24 @@
+[package]
+name = "a2tools-derive-server"
+version = "0.1.0"
+edition = "2024"
+description = "The log service as a native server: re-derives uploaded fights from their Evidence Slices on the logs' own machine"
+license = "GPL-3.0"
+publish = false
+
+[[bin]]
+name = "a2tools-derive-server"
+path = "src/main.rs"
+
+[dependencies]
+# The meter itself, without Tauri, as the log service uses it.
+a2tools-dps-meter = { path = "../src-tauri", default-features = false }
+tiny_http = "0.12"
+serde_json = "1"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+ruzstd = "0.9.1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
