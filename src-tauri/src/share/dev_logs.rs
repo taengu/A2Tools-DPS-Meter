@@ -58,7 +58,7 @@ const CRASH_DUMP_MAX_BYTES: u64 = 32 * 1024 * 1024;
 /// The newest crash dump Windows kept of the meter, with Settings → Advanced
 /// → Save crash dumps on (only then: the player chose to send them).
 fn crash_dump() -> Option<PathBuf> {
-    if !crate::platform::crash_dumps::enabled() {
+    if !crate::platform::crash_dumps::keeps_dumps() {
         return None;
     }
     let (path, written) = crate::platform::crash_dumps::newest()?;

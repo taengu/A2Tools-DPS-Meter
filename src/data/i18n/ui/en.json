@@ -794,7 +794,7 @@
       "allTargetsWindow": "In All Targets mode, the meter adds up every target hit within this time of the latest hit.",
       "updateRate": "How often the meter's numbers refresh. Faster shows hits sooner but uses more CPU.",
       "partyPresence": "Party members who also use A2Tools see a small A2 tag beside your name, and you see theirs. Anyone in your party using A2Tools can see it, so they'll know you use a third-party meter. Only hashes of character names and servers are sent.",
-      "crashDiagnostics": "For a meter that closes by itself: turns on debug logging, packet logging, the freeze watchdog and crash dumps, so after a crash Send Logs to Dev has all the developer needs. Windows asks for administrator once. A crash dump holds part of what the meter had in memory, which can include names or chat.",
+      "crashDiagnostics": "For a meter that closes by itself: turns on debug logging, packet logging, the freeze watchdog and crash dumps, so after a crash Send Logs to Dev has all the developer needs. Windows asks for administrator once. A crash dump holds part of what the meter had in memory, which can include names or chat. It also has Windows track the meter's memory more closely, which slows it a little; that part works from the next start.",
       "debugLogging": "Writes a diagnostic log the developer can use to track down problems.",
       "watchdog": "Checks every few seconds that each part of the meter still responds, and notes in the log which part stopped if one does. Helps track down freezes; best with debug logging on.",
       "saveRawPackets": "Records raw game traffic for bug reports. Debug logging turns on with it.",

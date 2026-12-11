@@ -9,6 +9,14 @@ pub fn enabled() -> bool {
     false
 }
 
+pub fn keeps_dumps() -> bool {
+    false
+}
+
+pub fn complete_at_start() -> bool {
+    false
+}
+
 pub fn set(_on: bool) -> Result<bool, String> {
     Err("crash dumps are kept on Windows only".into())
 }

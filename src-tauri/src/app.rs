@@ -4293,6 +4293,9 @@ pub fn run() {
     let process_note = platform::process::prepare();
     logging::logger::init_logging();
     logging::logger::log_panics();
+    if platform::crash_dumps::complete_at_start() {
+        tracing::info!("Crash diagnostics: page heap added beside the dumps; it counts from the next start");
+    }
     if let Some(note) = process_note {
         tracing::info!("{note}");
     }
