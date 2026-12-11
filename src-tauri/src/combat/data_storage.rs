@@ -413,6 +413,26 @@ pub struct PartyMember {
     /// The member's class, as the roster states it. Lets a member be named
     /// before their entity id is known: see `bind_roster_names_by_class`.
     pub job: Option<JobClass>,
+    /// Marked Ready in a party formed for a dungeon: bit 0x02 of the record's
+    /// mask byte in a roster, then `16 97` (another member) or `15 97` (you)
+    /// as it changes. The leader has none of their own (2026-12-12).
+    pub ready: bool,
+}
+
+/// Your party's Ready marks, for plugins with `events:ready`: no names.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PartyReady {
+    /// The roster's party key: one party, whoever comes and goes in it.
+    pub party: Option<u32>,
+    /// What the party is formed for (0: nothing).
+    pub dungeon: i32,
+    /// You lead it (the leader has no Ready of their own).
+    pub leader: bool,
+    /// You are marked Ready.
+    pub ready: bool,
+    /// The members besides you and the leader, and how many of them are Ready.
+    pub others: u32,
+    pub others_ready: u32,
 }
 
 #[derive(Debug, Clone)]
@@ -715,6 +735,8 @@ struct Inner {
     /// Whether a roster since the party began has had you in it. Only then
     /// does a whole roster without you say you left (see `set_party_roster_of`).
     self_in_roster: bool,
+    /// The party leader's `dbid`, as the last roster of your party named it.
+    party_leader: Option<u64>,
     /// Damage records since `bind_roster_names_by_class` last ran. Counted in
     /// records rather than time so a replay names players where a live meter
     /// did.
@@ -1003,6 +1025,7 @@ impl DataStorage {
                 party_roster_at_ms: 0,
                 own_party_key: None,
                 self_in_roster: false,
+                party_leader: None,
                 damage_since_roster_bind: 0,
                 party_placeholders_hidden: false,
                 current_dungeon_id: 0,
@@ -3737,6 +3760,7 @@ impl DataStorage {
         inner.party_generation += 1;
         inner.party_ended_at_ms = now_ms();
         inner.own_party_key = None;
+        inner.party_leader = None;
         inner.self_in_roster = false;
         inner.roster_dungeon_id = 0;
         inner.current_dungeon_id = dungeon_of_map(0, inner.current_map_id);
@@ -3757,6 +3781,54 @@ impl DataStorage {
     /// nobody but you on the meter. Should the game ever send one of these in
     /// another case (an invite declined or failed, a login, a zone change
     /// while solo), a fight of your own is not wiped.
+    /// The leader of the roster just taken for your party.
+    pub fn set_party_leader(&self, leader: u64) {
+        self.inner.write().party_leader = (leader != 0).then_some(leader);
+    }
+
+    /// Another member marked Ready or not (`16 97`), by their `dbid`.
+    pub fn note_member_ready(&self, dbid: u64, ready: bool) -> bool {
+        let mut inner = self.inner.write();
+        let Some(member) = inner.party_members.values_mut().find(|m| m.dbid == dbid) else { return false };
+        member.ready = ready;
+        true
+    }
+
+    /// You marked Ready or not (`15 97`).
+    pub fn note_self_ready(&self, ready: bool) -> bool {
+        let mut inner = self.inner.write();
+        let Some(local) = inner.local_character_name.clone() else { return false };
+        let Some(member) = inner.party_members.iter_mut().find(|(n, _)| n.trim() == local.trim()).map(|(_, m)| m) else {
+            return false;
+        };
+        member.ready = ready;
+        true
+    }
+
+    /// Your party's Ready marks; None outside a party of two or more with you in it.
+    pub fn party_ready(&self) -> Option<PartyReady> {
+        let inner = self.inner.read();
+        if inner.party_members.len() < 2 || !inner.self_in_roster {
+            return None;
+        }
+        let local = inner.local_character_name.as_deref().map(str::trim)?;
+        let me = inner.party_members.iter().find(|(n, _)| n.trim() == local).map(|(_, m)| m)?;
+        let leader = inner.party_leader;
+        let others: Vec<&PartyMember> = inner
+            .party_members
+            .values()
+            .filter(|m| m.dbid != me.dbid && Some(m.dbid) != leader)
+            .collect();
+        Some(PartyReady {
+            party: inner.own_party_key,
+            dungeon: inner.roster_dungeon_id,
+            leader: leader == Some(me.dbid),
+            ready: me.ready,
+            others: others.len() as u32,
+            others_ready: others.iter().filter(|m| m.ready).count() as u32,
+        })
+    }
+
     pub fn note_party_left(&self) {
         {
             let inner = self.inner.read();
@@ -5340,6 +5412,53 @@ mod tests {
 
     fn member(slot: u8) -> PartyMember {
         PartyMember { slot, level: 45, gear_score: 3000, combat_power: 39_000, ..Default::default() }
+    }
+
+    /// #221: counts of the members besides you and the leader, and how many
+    /// are Ready, from the roster and as marks change (2026-12-12 capture's
+    /// shape: three Ready when the player joined, the player not leading).
+    #[test]
+    fn party_ready_counts_the_others_besides_you_and_the_leader() {
+        let s = DataStorage::new();
+        assert_eq!(s.party_ready(), None, "no party");
+        s.set_local_character_name(Some("Me".into()));
+        let at = |slot: u8, id: u64, ready: bool| PartyMember { dbid: (1304u64 << 48) | id, ready, ..member(slot) };
+        s.set_party_roster_of(
+            Some(7),
+            vec![
+                ("Lead".into(), at(1, 1, false)),
+                ("A".into(), at(2, 2, true)),
+                ("B".into(), at(3, 3, true)),
+                ("C".into(), at(4, 4, false)),
+                ("Me".into(), at(5, 5, false)),
+            ],
+            true,
+        );
+        s.set_party_leader((1304u64 << 48) | 1);
+        let r = s.party_ready().unwrap();
+        assert_eq!((r.party, r.leader, r.ready, r.others, r.others_ready), (Some(7), false, false, 3, 2));
+        assert!(s.note_member_ready((1304u64 << 48) | 4, true));
+        assert!(s.note_self_ready(true));
+        let r = s.party_ready().unwrap();
+        assert_eq!((r.ready, r.others, r.others_ready), (true, 3, 3));
+        assert!(!s.note_member_ready((1304u64 << 48) | 99, true), "nobody of ours");
+        // B leaves: the roster without them.
+        s.set_party_roster_of(
+            Some(7),
+            vec![
+                ("Lead".into(), at(1, 1, false)),
+                ("A".into(), at(2, 2, true)),
+                ("C".into(), at(4, 4, true)),
+                ("Me".into(), at(5, 5, true)),
+            ],
+            true,
+        );
+        let r = s.party_ready().unwrap();
+        assert_eq!((r.others, r.others_ready), (2, 2));
+        // You lead: the four others count.
+        s.set_party_leader((1304u64 << 48) | 5);
+        let r = s.party_ready().unwrap();
+        assert_eq!((r.leader, r.others, r.others_ready), (true, 3, 2));
     }
 
     #[test]

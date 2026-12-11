@@ -115,6 +115,7 @@
     const PERMISSIONS = {
       "events:character": ["permCharacter", "See your character's name, server, class and level", "chipCharacter", "Your character", "sees"],
       "events:party": ["permParty", "See your party members' names and classes", "chipParty", "Your party", "sees"],
+      "events:ready": ["permReady", "See how many of your party have marked Ready, not who", "chipReady", "Ready checks", "sees"],
       "events:stats": ["permStats", "See your character's stats, such as cooldown reduction", "chipStats", "Your stats", "sees"],
       "events:loot": ["permLoot", "See your loot: the items you pick up or receive, and what you gather", "chipLoot", "Your loot", "sees"],
       "events:inventory": ["permInventory", "See the items in your character's bag and personal warehouse", "chipInventory", "Bag and warehouse", "sees"],

@@ -131,6 +131,15 @@
 //                                              [{ id, name, class }], id as the "1b 92" HP packet's
 //                                              member, class "cleric"/"elementalist"/…, null where not
 //                                              known yet; at start and as it changes
+//   a2.on("ready", (r) => ...)                (permission "events:ready", meter 2.1.23 on) your party's
+//                                              Ready marks, counts only: { party, dungeon, leader, ready,
+//                                              others, othersReady }. party: the roster's key (one party);
+//                                              dungeon: what it is formed for, or null; leader: you lead
+//                                              it; ready: you are marked Ready; others: the members
+//                                              besides you and the leader (who has no Ready of their
+//                                              own), othersReady how many of them are. null outside a
+//                                              party. At start and as it changes: everyone else is
+//                                              ready when others > 0 && othersReady === others
 //                                              (permission "events:character", meter 2.1.13 on); each
 //                                              null until the game has sent it (the maximum comes at
 //                                              login and when it changes)

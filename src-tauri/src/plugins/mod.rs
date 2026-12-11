@@ -780,6 +780,7 @@ impl PluginHost {
                 let mut second_told = Instant::now();
                 let mut hp_told: Option<Option<(i32, Option<i32>)>> = None;
                 let mut party_told: Option<Value> = None;
+                let mut ready_told: Option<Value> = None;
                 use crate::logging::watchdog as wd;
                 loop {
                     wd::plugins_round();
@@ -845,6 +846,13 @@ impl PluginHost {
                             host.tell_party(&app, &party);
                             party_told = Some(party);
                         }
+                    }
+                    // Your party's Ready marks, counts only, to plugins with
+                    // events:ready as they change (#221).
+                    let ready = ready_event(&app);
+                    if ready_told.as_ref() != Some(&ready) {
+                        host.tell_permitted(&app, "events:ready", "ready", ready.clone());
+                        ready_told = Some(ready);
                     }
                     // A map the player opened: its field bosses, to plugins
                     // with feed:boss-timers at once (the shared feed lags).
@@ -1547,6 +1555,7 @@ struct PromptTexts {
     perm_kda: String,
     perm_stats: String,
     perm_party: String,
+    perm_ready: String,
     perm_screenshot: String,
     perm_hotkeys: String,
 }
@@ -1622,6 +1631,7 @@ fn prompt_texts(data_dir: Option<&Path>, lang: &str) -> PromptTexts {
         perm_kda: perm("permKda", "Count your kills, assists and deaths against players, naming the players you kill or help kill"),
         perm_stats: perm("permStats", "See your character's stats, such as cooldown reduction"),
         perm_party: perm("permParty", "See your party members' names and classes"),
+        perm_ready: perm("permReady", "See how many of your party have marked Ready, not who"),
         perm_screenshot: perm("permScreenshot", "Take screenshots of its own window, to the clipboard and your screenshot folder"),
         perm_hotkeys: perm("permHotkeys", "Use keybinds you set for it in Settings → Keybinds (it is told only of those)"),
     }
@@ -1642,6 +1652,22 @@ fn party_event(app: &tauri::AppHandle) -> Option<Value> {
             })
             .collect(),
     ))
+}
+
+/// Your party's Ready marks for `events:ready` (#221): `{ party, dungeon,
+/// leader, ready, others, othersReady }`, `others` the members besides you
+/// and the leader (who has no Ready of their own); null outside a party.
+/// No names, no ids: a plugin can tell when everyone is ready, not who.
+fn ready_event(app: &tauri::AppHandle) -> Value {
+    let Some(r) = app.try_state::<AppState>().and_then(|s| s.data_storage.party_ready()) else { return Value::Null };
+    serde_json::json!({
+        "party": r.party,
+        "dungeon": (r.dungeon != 0).then_some(r.dungeon),
+        "leader": r.leader,
+        "ready": r.ready,
+        "others": r.others,
+        "othersReady": r.others_ready,
+    })
 }
 
 /// The party with every name null: for a plugin not from the reviewed
@@ -1675,6 +1701,7 @@ fn describe_permission(t: &PromptTexts, permission: &str) -> String {
         "events:kda" => t.perm_kda.clone(),
         "events:stats" => t.perm_stats.clone(),
         "events:party" => t.perm_party.clone(),
+        "events:ready" => t.perm_ready.clone(),
         "events:inventory" => t.perm_inventory.clone(),
         "screenshot" => t.perm_screenshot.clone(),
         "hotkeys" => t.perm_hotkeys.clone(),
@@ -2666,6 +2693,8 @@ pub fn plugin_hello(app: tauri::AppHandle, window: tauri::WebviewWindow, plugin:
         } else {
             None
         },
+        // Your party's Ready marks (meter 2.1.23 on), with events:ready.
+        "ready": if manifest.permissions.iter().any(|p| p == "events:ready") { ready_event(&app) } else { Value::Null },
         "ping": app.try_state::<AppState>().and_then(|s| s.ping_tracker.current_ping_ms()),
         "abyssPairing": crate::capture::matchup::latest().map(|m| m.to_json()),
         "supplyBoards": app.try_state::<AppState>()
