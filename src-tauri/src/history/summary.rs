@@ -28,6 +28,10 @@ static DUNGEON_BOSSES: LazyLock<DungeonBosses> = LazyLock::new(|| {
     DungeonBosses { finals: ids("finalBosses"), raids: ids("raids"), tiers }
 });
 
+pub(super) fn is_final_boss(mob_code: i32) -> bool {
+    DUNGEON_BOSSES.finals.contains(&mob_code)
+}
+
 /// Above this, a max HP that came from live readings (not the spawn record)
 /// may be short of the boss's real HP: readings past it are refused (#70).
 const READING_CAP: i64 = 100_000_000;
@@ -59,7 +63,7 @@ pub fn of(record: &FightRecord) -> FightSummary {
         my_damage,
         my_certain: record.local_actor_id.is_some() || record.dungeon_id != 0,
         outcome: outcome(record).to_string(),
-        final_boss: DUNGEON_BOSSES.finals.contains(&record.mob_code),
+        final_boss: is_final_boss(record.mob_code),
         raid: DUNGEON_BOSSES.raids.contains(&record.dungeon_id),
         dungeon_tier: DUNGEON_BOSSES.tiers.get(&record.dungeon_id).copied().unwrap_or(0),
     }
