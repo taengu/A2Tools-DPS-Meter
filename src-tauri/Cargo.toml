@@ -232,3 +232,7 @@ ruzstd = "0.9.1"
 # measured (2026-12-08) and left off: 0.1 MB of download for a 19-minute build.
 [profile.release]
 strip = "symbols"
+
+# tao 0.37.2 with tao 0.38's WM_PAINT re-entry fix (#1410) until Tauri moves to tao 0.38.
+[patch.crates-io]
+tao = { path = "patches/tao" }
