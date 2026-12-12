@@ -265,6 +265,10 @@ pub fn never_activate(window: &tauri::WebviewWindow, before: Option<isize>) {
 /// hidden, tao never styled it, and a raw show brought it up with a title bar.
 pub const HIDE_AFTER_BUILD: bool = true;
 
+pub(crate) fn widget_build_hidden() -> bool {
+    false
+}
+
 /// Drop the overlay from the top and minimise it, without activating anything.
 pub fn minimize_off_top(window: &tauri::WebviewWindow) {
     let Some(hwnd) = hwnd_of(window) else { return };
