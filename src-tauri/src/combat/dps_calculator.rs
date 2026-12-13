@@ -1697,7 +1697,11 @@ impl DpsCalculator {
                 let raw_uid = summon_resolver::resolve(actor_id, &summon_data);
                 if raw_uid <= 0 { continue; }
                 let uid = *canonical.get(&resolve_nickname(raw_uid, &nickname_data, &summon_data)).unwrap_or(&raw_uid);
-                if actor_jobs.contains_key(&uid) { continue; }
+                // The player's own class, never a summon's: which of a row's
+                // entities came first was the map's order, and a summon's
+                // class (its first skill's) then named the row.
+                let own = actor_id == raw_uid;
+                if !own && actor_jobs.contains_key(&uid) { continue; }
                 if let Some(job) = actor_data.job {
                     actor_jobs.insert(uid, job.class_name().to_string());
                 }
@@ -1787,7 +1791,12 @@ impl DpsCalculator {
                     .map(|j| j.class_name().to_string())
                     .unwrap_or_default();
                 let row = rows.entry(raw_uid).or_insert_with(|| (String::new(), HashSet::new(), 0));
-                if row.0.is_empty() { row.0 = job; }
+                // The player's own entity names the row's class; a summon only
+                // when nothing else does. It was whichever came first in the
+                // map, so half the derives of one slice took a Sorcerer's row
+                // for a Gladiator's and the instance rule folded the party's
+                // Gladiator into it (two logs, 2026-12-14).
+                if row.0.is_empty() || (actor_id == raw_uid && !job.is_empty()) { row.0 = job; }
                 row.1.extend(actor_data.skills.keys().map(|k| k.0));
                 row.2 += actor_data.total_damage;
             }
