@@ -85,8 +85,22 @@ impl JobClass {
         }
     }
 
+    /// Skill codes in a class's range that players of every class use, so
+    /// they name no class. Predation (11340027/11340028, in the Gladiator's
+    /// 11 range) hit for all five classes of a party at Phantasmal Lakshmi
+    /// (2026-12-13): a Cleric whose first hit of the pull was Predation was
+    /// taken for a Gladiator, and the instance rule (one Gladiator in the
+    /// party) then folded the real Gladiator's row into hers. Her row showed
+    /// his damage and class, his showed 0.
+    fn names_no_class(skill_code: i32) -> bool {
+        matches!(skill_code, 11_340_027 | 11_340_028)
+    }
+
     /// Strict job detection from skill code.
     pub fn convert_from_skill(skill_code: i32) -> Option<JobClass> {
+        if Self::names_no_class(skill_code) {
+            return None;
+        }
         // PC Elementalist specific 6-digit skills
         if (100510..=103500).contains(&skill_code)
             || (109300..=109362).contains(&skill_code)
@@ -128,6 +142,9 @@ impl JobClass {
 
     /// Loose prefix-only job detection for orphan summon inference.
     pub fn convert_from_skill_loose(skill_code: i32) -> Option<JobClass> {
+        if Self::names_no_class(skill_code) {
+            return None;
+        }
         if (100510..=103500).contains(&skill_code)
             || (109300..=109362).contains(&skill_code)
         {
@@ -150,5 +167,21 @@ impl JobClass {
         }
 
         None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::JobClass;
+
+    #[test]
+    fn predation_names_no_class() {
+        for code in [11_340_027, 11_340_028] {
+            assert_eq!(JobClass::convert_from_skill(code), None);
+            assert_eq!(JobClass::convert_from_skill_loose(code), None);
+        }
+        // The Gladiator's own Lifestealing Blade still names the class.
+        assert_eq!(JobClass::convert_from_skill(11_340_000), Some(JobClass::Gladiator));
+        assert_eq!(JobClass::convert_from_skill(17_050_000), Some(JobClass::Cleric));
     }
 }
