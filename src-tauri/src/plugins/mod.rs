@@ -635,6 +635,49 @@ fn character(app: &tauri::AppHandle) -> Option<Value> {
     })
 }
 
+/// Events sent in one round at most; the rest go first next round.
+const MAX_FLUSH: usize = 1_000;
+/// Events kept waiting at most: past it the oldest are dropped, stale by then.
+const MAX_PENDING: usize = 20_000;
+/// A round's sending this slow is logged, with what it sent.
+const SLOW_FLUSH: Duration = Duration::from_secs(1);
+
+/// Keeps `ready` to MAX_FLUSH, putting the rest back at the front of
+/// `pending` in their order, and drops the oldest waiting events past
+/// MAX_PENDING (logged by plugin and event). Returns how many wait.
+fn cap_flush(ready: &mut Vec<Pending>, pending: &mut Vec<Pending>) -> usize {
+    if ready.len() > MAX_FLUSH {
+        let rest = ready.split_off(MAX_FLUSH);
+        pending.splice(0..0, rest);
+    }
+    if pending.len() > MAX_PENDING {
+        let gone: Vec<Pending> = pending.drain(..pending.len() - MAX_PENDING).collect();
+        tracing::warn!("Plugins: {} waiting events dropped, the oldest ({}): sending fell behind", gone.len(), event_counts(&gone));
+    }
+    pending.len()
+}
+
+/// "plugin event ×n" for the commonest kinds among `events`.
+fn event_counts(events: &[Pending]) -> String {
+    let mut counts: HashMap<(&str, &str), usize> = HashMap::new();
+    for p in events {
+        *counts.entry((p.plugin.as_str(), p.event.as_str())).or_default() += 1;
+    }
+    let mut counts: Vec<_> = counts.into_iter().collect();
+    counts.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+    counts.iter().take(6).map(|((plugin, event), n)| format!("{plugin} {event} ×{n}")).collect::<Vec<_>>().join(", ")
+}
+
+/// A backlog left after a round: logged at most every 10 s.
+fn wd_note_backlog(waiting: usize) {
+    static LAST: std::sync::Mutex<Option<Instant>> = std::sync::Mutex::new(None);
+    let mut last = LAST.lock().unwrap_or_else(|p| p.into_inner());
+    if last.is_none_or(|at| at.elapsed() >= Duration::from_secs(10)) {
+        *last = Some(Instant::now());
+        tracing::warn!("Plugins: {waiting} events still waiting after a round of {MAX_FLUSH}");
+    }
+}
+
 /// Take the events that may go now, in order: one that doesn't settle, or
 /// has waited out `SETTLE`, unless an earlier event of its plugin is still
 /// waiting (an `immediate` soul pickup never overtakes the pet list before it).
@@ -802,14 +845,32 @@ impl PluginHost {
                         ready
                     } else {
                         std::thread::sleep(BATCH_WAIT);
-                        let mut more = take_ready(&mut host.pending.lock().unwrap_or_else(|p| p.into_inner()), Instant::now());
+                        let mut pending = host.pending.lock().unwrap_or_else(|p| p.into_inner());
+                        let mut more = take_ready(&mut pending, Instant::now());
                         let mut ready = ready;
                         ready.append(&mut more);
+                        // At most MAX_FLUSH a round, the rest first next
+                        // time; and past MAX_PENDING the oldest go. Every
+                        // ready event went in one flush: a slow one let more
+                        // pile up for the next, 10 s, 28 s, 76 s, 334 s, then
+                        // 1,100 s and counting, every plugin page frozen
+                        // (2026-12-13, page heap on and the PC loaded).
+                        let rest = cap_flush(&mut ready, &mut pending);
+                        if rest > 0 {
+                            wd_note_backlog(rest);
+                        }
                         ready
                     };
+                    let flushing = Instant::now();
+                    let count = ready.len();
+                    let kinds = (count > 0).then(|| event_counts(&ready));
                     wd::PLUGINS.enter(wd::PLUGINS_EVENTS);
                     host.flush(&app, ready);
                     wd::PLUGINS.leave();
+                    if flushing.elapsed() >= SLOW_FLUSH {
+                        tracing::warn!("Plugins: {count} events took {} ms to send ({})",
+                            flushing.elapsed().as_millis(), kinds.unwrap_or_default());
+                    }
                     // Once a second to every plugin page, "second": a page's
                     // own timers stop where the web engine thinks it hidden,
                     // as the dock always is on Linux (never shown), and
@@ -3398,6 +3459,30 @@ fn percent_decode(s: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_round_sends_at_most_max_flush_and_the_backlog_is_bounded() {
+        use super::{cap_flush, Pending, MAX_FLUSH, MAX_PENDING};
+        let ev = |n: usize, plugin: &str| Pending {
+            at: std::time::Instant::now(),
+            settle: false,
+            read_ms: n as i64,
+            plugin: plugin.to_string(),
+            event: "hit".into(),
+            data: serde_json::Value::Null,
+        };
+        let mut ready: Vec<Pending> = (0..MAX_FLUSH + 5).map(|n| ev(n, "a")).collect();
+        let mut pending = vec![ev(99_999, "b")];
+        assert_eq!(cap_flush(&mut ready, &mut pending), 6);
+        assert_eq!(ready.len(), MAX_FLUSH);
+        let order: Vec<i64> = pending.iter().map(|p| p.read_ms).collect();
+        assert_eq!(order, vec![1000, 1001, 1002, 1003, 1004, 99_999], "the rest first, in order");
+
+        let mut ready = Vec::new();
+        let mut pending: Vec<Pending> = (0..MAX_PENDING + 10).map(|n| ev(n, "a")).collect();
+        assert_eq!(cap_flush(&mut ready, &mut pending), MAX_PENDING);
+        assert_eq!(pending[0].read_ms, 10, "the oldest went");
+    }
+
     #[test]
     fn percent_decode_takes_any_text() {
         assert_eq!(super::percent_decode("a%20b%2Fc"), "a b/c");
