@@ -1005,8 +1005,8 @@ fn canonicalise(record: &mut FightRecord) {
 /// Bumped when the service derives differently from the meter of the same
 /// version, so a2tools.app re-derives its logs: it re-derives every log whose
 /// parser version is older than the service's. `2.0.48.1` sorts after
-/// `2.0.48` and before `2.0.49`. 6: Predation names no class (2026-12-14).
-const SERVICE_REVISION: u32 = 6;
+/// `2.0.48` and before `2.0.49`. 6: Predation names no class; 7: nor Earth's Blessing (2026-12-14).
+const SERVICE_REVISION: u32 = 7;
 
 pub fn parser_version() -> String {
     format!("{}.{}", crate::entity::fight_record::APP_VERSION, SERVICE_REVISION)

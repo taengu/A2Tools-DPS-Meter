@@ -86,14 +86,23 @@ impl JobClass {
     }
 
     /// Skill codes in a class's range that players of every class use, so
-    /// they name no class. Predation (11340027/11340028, in the Gladiator's
-    /// 11 range) hit for all five classes of a party at Phantasmal Lakshmi
+    /// they name no class: a class's party effect, filed under each player
+    /// it hits for. Predation (11340027/11340028, in the Gladiator's 11
+    /// range) hit for all five classes of a party at Phantasmal Lakshmi
     /// (2026-12-13): a Cleric whose first hit of the pull was Predation was
     /// taken for a Gladiator, and the instance rule (one Gladiator in the
     /// party) then folded the real Gladiator's row into hers. Her row showed
-    /// his damage and class, his showed 0.
+    /// his damage and class, his showed 0. Its 57/58 variants carry the same
+    /// name. Earth's Blessing (1740xx27/28/37/38/47/48, in the Cleric's 17
+    /// range) is the same kind: a2tools.app's logs hold it on ~67,000
+    /// Gladiators' rows, so a Gladiator opening with it was taken for a
+    /// Cleric.
     fn names_no_class(skill_code: i32) -> bool {
-        matches!(skill_code, 11_340_027 | 11_340_028)
+        match skill_code / 100 {
+            113_400 => matches!(skill_code % 100, 27 | 28 | 57 | 58),
+            174_000 => matches!(skill_code % 100, 27 | 28 | 37 | 38 | 47 | 48),
+            _ => false,
+        }
     }
 
     /// Strict job detection from skill code.
@@ -176,12 +185,14 @@ mod tests {
 
     #[test]
     fn predation_names_no_class() {
-        for code in [11_340_027, 11_340_028] {
+        for code in [11_340_027, 11_340_028, 11_340_057, 11_340_058, 17_400_027, 17_400_038, 17_400_048] {
             assert_eq!(JobClass::convert_from_skill(code), None);
             assert_eq!(JobClass::convert_from_skill_loose(code), None);
         }
         // The Gladiator's own Lifestealing Blade still names the class.
         assert_eq!(JobClass::convert_from_skill(11_340_000), Some(JobClass::Gladiator));
         assert_eq!(JobClass::convert_from_skill(17_050_000), Some(JobClass::Cleric));
+        // The Cleric's own Earth Punishment still names the class.
+        assert_eq!(JobClass::convert_from_skill(17_400_020), Some(JobClass::Cleric));
     }
 }
