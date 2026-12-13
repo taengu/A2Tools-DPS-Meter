@@ -283,6 +283,23 @@ async fn site_error(response: reqwest::Response) -> String {
     }
 }
 
+/// "Could not reach a2tools.app.", with why logged: each request's failure
+/// read only that, and the meter's backups failed four times in five with no
+/// way to tell a timeout from a reset or a refused upload (2026-12-13). The
+/// whole chain of causes goes to the debug log; the URL names no account.
+fn unreachable(what: &str, e: reqwest::Error) -> String {
+    let mut why = e.to_string();
+    let mut source = std::error::Error::source(&e);
+    while let Some(cause) = source {
+        why.push_str(": ");
+        why.push_str(&cause.to_string());
+        source = cause.source();
+    }
+    let kind = if e.is_timeout() { "timed out" } else if e.is_connect() { "no connection" } else if e.is_body() { "body" } else { "request" };
+    tracing::warn!("Backup: {what} failed ({kind}): {why}");
+    "Could not reach a2tools.app.".to_string()
+}
+
 async fn get_json(client: &reqwest::Client, token: &str, path: &str) -> Result<serde_json::Value, String> {
     let response = client
         .get(format!("{}{path}", base_url()))
@@ -290,7 +307,7 @@ async fn get_json(client: &reqwest::Client, token: &str, path: &str) -> Result<s
         .header("authorization", format!("Bearer {token}"))
         .send()
         .await
-        .map_err(|_| "Could not reach a2tools.app.".to_string())?;
+        .map_err(|e| unreachable(&format!("GET {path}"), e))?;
     if !response.status().is_success() {
         return Err(site_error(response).await);
     }
@@ -311,7 +328,7 @@ async fn post_json(
         .body(body.to_string())
         .send()
         .await
-        .map_err(|_| "Could not reach a2tools.app.".to_string())?;
+        .map_err(|e| unreachable(&format!("POST {path}"), e))?;
     let status = response.status().as_u16();
     if status == 409 {
         return Ok((status, body_json(response).await.unwrap_or_default()));
@@ -443,7 +460,7 @@ async fn upload(
             if !gz {
                 request = request.header("content-encoding", "gzip");
             }
-            let response = request.body(body).send().await.map_err(|_| "Could not reach a2tools.app.".to_string())?;
+            let response = request.body(body).send().await.map_err(|e| unreachable("blob upload", e))?;
             if response.status().is_success() { Ok(()) } else { Err(site_error(response).await) }
         })
         .collect();
@@ -520,7 +537,7 @@ async fn fetch_one(client: &reqwest::Client, token: &str, pending: &Path, file: 
                     .header("authorization", format!("Bearer {token}"))
                     .send()
                     .await
-                    .map_err(|_| "Could not reach a2tools.app.".to_string())?;
+                    .map_err(|e| unreachable("blob download", e))?;
                 if !response.status().is_success() {
                     return Err(site_error(response).await);
                 }
@@ -627,7 +644,7 @@ pub async fn delete_all(client: &reqwest::Client, dir: &Path) -> Result<(), Stri
         .header("authorization", format!("Bearer {token}"))
         .send()
         .await
-        .map_err(|_| "Could not reach a2tools.app.".to_string())?;
+        .map_err(|e| unreachable("delete all", e))?;
     if response.status().is_success() { Ok(()) } else { Err(site_error(response).await) }
 }
 
