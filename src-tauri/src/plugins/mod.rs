@@ -1111,14 +1111,31 @@ impl PluginHost {
         let body = &packet[at + 2..];
         let off = self.off.read().unwrap_or_else(|p| p.into_inner()).clone();
         let loaded = self.loaded.read().unwrap_or_else(|p| p.into_inner());
+        let state = app.try_state::<AppState>();
         for plugin in loaded.iter().filter(|l| !off.contains(&l.manifest.id)) {
             for d in plugin.decoders.iter().filter(|d| d.opcode == opcode) {
                 let Some(data) = d.decode(body) else { continue };
                 // Only the player's own doings, for a decoder that asks so.
                 if let Some(field) = &d.self_field {
-                    let me = app.try_state::<AppState>().and_then(|s| s.data_storage.local_player_id());
+                    let me = state.as_ref().and_then(|s| s.data_storage.local_player_id());
                     let theirs = data.get(field).and_then(Value::as_i64);
                     if me.is_none() || me != theirs {
+                        continue;
+                    }
+                }
+                // Only monsters' doings (`"npc"`) and yours or your party's
+                // (`"party"`), either one when a decoder names both (see
+                // decoder.rs): the rest is dropped here, before the event is
+                // built, sent and logged.
+                if d.npc_field.is_some() || d.party_field.is_some() {
+                    let entity = |field: &Option<String>| {
+                        field.as_ref().and_then(|f| data.get(f)).and_then(Value::as_i64).and_then(|id| i32::try_from(id).ok())
+                    };
+                    let wanted = state.as_ref().is_some_and(|s| {
+                        entity(&d.npc_field).is_some_and(|id| s.data_storage.is_monster(id))
+                            || entity(&d.party_field).is_some_and(|id| s.data_storage.is_party_or_self(id))
+                    });
+                    if !wanted {
                         continue;
                     }
                 }

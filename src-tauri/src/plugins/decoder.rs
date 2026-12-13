@@ -18,6 +18,20 @@
 //! an entity id: the meter passes the event on only when that entity is the
 //! player's own character, so a plugin can tell "I did this" without ever
 //! seeing anyone else's id.
+//!
+//! `"npc": "<field>"` (meter 2.1.25 on) names a top-level number field that
+//! holds an entity id: the event is passed on only when that entity is a
+//! monster (a boss or an add), never a player or a summon. Boss Telegraph
+//! read every entity's casts and buffs to pick out a boss's: in an Abyss
+//! crowd that was about 6,000 events a second, ~90% of them players' and
+//! summons', every one made into JSON for a page that dropped it (the meter
+//! went past 4.9 GB through a Nahma fight, 2026-12-14).
+//!
+//! `"party": "<field>"` (meter 2.1.25 on): the same for you or a member of
+//! your party. With both `npc` and `party`, an event goes on when either
+//! holds: a boss's buffs, and a mark the boss put on you or a teammate,
+//! but none of the crowd's. A meter before 2.1.25 ignores both keys and
+//! sends every event, as before.
 
 use serde::Deserialize;
 use serde_json::{Map, Value};
@@ -56,6 +70,12 @@ pub struct DecoderSpec {
     /// A field that must be the player's own entity id (see the module docs).
     #[serde(default, rename = "self")]
     pub self_field: Option<String>,
+    /// A field that must be a monster's entity id (see the module docs).
+    #[serde(default, rename = "npc")]
+    pub npc_field: Option<String>,
+    /// A field that must be your or a party member's entity id.
+    #[serde(default, rename = "party")]
+    pub party_field: Option<String>,
     /// Sent as soon as it is read, even to a plugin told the character,
     /// whose events otherwise wait for the login's character record (see
     /// `SETTLE` in the plugin host). For records that never come at login.
@@ -85,6 +105,11 @@ pub struct Decoder {
     fields: Vec<FieldSpec>,
     /// The field that must be the player's own entity id, if any.
     pub self_field: Option<String>,
+    /// The field that must be a monster's entity id, if any.
+    pub npc_field: Option<String>,
+    /// The field that must be your or a party member's entity id, if any.
+    /// With `npc_field` too, either may hold.
+    pub party_field: Option<String>,
     /// Never waits for the character record.
     pub immediate: bool,
 }
@@ -112,15 +137,27 @@ impl Decoder {
             return Err(format!("decoder {}: frames {} can't be read by plugins", spec.name, spec.opcode));
         }
         check_fields(&spec.fields, 0).map_err(|e| format!("decoder {}: {e}", spec.name))?;
-        if let Some(field) = &spec.self_field {
-            let ok = spec.fields.iter().any(|f| {
-                f.name.as_deref() == Some(field.as_str()) && matches!(f.kind.as_str(), "u16" | "u32" | "u64" | "varint")
-            });
-            if !ok {
-                return Err(format!("decoder {}: \"self\" must name one of its number fields", spec.name));
+        let names_number = |field: &str| {
+            spec.fields.iter().any(|f| {
+                f.name.as_deref() == Some(field) && matches!(f.kind.as_str(), "u16" | "u32" | "u64" | "varint")
+            })
+        };
+        for (key, field) in [("self", &spec.self_field), ("npc", &spec.npc_field), ("party", &spec.party_field)] {
+            if let Some(field) = field
+                && !names_number(field)
+            {
+                return Err(format!("decoder {}: \"{key}\" must name one of its number fields", spec.name));
             }
         }
-        Ok(Self { name: spec.name.clone(), opcode, fields: spec.fields.clone(), self_field: spec.self_field.clone(), immediate: spec.immediate })
+        Ok(Self {
+            name: spec.name.clone(),
+            opcode,
+            fields: spec.fields.clone(),
+            self_field: spec.self_field.clone(),
+            npc_field: spec.npc_field.clone(),
+            party_field: spec.party_field.clone(),
+            immediate: spec.immediate,
+        })
     }
 
     /// Decode a frame's body (the bytes after its type) into the fields.
@@ -413,5 +450,23 @@ mod tests {
     fn immediate_is_off_unless_set() {
         assert!(!spec(r#"{"name":"a","opcode":"0D 90","fields":[]}"#).immediate);
         assert!(spec(r#"{"name":"a","opcode":"0D 90","immediate":true,"fields":[]}"#).immediate);
+    }
+
+    #[test]
+    fn npc_names_a_number_field() {
+        let d = spec(r#"{"name":"boss-skill","opcode":"02 38","npc":"caster","fields":[
+            {"name":"caster","type":"varint"},{"type":"skip:1"},{"name":"skill","type":"u32"}]}"#);
+        assert_eq!(d.npc_field.as_deref(), Some("caster"));
+        assert_eq!(spec(r#"{"name":"a","opcode":"02 38","fields":[]}"#).npc_field, None);
+        let both = spec(r#"{"name":"boss-buff-added","opcode":"2A 38","npc":"entity","party":"entity","fields":[
+            {"name":"entity","type":"varint"}]}"#);
+        assert_eq!((both.npc_field.as_deref(), both.party_field.as_deref()), (Some("entity"), Some("entity")));
+        for bad in [r#""npc":"nobody""#, r#""npc":"list""#, r#""party":"nobody""#] {
+            let json = format!(
+                r#"{{"name":"a","opcode":"02 38",{bad},"fields":[{{"name":"caster","type":"varint"}},
+                {{"name":"list","type":"list","count":"u8","fields":[]}}]}}"#
+            );
+            assert!(Decoder::compile(&serde_json::from_str(&json).unwrap()).is_err(), "{bad}");
+        }
     }
 }

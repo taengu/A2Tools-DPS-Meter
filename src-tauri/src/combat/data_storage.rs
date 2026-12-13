@@ -689,6 +689,9 @@ struct Inner {
     last_target: HashMap<i32, (i64, i32)>,
     /// Job class detected per actor (across all targets, for summon matching)
     actor_jobs: HashMap<i32, JobClass>,
+    /// Each player's class by the skills they use (`ClassVotes`): what
+    /// `actor_jobs` and their rows' `job` follow. Not for summons.
+    class_votes: HashMap<i32, ClassVotes>,
 
     nickname_storage: HashMap<i32, String>,
     /// Bumped whenever `nickname_storage` changes, so the meter redraws a
@@ -1023,6 +1026,7 @@ impl DataStorage {
                 target_combat: HashMap::new(),
                 last_target: HashMap::new(),
                 actor_jobs: HashMap::new(),
+                class_votes: HashMap::new(),
                 nickname_storage: HashMap::new(),
                 names_generation: 0,
                 party_generation: 0,
@@ -2792,9 +2796,18 @@ impl DataStorage {
             inner.hostile_target_ids.insert(target_id);
         }
 
-        // Track actor job
-        if let Some(job) = JobClass::convert_from_skill(skill_code) {
-            inner.actor_jobs.entry(actor_id).or_insert(job);
+        // Track actor job: a player's by most skills (`ClassVotes`), a
+        // summon's by its first.
+        match vote_class(&mut inner, actor_id, skill_code) {
+            Some(Some(job)) => {
+                inner.actor_jobs.insert(actor_id, job);
+            }
+            Some(None) => {}
+            None => {
+                if let Some(job) = JobClass::convert_from_skill(skill_code) {
+                    inner.actor_jobs.entry(actor_id).or_insert(job);
+                }
+            }
         }
 
         // Boss encounter auto-reset: if this target is a boss and the current
@@ -4275,6 +4288,62 @@ impl DataStorage {
         self.inner.read().mob_storage.get(&id).copied()
     }
 
+    /// Whether `id` is a monster, a boss or an add: its spawn named an NPC,
+    /// or it has HP readings and is neither a known player nor a summon, and
+    /// it has never used a class's skill. That last test is what tells the
+    /// players whose names the meter missed (in view before it started: 580
+    /// of them in a capture begun mid-Abyss, 2026-12-14, a third of the casts
+    /// left after the other tests) and summons spawned like NPCs
+    /// (Elementalists' spirits) from monsters, whose skills are no class's.
+    /// For the plugin decoders' `"npc"` filter, on every frame.
+    pub fn is_monster(&self, id: i32) -> bool {
+        let inner = self.inner.read();
+        !inner.actor_jobs.contains_key(&id)
+            && !inner.known_player_ids.contains(&id)
+            && !inner.summon_storage.contains_key(&id)
+            && (inner.mob_storage.contains_key(&id) || inner.mob_hp_data.contains_key(&id))
+    }
+
+    /// A skill `caster` used (`02 38`): a class's skill names its class,
+    /// as a hit with it does. Kept as the first class seen, like a hit's.
+    /// Thousands of casts a second in a crowd: the write lock is taken only
+    /// for an actor not classed yet, the rest only read.
+    pub fn note_cast(&self, caster: i32, skill: i32) {
+        if JobClass::convert_from_skill(skill).is_none() {
+            return;
+        }
+        {
+            let inner = self.inner.read();
+            if is_summon_entity(&inner, caster) {
+                if inner.actor_jobs.contains_key(&caster) {
+                    return;
+                }
+            } else if inner.class_votes.get(&caster).is_some_and(|v| !v.counts(skill)) {
+                return;
+            }
+        }
+        let mut inner = self.inner.write();
+        match vote_class(&mut inner, caster, skill) {
+            Some(Some(job)) => {
+                inner.actor_jobs.insert(caster, job);
+            }
+            Some(None) => {}
+            None => {
+                if let Some(job) = JobClass::convert_from_skill(skill) {
+                    inner.actor_jobs.entry(caster).or_insert(job);
+                }
+            }
+        }
+    }
+
+    /// Whether `id` is you or a member of your party (by the roster's
+    /// names). For the plugin decoders' `"party"` filter: a mark on a
+    /// teammate still reaches Boss Telegraph, the crowd's buffs don't.
+    pub fn is_party_or_self(&self, id: i32) -> bool {
+        let inner = self.inner.read();
+        inner.local_player_id == Some(id as i64) || in_party(&inner, id)
+    }
+
     pub fn get_mob_data(&self) -> HashMap<i32, i32> {
         self.inner.read().mob_storage.clone()
     }
@@ -4363,6 +4432,7 @@ impl DataStorage {
         inner.last_target.clear();
         inner.held_dot_ticks.clear();
         inner.actor_jobs.clear();
+        inner.class_votes.clear();
         inner.known_player_ids.clear();
         inner.actor_power_scalars.clear();
         inner.hostile_target_ids.clear();
@@ -4560,6 +4630,79 @@ fn end_train_fight(inner: &mut Inner) {
     }
 }
 
+/// Distinct class skills after which a player's class is settled.
+const CLASS_DECIDED_AFTER: usize = 8;
+
+/// A player's class, by the class most of their distinct skills belong to.
+/// It was the class of their first class skill, and a party effect filed
+/// under whoever it hits for (Predation, Earth's Blessing) decided it when
+/// it came first: a Cleric opening with the Gladiator's Predation was a
+/// Gladiator, and in a party with one Gladiator the instance rule then
+/// folded the real Gladiator's row into hers (2026-12-13). One borrowed
+/// skill can't outvote a rotation. Skills count by family (code / 10,000),
+/// so a skill's variants are one; after `CLASS_DECIDED_AFTER` of them the
+/// class is settled and nothing more is counted.
+#[derive(Debug, Default)]
+struct ClassVotes {
+    families: HashSet<i32>,
+    by_class: HashMap<JobClass, u16>,
+    leader: Option<JobClass>,
+    settled: bool,
+}
+
+impl ClassVotes {
+    /// Whether `skill` would still change anything.
+    fn counts(&self, skill: i32) -> bool {
+        !self.settled && !self.families.contains(&(skill / 10_000))
+    }
+
+    /// Count `skill`; the class now. The leader changes only when another
+    /// class has strictly more skills, so a tie keeps the first.
+    fn vote(&mut self, skill: i32) -> Option<JobClass> {
+        if !self.counts(skill) {
+            return self.leader;
+        }
+        let Some(job) = JobClass::convert_from_skill(skill) else { return self.leader };
+        self.families.insert(skill / 10_000);
+        let n = {
+            let c = self.by_class.entry(job).or_default();
+            *c += 1;
+            *c
+        };
+        match self.leader {
+            Some(leader) if leader != job => {
+                if n > self.by_class.get(&leader).copied().unwrap_or(0) {
+                    self.leader = Some(job);
+                }
+            }
+            Some(_) => {}
+            None => self.leader = Some(job),
+        }
+        if self.families.len() >= CLASS_DECIDED_AFTER {
+            self.settled = true;
+            self.families = HashSet::new();
+        }
+        self.leader
+    }
+}
+
+/// A summon by anything the meter knows of it: its class is its first
+/// skill's, as before (`vote_class`).
+fn is_summon_entity(inner: &Inner, id: i32) -> bool {
+    inner.summon_storage.contains_key(&id)
+        || inner.confirmed_summon_ids.contains(&id)
+        || inner.summon_spawn_ids.contains(&id)
+}
+
+/// Count `skill` for `actor`'s class (`ClassVotes`): `Some(class so far)`,
+/// or `None` for a summon, whose class stays its first skill's.
+fn vote_class(inner: &mut Inner, actor: i32, skill: i32) -> Option<Option<JobClass>> {
+    if is_summon_entity(inner, actor) {
+        return None;
+    }
+    Some(inner.class_votes.entry(actor).or_default().vote(skill))
+}
+
 /// Count one damage record into its target's and actor's aggregates.
 fn apply_damage(inner: &mut Inner, pdp: &ParsedDamagePacket) {
     let skill_code = pdp.skill_code();
@@ -4567,6 +4710,7 @@ fn apply_damage(inner: &mut Inner, pdp: &ParsedDamagePacket) {
     let target_id = pdp.target_id();
     let timestamp = pdp.timestamp();
     let packet_id = pdp.id();
+    let voted = vote_class(inner, actor_id, skill_code);
 
     // Get or create target combat data
     let target_data = inner.target_combat.entry(target_id).or_insert_with(|| {
@@ -4605,8 +4749,14 @@ fn apply_damage(inner: &mut Inner, pdp: &ParsedDamagePacket) {
     if timestamp > actor_data.last_damage_time {
         actor_data.last_damage_time = timestamp;
     }
-    if actor_data.job.is_none() {
-        actor_data.job = JobClass::convert_from_skill(skill_code);
+    match voted {
+        Some(Some(job)) => actor_data.job = Some(job),
+        Some(None) => {}
+        None => {
+            if actor_data.job.is_none() {
+                actor_data.job = JobClass::convert_from_skill(skill_code);
+            }
+        }
     }
 
     // Update skill data
@@ -4706,6 +4856,7 @@ fn forget_entity(inner: &mut Inner, id: i32) {
     inner.confirmed_summon_ids.remove(&id);
     inner.summon_spawn_ids.remove(&id);
     inner.actor_jobs.remove(&id);
+    inner.class_votes.remove(&id);
     inner.hostile_target_ids.remove(&id);
     let Some(owner) = inner.summon_storage.remove(&id) else { return };
     let owner = summon_resolver::resolve(owner, &inner.summon_storage);
@@ -5245,6 +5396,107 @@ pub struct OwnSkills {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The plugin decoders' `"npc"` filter: a spawned monster, or an unnamed
+    /// entity with HP; never a player or a summon, even one with HP.
+    #[test]
+    fn is_monster_takes_npcs_not_players_or_summons() {
+        let s = DataStorage::new();
+        s.append_mob(500, 2_400_001);
+        s.append_mob_hp(501, 1_000_000);
+        s.append_nickname_authoritative(600, "Player");
+        s.append_mob_hp(600, 50_000);
+        s.append_summon(600, 700);
+        s.append_mob_hp(700, 10_000);
+        // Unnamed with HP, but it used a Gladiator's skill: a player whose
+        // name the meter missed, or a summon that spawned like an NPC.
+        s.append_mob_hp(502, 40_000);
+        s.append_damage(hit(502, 500, 1_000, 100, false));
+        s.append_mob(503, 2_400_002);
+        s.append_damage(hit(503, 600, 1_000, 100, false));
+        assert!(!s.is_monster(502));
+        assert!(!s.is_monster(503));
+        assert!(s.is_monster(500));
+        assert!(s.is_monster(501));
+        assert!(!s.is_monster(600));
+        assert!(!s.is_monster(700));
+        assert!(!s.is_monster(999));
+    }
+
+    /// A Cleric's first hit is the Gladiator's Predation-like borrowed
+    /// skill; her own skills then outvote it. A tie keeps the first class,
+    /// and after `CLASS_DECIDED_AFTER` families nothing changes it.
+    #[test]
+    fn a_players_class_is_the_class_of_most_of_their_skills() {
+        let s = DataStorage::new();
+        let cleric = 3359;
+        let mut p = hit(cleric, 900, 1, 100, false);
+        p.set_skill_code(11_010_000); // a Gladiator skill first
+        s.append_damage(p);
+        assert_eq!(s.inner.read().actor_jobs.get(&cleric), Some(&JobClass::Gladiator));
+        for (i, code) in [17_010_000, 17_020_000].into_iter().enumerate() {
+            let mut p = hit(cleric, 900, 2 + i as i64, 100, false);
+            p.set_skill_code(code);
+            s.append_damage(p);
+        }
+        assert_eq!(s.inner.read().actor_jobs.get(&cleric), Some(&JobClass::Cleric));
+        let row = s.inner.read().target_combat[&900].actors[&cleric].job;
+        assert_eq!(row, Some(JobClass::Cleric), "the row follows");
+        // The same skill again counts once.
+        for t in 10..20 {
+            let mut p = hit(cleric, 900, t, 100, false);
+            p.set_skill_code(11_010_010);
+            s.append_damage(p);
+        }
+        assert_eq!(s.inner.read().actor_jobs.get(&cleric), Some(&JobClass::Cleric));
+        // Settled after eight families: more Gladiator skills change nothing.
+        for (i, f) in (3..9).enumerate() {
+            let mut p = hit(cleric, 900, 30 + i as i64, 100, false);
+            p.set_skill_code(17_000_000 + f * 10_000);
+            s.append_damage(p);
+        }
+        for f in 2..12 {
+            let mut p = hit(cleric, 900, 50 + f as i64, 100, false);
+            p.set_skill_code(11_000_000 + f * 10_000);
+            s.append_damage(p);
+        }
+        assert_eq!(s.inner.read().actor_jobs.get(&cleric), Some(&JobClass::Cleric));
+        // A cast counts like a hit.
+        s.note_cast(4062, 11_020_000);
+        assert_eq!(s.inner.read().actor_jobs.get(&4062), Some(&JobClass::Gladiator));
+    }
+
+    /// A summon keeps its first skill's class: an Elementalist's spirit
+    /// using a borrowed skill stays as it was.
+    #[test]
+    fn a_summons_class_is_still_its_first_skills() {
+        let s = DataStorage::new();
+        s.append_summon(100, 200);
+        let mut p = hit(200, 900, 1, 100, false);
+        p.set_skill_code(16_010_000);
+        s.append_damage(p);
+        for (i, code) in [15_010_000, 15_020_000, 15_030_000].into_iter().enumerate() {
+            let mut p = hit(200, 900, 2 + i as i64, 100, false);
+            p.set_skill_code(code);
+            s.append_damage(p);
+        }
+        assert_eq!(s.inner.read().actor_jobs.get(&200), Some(&JobClass::Elementalist));
+        assert!(!s.inner.read().class_votes.contains_key(&200));
+    }
+
+    #[test]
+    fn is_party_or_self_takes_you_and_the_roster() {
+        let s = DataStorage::new();
+        s.set_local_identity_from_game(100, Some("Me".into()));
+        s.append_nickname_authoritative(101, "Mate");
+        s.append_nickname_authoritative(102, "Stranger");
+        assert!(s.is_party_or_self(100));
+        assert!(!s.is_party_or_self(101));
+        s.set_party_roster(vec![("Me".into(), PartyMember { slot: 1, ..Default::default() }), ("Mate".into(), PartyMember { slot: 2, ..Default::default() })], true);
+        assert!(s.is_party_or_self(101));
+        assert!(!s.is_party_or_self(102));
+        assert!(!s.is_party_or_self(999));
+    }
 
     /// Your HP from the resource sheets' tails: at login the maximum rises as
     /// it is worked out and you are full with it; a hit then lowers the HP,

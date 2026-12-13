@@ -288,6 +288,12 @@ impl StreamProcessor {
             return false;
         }
 
+        // A skill going off names its caster's class, before the plugin
+        // decoders see the frame: their `"npc"` filter must know a player
+        // from a monster at the first cast (see `skill_use`).
+        if let Some((caster, skill)) = skill_use(packet) {
+            self.data_storage.note_cast(caster, skill);
+        }
         // Plugin decoders (`crate::plugins`); nothing when none is loaded.
         crate::capture::frame_tap::frame(packet);
 
@@ -3944,6 +3950,30 @@ fn spawn_name_at(packet: &[u8], offset: usize) -> Option<(String, std::ops::Rang
     read_name_at(MASK_U32_SUBTREE).or_else(|| read_name_at(MASK_U16_SUBTREE))
 }
 
+/// A skill going off (`02 38`): its caster and skill, `<caster varint> <1
+/// byte> <skill u32>`, the layout Boss Callouts' decoder reads. The parser
+/// learned a class only from damage, so a player whose name the meter had
+/// missed (in view before it started) passed for a monster until they hit
+/// something: about 1,000 casts a second of 580 such players reached Boss
+/// Callouts through an Abyss Nahma fight (2026-12-14).
+fn skill_use(packet: &[u8]) -> Option<(i32, i32)> {
+    let at = read_varint(packet, 0).length;
+    if at <= 0 {
+        return None;
+    }
+    let at = at as usize;
+    if packet.get(at..at + 2)? != [0x02, 0x38] {
+        return None;
+    }
+    let caster = read_varint(packet, at + 2);
+    if caster.length <= 0 || caster.value <= 0 {
+        return None;
+    }
+    let skill_at = at + 2 + caster.length as usize + 1;
+    let skill = i32::from_le_bytes(packet.get(skill_at..skill_at + 4)?.try_into().ok()?);
+    Some((caster.value, skill))
+}
+
 /// A self record (`33 36`) or another player's record (`44 36`, `45 36`), as
 /// `StreamProcessor::scan_masked_identity` reads it.
 struct MaskedRecord {
@@ -4592,6 +4622,29 @@ mod tests {
     use super::*;
     use crate::combat::data_storage::SkillCombatData;
     use crate::combat::stagger::{End, Outcome, StaggerWindow};
+
+    /// `02 38`: caster 3359 (`9f 1a`), a byte, then the skill. A Gladiator's
+    /// skill classes the caster before the plugin decoders see the frame; a
+    /// monster's skill (no class) or Predation (every class's) doesn't.
+    #[test]
+    fn a_skill_going_off_names_the_casters_class() {
+        let frame = |skill: u32| {
+            let mut f = vec![0x00, 0x02, 0x38, 0x9f, 0x1a, 0x01];
+            f.extend(skill.to_le_bytes());
+            f[0] = f.len() as u8 + 3; // a frame's length counts 3 more
+            f
+        };
+        assert_eq!(skill_use(&frame(11_010_000)), Some((3359, 11_010_000)));
+        assert_eq!(skill_use(&[0x05, 0x01, 0x38, 0x9f, 0x1a]), None);
+        let storage = Arc::new(DataStorage::new());
+        let mut p = StreamProcessor::new(storage.clone(), Arc::new(SkillLookup::new()), Arc::new(NpcLookup::new()));
+        storage.append_mob_hp(3359, 40_000);
+        p.consume_stream(&frame(2_400_100));
+        p.consume_stream(&frame(11_340_028));
+        assert!(storage.is_monster(3359));
+        p.consume_stream(&frame(11_010_000));
+        assert!(!storage.is_monster(3359));
+    }
 
     /// Ready marks (2026-12-12): another member's by their dbid, your own.
     #[test]
