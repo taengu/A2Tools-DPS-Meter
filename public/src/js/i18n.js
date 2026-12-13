@@ -334,6 +334,19 @@ const createI18n = ({
     return abnormalLoads.get(lang).then((names) => ({ names, native }));
   };
 
+  // A game-data update was just put in place (the meter's game_data.rs
+  // serves its files at the same paths): the dictionaries read again, in the
+  // language shown, and the buff names on their next use.
+  const reloadGameData = () => {
+    abnormalLoads.clear();
+    if (!loadedLanguage) return pendingLoad?.promise;
+    loadedLanguage = null;
+    return setLanguage(currentLanguage, { persist: false });
+  };
+  window.__TAURI__?.event?.listen?.("game-data-updated", () => {
+    Promise.resolve(reloadGameData()).catch(() => {});
+  });
+
   const init = async () => {
     // The backend preference wins over stale localStorage on a newly opened window.
     if (window.A2_VIEW === "settings") await window.a2SettingsReady;
@@ -464,6 +477,7 @@ const createI18n = ({
     getNpcName,
     getNpcLevel,
     loadAbnormalNames,
+    reloadGameData,
     getDungeonLabel,
     getDungeonName,
     getNpcCategory,

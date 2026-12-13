@@ -24,6 +24,12 @@ use worker::*;
 /// counts as a boss and nothing is derived; without the DoT list ticks are
 /// filed as direct hits. English, because the stored record is language
 /// neutral apart from names, and the site translates by code.
+///
+/// Never downloaded: a game-data publish (release-template/
+/// publish-game-data.sh) reaches the service as a commit to src/data and a
+/// deploy. The serial it bumps (src/data/data_version.json) is the last part
+/// of `parserVersion`, so logs derived with the older tables sort older and
+/// the site's re-derive picks them up.
 const NPCS: &str = include_str!("../../src/data/i18n/npcs/en.json");
 const SKILLS: &str = include_str!("../../src/data/i18n/skills/en.json");
 const DOTS: &str = include_str!("../../src/data/dot_skill_ids.json");

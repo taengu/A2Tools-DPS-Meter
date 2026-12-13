@@ -1008,8 +1008,14 @@ fn canonicalise(record: &mut FightRecord) {
 /// `2.0.48` and before `2.0.49`. 6: Predation names no class; 7: nor Earth's Blessing; 8: a player's class is the class of most of their skills; 9: a row's class is its player's, not a summon's (2026-12-14).
 const SERVICE_REVISION: u32 = 9;
 
+/// "<meter>.<service revision>.<data serial>": the data serial is that of the
+/// tables built in (`src/data/data_version.json`), which the log service
+/// derives with. A game-data publish bumps it, so once the service is
+/// deployed with the new tables, every log derived with older ones sorts
+/// older ("2.1.25.5.2026121400" < "2.1.25.5.2026121501", the site's
+/// `version_key`) and is re-derived.
 pub fn parser_version() -> String {
-    format!("{}.{}", crate::entity::fight_record::APP_VERSION, SERVICE_REVISION)
+    format!("{}.{}.{}", crate::entity::fight_record::APP_VERSION, SERVICE_REVISION, crate::data_files::bundled_serial())
 }
 
 /// Bumped when a change to the parser or the fallbacks could derive slices

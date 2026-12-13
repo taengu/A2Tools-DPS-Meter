@@ -49,7 +49,7 @@ const FIGHTING_WITHIN_MS: i64 = 20_000;
 
 /// Server names in every language the game ships, and region names.
 static SERVERS: std::sync::LazyLock<ServerTable> = std::sync::LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../src/data/servers.json")).unwrap_or_default()
+    crate::data_files::table("servers.json", include_str!("../../src/data/servers.json")).unwrap_or_default()
 });
 
 #[derive(Default, serde::Deserialize)]

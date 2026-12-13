@@ -51,6 +51,8 @@ mod feedback;
 #[cfg(feature = "online")]
 mod update_check;
 #[cfg(feature = "online")]
+mod game_data;
+#[cfg(feature = "online")]
 mod supply_report;
 #[cfg(feature = "online")]
 mod gather_report;

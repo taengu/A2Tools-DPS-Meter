@@ -2097,6 +2097,9 @@ async fn write_cached_icon(app: tauri::AppHandle, key: String, data: String) -> 
 #[tauri::command]
 async fn check_for_update(app: tauri::AppHandle, state: tauri::State<'_, AppState>, ask: Option<bool>) -> Result<serde_json::Value, String> {
     let manifest = crate::update_check::fetch(&state.http).await?;
+    // Newer game data, when the manifest names some (crate::game_data): in
+    // the background, whatever comes of the meter's own update.
+    spawn_game_data_check(&app, &state, manifest.data_serial);
     let current = env!("CARGO_PKG_VERSION");
     let latest = manifest.version.trim_start_matches(['v', 'V']).to_string();
     if !crate::update_check::newer(&latest, current) {
@@ -2125,6 +2128,31 @@ async fn check_for_update(app: tauri::AppHandle, state: tauri::State<'_, AppStat
         (_, false) => "update",
     };
     Ok(serde_json::json!({ "state": state, "latest": latest }))
+}
+
+#[cfg(feature = "online")]
+/// Download the game data `hint` names if it is newer than this meter's
+/// (crate::game_data), then reload what reads it.
+fn spawn_game_data_check(app: &tauri::AppHandle, state: &AppState, hint: u64) {
+    let (http, app_data_dir, data_dir, handle) =
+        (state.http.clone(), state.app_data_dir.clone(), state.i18n_data_dir.clone(), app.clone());
+    tauri::async_runtime::spawn(async move {
+        crate::game_data::check(&http, &app_data_dir, data_dir, hint, move |serial| game_data_applied(&handle, serial)).await;
+    });
+}
+
+#[cfg(feature = "online")]
+/// A game-data set was just put in place: the skill and NPC names are read
+/// again (each lookup swaps its table under its own lock, so a reader sees
+/// the old table or the new one, never half), and the pages are told to read
+/// their dictionaries again (i18n.js). The rest reads it from the next start.
+fn game_data_applied(app: &tauri::AppHandle, serial: u64) {
+    let state = app.state::<AppState>();
+    if let Some(dir) = state.i18n_data_dir.as_deref() {
+        let language = state.settings.get("dpsMeter.language").unwrap_or_else(|| "en".to_string());
+        i18n::lookup::load_language(&state.skill_lookup, &state.npc_lookup, dir, &language);
+    }
+    let _ = app.emit("game-data-updated", serial);
 }
 
 #[cfg(feature = "online")]
@@ -4063,7 +4091,7 @@ async fn replay_file(state: tauri::State<'_, AppState>, file_path: String) -> Re
         // Load DOT IDs
         if let Some(ref data_dir) = i18n_dir {
             let mut dot_ids = std::collections::HashSet::new();
-            if let Ok(text) = std::fs::read_to_string(data_dir.join("dot_skill_ids.json")) {
+            if let Some(text) = crate::data_files::read(Some(data_dir), "dot_skill_ids.json") {
                 if let Ok(ids) = serde_json::from_str::<Vec<i32>>(&text) {
                     for id in ids { dot_ids.insert(id); }
                 }
@@ -4302,6 +4330,13 @@ pub fn run() {
     elevate_at_start();
 
     let mut context = tauri::generate_context!();
+    // The pages read a game-data update's files where it has them
+    // (crate::game_data); the built-in ones stay what data_files reads as built.
+    #[cfg(feature = "online")]
+    {
+        let built = context.set_assets(Box::new(crate::game_data::NoAssets));
+        context.set_assets(Box::new(crate::game_data::UpdatedAssets::over(built)));
+    }
     if platform::window_startup::loads_hidden()
         && let Some(main) = context.config_mut().app.windows.iter_mut().find(|w| w.label == "main")
     {
@@ -4511,9 +4546,17 @@ pub fn run() {
             }
 
             // The translations ship built into the app, not beside it
-            // (crate::data_files): read them from its pages.
-            let resolver = app.asset_resolver();
-            crate::data_files::set_embedded(move |path| resolver.get(path.to_string()).map(|asset| asset.bytes().to_vec()));
+            // (crate::data_files): read them from its pages. (A build with
+            // game-data updates set that up with its pages, in run.)
+            #[cfg(not(feature = "online"))]
+            {
+                let resolver = app.asset_resolver();
+                crate::data_files::set_embedded(move |path| resolver.get(path.to_string()).map(|asset| asset.bytes().to_vec()));
+            }
+            // A game-data update downloaded before, checked again, read in
+            // place of the built-in data from here on (crate::game_data).
+            #[cfg(feature = "online")]
+            crate::game_data::load_at_start(&app_data_dir);
 
             // Load resources — try multiple paths (dev vs production)
             let skill_lookup = SkillLookup::new();
@@ -4543,7 +4586,7 @@ pub fn run() {
 
             if let Some(ref data_dir) = found_data_dir {
                 // Load DOT skill IDs (language-independent)
-                if let Ok(text) = std::fs::read_to_string(data_dir.join("dot_skill_ids.json")) {
+                if let Some(text) = crate::data_files::read(Some(data_dir), "dot_skill_ids.json") {
                     if let Ok(ids) = serde_json::from_str::<Vec<i32>>(&text) {
                         for id in ids { dot_ids.insert(id); }
                         tracing::info!("Loaded {} DOT skill IDs", dot_ids.len());
@@ -4596,7 +4639,7 @@ pub fn run() {
                     .ok();
             }
             if let Some(ref data_dir) = found_data_dir
-                && let Ok(text) = std::fs::read_to_string(data_dir.join("abnormals.json"))
+                && let Some(text) = crate::data_files::read(Some(data_dir), "abnormals.json")
             {
                 data_storage.set_abnormal_stack_limits(crate::capture::abnormal::stack_limits(&text));
             }
@@ -4707,6 +4750,12 @@ pub fn run() {
             let capture_suspended = state.capture_suspended.clone();
 
             app.manage(state);
+            // A debug build pointed at a local game-data publish
+            // (A2_GAME_DATA_URL) checks it at once, not after the manifest.
+            #[cfg(feature = "online")]
+            if crate::game_data::overridden() {
+                spawn_game_data_check(app.handle(), &app.state::<AppState>(), 0);
+            }
             // Damage Numbers, when on, from the start.
             crate::damage_numbers::sync(&app.handle().clone());
             // Update packages earlier runs left in the temp folder.
