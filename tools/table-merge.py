@@ -5,6 +5,7 @@
 Reads the extracted client tables (NpcData, Skill, SkillAbnormal, Dungeon and
 L10N; Aion2DataExtractor). Only adds: ids already in src/data keep their names
 and flags, so the hand-made overrides stay (isBoss flips, our English).
+Verified final-boss overrides are reapplied after every NPC import.
 
 - NPCs: every named NPC not yet listed, a boss when its NpcSubType is
   HeroMonster or RvRHeroMonster (what 1,376 of our 1,395 boss flags say).
@@ -109,6 +110,16 @@ for lang, (d, nl, tr) in dungeon_files.items():
 
 bosses_path = DATA / "dungeon_bosses.json"
 bosses, b_nl, b_tr = load(bosses_path)
+# Verified last encounters by instance. Named Grade 2 NPCs can be earlier
+# encounters, so these instances use exact NPC IDs, including phase variants.
+FINAL_BOSS_OVERRIDES = {
+    600081: (2301038,),  # Abyssal Forge Easy
+    600082: (2301014,),  # Abyssal Forge Normal
+    600083: (2300290,),  # Abyssal Forge Hard
+    620011: (2301208,),  # Corroded Decontamination Facility Normal
+    620021: (2301060, 2301061),  # Chalice of Muspel Hard
+    620022: (2301090, 2301091),  # Chalice of Muspel Normal
+}
 for r in dungeons:
     m = re.search(r"PartyDungeon_(\d+)Tier", r.get("PartDungeonTier") or "")
     if m and str(r["ID"]["Value"]) not in bosses["tiers"]:
@@ -189,7 +200,15 @@ for r in table("NpcData"):
             bosses["finalBosses"].append(r["ID"]["Value"])
 for lang, (d, nl, tr) in npc_files.items():
     save(I18N / "npcs" / f"{lang}.json", by_id(d), nl, tr)
-bosses["finalBosses"].sort()
+# Apply the overrides to both existing entries and candidates added above.
+finals = set(bosses["finalBosses"])
+finals.difference_update(
+    int(nid) for nid, entry in listed.items()
+    if entry.get("dungeonId") in FINAL_BOSS_OVERRIDES
+)
+for ids in FINAL_BOSS_OVERRIDES.values():
+    finals.update(ids)
+bosses["finalBosses"] = sorted(finals)
 save(bosses_path, bosses, b_nl, b_tr, indent=1)
 
 # --- skills and buffs ---------------------------------------------------------
