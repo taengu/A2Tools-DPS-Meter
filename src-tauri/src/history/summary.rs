@@ -15,7 +15,7 @@ struct DungeonBosses {
 
 static DUNGEON_BOSSES: LazyLock<DungeonBosses> = LazyLock::new(|| {
     let data: serde_json::Value =
-        serde_json::from_str(include_str!("../../../src/data/dungeon_bosses.json")).unwrap_or_default();
+        crate::data_files::table("dungeon_bosses.json", include_str!("../../../src/data/dungeon_bosses.json")).unwrap_or_default();
     let ids = |key: &str| -> HashSet<i32> {
         data[key].as_array().into_iter().flatten().filter_map(|v| v.as_i64()).map(|v| v as i32).collect()
     };

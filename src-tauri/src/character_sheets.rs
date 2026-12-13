@@ -265,7 +265,7 @@ struct StatName {
 /// The game's stat names in English by `EStat` id
 /// (`tools/game-data/stat_names.py`).
 static STAT_NAMES: std::sync::LazyLock<BTreeMap<u16, StatName>> = std::sync::LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../src/data/stat_names.json")).unwrap_or_default()
+    crate::data_files::table("stat_names.json", include_str!("../../src/data/stat_names.json")).unwrap_or_default()
 });
 
 #[derive(Deserialize, Default)]
@@ -274,24 +274,24 @@ struct ServerTable {
 }
 
 static SERVERS: std::sync::LazyLock<ServerTable> = std::sync::LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../src/data/servers.json")).unwrap_or_default()
+    crate::data_files::table("servers.json", include_str!("../../src/data/servers.json")).unwrap_or_default()
 });
 
 const GRADES: [&str; 7] = ["None", "Common", "Rare", "Legend", "Unique", "Epic", "Mythic"];
 
 /// Skill names in English by id.
 static SKILL_NAMES: std::sync::LazyLock<BTreeMap<String, String>> = std::sync::LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../src/data/i18n/skills/en.json")).unwrap_or_default()
+    crate::data_files::table("i18n/skills/en.json", include_str!("../../src/data/i18n/skills/en.json")).unwrap_or_default()
 });
 
 /// Speciality texts in English by id (`tools/game-data/specialities.py`).
 static SPECIALITY_TEXT: std::sync::LazyLock<BTreeMap<String, String>> = std::sync::LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../src/data/i18n/specialities/en.json")).unwrap_or_default()
+    crate::data_files::table("i18n/specialities/en.json", include_str!("../../src/data/i18n/specialities/en.json")).unwrap_or_default()
 });
 
 /// Abnormal (buff) names in English by id.
 static ABNORMAL_NAMES: std::sync::LazyLock<BTreeMap<String, String>> = std::sync::LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../src/data/i18n/abnormals/en.json")).unwrap_or_default()
+    crate::data_files::table("i18n/abnormals/en.json", include_str!("../../src/data/i18n/abnormals/en.json")).unwrap_or_default()
 });
 
 /// A stat as the stat page shows it: its name, its value with its

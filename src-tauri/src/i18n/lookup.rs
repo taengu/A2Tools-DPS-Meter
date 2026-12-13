@@ -140,7 +140,7 @@ static PLAYER_SUMMON_NPCS: std::sync::LazyLock<std::collections::HashSet<i32>> =
     struct Table {
         npcs: Vec<i32>,
     }
-    serde_json::from_str::<Table>(include_str!("../../../src/data/player_summon_npcs.json"))
+    crate::data_files::table::<Table>("player_summon_npcs.json", include_str!("../../../src/data/player_summon_npcs.json"))
         .map(|t| t.npcs.into_iter().collect())
         .unwrap_or_default()
 });

@@ -7,7 +7,7 @@ static RESOURCE_RESTORES: std::sync::LazyLock<HashSet<i32>> = std::sync::LazyLoc
     struct Table {
         skills: Vec<i32>,
     }
-    serde_json::from_str::<Table>(include_str!("../../../src/data/resource_restore_skills.json"))
+    crate::data_files::table::<Table>("resource_restore_skills.json", include_str!("../../../src/data/resource_restore_skills.json"))
         .map(|t| t.skills.into_iter().collect())
         .unwrap_or_default()
 });
