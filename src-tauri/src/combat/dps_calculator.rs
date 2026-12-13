@@ -225,9 +225,11 @@ impl DpsCalculator {
         self.last_names_gen = names_gen;
         self.last_party_rows = party_rows;
 
-        // Get pre-computed aggregates (cheap — small map, not 17K packets).
-        // Light snapshot: skips per-hit timestamps (unused here, grows unbounded).
-        let combat_data = self.data_storage.get_combat_snapshot_light();
+        // Every target's totals to pick from, then the picked ones in full
+        // (skills, without per-hit timestamps). Copying every target in full
+        // took 400 ms a tick at 2,000 targets (an evening in the Abyss), with
+        // the parser waiting on the lock all that time (Hirai, SV46X3).
+        let mut combat_data = self.data_storage.get_combat_summary();
         let nickname_data = self.data_storage.get_nicknames();
         let summon_data = self.data_storage.get_summon_data();
 
@@ -237,6 +239,7 @@ impl DpsCalculator {
 
         // Decide target
         let (target_ids, target_name, tracking_id) = self.decide_target(&combat_data, &summon_data);
+        combat_data.extend(self.data_storage.get_combat_light_for(target_ids.iter().chain(std::iter::once(&tracking_id))));
         dps_data.target_name = target_name;
         dps_data.target_mode = self.target_selection_mode.id().to_string();
         self.current_target = tracking_id;
@@ -1154,6 +1157,22 @@ impl DpsCalculator {
         })
     }
 
+    /// Forget open-world targets not hit for 20 minutes, past the longest
+    /// All Targets range (15), except bosses and training dummies, which the
+    /// history saves (`DataStorage::forget_stale_targets`).
+    pub fn forget_stale_targets(&mut self) -> usize {
+        const IDLE_MS: i64 = 20 * 60 * 1000;
+        let mob_data = self.data_storage.get_mob_data();
+        let npc = &self.npc_lookup;
+        let gone = self.data_storage.forget_stale_targets(IDLE_MS, |tid| {
+            mob_data.get(&tid).is_some_and(|&code| npc.is_boss(code) || npc.is_training_dummy(code))
+        });
+        if gone > 0 {
+            self.last_damage_gen = -1;
+        }
+        gone
+    }
+
     pub fn snapshot_boss_fights(&mut self) -> Vec<FightRecord> {
         self.snapshot_boss_fights_inner(false)
     }
@@ -1164,9 +1183,11 @@ impl DpsCalculator {
 
     fn snapshot_boss_fights_inner(&mut self, force: bool) -> Vec<FightRecord> {
         let mob_data = self.data_storage.get_mob_data();
-        // Light snapshot: only used for target filtering + per-actor aggregate
-        // stats here; the saved record's timestamps come from get_target_details.
-        let combat_data = self.data_storage.get_combat_snapshot_light();
+        // Every target's totals (filtering, and per-actor aggregates across
+        // targets), the candidates in full below; the saved record's
+        // timestamps come from get_target_details. Every 30 s this copied all
+        // targets in full, a pause for the parser in a long Abyss session.
+        let mut combat_data = self.data_storage.get_combat_summary();
         // Once per snapshot rather than once per actor: the roster is a clone
         // behind a lock, and it does not change between targets here. With
         // those who have left: this fight may be saved again after they go.
@@ -1195,6 +1216,7 @@ impl DpsCalculator {
 
         if !boss_target_ids.is_empty() {
             tracing::trace!("snapshot_boss_fights: {} candidate targets", boss_target_ids.len());
+            combat_data.extend(self.data_storage.get_combat_light_for(&boss_target_ids));
         }
 
         for target_id in boss_target_ids {

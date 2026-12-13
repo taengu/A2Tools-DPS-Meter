@@ -499,6 +499,18 @@ pub struct TargetCombatData {
 
 impl TargetCombatData {
     fn clone_light(&self) -> Self {
+        self.clone_with(true)
+    }
+
+    /// Totals only: each actor without its per-skill table. Picking a target
+    /// needs no more, and the meter's tick copied every target's skills
+    /// while holding the lock the parser writes under: 400 ms at 2,000
+    /// targets, an Abyss evening's worth (Hirai, SV46X3, 2026-12).
+    fn clone_summary(&self) -> Self {
+        self.clone_with(false)
+    }
+
+    fn clone_with(&self, skills: bool) -> Self {
         let actors = self.actors.iter().map(|(&id, actor)| {
             (id, ActorCombatData {
                 total_damage: actor.total_damage,
@@ -509,7 +521,11 @@ impl TargetCombatData {
                 received: actor.received,
                 last_damage_time: actor.last_damage_time,
                 job: actor.job,
-                skills: actor.skills.iter().map(|(&key, skill)| (key, skill.clone_light())).collect(),
+                skills: if skills {
+                    actor.skills.iter().map(|(&key, skill)| (key, skill.clone_light())).collect()
+                } else {
+                    HashMap::new()
+                },
             })
         }).collect();
         Self {
@@ -666,6 +682,11 @@ struct AbnormalLog {
 struct Inner {
     /// Aggregated combat data per target (replaces raw packet storage)
     target_combat: HashMap<i32, TargetCombatData>,
+    /// The target each actor hit last, and when (`fight_of`): looking it up
+    /// meant a walk through every target on each heal and each hit taken,
+    /// thousands of them after hours in the Abyss (Hirai, SV46X3). It can
+    /// name a target since cleared; `fight_of` then walks after all.
+    last_target: HashMap<i32, (i64, i32)>,
     /// Job class detected per actor (across all targets, for summon matching)
     actor_jobs: HashMap<i32, JobClass>,
 
@@ -1000,6 +1021,7 @@ impl DataStorage {
         Self {
             inner: RwLock::new(Inner {
                 target_combat: HashMap::new(),
+                last_target: HashMap::new(),
                 actor_jobs: HashMap::new(),
                 nickname_storage: HashMap::new(),
                 names_generation: 0,
@@ -2781,6 +2803,7 @@ impl DataStorage {
         if is_boss_target && !inner.has_boss_in_segment && !inner.target_combat.is_empty() {
             tracing::info!("Boss encounter auto-reset: boss entity {} hit, clearing trash segment", target_id);
             inner.target_combat.clear();
+            inner.last_target.clear();
             inner.held_dot_ticks.clear();
             inner.dead_entity_ids.clear();
             inner.has_boss_in_segment = true;
@@ -4256,6 +4279,26 @@ impl DataStorage {
         self.inner.read().mob_storage.clone()
     }
 
+    /// In the open world, forget the targets not hit for `idle_ms` (counted
+    /// back from the latest hit) that `keep` does not want: nothing clears
+    /// them there, and an Abyss evening collected thousands, every tick and
+    /// save copying them all (Hirai, SV46X3, 2026-12). The current target
+    /// stays. An instance is left alone: its zone change clears it. Returns
+    /// how many went.
+    pub fn forget_stale_targets(&self, idle_ms: i64, keep: impl Fn(i32) -> bool) -> usize {
+        let mut inner = self.inner.write();
+        if inner.current_dungeon_id != 0 {
+            return 0;
+        }
+        let Some(latest) = inner.target_combat.values().map(|td| td.last_damage_time).max() else { return 0 };
+        let current = inner.current_target;
+        let before = inner.target_combat.len();
+        inner.target_combat.retain(|&tid, td| {
+            tid == current || td.last_damage_time >= latest - idle_ms || keep(tid)
+        });
+        before - inner.target_combat.len()
+    }
+
     pub fn set_current_target(&self, target: i32) {
         self.inner.write().current_target = target;
     }
@@ -4281,6 +4324,22 @@ impl DataStorage {
     /// `get_details_context`, boss auto-save) never read it, so this keeps
     /// their per-tick clone cost flat over fight duration instead of growing
     /// linearly — the root cause of the long-fight FPS drops.
+    /// Every target, its actors' totals without their skills (see
+    /// `TargetCombatData::clone_summary`).
+    pub fn get_combat_summary(&self) -> HashMap<i32, TargetCombatData> {
+        self.inner.read().target_combat.iter()
+            .map(|(&tid, td)| (tid, td.clone_summary()))
+            .collect()
+    }
+
+    /// These targets as `get_combat_snapshot_light` has them, skills and all.
+    pub fn get_combat_light_for<'a>(&self, ids: impl IntoIterator<Item = &'a i32>) -> HashMap<i32, TargetCombatData> {
+        let inner = self.inner.read();
+        ids.into_iter()
+            .filter_map(|tid| inner.target_combat.get(tid).map(|td| (*tid, td.clone_light())))
+            .collect()
+    }
+
     pub fn get_combat_snapshot_light(&self) -> HashMap<i32, TargetCombatData> {
         self.inner.read().target_combat.iter()
             .map(|(&tid, td)| (tid, td.clone_light()))
@@ -4301,6 +4360,7 @@ impl DataStorage {
         self.stagger.lock().forget_pending();
         let mut inner = self.inner.write();
         inner.target_combat.clear();
+        inner.last_target.clear();
         inner.held_dot_ticks.clear();
         inner.actor_jobs.clear();
         inner.known_player_ids.clear();
@@ -4323,6 +4383,7 @@ impl DataStorage {
         self.stagger.lock().forget_pending();
         let mut inner = self.inner.write();
         inner.target_combat.clear();
+        inner.last_target.clear();
         inner.held_dot_ticks.clear();
         inner.hostile_target_ids.clear();
         inner.dead_entity_ids.clear();
@@ -4534,6 +4595,12 @@ fn apply_damage(inner: &mut Inner, pdp: &ParsedDamagePacket) {
 
     // Update actor data within target
     let actor_data = target_data.actors.entry(actor_id).or_insert_with(ActorCombatData::new);
+    match inner.last_target.get(&actor_id) {
+        Some(&(at, tid)) if at > timestamp || (at == timestamp && tid <= target_id) => {}
+        _ => {
+            inner.last_target.insert(actor_id, (timestamp, target_id));
+        }
+    }
     actor_data.total_damage += total_dmg as i64;
     if timestamp > actor_data.last_damage_time {
         actor_data.last_damage_time = timestamp;
@@ -5082,7 +5149,8 @@ fn apply_pending_nickname(inner: &mut Inner, uid: i32) {
 /// map's order.
 fn fight_of(inner: &mut Inner, actor: i32, mob: Option<i32>) -> Option<&mut ActorCombatData> {
     let fights = |tid: &i32| inner.target_combat.get(tid).is_some_and(|td| td.actors.contains_key(&actor));
-    let tid = mob.filter(fights).or_else(|| {
+    let last = inner.last_target.get(&actor).map(|&(_, tid)| tid).filter(fights);
+    let tid = mob.filter(fights).or(last).or_else(|| {
         inner
             .target_combat
             .iter()
@@ -5105,14 +5173,27 @@ fn is_friendly_action(inner: &Inner, actor_id: i32, target_id: i32) -> bool {
 }
 
 /// Remove friendly-fire damage from aggregates when a new player is identified.
-fn purge_friendly_damage(inner: &mut Inner, _uid: i32) {
+/// Only fights with `uid` on one side can have become player-on-player: its
+/// own (as the target), and those of other players it is in. Every actor of
+/// every target was checked, a walk through thousands for each new player id
+/// in the Abyss, where ids change all evening (Hirai, SV46X3).
+fn purge_friendly_damage(inner: &mut Inner, uid: i32) {
     let mut to_remove: Vec<(i32, Vec<i32>)> = Vec::new();
 
     for (&target_id, target_data) in &inner.target_combat {
+        let resolved_target = summon_resolver::resolve(target_id, &inner.summon_storage);
         let mut actors_to_remove = Vec::new();
-        for &actor_id in target_data.actors.keys() {
-            if is_friendly_action(inner, actor_id, target_id) {
-                actors_to_remove.push(actor_id);
+        if resolved_target == uid {
+            for &actor_id in target_data.actors.keys() {
+                if is_friendly_action(inner, actor_id, target_id) {
+                    actors_to_remove.push(actor_id);
+                }
+            }
+        } else if inner.known_player_ids.contains(&resolved_target) {
+            for &actor_id in target_data.actors.keys() {
+                if summon_resolver::resolve(actor_id, &inner.summon_storage) == uid {
+                    actors_to_remove.push(actor_id);
+                }
             }
         }
         if !actors_to_remove.is_empty() {
@@ -6155,6 +6236,46 @@ mod tests {
         let snapshot = s.get_combat_snapshot_light();
         assert_eq!(snapshot[&830].actors[&200].party_heal, 400);
         assert_eq!(snapshot.values().map(|t| t.actors[&200].party_heal).sum::<i64>(), 400);
+    }
+
+    #[test]
+    fn a_new_player_id_takes_its_fights_with_players_out_of_the_damage() {
+        let s = DataStorage::new();
+        // Player 100 hits 300 and a mob; 300 is not known as a player yet.
+        s.append_mob(900, 1);
+        s.append_damage(hit(100, 300, 1_000, 500, false));
+        s.append_damage(hit(100, 900, 1_100, 700, false));
+        // 400 hits player 100 before anyone knows 400 is one... as a mob would.
+        s.append_damage(with_skill(hit(400, 100, 1_150, 60, false), 1_200_001));
+        assert!(s.get_combat_snapshot_light().contains_key(&300));
+        // 300 uses a class skill: a player, so 100 on 300 was player on player.
+        s.append_damage(hit(300, 900, 1_200, 200, false));
+        let snapshot = s.get_combat_snapshot_light();
+        assert!(!snapshot.contains_key(&300), "100's hits on player 300 went");
+        assert_eq!(snapshot[&900].actors[&100].total_damage, 700, "the mob fight stays");
+        assert_eq!(snapshot[&900].actors[&300].total_damage, 200);
+        assert_eq!(snapshot[&900].total_damage, 900);
+    }
+
+    #[test]
+    fn open_world_targets_not_hit_for_a_while_are_forgotten() {
+        let s = DataStorage::new();
+        for t in 800..810 {
+            s.append_mob(t, 1);
+            s.append_damage(hit(100, t, 1_000 + t as i64, 500, false));
+        }
+        s.set_current_target(801);
+        s.append_damage(hit(100, 900, 100_000, 500, false));
+        let kept = |id: i32| id == 805;
+        assert_eq!(s.forget_stale_targets(60_000, kept), 8, "all but the current, the kept and the recent");
+        let mut left: Vec<i32> = s.get_combat_snapshot_light().into_keys().collect();
+        left.sort();
+        assert_eq!(left, vec![801, 805, 900]);
+
+        // An instance is left to its zone change.
+        s.set_current_dungeon(600012);
+        s.append_damage(hit(100, 901, 900_000, 500, false));
+        assert_eq!(s.forget_stale_targets(60_000, |_| false), 0);
     }
 
     #[test]

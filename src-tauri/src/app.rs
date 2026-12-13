@@ -5328,8 +5328,16 @@ pub fn run() {
                         let Some(state) = handle.try_state::<AppState>() else { return };
                         let _saving = state.fight_save.lock();
                         if state.data_storage.damage_generation() > 0 {
-                            let records = state.dps_calculator.try_lock()
-                                .map(|mut calc| calc.snapshot_boss_fights());
+                            let records = state.dps_calculator.try_lock().map(|mut calc| {
+                                let records = calc.snapshot_boss_fights();
+                                // After the save, so a fight is saved before
+                                // its target can go.
+                                let gone = calc.forget_stale_targets();
+                                if gone > 0 {
+                                    tracing::debug!("Forgot {gone} open-world targets not hit for 20 min");
+                                }
+                                records
+                            });
                             if let Some(records) = records {
                                 // The calculator guard is gone before any disk I/O.
                                 let names = share::SliceNames::of(&state.data_storage);
