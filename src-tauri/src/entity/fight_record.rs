@@ -139,7 +139,7 @@ pub struct FightSummary {
     /// "kill", "wipe" or "unconfirmed" (`history::summary::outcome`).
     #[serde(default)]
     pub outcome: String,
-    /// The dungeon's last boss (the game's Grade 2), and a raid's fight:
+    /// The dungeon's last boss and whether the fight is in a raid:
     /// what History leads a dungeon with, and where every boss counts.
     #[serde(default)]
     pub final_boss: bool,

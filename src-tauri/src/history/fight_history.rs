@@ -282,7 +282,16 @@ impl FightHistoryManager {
     pub fn personal_bests(&self) -> Vec<super::personal_bests::Encounter> {
         self.list_fights();
         let bests = self.bests.lock().unwrap_or_else(|e| e.into_inner());
-        bests.encounters.values().cloned().collect()
+        // Archived encounters may no longer have a fight to refresh this flag.
+        bests
+            .encounters
+            .values()
+            .cloned()
+            .map(|mut encounter| {
+                encounter.final_boss = super::summary::is_final_boss(encounter.mob_code);
+                encounter
+            })
+            .collect()
     }
 
     /// Every fight's summary: from the index while its file is unchanged,
@@ -312,7 +321,11 @@ impl FightHistoryManager {
                     .and_then(|m| m.duration_since(SystemTime::UNIX_EPOCH).ok())
                     .map_or(0, |d| d.as_millis() as i64);
                 if let Some(kept) = index.files.get(&name).filter(|e| e.size == meta.len() && e.modified_ms == modified_ms) {
-                    files.insert(name, kept.clone());
+                    let mut kept = kept.clone();
+                    let final_boss = super::summary::is_final_boss(kept.summary.mob_code);
+                    changed |= kept.summary.final_boss != final_boss;
+                    kept.summary.final_boss = final_boss;
+                    files.insert(name, kept);
                     continue;
                 }
                 let Ok(json) = std::fs::read_to_string(&path) else { continue };
@@ -377,6 +390,69 @@ mod tests {
         }
         assert_eq!(fight_file(&dir, "auto_1_2"), Some(dir.join("auto_1_2.json")));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn final_boss_flags_refresh_for_existing_history() {
+        use super::super::personal_bests::{Counts, Encounter, PersonalBests};
+        use serde_json::json;
+
+        let dir = std::env::temp_dir().join(format!("a2t-final-boss-{}", std::process::id()));
+        let history = FightHistoryManager::new(dir.clone());
+        let record = json!({
+            "id": "kaldrix", "bossName": "Kaldrix", "targetId": 1,
+            "startTimeMs": 1, "durationMs": 1000, "totalDamage": 100,
+            "jobs": [], "actors": [], "mobCode": 2301060, "dungeonId": 620021,
+            "killed": true,
+            "details": {"targetId": 1, "totalTargetDamage": 100, "battleTime": 1000, "skills": []}
+        });
+        let fight = history.history_dir.join("kaldrix.json");
+        let saved_fight = serde_json::to_vec(&record).unwrap();
+        std::fs::write(&fight, &saved_fight).unwrap();
+        let first = history.list_fights();
+        assert!(first[0].final_boss && first[0].raid);
+        assert_eq!(first[0].outcome, "kill");
+
+        let mut index: SummaryIndex =
+            serde_json::from_slice(&std::fs::read(&history.index_path).unwrap()).unwrap();
+        let cached = &mut index.files.get_mut("kaldrix").unwrap().summary;
+        cached.final_boss = false;
+        cached.boss_name = "Cached Kaldrix".into();
+        std::fs::write(&history.index_path, serde_json::to_vec(&index).unwrap()).unwrap();
+
+        let mut bests = PersonalBests::default();
+        for (name, mob_code, final_boss) in
+            [("Iscariel", 2301059, true), ("Kaldrix", 2301061, false)]
+        {
+            bests.encounters.insert(
+                name.into(),
+                Encounter {
+                    mob_code,
+                    final_boss,
+                    boss_name: name.into(),
+                    dungeon_id: 620021,
+                    raid: true,
+                    archived: Counts {
+                        kills: 2,
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                },
+            );
+        }
+        bests.save(&history.bests_path);
+        let reopened = FightHistoryManager::new(dir.clone());
+        let warm = reopened.list_fights();
+        assert!(warm[0].final_boss);
+        assert_eq!(warm[0].boss_name, "Cached Kaldrix");
+        assert!(reopened.list_fights()[0].final_boss);
+        let archived = reopened.personal_bests();
+        assert_eq!(archived.len(), 2);
+        assert!(!archived[0].final_boss);
+        assert!(archived[1].final_boss);
+        assert!(archived.iter().all(|entry| entry.archived.kills == 2));
+        assert_eq!(std::fs::read(fight).unwrap(), saved_fight);
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     /// A copy of a real app data folder (A2_HISTORY_COPY, with its

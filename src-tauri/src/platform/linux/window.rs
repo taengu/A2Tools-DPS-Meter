@@ -219,6 +219,17 @@ fn on_x11() -> bool {
     }
 }
 
+/// Tao's GTK builder can map a visible window before removing its decorations.
+/// Build widgets hidden on X11/XWayland so their first map has the right frame.
+pub(crate) fn widget_build_hidden() -> bool {
+    use gtk::prelude::*;
+    super::dialog::on_gtk_thread(|| {
+        gtk::gdk::Display::default()
+            .is_some_and(|display| display.type_().name() == "GdkX11Display")
+    })
+    .unwrap_or(false)
+}
+
 /// Where the mouse pointer is, in screen pixels: on the X11 backend only. A
 /// native Wayland window cannot read it, so there the lock is not offered.
 /// The root coordinates are the space tao's `inner_position()` uses on X11,
