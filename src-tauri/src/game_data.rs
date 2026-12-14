@@ -191,6 +191,7 @@ pub fn validate(rel: &str, bytes: &[u8]) -> Result<(), String> {
 /// out the same way.
 pub enum Source {
     Http { client: reqwest::Client, base: String },
+    #[cfg_attr(not(debug_assertions), allow(dead_code))]
     Folder(PathBuf),
 }
 

@@ -117,10 +117,10 @@ path = "tools/a2t_why.rs"
 required-features = ["desktop"]
 
 [build-dependencies]
-tauri-build = { version = "2", features = [], optional = true }
+tauri-build = { version = "2.8", features = [], optional = true }
 
 [dependencies]
-tauri = { version = "2", features = ["tray-icon"], optional = true }
+tauri = { version = "2.13", features = ["tray-icon"], optional = true }
 tauri-plugin-opener = { version = "2", optional = true }
 tauri-plugin-process = { version = "2", optional = true }
 tauri-plugin-single-instance = { version = "2", optional = true }
@@ -201,10 +201,10 @@ windows = { version = "0.59", features = [
 libc = { version = "0.2", optional = true }
 secret-service = { version = "5.2", features = ["rt-async-io-crypto-rust"], optional = true }
 # Native dialogs (the update prompt, errors). The same GTK Tauri runs on.
-gtk = { version = "0.18", optional = true }
+gtk = { version = "0.19", optional = true }
 # Screenshots: WebKit's snapshot of the meter's page. Same version and feature
 # as Tauri's own, so it is the one copy.
-webkit2gtk = { version = "2", features = ["v2_40"], optional = true }
+webkit2gtk = { version = "3", features = ["v2_40"], optional = true }
 # The pointer's position under XWayland, for the click-through lock. Loads
 # libX11 at run time; already in the tree through tao.
 x11-dl = { version = "2.21", optional = true }
@@ -232,7 +232,3 @@ ruzstd = "0.9.1"
 # measured (2026-12-08) and left off: 0.1 MB of download for a 19-minute build.
 [profile.release]
 strip = "symbols"
-
-# tao 0.37.2 with tao 0.38's WM_PAINT re-entry fix (#1410) until Tauri moves to tao 0.38.
-[patch.crates-io]
-tao = { path = "patches/tao" }
