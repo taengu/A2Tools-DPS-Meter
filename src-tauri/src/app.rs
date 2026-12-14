@@ -4566,6 +4566,13 @@ pub fn run() {
             let resource_dir = app.path().resource_dir()
                 .unwrap_or_else(|_| std::path::PathBuf::from("."));
             let candidate_dirs = [
+                // Dev: the source tree's data, by absolute path. A dev meter
+                // set to run as administrator starts again in System32, where
+                // the relative paths below find nothing, and the resource copy
+                // in target/debug has the tables but not the translations, so
+                // it knew no NPC: Boss mode stayed empty, Details showed ids.
+                #[cfg(debug_assertions)]
+                std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("src").join("data"),
                 resource_dir.join("data"),                        // production: resources/data
                 resource_dir.join("_up_").join("src").join("data"), // production: resources/_up_/src/data (from ../src/data)
                 resource_dir.join("..").join("src").join("data"), // dev: src-tauri/../src/data

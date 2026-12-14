@@ -173,10 +173,15 @@ pub fn load_language(
     if let Some(text) = read("skills", lang).or_else(|| read("skills", "en")) {
         skill_lookup.load_from_json(&text);
         tracing::info!("Loaded skills ({})", lang);
+    } else {
+        tracing::warn!("No skill names found (built in or under {}): skills show as ids", data_dir.display());
     }
     if let Some(text) = read("npcs", lang).or_else(|| read("npcs", "en")) {
         npc_lookup.load_from_json(&text);
         tracing::info!("Loaded NPCs ({})", lang);
+    } else {
+        // Without them no monster counts as a boss: Boss mode stays empty.
+        tracing::warn!("No NPC names found (built in or under {}): no bosses are known", data_dir.display());
     }
 }
 
