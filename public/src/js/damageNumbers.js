@@ -189,7 +189,7 @@
 
   const build = (entry, tier, fontPx, at) => {
     const el = document.createElement("div");
-    el.className = `dn tier-${tier}${entry.dot ? " dot" : ""}${entry.incoming ? " incoming" : ""}${at.alignRight ? " alignRight" : ""}`;
+    el.className = `dn tier-${tier}${entry.dot ? " dot" : ""}${entry.incoming ? " incoming" : ""}${entry.miss ? " miss" : ""}${at.alignRight ? " alignRight" : ""}`;
     // "mark": the icon edged in the back (or front) attack's colour too.
     if (o.position === "mark") for (const p of C.positionsOf(entry, o)) el.classList.add(`pos-${p}`);
     el.style.fontSize = `${fontPx.toFixed(1)}px`;
@@ -202,7 +202,9 @@
     }
     const value = document.createElement("span");
     value.className = "value";
-    value.textContent = (entry.heal ? "+" : entry.incoming ? "-" : "") + O.formatDamage(entry.damage, o.numbers, o.decimals) + (tier === "big" && o.look === "ink" ? "!" : "");
+    value.textContent = entry.miss
+      ? t("damageNumbers.tags.miss", "Miss")
+      : (entry.heal ? "+" : entry.incoming ? "-" : "") + O.formatDamage(entry.damage, o.numbers, o.decimals) + (tier === "big" && o.look === "ink" ? "!" : "");
     face.appendChild(value);
     // A monster's skill or a potion has no icon: only a player's skill's.
     const playerSkill = entry.family >= 11e6 && entry.family < 20e6;
@@ -349,7 +351,7 @@
   // it; another replaces it unless it came within 50 ms and ranks lower.
   const RANK = { heal: 0, normal: 0, crit: 1, big: 2 };
   const showSingle = (entry, tier, now) => {
-    if (single && single.family === entry.family && now - single.at <= 120) {
+    if (single && single.family === entry.family && single.entry.miss === entry.miss && now - single.at <= 120) {
       single.entry.damage += entry.damage;
       single.entry.hits += entry.hits;
       single.entry.crit ||= entry.crit;
@@ -361,7 +363,7 @@
       replaceSingle(single.entry, single.tier, now, true);
       return;
     }
-    if (single && now - single.at < 50 && RANK[tier] < RANK[single.tier]) return;
+    if (single && now - single.at < 50 && (RANK[tier] < RANK[single.tier] || (entry.miss && !single.entry.miss))) return;
     replaceSingle({ ...entry }, tier, now, false);
   };
 
@@ -420,7 +422,7 @@
         if (!seen.has(entry.family)) seenDirty = true;
         seen.set(entry.family, Date.now());
       }
-      if (!entry.incoming) noteDps(entry, now);
+      if (!entry.incoming && !entry.miss) noteDps(entry, now);
       const ready = hold.offer(entry, now, o);
       if (ready) show(ready, now);
     }
@@ -582,6 +584,12 @@
       take([{ at: Date.now(), skill: heal ? (demoHeals()[0] || 17090000) : 2100010, damage: Math.round(base * (heal ? 0.6 : 0.4)),
         hits: 1, crit: !heal && Math.random() < 0.2, back: false, front: false, perfect: false, double: false, dot: false,
         heal, incoming: true }], true);
+      demoTimer = setTimeout(demoStep, 220 + Math.random() * 260);
+      return;
+    }
+    // Now and then a miss, when shown.
+    if (o.misses && Math.random() < 0.1) {
+      take([{ at: Date.now(), skill: skills[Math.floor(Math.random() * skills.length)], damage: 0, hits: 1, miss: true }], true);
       demoTimer = setTimeout(demoStep, 220 + Math.random() * 260);
       return;
     }

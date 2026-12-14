@@ -20,6 +20,7 @@
         --dn-back: #ff4f9a;
         --dn-front: #4fa8ff;
         --dn-in: #ff5a5a;
+        --dn-miss: #b4bcc8;
         --dn-edge: rgba(0, 0, 0, 0.92);
       }
       .dps {
@@ -115,6 +116,8 @@
       .face { opacity: var(--dn-opacity, 1); }
       /* Hits on you: in the incoming colour, whatever their tier. */
       .dn.incoming { --dn-color: var(--dn-in); --dn-crit: var(--dn-in); --dn-big: var(--dn-in); }
+      /* A missed hit: grey, whatever the look. */
+      .dn.miss { --dn-color: var(--dn-miss); }
       .dn.dot .face { opacity: calc(var(--dn-opacity, 1) * 0.85); }
       /* Crits in their own font, where one is chosen. */
       .tier-crit .value, .tier-big .value { font-family: var(--dn-crit-font, inherit); }

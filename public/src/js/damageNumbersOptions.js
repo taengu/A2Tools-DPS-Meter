@@ -64,6 +64,8 @@
     // Skills
     merge: true,
     dot: false,
+    // Your hits that missed, as a "Miss" in grey.
+    misses: true,
     // Your heals as numbers too (green, with a +): off unless asked for.
     heals: false,
     // Your heals over time (with heals on), and potions and food, which go

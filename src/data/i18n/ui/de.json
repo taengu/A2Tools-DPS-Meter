@@ -1226,6 +1226,10 @@
         "label": "Deine Heilung über Zeit",
         "tip": "Die Ticks deiner Heilung über Zeit, mit deinen Heilungen."
       },
+      "misses": {
+        "label": "Verfehlte Treffer",
+        "tip": "Deine verfehlten Treffer erscheinen als graues „Verfehlt“."
+      },
       "potions": {
         "label": "Tränke und Essen",
         "tip": "Heilung deiner Tränke, Seren und Speisen, in Grün: auf der Seite für dich, wenn sie angezeigt wird."
@@ -1566,6 +1570,7 @@
     "title": "Schwebende Zahlen",
     "dps": "DPS",
     "tags": {
+      "miss": "Verfehlt",
       "crit": "Krit",
       "back": "Rücken",
       "front": "Front",
