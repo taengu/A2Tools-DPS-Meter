@@ -3242,13 +3242,17 @@ impl DataStorage {
             let player = profile.is_some();
             let profile = profile.unwrap_or_default();
             let name = profile.name.clone().or_else(|| inner.nickname_storage.get(&entity).cloned());
+            let me = inner.local_player_id.and_then(|id| i32::try_from(id).ok());
+            let own_region = (inner.self_server != 0).then_some(inner.self_server / 100 % 10);
+            // Their legion's server, else one a kill or loot record named,
+            // else the record's own field for it, the first of your region.
             let server = profile
                 .server_id
                 .or_else(|| name.as_deref().and_then(|n| inner.player_servers.get(n.trim()).copied()))
+                .or_else(|| profile.home_servers.iter().copied().find(|s| own_region.is_none_or(|r| s / 100 % 10 == r)))
                 .filter(|&s| s != 0);
             // Ally or enemy, as kills are counted: your party, else your side
             // of the Abyss pairing, else your faction. Unknown without a server.
-            let me = inner.local_player_id.and_then(|id| i32::try_from(id).ok());
             let side = if !player {
                 None
             } else if Some(entity) == me || in_party(&inner, entity) {

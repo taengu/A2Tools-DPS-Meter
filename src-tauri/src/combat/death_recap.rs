@@ -52,6 +52,9 @@ pub struct Profile {
     /// General, 5-9 5-Star to 1-Star Officer, 10-18 First- to Ninth-Class
     /// Soldier, 19 Trainee (the game's SeasonRankingGrade, abyss groups).
     pub abyss_grade: Option<u8>,
+    /// The servers the record names as the player's own, in order (see
+    /// `home_servers`): read for one in no legion, which names it otherwise.
+    pub home_servers: Vec<u16>,
 }
 
 /// A player's profile from their record. `rest` is the record from just past
@@ -91,7 +94,32 @@ pub fn profile(rest: &[u8]) -> Profile {
         legion: legion.as_ref().map(|(name, _)| name.clone()),
         server_id: legion.map(|(_, server)| server),
         abyss_grade: abyss_grade(rest),
+        home_servers: home_servers(rest),
     }
+}
+
+/// The player's own server, in or out of a legion: a server id 60-160 bytes
+/// into the record, right after a u32 of 5 to 100 million: the title they
+/// wear (Item UseEffect GetTitle ids such as 39000051, 12020001) or a wing
+/// (GetWing, 30201400). Game data ids, not a count: they change with what the
+/// player equips, not with time. A few records hold another
+/// server id there too, Korea's or Taiwan's (1008 after `00 01 15 00`), so
+/// every one found is kept and the caller takes the first of its own region.
+///
+/// Checked 2026-12-16 against the player's PvP Tracker history (the servers
+/// kill records gave): 119 of 124 records of 33 players right in their region,
+/// among them three in no legion; of 1,680 players in three captures, 24 read
+/// differently in different records.
+fn home_servers(rest: &[u8]) -> Vec<u16> {
+    let mut found = Vec::new();
+    for i in 64..rest.len().min(160).saturating_sub(1) {
+        let server = u16::from_le_bytes([rest[i], rest[i + 1]]);
+        let before = u32::from_le_bytes(rest[i - 4..i].try_into().unwrap());
+        if crate::capture::servers::exists(server) && (5_000_000..=100_000_000).contains(&before) && !found.contains(&server) {
+            found.push(server);
+        }
+    }
+    found
 }
 
 /// The Abyss rank, the u32 after `f4 cb 1f` and one u32 more: 1-19. It
@@ -281,6 +309,7 @@ impl DeathRecaps {
                 legion: profile.legion.or_else(|| known.legion.clone()),
                 server_id: profile.server_id.or(known.server_id),
                 abyss_grade: profile.abyss_grade.or(known.abyss_grade),
+                home_servers: if profile.home_servers.is_empty() { known.home_servers.clone() } else { profile.home_servers },
             },
             None => profile,
         };
@@ -407,6 +436,16 @@ impl DeathRecaps {
 
 #[cfg(test)]
 mod tests {
+    /// A player in no legion still names their server (dwfw on 1304, out of
+    /// the Abyss, 2026-12-14): the bytes after the name in their record.
+    #[test]
+    fn reads_the_home_server_of_one_in_no_legion() {
+        let hex = "090000000101001270F693479BAD7847 3C7F2C4689B19840650301DA9B030040 F20C00000400040200F001BC44010064 DB010040060000F0490200A30031A086 010400F308C87F03008CE808000125D1 CC0118050B111053C4C901FF0100F30F 8075D52ABB03000090770100DFD8C447 0BAD9CC70058FE451122E17E99072500";
+        let hex: String = hex.chars().filter(|c| !c.is_whitespace()).collect();
+        let bytes: Vec<u8> = (0..hex.len() / 2).map(|i| u8::from_str_radix(&hex[i * 2..i * 2 + 2], 16).unwrap()).collect();
+        assert_eq!(home_servers(&bytes), vec![1304]);
+    }
+
     use super::*;
 
     fn hex(s: &str) -> Vec<u8> {
