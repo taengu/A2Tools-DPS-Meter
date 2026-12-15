@@ -6,6 +6,7 @@ pub mod abyss_cores;
 pub mod black_market;
 pub mod boss_map;
 pub mod matchup;
+pub mod target;
 pub mod genus;
 pub mod skills;
 pub mod rankings;

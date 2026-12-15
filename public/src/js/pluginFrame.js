@@ -56,6 +56,7 @@
       if (event === "loot" && !allowed("events:loot")) return;
       if (event === "blackMarket" && !allowed("events:black-market")) return;
       if (event === "kda" && !allowed("events:kda")) return;
+      if (event === "target" && !allowed("events:target")) return;
       if (event === "stats" && !allowed("events:stats")) return;
       if (event === "party" && !allowed("events:party")) return;
       if (event === "ready" && !allowed("events:ready")) return;

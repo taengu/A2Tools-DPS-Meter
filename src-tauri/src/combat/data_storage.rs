@@ -671,6 +671,16 @@ pub struct DataStorage {
     flight_powers: Mutex<crate::capture::flight_power::FlightPowers>,
     /// Your kills, assists and deaths (see `combat::kda`). Its own lock.
     kda: Mutex<Kda>,
+    /// What you have selected (`capture::target`), for plugins.
+    target: Mutex<TargetState>,
+}
+
+/// Your target as plugins hear it: the entity and, for a player, their record.
+#[derive(Default)]
+struct TargetState {
+    entity: Option<i32>,
+    seq: u64,
+    event: serde_json::Value,
 }
 
 /// The timeline and when it was last pruned.
@@ -1148,6 +1158,7 @@ impl DataStorage {
             black_markets: Mutex::new(Default::default()),
             flight_powers: Mutex::new(Default::default()),
             kda: Mutex::new(Kda::default()),
+            target: Mutex::new(TargetState::default()),
         }
     }
 
@@ -3216,6 +3227,69 @@ impl DataStorage {
         kind
     }
 
+    /// You selected `entity` (`capture::target`). Told only when it changed:
+    /// the game sends it again as the target's own target changes. Clearing
+    /// the target sends nothing, so it stands until another is picked or it
+    /// leaves the world.
+    pub fn note_target(&self, entity: i32) {
+        if self.target.lock().entity == Some(entity) {
+            return;
+        }
+        let event = {
+            let inner = self.inner.read();
+            let recaps = self.death_recaps.lock();
+            let profile = recaps.profile_of(entity).cloned();
+            let player = profile.is_some();
+            let profile = profile.unwrap_or_default();
+            let name = profile.name.clone().or_else(|| inner.nickname_storage.get(&entity).cloned());
+            let server = profile
+                .server_id
+                .or_else(|| name.as_deref().and_then(|n| inner.player_servers.get(n.trim()).copied()))
+                .filter(|&s| s != 0);
+            // Ally or enemy, as kills are counted: your party, else your side
+            // of the Abyss pairing, else your faction. Unknown without a server.
+            let me = inner.local_player_id.and_then(|id| i32::try_from(id).ok());
+            let side = if !player {
+                None
+            } else if Some(entity) == me || in_party(&inner, entity) {
+                Some("ally")
+            } else {
+                drop(inner);
+                let own = self.own_server();
+                let pairing = crate::capture::matchup::latest().map(|m| m.servers);
+                server.filter(|_| own != 0).map(|s| {
+                    if crate::combat::kda::killer_on_your_side(own, s, None, pairing.as_deref()) { "ally" } else { "enemy" }
+                })
+            };
+            serde_json::json!({
+                "at": now_ms(),
+                "entityId": entity,
+                "player": player,
+                "name": if player { name } else { None },
+                "serverId": server.filter(|_| player),
+                "legion": profile.legion,
+                "class": profile.class.map(death_recap::class_key),
+                "level": profile.level,
+                "gearScore": profile.gear_score,
+                "combatPower": profile.combat_power,
+                "abyssGrade": profile.abyss_grade,
+                "side": side,
+            })
+        };
+        let mut target = self.target.lock();
+        target.entity = Some(entity);
+        target.seq += 1;
+        target.event = event;
+    }
+
+    /// Your target, if it changed since `seq` was read, and the count to ask
+    /// with next time. Only the latest: a window opened later gets what is
+    /// selected now.
+    pub fn target_since(&self, seq: u64) -> Option<(u64, serde_json::Value)> {
+        let target = self.target.lock();
+        (target.seq > seq).then(|| (target.seq, target.event.clone()))
+    }
+
     /// The kills, assists and deaths counted since `seq` was read, and the
     /// count to ask with next time; None when there are none.
     pub fn kda_since(&self, seq: u64) -> Option<(u64, Vec<KdaEvent>)> {
@@ -3455,6 +3529,15 @@ impl DataStorage {
     /// `Inner::despawned_summon_ids`. A stagger window open on it is missed.
     pub fn note_despawn(&self, id: i32) {
         self.stagger.lock().note_gone(id, now_ms(), false);
+        // Gone from the world: no longer anything you have selected.
+        {
+            let mut target = self.target.lock();
+            if target.entity == Some(id) {
+                target.entity = None;
+                target.seq += 1;
+                target.event = serde_json::json!({ "at": now_ms(), "entityId": null, "player": false });
+            }
+        }
         let mut inner = self.inner.write();
         if inner.summon_storage.contains_key(&id) {
             inner.despawned_summon_ids.insert(id);

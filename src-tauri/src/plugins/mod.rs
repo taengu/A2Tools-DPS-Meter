@@ -818,6 +818,7 @@ impl PluginHost {
                 let mut loot_seq = 0u64;
                 let mut market_seq = 0u64;
                 let mut kda_seq = 0u64;
+                let mut target_seq = 0u64;
                 let mut stats_seq = 0u64;
                 let mut sheets_seq = 0u64;
                 let mut second_told = Instant::now();
@@ -980,6 +981,15 @@ impl PluginHost {
                                 let data = serde_json::to_value(&e).unwrap_or_default();
                                 host.queue_permitted("events:kda", "kda", e.at, data);
                             }
+                        }
+                    }
+                    // What you selected: the player's record (class, level,
+                    // gear score, combat power, side), or that it isn't one.
+                    if let Some(state) = app.try_state::<AppState>() {
+                        if let Some((next, data)) = state.data_storage.target_since(target_seq) {
+                            target_seq = next;
+                            let at = data.get("at").and_then(Value::as_i64).unwrap_or_default();
+                            host.queue_permitted("events:target", "target", at, data);
                         }
                     }
                     // Your stat sheet, when it changes: kept, so a window
@@ -1631,6 +1641,7 @@ struct PromptTexts {
     perm_loot: String,
     perm_black_market: String,
     perm_kda: String,
+    perm_target: String,
     perm_stats: String,
     perm_party: String,
     perm_ready: String,
@@ -1707,6 +1718,7 @@ fn prompt_texts(data_dir: Option<&Path>, lang: &str) -> PromptTexts {
         perm_loot: perm("permLoot", "See your loot: the items you pick up or receive, and what you gather"),
         perm_black_market: perm("permBlackMarket", "See the Black Cloud Merchants' stock when you open their shop: the items and their prices"),
         perm_kda: perm("permKda", "Count your kills, assists and deaths against players, naming the players you kill or help kill"),
+        perm_target: perm("permTarget", "See who you have targeted: a player's name, class, level, gear score and combat power"),
         perm_stats: perm("permStats", "See your character's stats, such as cooldown reduction"),
         perm_party: perm("permParty", "See your party members' names and classes"),
         perm_ready: perm("permReady", "See how many of your party have marked Ready, not who"),
@@ -1777,6 +1789,7 @@ fn describe_permission(t: &PromptTexts, permission: &str) -> String {
         "events:loot" => t.perm_loot.clone(),
         "events:black-market" => t.perm_black_market.clone(),
         "events:kda" => t.perm_kda.clone(),
+        "events:target" => t.perm_target.clone(),
         "events:stats" => t.perm_stats.clone(),
         "events:party" => t.perm_party.clone(),
         "events:ready" => t.perm_ready.clone(),
