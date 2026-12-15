@@ -1,0 +1,10 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "tool-windows",
+  "description": "Settings, Details and History show and focus themselves once their page is ready (tauriBridge.js). core:default allows neither, so the call was refused and only the backend's fallback brought them up. Not granted to the overlay, which never reveals itself, nor to plugin pages and widgets, which must not raise or focus other windows.",
+  "windows": ["settings", "details", "details-*", "history"],
+  "permissions": [
+    "core:window:allow-show",
+    "core:window:allow-set-focus"
+  ]
+}
