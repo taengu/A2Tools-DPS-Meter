@@ -2664,9 +2664,19 @@ pub fn plugin_window_fit(app: tauri::AppHandle, window: tauri::WebviewWindow, pl
     require(&app, &id, "window")?;
     // Docked: the dock keeps its size (it holds other plugins). Its tab is
     // shown and opened instead, so the alert is seen; the page shows the
-    // plugin at the dock's top meanwhile (pluginDock.js).
+    // plugin at the dock's top meanwhile (pluginDock.js). Only as the alert
+    // starts (its first fit since the size was given back): a plugin fits
+    // again as its content changes, and each refit raising it reopened the
+    // dock seconds after the player closed it (Shugo's Ledger refits its
+    // Black Market and farming pop-ups every 1-30 s). A new alert after that
+    // is raised by its own a2.window.show().
+    static DOCK_FITTED: std::sync::OnceLock<Mutex<HashSet<String>>> = std::sync::OnceLock::new();
     if window.label() == dock::LABEL {
-        if height.is_some() {
+        let mut fitted = DOCK_FITTED.get_or_init(Mutex::default).lock().unwrap_or_else(|p| p.into_inner());
+        if height.is_none() {
+            fitted.remove(&id);
+        } else if fitted.insert(id.clone()) {
+            drop(fitted);
             dock::note_raised(&app, &id);
             remember_window(&app, &id, Some("shown"));
             dock::sync(&app, Some(&id));
