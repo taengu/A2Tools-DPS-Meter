@@ -8643,6 +8643,42 @@
     "name": "Poison Sac",
     "isBoss": false
   },
+  "2200255": {
+    "name": "Ruins Klaw",
+    "isBoss": false
+  },
+  "2200256": {
+    "name": "Ruins Stripe Bee",
+    "isBoss": false
+  },
+  "2200257": {
+    "name": "Power Fragment",
+    "isBoss": false
+  },
+  "2200258": {
+    "name": "Vestige of Ariel's Power",
+    "isBoss": false
+  },
+  "2200259": {
+    "name": "Vestige of Marchutan’s Power",
+    "isBoss": false
+  },
+  "2200260": {
+    "name": "Vestige of Yustiel's Power",
+    "isBoss": false
+  },
+  "2200261": {
+    "name": "Daevanion Essence",
+    "isBoss": false
+  },
+  "2200262": {
+    "name": "Isolated Reflection",
+    "isBoss": false
+  },
+  "2200263": {
+    "name": "Isolated Reflection",
+    "isBoss": false
+  },
   "2290000": {
     "name": "Daminu Forest Kerubar",
     "isBoss": false
@@ -13031,6 +13067,18 @@
     "name": "Abyssal Drakan Scout Officer",
     "isBoss": false
   },
+  "2301047": {
+    "name": "Ludra Follower Drakan",
+    "isBoss": false
+  },
+  "2301048": {
+    "name": "Ludra Follower Beast",
+    "isBoss": false
+  },
+  "2301049": {
+    "name": "Ludra Follower Warmage",
+    "isBoss": false
+  },
   "2301050": {
     "name": "Mutated Elite Chief",
     "isBoss": false
@@ -13121,6 +13169,50 @@
   "2301068": {
     "name": "Muspel Guardian Statue",
     "isBoss": false
+  },
+  "2301069": {
+    "name": "Ludra Follower Officer",
+    "isBoss": false
+  },
+  "2301071": {
+    "name": "Isolation Specialist Rahu",
+    "isBoss": true,
+    "category": "Sanctuary"
+  },
+  "2301072": {
+    "name": "Abyssal Wings Ketu",
+    "isBoss": true,
+    "category": "Sanctuary"
+  },
+  "2301073": {
+    "name": "Central Abyss Fusion Reactor",
+    "isBoss": true,
+    "category": "Sanctuary"
+  },
+  "2301074": {
+    "name": "Auxiliary Abyss Fusion Reactor",
+    "isBoss": false
+  },
+  "2301075": {
+    "name": "Laser",
+    "isBoss": false
+  },
+  "2301076": {
+    "name": "Laser",
+    "isBoss": false
+  },
+  "2301077": {
+    "name": "Auxiliary Abyss Fusion Reactor",
+    "isBoss": false
+  },
+  "2301078": {
+    "name": "Auxiliary Abyss Fusion Reactor",
+    "isBoss": false
+  },
+  "2301079": {
+    "name": "Eternal Ludra",
+    "isBoss": true,
+    "category": "Sanctuary"
   },
   "2301080": {
     "name": "Mutated Elite Chief",
@@ -13423,6 +13515,82 @@
     "category": "Sanctuary",
     "tier": "Easy",
     "dungeonId": 620027
+  },
+  "2301170": {
+    "name": "Mutated Elite Chief",
+    "isBoss": false
+  },
+  "2301171": {
+    "name": "Mutated Scout",
+    "isBoss": false
+  },
+  "2301172": {
+    "name": "Sanctum Barghest",
+    "isBoss": false
+  },
+  "2301173": {
+    "name": "Flame Zone",
+    "isBoss": false
+  },
+  "2301174": {
+    "name": "Mutated Healer",
+    "isBoss": false
+  },
+  "2301175": {
+    "name": "Blazing Guardian Sword",
+    "isBoss": true
+  },
+  "2301176": {
+    "name": "Muspel Abyss Lamphu",
+    "isBoss": false
+  },
+  "2301177": {
+    "name": "Muspel Lava",
+    "isBoss": false
+  },
+  "2301178": {
+    "name": "Muspel Giant Lava",
+    "isBoss": false
+  },
+  "2301179": {
+    "name": "Iscariel",
+    "isBoss": true
+  },
+  "2301180": {
+    "name": "Kaldrix",
+    "isBoss": true
+  },
+  "2301181": {
+    "name": "Kaldrix",
+    "isBoss": true
+  },
+  "2301182": {
+    "name": "Muspel Guardian Statue",
+    "isBoss": false
+  },
+  "2301183": {
+    "name": "Fiery Eggs",
+    "isBoss": false
+  },
+  "2301184": {
+    "name": "Muspel Abyss Monster",
+    "isBoss": false
+  },
+  "2301185": {
+    "name": "Meteor",
+    "isBoss": false
+  },
+  "2301186": {
+    "name": "Flame",
+    "isBoss": false
+  },
+  "2301187": {
+    "name": "Blazing Guardian Sword",
+    "isBoss": true
+  },
+  "2301188": {
+    "name": "Muspel Guardian Statue",
+    "isBoss": false
   },
   "2301201": {
     "name": "Contaminated Sura Battle Mage",
@@ -26732,6 +26900,42 @@
   },
   "2500180": {
     "name": "Valter's Obsession",
+    "isBoss": false
+  },
+  "2500181": {
+    "name": "Cave Moss Spider",
+    "isBoss": false
+  },
+  "2500182": {
+    "name": "Cave Moss Dionae",
+    "isBoss": false
+  },
+  "2500183": {
+    "name": "Power Fragment",
+    "isBoss": false
+  },
+  "2500184": {
+    "name": "Vestige of Ariel's Power",
+    "isBoss": false
+  },
+  "2500185": {
+    "name": "Vestige of Marchutan’s Power",
+    "isBoss": false
+  },
+  "2500186": {
+    "name": "Vestige of Yustiel's Power",
+    "isBoss": false
+  },
+  "2500187": {
+    "name": "Daevanion Essence",
+    "isBoss": false
+  },
+  "2500188": {
+    "name": "Isolated Reflection",
+    "isBoss": false
+  },
+  "2500189": {
+    "name": "Isolated Reflection",
     "isBoss": false
   },
   "2590000": {
@@ -44559,6 +44763,14 @@
     "name": "Triton the Returned",
     "isBoss": false
   },
+  "2921475": {
+    "name": "Terminator Bargott",
+    "isBoss": false
+  },
+  "2921476": {
+    "name": "Terminator Bargott",
+    "isBoss": false
+  },
   "2921481": {
     "name": "Prideful Atiel",
     "isBoss": false
@@ -44815,6 +45027,10 @@
     "name": "Tyrant Ulmar",
     "isBoss": false
   },
+  "2921600": {
+    "name": "Tyrant Ulmar",
+    "isBoss": false
+  },
   "2921601": {
     "name": "Golden Chest",
     "isBoss": false
@@ -44999,8 +45215,84 @@
     "name": "Sword of Judgment",
     "isBoss": false
   },
+  "2921779": {
+    "name": "Sacred Flame Barrier of Protection",
+    "isBoss": false
+  },
+  "2921780": {
+    "name": "Muspel Guardian Statue",
+    "isBoss": false
+  },
   "2921781": {
     "name": "Tyrant Ulmar",
+    "isBoss": false
+  },
+  "2921790": {
+    "name": "Abyssal Wings Ketu",
+    "isBoss": false
+  },
+  "2921791": {
+    "name": "Abyssal Wings Ketu",
+    "isBoss": false
+  },
+  "2921792": {
+    "name": "Abyssal Wings Ketu",
+    "isBoss": false
+  },
+  "2921793": {
+    "name": "Abyssal Wings Ketu",
+    "isBoss": false
+  },
+  "2921794": {
+    "name": "Abyssal Wings Ketu",
+    "isBoss": false
+  },
+  "2921795": {
+    "name": "Fearsome Evil Spirit",
+    "isBoss": false
+  },
+  "2921796": {
+    "name": "Destruction Evil Spirit",
+    "isBoss": false
+  },
+  "2921797": {
+    "name": "Abyssal Wings Ketu",
+    "isBoss": false
+  },
+  "2921798": {
+    "name": "Abyss Predator",
+    "isBoss": false
+  },
+  "2921799": {
+    "name": "Isolation Specialist Rahu",
+    "isBoss": false
+  },
+  "2921806": {
+    "name": "Isolation Specialist Rahu",
+    "isBoss": false
+  },
+  "2921810": {
+    "name": "Isolation Specialist Rahu",
+    "isBoss": false
+  },
+  "2921822": {
+    "name": "Eternal Ludra",
+    "isBoss": false
+  },
+  "2921823": {
+    "name": "Eternal Ludra",
+    "isBoss": false
+  },
+  "2921824": {
+    "name": "Eternal Ludra",
+    "isBoss": false
+  },
+  "2921825": {
+    "name": "Eternal Ludra",
+    "isBoss": false
+  },
+  "2921827": {
+    "name": "Isolation Specialist Rahu",
     "isBoss": false
   },
   "2930000": {
@@ -54403,6 +54695,58 @@
     "name": "Subjugation Token Trader",
     "isBoss": false
   },
+  "2959513": {
+    "name": "Strange Old Man",
+    "isBoss": false
+  },
+  "2959514": {
+    "name": "Lato",
+    "isBoss": false
+  },
+  "2959515": {
+    "name": "Odylla",
+    "isBoss": false
+  },
+  "2959516": {
+    "name": "Feena",
+    "isBoss": false
+  },
+  "2959517": {
+    "name": "Lurudolph",
+    "isBoss": false
+  },
+  "2959518": {
+    "name": "Santaru",
+    "isBoss": false
+  },
+  "2959519": {
+    "name": "Messenger of Holiday Blessings",
+    "isBoss": false
+  },
+  "2959520": {
+    "name": "Messenger of Holiday Blessings",
+    "isBoss": false
+  },
+  "2959521": {
+    "name": "Festive Bell Trader",
+    "isBoss": false
+  },
+  "2959522": {
+    "name": "Festive Bell Trader",
+    "isBoss": false
+  },
+  "2959523": {
+    "name": "Stranger",
+    "isBoss": false
+  },
+  "2959524": {
+    "name": "Stranger",
+    "isBoss": false
+  },
+  "2959525": {
+    "name": "Sebran",
+    "isBoss": false
+  },
   "2960001": {
     "name": "Phazkhi",
     "isBoss": false
@@ -59523,6 +59867,58 @@
   },
   "2989684": {
     "name": "Subjugation Token Trader",
+    "isBoss": false
+  },
+  "2989685": {
+    "name": "Strange Old Man",
+    "isBoss": false
+  },
+  "2989686": {
+    "name": "Darkan",
+    "isBoss": false
+  },
+  "2989687": {
+    "name": "Arsena",
+    "isBoss": false
+  },
+  "2989688": {
+    "name": "Miles",
+    "isBoss": false
+  },
+  "2989689": {
+    "name": "Lurudolph",
+    "isBoss": false
+  },
+  "2989690": {
+    "name": "Santaru",
+    "isBoss": false
+  },
+  "2989691": {
+    "name": "Messenger of Holiday Blessings",
+    "isBoss": false
+  },
+  "2989692": {
+    "name": "Messenger of Holiday Blessings",
+    "isBoss": false
+  },
+  "2989693": {
+    "name": "Festive Bell Trader",
+    "isBoss": false
+  },
+  "2989694": {
+    "name": "Festive Bell Trader",
+    "isBoss": false
+  },
+  "2989695": {
+    "name": "Stranger",
+    "isBoss": false
+  },
+  "2989696": {
+    "name": "Stranger",
+    "isBoss": false
+  },
+  "2989697": {
+    "name": "Beltar",
     "isBoss": false
   },
   "2990000": {

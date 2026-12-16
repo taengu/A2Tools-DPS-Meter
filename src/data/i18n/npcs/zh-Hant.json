@@ -8643,6 +8643,42 @@
     "name": "毒袋",
     "isBoss": false
   },
+  "2200255": {
+    "name": "廢墟紐特",
+    "isBoss": false
+  },
+  "2200256": {
+    "name": "廢墟條紋蜜蜂",
+    "isBoss": false
+  },
+  "2200257": {
+    "name": "力量破片",
+    "isBoss": false
+  },
+  "2200258": {
+    "name": "艾瑞爾力量片段",
+    "isBoss": false
+  },
+  "2200259": {
+    "name": "瑪爾庫坦力量片段",
+    "isBoss": false
+  },
+  "2200260": {
+    "name": "尤斯迪埃力量片段",
+    "isBoss": false
+  },
+  "2200261": {
+    "name": "守護力精髓",
+    "isBoss": false
+  },
+  "2200262": {
+    "name": "未融合的殘念",
+    "isBoss": false
+  },
+  "2200263": {
+    "name": "未融合的殘念",
+    "isBoss": false
+  },
   "2290000": {
     "name": "達彌努森林凱魯賓",
     "isBoss": false
@@ -13031,6 +13067,18 @@
     "name": "Abyssal Drakan Scout Officer",
     "isBoss": false
   },
+  "2301047": {
+    "name": "盧德萊隨從德拉坎",
+    "isBoss": false
+  },
+  "2301048": {
+    "name": "盧德萊隨從野獸",
+    "isBoss": false
+  },
+  "2301049": {
+    "name": "盧德萊隨從魔法兵",
+    "isBoss": false
+  },
   "2301050": {
     "name": "變異的精銳指揮官",
     "isBoss": false
@@ -13121,6 +13169,50 @@
   "2301068": {
     "name": "穆斯費爾守護像",
     "isBoss": false
+  },
+  "2301069": {
+    "name": "盧德萊隨從軍官",
+    "isBoss": false
+  },
+  "2301071": {
+    "name": "隔絕者拉胡",
+    "isBoss": true,
+    "category": "聖域"
+  },
+  "2301072": {
+    "name": "深淵翅膀凱圖",
+    "isBoss": true,
+    "category": "聖域"
+  },
+  "2301073": {
+    "name": "中央深淵融合爐",
+    "isBoss": true,
+    "category": "聖域"
+  },
+  "2301074": {
+    "name": "深淵輔助融合爐",
+    "isBoss": false
+  },
+  "2301075": {
+    "name": "雷射",
+    "isBoss": false
+  },
+  "2301076": {
+    "name": "雷射",
+    "isBoss": false
+  },
+  "2301077": {
+    "name": "深淵輔助融合爐",
+    "isBoss": false
+  },
+  "2301078": {
+    "name": "深淵輔助融合爐",
+    "isBoss": false
+  },
+  "2301079": {
+    "name": "永劫盧德萊",
+    "isBoss": true,
+    "category": "聖域"
   },
   "2301080": {
     "name": "變異的精銳指揮官",
@@ -13423,6 +13515,82 @@
     "category": "聖域",
     "tier": "簡單",
     "dungeonId": 620027
+  },
+  "2301170": {
+    "name": "變異的精銳指揮官",
+    "isBoss": false
+  },
+  "2301171": {
+    "name": "變異的偵察兵",
+    "isBoss": false
+  },
+  "2301172": {
+    "name": "聖所地獄犬",
+    "isBoss": false
+  },
+  "2301173": {
+    "name": "火焰地帶",
+    "isBoss": false
+  },
+  "2301174": {
+    "name": "變異的治癒兵",
+    "isBoss": false
+  },
+  "2301175": {
+    "name": "炎火守護劍",
+    "isBoss": true
+  },
+  "2301176": {
+    "name": "穆斯費爾深淵拉姆普",
+    "isBoss": false
+  },
+  "2301177": {
+    "name": "穆斯費爾熔岩",
+    "isBoss": false
+  },
+  "2301178": {
+    "name": "穆斯費爾巨大熔岩",
+    "isBoss": false
+  },
+  "2301179": {
+    "name": "伊斯卡利爾",
+    "isBoss": true
+  },
+  "2301180": {
+    "name": "凱德利斯",
+    "isBoss": true
+  },
+  "2301181": {
+    "name": "凱德利斯",
+    "isBoss": true
+  },
+  "2301182": {
+    "name": "穆斯費爾守護像",
+    "isBoss": false
+  },
+  "2301183": {
+    "name": "紅焰之卵",
+    "isBoss": false
+  },
+  "2301184": {
+    "name": "穆斯費爾深淵怪獸",
+    "isBoss": false
+  },
+  "2301185": {
+    "name": "隕石",
+    "isBoss": false
+  },
+  "2301186": {
+    "name": "火焰",
+    "isBoss": false
+  },
+  "2301187": {
+    "name": "炎火守護劍",
+    "isBoss": true
+  },
+  "2301188": {
+    "name": "穆斯費爾守護像",
+    "isBoss": false
   },
   "2301201": {
     "name": "被汙染的修羅魔道師",
@@ -26732,6 +26900,42 @@
   },
   "2500180": {
     "name": "瓦特的執念",
+    "isBoss": false
+  },
+  "2500181": {
+    "name": "洞穴苔蜘蛛",
+    "isBoss": false
+  },
+  "2500182": {
+    "name": "洞穴苔迪歐那耶",
+    "isBoss": false
+  },
+  "2500183": {
+    "name": "力量破片",
+    "isBoss": false
+  },
+  "2500184": {
+    "name": "艾瑞爾力量片段",
+    "isBoss": false
+  },
+  "2500185": {
+    "name": "瑪爾庫坦力量片段",
+    "isBoss": false
+  },
+  "2500186": {
+    "name": "尤斯迪埃力量片段",
+    "isBoss": false
+  },
+  "2500187": {
+    "name": "守護力精髓",
+    "isBoss": false
+  },
+  "2500188": {
+    "name": "未融合的殘念",
+    "isBoss": false
+  },
+  "2500189": {
+    "name": "未融合的殘念",
     "isBoss": false
   },
   "2590000": {
@@ -44559,6 +44763,14 @@
     "name": "回歸者特里頓",
     "isBoss": false
   },
+  "2921475": {
+    "name": "聚合物巴考特",
+    "isBoss": false
+  },
+  "2921476": {
+    "name": "聚合物巴考特",
+    "isBoss": false
+  },
   "2921481": {
     "name": "傲慢亞提埃爾",
     "isBoss": false
@@ -44815,6 +45027,10 @@
     "name": "暴君沃馬爾",
     "isBoss": false
   },
+  "2921600": {
+    "name": "暴君沃馬爾",
+    "isBoss": false
+  },
   "2921601": {
     "name": "黃金箱",
     "isBoss": false
@@ -44999,8 +45215,84 @@
     "name": "試煉之劍",
     "isBoss": false
   },
+  "2921779": {
+    "name": "聖火保護結界",
+    "isBoss": false
+  },
+  "2921780": {
+    "name": "穆斯費爾守護像",
+    "isBoss": false
+  },
   "2921781": {
     "name": "暴君沃馬爾",
+    "isBoss": false
+  },
+  "2921790": {
+    "name": "深淵翅膀凱圖",
+    "isBoss": false
+  },
+  "2921791": {
+    "name": "深淵翅膀凱圖",
+    "isBoss": false
+  },
+  "2921792": {
+    "name": "深淵翅膀凱圖",
+    "isBoss": false
+  },
+  "2921793": {
+    "name": "深淵翅膀凱圖",
+    "isBoss": false
+  },
+  "2921794": {
+    "name": "深淵翅膀凱圖",
+    "isBoss": false
+  },
+  "2921795": {
+    "name": "恐懼惡靈",
+    "isBoss": false
+  },
+  "2921796": {
+    "name": "破壞惡靈",
+    "isBoss": false
+  },
+  "2921797": {
+    "name": "深淵翅膀凱圖",
+    "isBoss": false
+  },
+  "2921798": {
+    "name": "深淵捕食者",
+    "isBoss": false
+  },
+  "2921799": {
+    "name": "隔絕者拉胡",
+    "isBoss": false
+  },
+  "2921806": {
+    "name": "隔絕者拉胡",
+    "isBoss": false
+  },
+  "2921810": {
+    "name": "隔絕者拉胡",
+    "isBoss": false
+  },
+  "2921822": {
+    "name": "永劫盧德萊",
+    "isBoss": false
+  },
+  "2921823": {
+    "name": "永劫盧德萊",
+    "isBoss": false
+  },
+  "2921824": {
+    "name": "永劫盧德萊",
+    "isBoss": false
+  },
+  "2921825": {
+    "name": "永劫盧德萊",
+    "isBoss": false
+  },
+  "2921827": {
+    "name": "隔絕者拉胡",
     "isBoss": false
   },
   "2930000": {
@@ -54403,6 +54695,58 @@
     "name": "討伐標誌交換商人",
     "isBoss": false
   },
+  "2959513": {
+    "name": "與奇怪的老人",
+    "isBoss": false
+  },
+  "2959514": {
+    "name": "拉托",
+    "isBoss": false
+  },
+  "2959515": {
+    "name": "奧朵拉",
+    "isBoss": false
+  },
+  "2959516": {
+    "name": "皮娜",
+    "isBoss": false
+  },
+  "2959517": {
+    "name": "魯魯道夫",
+    "isBoss": false
+  },
+  "2959518": {
+    "name": "聖誕隆隆",
+    "isBoss": false
+  },
+  "2959519": {
+    "name": "聖誕祝福傳令",
+    "isBoss": false
+  },
+  "2959520": {
+    "name": "聖誕祝福傳令",
+    "isBoss": false
+  },
+  "2959521": {
+    "name": "聖誕鈴鐺交換商人",
+    "isBoss": false
+  },
+  "2959522": {
+    "name": "聖誕鈴鐺交換商人",
+    "isBoss": false
+  },
+  "2959523": {
+    "name": "陌生人",
+    "isBoss": false
+  },
+  "2959524": {
+    "name": "陌生人",
+    "isBoss": false
+  },
+  "2959525": {
+    "name": "塞布蘭",
+    "isBoss": false
+  },
   "2960001": {
     "name": "帕茲金",
     "isBoss": false
@@ -59523,6 +59867,58 @@
   },
   "2989684": {
     "name": "討伐標誌交換商人",
+    "isBoss": false
+  },
+  "2989685": {
+    "name": "與奇怪的老人",
+    "isBoss": false
+  },
+  "2989686": {
+    "name": "達爾坎",
+    "isBoss": false
+  },
+  "2989687": {
+    "name": "亞爾瑟娜",
+    "isBoss": false
+  },
+  "2989688": {
+    "name": "邁爾斯",
+    "isBoss": false
+  },
+  "2989689": {
+    "name": "魯魯道夫",
+    "isBoss": false
+  },
+  "2989690": {
+    "name": "聖誕隆隆",
+    "isBoss": false
+  },
+  "2989691": {
+    "name": "聖誕祝福傳令",
+    "isBoss": false
+  },
+  "2989692": {
+    "name": "聖誕祝福傳令",
+    "isBoss": false
+  },
+  "2989693": {
+    "name": "聖誕鈴鐺交換商人",
+    "isBoss": false
+  },
+  "2989694": {
+    "name": "聖誕鈴鐺交換商人",
+    "isBoss": false
+  },
+  "2989695": {
+    "name": "陌生人",
+    "isBoss": false
+  },
+  "2989696": {
+    "name": "陌生人",
+    "isBoss": false
+  },
+  "2989697": {
+    "name": "貝爾塔爾",
     "isBoss": false
   },
   "2990000": {

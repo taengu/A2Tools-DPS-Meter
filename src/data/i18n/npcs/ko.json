@@ -8643,6 +8643,42 @@
     "name": "독 주머니",
     "isBoss": false
   },
+  "2200255": {
+    "name": "폐허 뉴트",
+    "isBoss": false
+  },
+  "2200256": {
+    "name": "폐허 줄무늬 벌",
+    "isBoss": false
+  },
+  "2200257": {
+    "name": "힘의 파편",
+    "isBoss": false
+  },
+  "2200258": {
+    "name": "아리엘 힘의 편린",
+    "isBoss": false
+  },
+  "2200259": {
+    "name": "마르쿠탄 힘의 편린",
+    "isBoss": false
+  },
+  "2200260": {
+    "name": "유스티엘 힘의 편린",
+    "isBoss": false
+  },
+  "2200261": {
+    "name": "데바니온의 정수",
+    "isBoss": false
+  },
+  "2200262": {
+    "name": "융화되지 않은 잔념",
+    "isBoss": false
+  },
+  "2200263": {
+    "name": "융화되지 않은 잔념",
+    "isBoss": false
+  },
   "2290000": {
     "name": "다미누 숲 케루빔",
     "isBoss": false
@@ -13031,6 +13067,18 @@
     "name": "심연의 드라칸 정찰사관",
     "isBoss": false
   },
+  "2301047": {
+    "name": "루드라 추종 드라칸",
+    "isBoss": false
+  },
+  "2301048": {
+    "name": "루드라 추종 야수",
+    "isBoss": false
+  },
+  "2301049": {
+    "name": "루드라 추종 마법병",
+    "isBoss": false
+  },
   "2301050": {
     "name": "변이된 정예 지휘관",
     "isBoss": false
@@ -13121,6 +13169,50 @@
   "2301068": {
     "name": "무스펠 수호상",
     "isBoss": false
+  },
+  "2301069": {
+    "name": "루드라 추종 장교",
+    "isBoss": false
+  },
+  "2301071": {
+    "name": "이격의 라후",
+    "isBoss": true,
+    "category": "성역"
+  },
+  "2301072": {
+    "name": "심연의 날개 케투",
+    "isBoss": true,
+    "category": "성역"
+  },
+  "2301073": {
+    "name": "중앙 심연 융합로",
+    "isBoss": true,
+    "category": "성역"
+  },
+  "2301074": {
+    "name": "심연 보조 융합로",
+    "isBoss": false
+  },
+  "2301075": {
+    "name": "레이저",
+    "isBoss": false
+  },
+  "2301076": {
+    "name": "레이저",
+    "isBoss": false
+  },
+  "2301077": {
+    "name": "심연 보조 융합로",
+    "isBoss": false
+  },
+  "2301078": {
+    "name": "심연 보조 융합로",
+    "isBoss": false
+  },
+  "2301079": {
+    "name": "영겁의 루드라",
+    "isBoss": true,
+    "category": "성역"
   },
   "2301080": {
     "name": "변이된 정예 지휘관",
@@ -13423,6 +13515,82 @@
     "category": "성역",
     "tier": "쉬움",
     "dungeonId": 620027
+  },
+  "2301170": {
+    "name": "변이된 정예 지휘관",
+    "isBoss": false
+  },
+  "2301171": {
+    "name": "변이된 정찰병",
+    "isBoss": false
+  },
+  "2301172": {
+    "name": "성소 발게스트",
+    "isBoss": false
+  },
+  "2301173": {
+    "name": "화염 지대",
+    "isBoss": false
+  },
+  "2301174": {
+    "name": "변이된 치유병",
+    "isBoss": false
+  },
+  "2301175": {
+    "name": "염화의 수호검",
+    "isBoss": true
+  },
+  "2301176": {
+    "name": "무스펠 심연 람푸",
+    "isBoss": false
+  },
+  "2301177": {
+    "name": "무스펠 용암",
+    "isBoss": false
+  },
+  "2301178": {
+    "name": "무스펠 거대한 용암",
+    "isBoss": false
+  },
+  "2301179": {
+    "name": "이스카리엘",
+    "isBoss": true
+  },
+  "2301180": {
+    "name": "칼드릭스",
+    "isBoss": true
+  },
+  "2301181": {
+    "name": "칼드릭스",
+    "isBoss": true
+  },
+  "2301182": {
+    "name": "무스펠 수호상",
+    "isBoss": false
+  },
+  "2301183": {
+    "name": "홍염의 알",
+    "isBoss": false
+  },
+  "2301184": {
+    "name": "무스펠 심연 괴수",
+    "isBoss": false
+  },
+  "2301185": {
+    "name": "메테오",
+    "isBoss": false
+  },
+  "2301186": {
+    "name": "화염",
+    "isBoss": false
+  },
+  "2301187": {
+    "name": "염화의 수호검",
+    "isBoss": true
+  },
+  "2301188": {
+    "name": "무스펠 수호상",
+    "isBoss": false
   },
   "2301201": {
     "name": "오염된 수라 마도사",
@@ -26732,6 +26900,42 @@
   },
   "2500180": {
     "name": "왈터의 집착",
+    "isBoss": false
+  },
+  "2500181": {
+    "name": "동굴 이끼 거미",
+    "isBoss": false
+  },
+  "2500182": {
+    "name": "동굴 이끼 디오나에",
+    "isBoss": false
+  },
+  "2500183": {
+    "name": "힘의 파편",
+    "isBoss": false
+  },
+  "2500184": {
+    "name": "아리엘 힘의 편린",
+    "isBoss": false
+  },
+  "2500185": {
+    "name": "마르쿠탄 힘의 편린",
+    "isBoss": false
+  },
+  "2500186": {
+    "name": "유스티엘 힘의 편린",
+    "isBoss": false
+  },
+  "2500187": {
+    "name": "데바니온의 정수",
+    "isBoss": false
+  },
+  "2500188": {
+    "name": "융화되지 않은 잔념",
+    "isBoss": false
+  },
+  "2500189": {
+    "name": "융화되지 않은 잔념",
     "isBoss": false
   },
   "2590000": {
@@ -44559,6 +44763,14 @@
     "name": "귀환자 트리톤",
     "isBoss": false
   },
+  "2921475": {
+    "name": "중합체 바고트",
+    "isBoss": false
+  },
+  "2921476": {
+    "name": "중합체 바고트",
+    "isBoss": false
+  },
   "2921481": {
     "name": "오만의 아티엘",
     "isBoss": false
@@ -44815,6 +45027,10 @@
     "name": "폭군 울마르",
     "isBoss": false
   },
+  "2921600": {
+    "name": "폭군 울마르",
+    "isBoss": false
+  },
   "2921601": {
     "name": "황금 상자",
     "isBoss": false
@@ -44999,8 +45215,84 @@
     "name": "시련의 검",
     "isBoss": false
   },
+  "2921779": {
+    "name": "성화의 보호 결계",
+    "isBoss": false
+  },
+  "2921780": {
+    "name": "무스펠 수호상",
+    "isBoss": false
+  },
   "2921781": {
     "name": "폭군 울마르",
+    "isBoss": false
+  },
+  "2921790": {
+    "name": "심연의 날개 케투",
+    "isBoss": false
+  },
+  "2921791": {
+    "name": "심연의 날개 케투",
+    "isBoss": false
+  },
+  "2921792": {
+    "name": "심연의 날개 케투",
+    "isBoss": false
+  },
+  "2921793": {
+    "name": "심연의 날개 케투",
+    "isBoss": false
+  },
+  "2921794": {
+    "name": "심연의 날개 케투",
+    "isBoss": false
+  },
+  "2921795": {
+    "name": "공포의 악령",
+    "isBoss": false
+  },
+  "2921796": {
+    "name": "파괴의 악령",
+    "isBoss": false
+  },
+  "2921797": {
+    "name": "심연의 날개 케투",
+    "isBoss": false
+  },
+  "2921798": {
+    "name": "심연 포식자",
+    "isBoss": false
+  },
+  "2921799": {
+    "name": "이격의 라후",
+    "isBoss": false
+  },
+  "2921806": {
+    "name": "이격의 라후",
+    "isBoss": false
+  },
+  "2921810": {
+    "name": "이격의 라후",
+    "isBoss": false
+  },
+  "2921822": {
+    "name": "영겁의 루드라",
+    "isBoss": false
+  },
+  "2921823": {
+    "name": "영겁의 루드라",
+    "isBoss": false
+  },
+  "2921824": {
+    "name": "영겁의 루드라",
+    "isBoss": false
+  },
+  "2921825": {
+    "name": "영겁의 루드라",
+    "isBoss": false
+  },
+  "2921827": {
+    "name": "이격의 라후",
     "isBoss": false
   },
   "2930000": {
@@ -54403,6 +54695,58 @@
     "name": "토벌 증표 교환상인",
     "isBoss": false
   },
+  "2959513": {
+    "name": "이상한 노인",
+    "isBoss": false
+  },
+  "2959514": {
+    "name": "라토",
+    "isBoss": false
+  },
+  "2959515": {
+    "name": "오델라",
+    "isBoss": false
+  },
+  "2959516": {
+    "name": "피나",
+    "isBoss": false
+  },
+  "2959517": {
+    "name": "루루돌프",
+    "isBoss": false
+  },
+  "2959518": {
+    "name": "산타룽룽",
+    "isBoss": false
+  },
+  "2959519": {
+    "name": "크리스마스 축복의 전령",
+    "isBoss": false
+  },
+  "2959520": {
+    "name": "크리스마스 축복의 전령",
+    "isBoss": false
+  },
+  "2959521": {
+    "name": "징글벨 교환 상인",
+    "isBoss": false
+  },
+  "2959522": {
+    "name": "징글벨 교환 상인",
+    "isBoss": false
+  },
+  "2959523": {
+    "name": "낯선 자",
+    "isBoss": false
+  },
+  "2959524": {
+    "name": "낯선 자",
+    "isBoss": false
+  },
+  "2959525": {
+    "name": "세브란",
+    "isBoss": false
+  },
   "2960001": {
     "name": "파즈킨",
     "isBoss": false
@@ -59523,6 +59867,58 @@
   },
   "2989684": {
     "name": "토벌 증표 교환상인",
+    "isBoss": false
+  },
+  "2989685": {
+    "name": "이상한 노인",
+    "isBoss": false
+  },
+  "2989686": {
+    "name": "다르칸",
+    "isBoss": false
+  },
+  "2989687": {
+    "name": "아르세나",
+    "isBoss": false
+  },
+  "2989688": {
+    "name": "마일스",
+    "isBoss": false
+  },
+  "2989689": {
+    "name": "루루돌프",
+    "isBoss": false
+  },
+  "2989690": {
+    "name": "산타룽룽",
+    "isBoss": false
+  },
+  "2989691": {
+    "name": "크리스마스 축복의 전령",
+    "isBoss": false
+  },
+  "2989692": {
+    "name": "크리스마스 축복의 전령",
+    "isBoss": false
+  },
+  "2989693": {
+    "name": "징글벨 교환 상인",
+    "isBoss": false
+  },
+  "2989694": {
+    "name": "징글벨 교환 상인",
+    "isBoss": false
+  },
+  "2989695": {
+    "name": "낯선 자",
+    "isBoss": false
+  },
+  "2989696": {
+    "name": "낯선 자",
+    "isBoss": false
+  },
+  "2989697": {
+    "name": "벨타르",
     "isBoss": false
   },
   "2990000": {

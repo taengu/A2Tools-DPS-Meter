@@ -8643,6 +8643,42 @@
     "name": "Poison Sac",
     "isBoss": false
   },
+  "2200255": {
+    "name": "Klaw das Ruínas",
+    "isBoss": false
+  },
+  "2200256": {
+    "name": "Abelha Listrada das Ruínas",
+    "isBoss": false
+  },
+  "2200257": {
+    "name": "Power Fragment",
+    "isBoss": false
+  },
+  "2200258": {
+    "name": "Vestige of Ariel's Power",
+    "isBoss": false
+  },
+  "2200259": {
+    "name": "Vestige of Marchutan’s Power",
+    "isBoss": false
+  },
+  "2200260": {
+    "name": "Vestige of Yustiel's Power",
+    "isBoss": false
+  },
+  "2200261": {
+    "name": "Daevanion Essence",
+    "isBoss": false
+  },
+  "2200262": {
+    "name": "Isolated Reflection",
+    "isBoss": false
+  },
+  "2200263": {
+    "name": "Isolated Reflection",
+    "isBoss": false
+  },
   "2290000": {
     "name": "Kerubar da Floresta Daminu",
     "isBoss": false
@@ -13031,6 +13067,18 @@
     "name": "Oficial de Reconhecimento Drakan Abissal",
     "isBoss": false
   },
+  "2301047": {
+    "name": "Drakan Seguidor de Ludra",
+    "isBoss": false
+  },
+  "2301048": {
+    "name": "Fera do Seguidor de Ludra",
+    "isBoss": false
+  },
+  "2301049": {
+    "name": "Soldado Mágico Seguidor de Ludra",
+    "isBoss": false
+  },
   "2301050": {
     "name": "Comandante de Elite Mutante",
     "isBoss": false
@@ -13121,6 +13169,50 @@
   "2301068": {
     "name": "Escultura Guardiã de Muspel",
     "isBoss": false
+  },
+  "2301069": {
+    "name": "Oficial Seguidor de Ludra",
+    "isBoss": false
+  },
+  "2301071": {
+    "name": "Rahu da Disjunção",
+    "isBoss": true,
+    "category": "Santuário"
+  },
+  "2301072": {
+    "name": "Asas Abissais Ketu",
+    "isBoss": true,
+    "category": "Santuário"
+  },
+  "2301073": {
+    "name": "Reator de Fusão Central Abissal",
+    "isBoss": true,
+    "category": "Santuário"
+  },
+  "2301074": {
+    "name": "Reator de Fusão Auxiliar Abissal",
+    "isBoss": false
+  },
+  "2301075": {
+    "name": "Laser",
+    "isBoss": false
+  },
+  "2301076": {
+    "name": "Laser",
+    "isBoss": false
+  },
+  "2301077": {
+    "name": "Reator de Fusão Auxiliar Abissal",
+    "isBoss": false
+  },
+  "2301078": {
+    "name": "Reator de Fusão Auxiliar Abissal",
+    "isBoss": false
+  },
+  "2301079": {
+    "name": "Ludra da Eternidade",
+    "isBoss": true,
+    "category": "Santuário"
   },
   "2301080": {
     "name": "Comandante de Elite Mutante",
@@ -13423,6 +13515,82 @@
     "category": "Santuário",
     "tier": "Fácil",
     "dungeonId": 620027
+  },
+  "2301170": {
+    "name": "Comandante de Elite Mutante",
+    "isBoss": false
+  },
+  "2301171": {
+    "name": "Batedor Mutante",
+    "isBoss": false
+  },
+  "2301172": {
+    "name": "Barghest do Sacrário",
+    "isBoss": false
+  },
+  "2301173": {
+    "name": "Zona de Flamas",
+    "isBoss": false
+  },
+  "2301174": {
+    "name": "Reparador Mutante",
+    "isBoss": false
+  },
+  "2301175": {
+    "name": "Espada Guardiã Flamejante",
+    "isBoss": true
+  },
+  "2301176": {
+    "name": "Lamphu do Abismo de Muspel",
+    "isBoss": false
+  },
+  "2301177": {
+    "name": "Lava de Muspel",
+    "isBoss": false
+  },
+  "2301178": {
+    "name": "Lava Gigante de Muspel",
+    "isBoss": false
+  },
+  "2301179": {
+    "name": "Iscariel",
+    "isBoss": true
+  },
+  "2301180": {
+    "name": "Kaldrix",
+    "isBoss": true
+  },
+  "2301181": {
+    "name": "Kaldrix",
+    "isBoss": true
+  },
+  "2301182": {
+    "name": "Escultura Guardiã de Muspel",
+    "isBoss": false
+  },
+  "2301183": {
+    "name": "Ovos Flamejantes",
+    "isBoss": false
+  },
+  "2301184": {
+    "name": "Monstro do Abismo de Muspel",
+    "isBoss": false
+  },
+  "2301185": {
+    "name": "Meteoro",
+    "isBoss": false
+  },
+  "2301186": {
+    "name": "Chama",
+    "isBoss": false
+  },
+  "2301187": {
+    "name": "Espada Guardiã Flamejante",
+    "isBoss": true
+  },
+  "2301188": {
+    "name": "Escultura Guardiã de Muspel",
+    "isBoss": false
   },
   "2301201": {
     "name": "Mago Sura Contaminado",
@@ -26732,6 +26900,42 @@
   },
   "2500180": {
     "name": "Obsessão de Valter",
+    "isBoss": false
+  },
+  "2500181": {
+    "name": "Aranha Musgo da Caverna",
+    "isBoss": false
+  },
+  "2500182": {
+    "name": "Dionae Musgo da Caverna",
+    "isBoss": false
+  },
+  "2500183": {
+    "name": "Power Fragment",
+    "isBoss": false
+  },
+  "2500184": {
+    "name": "Vestige of Ariel's Power",
+    "isBoss": false
+  },
+  "2500185": {
+    "name": "Vestige of Marchutan’s Power",
+    "isBoss": false
+  },
+  "2500186": {
+    "name": "Vestige of Yustiel's Power",
+    "isBoss": false
+  },
+  "2500187": {
+    "name": "Daevanion Essence",
+    "isBoss": false
+  },
+  "2500188": {
+    "name": "Isolated Reflection",
+    "isBoss": false
+  },
+  "2500189": {
+    "name": "Isolated Reflection",
     "isBoss": false
   },
   "2590000": {
@@ -44559,6 +44763,14 @@
     "name": "Triton the Returned",
     "isBoss": false
   },
+  "2921475": {
+    "name": "Bargott Polímero",
+    "isBoss": false
+  },
+  "2921476": {
+    "name": "Bargott Polímero",
+    "isBoss": false
+  },
   "2921481": {
     "name": "Prideful Atiel",
     "isBoss": false
@@ -44815,6 +45027,10 @@
     "name": "Tyrant Ulmar",
     "isBoss": false
   },
+  "2921600": {
+    "name": "Tyrant Ulmar",
+    "isBoss": false
+  },
   "2921601": {
     "name": "Golden Chest",
     "isBoss": false
@@ -44999,8 +45215,84 @@
     "name": "Espada do Julgamento",
     "isBoss": false
   },
+  "2921779": {
+    "name": "Braseiro da Chama Sagrada da Proteção",
+    "isBoss": false
+  },
+  "2921780": {
+    "name": "Escultura Guardiã de Muspel",
+    "isBoss": false
+  },
   "2921781": {
     "name": "Tyrant Ulmar",
+    "isBoss": false
+  },
+  "2921790": {
+    "name": "Asas Abissais Ketu",
+    "isBoss": false
+  },
+  "2921791": {
+    "name": "Asas Abissais Ketu",
+    "isBoss": false
+  },
+  "2921792": {
+    "name": "Asas Abissais Ketu",
+    "isBoss": false
+  },
+  "2921793": {
+    "name": "Asas Abissais Ketu",
+    "isBoss": false
+  },
+  "2921794": {
+    "name": "Asas Abissais Ketu",
+    "isBoss": false
+  },
+  "2921795": {
+    "name": "Espírito Maligno do Terror",
+    "isBoss": false
+  },
+  "2921796": {
+    "name": "Espírito Maligno da Destruição",
+    "isBoss": false
+  },
+  "2921797": {
+    "name": "Asas Abissais Ketu",
+    "isBoss": false
+  },
+  "2921798": {
+    "name": "Predador Abissal",
+    "isBoss": false
+  },
+  "2921799": {
+    "name": "Rahu da Disjunção",
+    "isBoss": false
+  },
+  "2921806": {
+    "name": "Rahu da Disjunção",
+    "isBoss": false
+  },
+  "2921810": {
+    "name": "Rahu da Disjunção",
+    "isBoss": false
+  },
+  "2921822": {
+    "name": "Ludra da Eternidade",
+    "isBoss": false
+  },
+  "2921823": {
+    "name": "Ludra da Eternidade",
+    "isBoss": false
+  },
+  "2921824": {
+    "name": "Ludra da Eternidade",
+    "isBoss": false
+  },
+  "2921825": {
+    "name": "Ludra da Eternidade",
+    "isBoss": false
+  },
+  "2921827": {
+    "name": "Rahu da Disjunção",
     "isBoss": false
   },
   "2930000": {
@@ -54403,6 +54695,58 @@
     "name": "Subjugation Token Trader",
     "isBoss": false
   },
+  "2959513": {
+    "name": "Velhinho Estranho",
+    "isBoss": false
+  },
+  "2959514": {
+    "name": "Lato",
+    "isBoss": false
+  },
+  "2959515": {
+    "name": "Odélia",
+    "isBoss": false
+  },
+  "2959516": {
+    "name": "Finah",
+    "isBoss": false
+  },
+  "2959517": {
+    "name": "Hohodolfo",
+    "isBoss": false
+  },
+  "2959518": {
+    "name": "Noéro",
+    "isBoss": false
+  },
+  "2959519": {
+    "name": "Arauto da Bênção das Festas de Fim de Ano",
+    "isBoss": false
+  },
+  "2959520": {
+    "name": "Arauto da Bênção das Festas de Fim de Ano",
+    "isBoss": false
+  },
+  "2959521": {
+    "name": "Comerciante de Sinos Festivos",
+    "isBoss": false
+  },
+  "2959522": {
+    "name": "Comerciante de Sinos Festivos",
+    "isBoss": false
+  },
+  "2959523": {
+    "name": "Stranger",
+    "isBoss": false
+  },
+  "2959524": {
+    "name": "Stranger",
+    "isBoss": false
+  },
+  "2959525": {
+    "name": "Sebran",
+    "isBoss": false
+  },
   "2960001": {
     "name": "Phazkhi",
     "isBoss": false
@@ -59523,6 +59867,58 @@
   },
   "2989684": {
     "name": "Subjugation Token Trader",
+    "isBoss": false
+  },
+  "2989685": {
+    "name": "Velhinho Estranho",
+    "isBoss": false
+  },
+  "2989686": {
+    "name": "Darkan",
+    "isBoss": false
+  },
+  "2989687": {
+    "name": "Arsena",
+    "isBoss": false
+  },
+  "2989688": {
+    "name": "Miles",
+    "isBoss": false
+  },
+  "2989689": {
+    "name": "Hohodolfo",
+    "isBoss": false
+  },
+  "2989690": {
+    "name": "Noéro",
+    "isBoss": false
+  },
+  "2989691": {
+    "name": "Arauto da Bênção das Festas de Fim de Ano",
+    "isBoss": false
+  },
+  "2989692": {
+    "name": "Arauto da Bênção das Festas de Fim de Ano",
+    "isBoss": false
+  },
+  "2989693": {
+    "name": "Comerciante de Sinos Festivos",
+    "isBoss": false
+  },
+  "2989694": {
+    "name": "Comerciante de Sinos Festivos",
+    "isBoss": false
+  },
+  "2989695": {
+    "name": "Stranger",
+    "isBoss": false
+  },
+  "2989696": {
+    "name": "Stranger",
+    "isBoss": false
+  },
+  "2989697": {
+    "name": "Beltar",
     "isBoss": false
   },
   "2990000": {
