@@ -1235,6 +1235,10 @@
         "label": "Sua cura ao longo do tempo",
         "tip": "Os tiques das suas curas ao longo do tempo, com suas curas."
       },
+      "misses": {
+        "label": "Golpes errados",
+        "tip": "Seus golpes errados aparecem como um \"Errou\" cinza."
+      },
       "potions": {
         "label": "Poções e comida",
         "tip": "A cura das suas poções, soros e comida, em verde: no lado para você quando ele aparece."
@@ -1575,6 +1579,7 @@
     "title": "Números flutuantes",
     "dps": "DPS",
     "tags": {
+      "miss": "Errou",
       "crit": "Crítico",
       "back": "Costas",
       "front": "Frente",

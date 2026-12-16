@@ -237,3 +237,18 @@ test("each kind has its own switch: yours, on you, direct and over time, and pot
   assert.equal(core.entriesOf([kinds.potion], o({}))[0].incoming, true);
   assert.equal(core.entriesOf([kinds.potion], o({ incoming: false }))[0].incoming, false);
 });
+
+test("a miss shows with its own number, apart from hits, whatever the minimum damage; off hides it", () => {
+  const { options, core } = load();
+  const batch = [hit({ damage: 1000 }), hit({ damage: 0, miss: true }), hit({ damage: 0, miss: true })];
+  const on = options.normalize({ minDamage: "500" });
+  const entries = core.entriesOf(batch, on);
+  assert.equal(entries.length, 2);
+  const miss = entries.find((e) => e.miss);
+  assert.equal(miss.hits, 2);
+  assert.ok(core.passes(miss, on));
+  const tiers = new core.Tiers();
+  tiers.note(miss);
+  assert.equal(tiers.median(), 0, "a miss does not count towards big crits");
+  assert.equal(core.entriesOf(batch, options.normalize({ misses: false })).length, 1);
+});

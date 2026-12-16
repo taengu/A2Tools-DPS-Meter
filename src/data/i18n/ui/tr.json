@@ -1235,6 +1235,10 @@
         "label": "Yaptığınız zamanla iyileştirme",
         "tip": "Zamanla iyileştirmelerinizin her adımını diğer iyileştirmelerinizle birlikte gösterir."
       },
+      "misses": {
+        "label": "Iskalanan vuruşlar",
+        "tip": "Iskalanan vuruşlarınız gri \"Iska\" olarak görünür."
+      },
       "potions": {
         "label": "İksirler ve yiyecekler",
         "tip": "İksir, serum ve yiyeceklerden gelen iyileştirmeler yeşil görünür. Aldığınız değerlerin tarafı açıksa orada gösterilir."
@@ -1575,6 +1579,7 @@
     "title": "Uçan Sayılar",
     "dps": "DPS",
     "tags": {
+      "miss": "Iska",
       "crit": "Kritik",
       "back": "Arka",
       "front": "Ön",

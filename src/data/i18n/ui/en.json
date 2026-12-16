@@ -1235,6 +1235,10 @@
         "label": "Your heals over time",
         "tip": "The ticks of your heals over time, with your heals."
       },
+      "misses": {
+        "label": "Missed hits",
+        "tip": "Your hits that missed show as a grey Miss."
+      },
       "potions": {
         "label": "Potions and food",
         "tip": "Your potions', serums' and food's healing, in green: on the side for you when it shows."
@@ -1575,6 +1579,7 @@
     "title": "Floating Numbers",
     "dps": "DPS",
     "tags": {
+      "miss": "Miss",
       "crit": "Crit",
       "back": "Back",
       "front": "Front",

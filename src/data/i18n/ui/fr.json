@@ -1235,6 +1235,10 @@
         "label": "Vos soins sur la durée",
         "tip": "Les ticks de vos soins sur la durée, avec vos soins."
       },
+      "misses": {
+        "label": "Coups ratés",
+        "tip": "Vos coups ratés s'affichent comme un « Raté » gris."
+      },
       "potions": {
         "label": "Potions et nourriture",
         "tip": "Les soins de vos potions, sérums et plats, en vert : du côté pour vous quand il est affiché."
@@ -1575,6 +1579,7 @@
     "title": "Nombres flottants",
     "dps": "DPS",
     "tags": {
+      "miss": "Raté",
       "crit": "Critique",
       "back": "Dos",
       "front": "Face",

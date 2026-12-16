@@ -12,7 +12,7 @@
     const out = [];
     const byKey = new Map();
     for (const h of hits || []) {
-      if (!h || !(Number(h.damage) > 0)) continue;
+      if (!h || (!h.miss && !(Number(h.damage) > 0))) continue;
       if (!shown(h, o)) continue;
       const fam = opts().family(h.skill);
       if (hidden.has(fam)) continue;
@@ -33,6 +33,7 @@
         // A potion or food goes on the side for you, when it shows.
         incoming: !!h.incoming || (!!h.item && twoSided(o)),
         item: !!h.item,
+        miss: !!h.miss,
         at: Number(h.at) || 0,
       };
       if (!o.merge) {
@@ -57,6 +58,7 @@
   // Whether a hit or heal is one the options show: each kind has its own
   // switch, yours and on you, direct and over time, and potions.
   const shown = (h, o) => {
+    if (h.miss) return !!o.misses;
     if (h.item) return !!o.potions;
     if (h.incoming) {
       if (!twoSided(o)) return false;
@@ -70,7 +72,7 @@
   // What entries add up by: the skill, heal or hit, tick or direct, and
   // whether it landed on you.
   const keyOf = (entry) =>
-    `${entry.family}:${entry.heal ? "heal" : "hit"}:${entry.dot ? "tick" : "direct"}${entry.incoming ? ":in" : ""}`;
+    `${entry.family}:${entry.heal ? "heal" : "hit"}:${entry.dot ? "tick" : "direct"}${entry.incoming ? ":in" : ""}${entry.miss ? ":miss" : ""}`;
 
   // One entry's hits added to another's.
   const addInto = (into, entry) => {
@@ -85,7 +87,7 @@
   };
 
   // Whether an entry is big enough to show (minDamage, minHeal).
-  const passes = (entry, o) => entry.damage >= (Number(entry.heal ? o.minHeal : o.minDamage) || 0);
+  const passes = (entry, o) => entry.miss || entry.damage >= (Number(entry.heal ? o.minHeal : o.minDamage) || 0);
 
   // Entries gathered before they show: a skill's hits for `mergeWindow` ms
   // (with merging on), its ticks over time for `dotEvery` seconds; each
@@ -152,7 +154,7 @@
     }
 
     note(entry) {
-      if (entry.dot || entry.heal) return;
+      if (entry.dot || entry.heal || entry.miss) return;
       this.values.push(entry.damage);
       if (this.values.length > this.keep) this.values.shift();
     }
@@ -177,6 +179,7 @@
 
     // The font size in px for an entry of `tier`.
     sizeOf(entry, tier, o) {
+      if (entry.miss) return o.size * 0.75;
       if (tier === "big") return (o.size * o.bigCritSize) / 100;
       if (tier === "heal") return o.size * (entry.dot ? 0.75 : 1);
       const m = this.median();

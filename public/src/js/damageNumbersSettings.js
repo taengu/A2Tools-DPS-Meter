@@ -65,6 +65,7 @@
     incomingHeals: ["Heals on you", "Party members' heals on you, in green."],
     incomingHots: ["Heals over time on you", "Party members' heals over time on you, in green."],
     hots: ["Your heals over time", "The ticks of your heals over time, with your heals."],
+    misses: ["Missed hits", "Your hits that missed show as a grey Miss."],
     potions: ["Potions and food", "Your potions', serums' and food's healing, in green: on the side for you when it shows."],
     incomingColor: ["Damage taken colour", ""],
   };
@@ -93,7 +94,7 @@
   CHOICE_LABELS.critFont = { same: "Same", ...CHOICE_LABELS.font };
   const UNITS = { distance: "px", curve: "px", gap: "px", size: "px", critSize: "%", bigCritSize: "%", bigCritTop: "%", duration: "s", opacity: "%" };
   const TABS = {
-    skills: ["#yours", "dot", "heals", "hots", "potions", "#onYou", "incoming", "incomingHits", "incomingDots", "incomingHeals", "incomingHots",
+    skills: ["#yours", "dot", "misses", "heals", "hots", "potions", "#onYou", "incoming", "incomingHits", "incomingDots", "incomingHeals", "incomingHots",
       "#combine", "merge", "mergeWindow", "dotEvery", "minDamage", "minHeal", "#shown", "hiddenList"],
     display: ["#motion", "style", "motion", "side", "distance", "curve", "gap", "count", "duration", "sticky",
       "#onEach", "icon", "iconSide", "name", "tags", "position", "dps",

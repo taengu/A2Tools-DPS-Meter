@@ -1235,6 +1235,10 @@
         "label": "Tu curación en el tiempo",
         "tip": "Los tics de tus curaciones en el tiempo, con tus curaciones."
       },
+      "misses": {
+        "label": "Golpes fallados",
+        "tip": "Tus golpes fallados aparecen como un «Fallo» en gris."
+      },
       "potions": {
         "label": "Pociones y comida",
         "tip": "La curación de tus pociones, sueros y comida, en verde: en el lado para ti cuando se muestra."
@@ -1575,6 +1579,7 @@
     "title": "Números flotantes",
     "dps": "DPS",
     "tags": {
+      "miss": "Fallo",
       "crit": "Crítico",
       "back": "Espalda",
       "front": "Frente",

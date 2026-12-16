@@ -124,6 +124,8 @@ pub struct OwnHit {
     /// A consumable's heal (a potion, serum, elixir or food: skills 2-2.99M
     /// and their 8-digit forms), yours on yourself.
     pub item: bool,
+    /// A hit of yours (or your summon's) that missed: `damage` is 0.
+    pub miss: bool,
 }
 
 /// Whether a skill is a consumable's (a potion, serum, elixir, food or
@@ -1474,6 +1476,7 @@ impl DataStorage {
             heal: false,
             incoming: false,
             item: false,
+            miss: false,
         };
         let mut hits = self.own_hits.lock();
         // Nobody took them (the window closed in between): the newest only.
@@ -1481,6 +1484,34 @@ impl DataStorage {
             hits.drain(..OWN_HITS_KEPT / 2);
         }
         hits.push(hit);
+    }
+
+    /// Keep a miss for Damage Numbers if the hit was yours (or your summon's).
+    fn capture_own_miss(&self, inner: &Inner, target: i32, actor: i32, skill: i32) {
+        if !self.own_hits_wanted.load(Ordering::Relaxed) {
+            return;
+        }
+        let Some(me) = inner.local_player_id else { return };
+        if i64::from(summon_resolver::resolve(actor, &inner.summon_storage)) != me || i64::from(target) == me {
+            return;
+        }
+        self.keep_own_hit(OwnHit {
+            at: now_ms(),
+            skill,
+            damage: 0,
+            hits: 1,
+            crit: false,
+            back: false,
+            front: false,
+            perfect: false,
+            double: false,
+            dot: false,
+            target,
+            heal: false,
+            incoming: false,
+            item: false,
+            miss: true,
+        });
     }
 
     /// Keep a heal for Damage Numbers if it is yours (or your summon's). Not
@@ -1511,6 +1542,7 @@ impl DataStorage {
                     heal: true,
                     incoming: true,
                     item: false,
+                    miss: false,
                 });
             }
             return;
@@ -1530,6 +1562,7 @@ impl DataStorage {
             heal: true,
             incoming: false,
             item: is_item_skill(skill),
+            miss: false,
         };
         let mut hits = self.own_hits.lock();
         if hits.len() >= OWN_HITS_KEPT {
@@ -1570,6 +1603,7 @@ impl DataStorage {
             heal,
             incoming: true,
             item: false,
+            miss: false,
         });
     }
 
@@ -1603,6 +1637,7 @@ impl DataStorage {
             heal: false,
             incoming: true,
             item: false,
+            miss: false,
         });
     }
 
@@ -2916,6 +2951,11 @@ impl DataStorage {
     /// and no total, hit count or fight time moves. False when not counted.
     pub fn append_no_damage_hit(&self, target_id: i32, actor_id: i32, skill_code: i32, kind: NoDamageHit) -> bool {
         let mut inner = self.inner.write();
+        // Before the lookup below: a miss that opens a fight has no actor yet,
+        // and Damage Numbers shows it all the same.
+        if matches!(kind, NoDamageHit::Miss) {
+            self.capture_own_miss(&inner, target_id, actor_id, skill_code);
+        }
         let Some(actor) = inner.target_combat.get_mut(&target_id).and_then(|t| t.actors.get_mut(&actor_id)) else {
             return false;
         };
@@ -6343,6 +6383,15 @@ mod tests {
         let incoming = s.take_own_hits();
         assert_eq!(incoming.len(), 1, "only the heal on you");
         assert!(incoming[0].incoming && incoming[0].heal && incoming[0].damage == 640);
+        // A miss of yours or your summon's, even on a target with no fight yet;
+        // not another player's, and a resist is not a miss.
+        s.append_no_damage_hit(600, 1454, 11010000, NoDamageHit::Miss);
+        s.append_no_damage_hit(600, 7001, 11010000, NoDamageHit::Miss);
+        s.append_no_damage_hit(600, 2000, 11010000, NoDamageHit::Miss);
+        s.append_no_damage_hit(600, 1454, 11010000, NoDamageHit::Resist);
+        let misses = s.take_own_hits();
+        assert_eq!(misses.len(), 2);
+        assert!(misses.iter().all(|h| h.miss && h.damage == 0));
         s.want_own_hits(false);
         s.append_damage(hit(1454, 500, 3_000, 100, false));
         assert!(s.take_own_hits().is_empty());
