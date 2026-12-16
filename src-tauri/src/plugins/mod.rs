@@ -745,8 +745,19 @@ impl PluginHost {
         };
         let mut loaded = Vec::new();
         let mut errors = Vec::new();
+        // Where a slow start goes: any step past 300 ms is logged.
+        let slow = |what: &str, since: Instant| {
+            let ms = since.elapsed().as_millis();
+            if ms >= 300 {
+                tracing::info!("Plugins: {what} took {ms} ms");
+            }
+        };
+        let phase = Instant::now();
         for folder in folders {
-            match load_folder(Path::new(&folder)) {
+            let at = Instant::now();
+            let result = load_folder(Path::new(&folder));
+            slow(&format!("developer folder {folder}"), at);
+            match result {
                 Ok(l) if loaded.iter().any(|x: &Loaded| x.manifest.id == l.manifest.id) => errors.push(PluginInfo {
                     error: Some(format!("another folder already loads {:?}", l.manifest.id)),
                     ..info(&l)
@@ -764,10 +775,14 @@ impl PluginHost {
                 }),
             }
         }
+        slow("developer folders", phase);
+        let phase = Instant::now();
         #[cfg(feature = "online")]
         if let Ok(dir) = plugins_dir(app) {
             catalog::keep_serials_in(&dir);
         }
+        slow("catalog serials", phase);
+        let phase = Instant::now();
         let installed = plugins_dir(app)
             .ok()
             .and_then(|dir| std::fs::read_dir(dir).ok())
@@ -777,11 +792,19 @@ impl PluginHost {
             .map(|entry| entry.path())
             .filter(|path| path.is_dir() && path.file_name().is_some_and(|n| !n.to_string_lossy().starts_with('.')));
         for dir in installed {
-            match load_folder(&dir) {
+            let at = Instant::now();
+            let result = load_folder(&dir);
+            slow(&format!("installed {} read", dir.display()), at);
+            match result {
                 Ok(l) if loaded.iter().any(|x: &Loaded| x.manifest.id == l.manifest.id) => {
                     tracing::info!("Plugins: {} runs from its developer folder, not the installed copy", l.manifest.id);
                 }
-                Ok(l) => match check_installed(app, &l) {
+                Ok(l) => match {
+                    let at = Instant::now();
+                    let checked = check_installed(app, &l);
+                    slow(&format!("installed {} checked", l.manifest.id), at);
+                    checked
+                } {
                     Ok(()) => loaded.push(Loaded { reviewed: true, ..l }),
                     Err(e) => {
                         tracing::warn!("Plugins: installed {} {} held: {e}", l.manifest.id, l.manifest.version);
@@ -791,6 +814,7 @@ impl PluginHost {
                 Err(e) => tracing::warn!("Plugins: installed {} does not load: {e}", dir.display()),
             }
         }
+        slow("installed plugins", phase);
         let any_decoders = loaded.iter().any(|l| !l.decoders.is_empty());
         tracing::info!("Plugins: {} loaded (developer mode {})", loaded.len(), if dev { "on" } else { "off" });
         *self.loaded.write().unwrap_or_else(|p| p.into_inner()) = loaded;
@@ -1299,6 +1323,45 @@ impl PluginHost {
     fn with<T>(&self, id: &str, f: impl FnOnce(&Loaded) -> T) -> Option<T> {
         self.loaded.read().unwrap_or_else(|p| p.into_inner()).iter().find(|l| l.manifest.id == id).map(f)
     }
+
+    /// Each loaded plugin's files as they are on disk (`fingerprint`), to
+    /// tell which ones a refresh changed.
+    fn fingerprints(&self) -> HashMap<String, u64> {
+        self.loaded
+            .read()
+            .unwrap_or_else(|p| p.into_inner())
+            .iter()
+            .map(|l| (l.manifest.id.clone(), fingerprint(&l.dir)))
+            .collect()
+    }
+}
+
+/// A plugin folder's files, each one's path, size and time modified, hashed:
+/// what changes when a developer edits a file or an update installs a new
+/// version. Cheap (no file is read), so Check for updates can reload only
+/// the plugins whose files changed.
+fn fingerprint(dir: &Path) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut files = Vec::new();
+    let mut stack = vec![dir.to_path_buf()];
+    while let Some(at) = stack.pop() {
+        let Ok(entries) = std::fs::read_dir(&at) else { continue };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            let Ok(meta) = entry.metadata() else { continue };
+            if meta.is_dir() {
+                stack.push(path);
+            } else {
+                let modified = meta.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
+                files.push((path, meta.len(), modified));
+            }
+        }
+    }
+    files.sort();
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    dir.hash(&mut hasher);
+    files.hash(&mut hasher);
+    hasher.finish()
 }
 
 /// An installed plugin checked against the signed catalog its install kept
@@ -1339,12 +1402,12 @@ fn held(p: &PluginInfo) -> bool {
 #[cfg(feature = "online")]
 async fn repair_held(app: &tauri::AppHandle, host: &Arc<PluginHost>, catalog: &catalog::Catalog) -> bool {
     let (Ok(root), Some(state)) = (plugins_dir(app), app.try_state::<AppState>()) else { return false };
-    let mut changed = false;
+    let mut changed = HashSet::new();
     for p in host.list().into_iter().filter(held) {
         let Some(entry) = catalog.plugins.iter().find(|e| e.id == p.id) else { continue };
         if entry.version == p.version && catalog::adopt(entry, &root).is_ok() {
             tracing::info!("Plugins: {} {} checked against the catalog", p.id, p.version);
-            changed = true;
+            changed.insert(p.id.clone());
             continue;
         }
         let asks_more = entry.permissions.iter().any(|x| !p.permissions.contains(x));
@@ -1354,18 +1417,18 @@ async fn repair_held(app: &tauri::AppHandle, host: &Arc<PluginHost>, catalog: &c
         match catalog::install(&state.http, entry, &root, || {}).await {
             Ok(_) => {
                 tracing::info!("Plugins: {} {} installed again from the catalog", entry.id, entry.version);
-                changed = true;
+                changed.insert(entry.id.clone());
             }
             Err(e) => tracing::info!("Plugins: {} could not be installed again: {e}", entry.id),
         }
     }
-    if changed {
+    if !changed.is_empty() {
         host.reload(app);
-        refresh_windows(app, host);
+        refresh_windows(app, host, Some(&changed));
         restore_windows(app);
         let _ = app.emit_to("settings", "plugins-changed", ());
     }
-    changed
+    !changed.is_empty()
 }
 
 fn info(l: &Loaded) -> PluginInfo {
@@ -1504,19 +1567,24 @@ pub struct UpdateCheck {
     pub catalog_error: Option<String>,
 }
 
-/// Reload open plugin windows, closing those whose plugin is gone.
-fn refresh_windows(app: &tauri::AppHandle, host: &PluginHost) {
+/// Reload open plugin windows, closing those whose plugin is gone. With
+/// `only`, just the windows of those plugins, and the dock only when one of
+/// them is docked: the others keep running as they were.
+fn refresh_windows(app: &tauri::AppHandle, host: &PluginHost, only: Option<&HashSet<String>>) {
+    let wanted = |id: &str| only.is_none_or(|ids| ids.contains(id));
     for (label, window) in app.webview_windows() {
         // The dock's page starts its plugins again (or closes, with none).
         if label == dock::LABEL {
-            let _ = window.eval("location.reload()");
+            if only.is_none_or(|ids| ids.iter().any(|id| dock::docks(app, id) || host.with(id, |_| ()).is_none())) {
+                let _ = window.eval("location.reload()");
+            }
             continue;
         }
         let Some(id) = label.strip_prefix("plugin-") else { continue };
-        if host.with(id, |_| ()).is_some() {
-            let _ = window.eval("location.reload()");
-        } else {
+        if host.with(id, |_| ()).is_none() {
             let _ = window.close();
+        } else if wanted(id) {
+            let _ = window.eval("location.reload()");
         }
     }
 }
@@ -1532,8 +1600,30 @@ fn begin_local_refresh(host: &PluginHost) -> Result<std::sync::MutexGuard<'_, ()
 /// Shared by the manual refresh and the local phase of Check for updates.
 fn refresh_local(app: &tauri::AppHandle, host: &Arc<PluginHost>) {
     host.reload(app);
-    refresh_windows(app, host);
+    refresh_windows(app, host, None);
     restore_windows(app);
+}
+
+/// Check for updates' local phase: read the folders again, but reload only
+/// the plugins whose files changed, or that came or went; a check that finds
+/// nothing new leaves every window and the dock running. The plugins that
+/// changed.
+fn refresh_changed(app: &tauri::AppHandle, host: &Arc<PluginHost>) -> HashSet<String> {
+    let before = host.fingerprints();
+    host.reload(app);
+    let after = host.fingerprints();
+    let changed: HashSet<String> = before
+        .iter()
+        .filter(|(id, print)| after.get(*id) != Some(print))
+        .map(|(id, _)| id.clone())
+        .chain(after.keys().filter(|id| !before.contains_key(*id)).cloned())
+        .collect();
+    if !changed.is_empty() {
+        tracing::info!("Plugins: changed on disk, reloaded: {}", changed.iter().cloned().collect::<Vec<_>>().join(", "));
+        refresh_windows(app, host, Some(&changed));
+    }
+    restore_windows(app);
+    changed
 }
 
 /// Main-meter only (allowed_from). Async so window creation can run on the UI thread.
@@ -1583,8 +1673,9 @@ async fn available_updates(app: &tauri::AppHandle, host: &Arc<PluginHost>) -> Re
 }
 
 /// Check for plugin updates: read every plugin folder again (a developer
-/// plugin's source is its folder) and reload open plugin windows so they run
-/// the new files, then ask the signed catalog for newer reviewed versions.
+/// plugin's source is its folder) and reload the open plugin windows whose
+/// files changed, so they run the new ones, then ask the signed catalog for
+/// newer reviewed versions.
 #[tauri::command]
 pub async fn plugin_check_updates(app: tauri::AppHandle) -> Result<UpdateCheck, String> {
     let host = host(&app)?;
@@ -1592,7 +1683,7 @@ pub async fn plugin_check_updates(app: tauri::AppHandle) -> Result<UpdateCheck, 
         let _refresh = begin_local_refresh(&host)?;
         let before: HashMap<String, String> =
             host.list().into_iter().filter(|p| p.error.is_none()).map(|p| (p.id, p.version)).collect();
-        refresh_local(&app, &host);
+        refresh_changed(&app, &host);
         let view = view(&app, &host);
         let updated = view
             .plugins
@@ -2113,7 +2204,9 @@ async fn install_entry(app: &tauri::AppHandle, host: &Arc<PluginHost>, entry: &c
     catalog::install(&http, entry, &dir, phase).await?;
     tracing::info!("Plugins: installed {} {}", entry.id, entry.version);
     host.reload(app);
-    refresh_windows(app, host);
+    // Only the plugin installed: the others, docked beside it or not, keep
+    // running (the dock reloads when it is docked).
+    refresh_windows(app, host, Some(&HashSet::from([entry.id.clone()])));
     restore_windows(app);
     Ok(())
 }

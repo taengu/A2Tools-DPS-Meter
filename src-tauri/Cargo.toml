@@ -232,3 +232,13 @@ ruzstd = "0.9.1"
 # measured (2026-12-08) and left off: 0.1 MB of download for a 19-minute build.
 [profile.release]
 strip = "symbols"
+
+# Dev builds hash with an optimised SHA-256: every start checks each installed
+# plugin's files against its signed catalog (some 20 MB), 88 ms in a release
+# build but 10 s unoptimised, and the plugins only open once it is done.
+[profile.dev.package.sha2]
+opt-level = 3
+[profile.dev.package.digest]
+opt-level = 3
+[profile.dev.package.block-buffer]
+opt-level = 3
