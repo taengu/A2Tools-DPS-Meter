@@ -25,6 +25,7 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
   const characterEl = panel.querySelector(".historyFilterCharacter");
   const difficultyEl = panel.querySelector(".historyFilterDifficulty");
   const periodEl = panel.querySelector(".historyFilterPeriod");
+  const parseEl = panel.querySelector(".historyFilterParse");
   const sortEl = panel.querySelector(".historyFilterSort");
   const killsOnlyEl = panel.querySelector(".historyKillsOnlyBox");
   const bestsSortEl = panel.querySelector(".historyBestsSort");
@@ -48,6 +49,8 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
   let character = null; // null: not chosen yet (your latest character)
   let difficulty = "";
   let periodDays = 0;
+  // Your percentile's range ("min-max", "none" for not ranked, "" any).
+  let parseRange = "";
   let sortBy = "newest";
   let killsOnly = false;
   // Personal bests' dungeons: "recent" (most recent record first) or "tier".
@@ -193,6 +196,17 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
     if (npcLevel) return { key: "level", label: npcLevel };
     return Number(f.dungeonId) ? window.i18n?.getDungeonDifficulty?.(Number(f.dungeonId)) : null;
   };
+  // Your parse in a fight, as the meter's menu shows parses (By CP, else
+  // overall): what the row shows and the percentile filter reads.
+  const myParse = (f) => (typeof parsePick === "function"
+    ? parsePick(f.myParse, f.myParseCp, typeof parseModeSaved === "function" ? parseModeSaved() : "cp")
+    : f.myParse) || null;
+  const myPct = (f) => {
+    const p = myParse(f);
+    return p && p.pct !== null && Number.isFinite(Number(p.pct)) ? Math.round(Number(p.pct)) : null;
+  };
+  // The ranges, as the parse colours' tiers (meter.js PARSE_TIERS).
+  const PARSE_RANGES = [[99, 100], [95, 98], [75, 94], [50, 74], [25, 49], [0, 24]];
   const option = (value, label, selected) => Object.assign(document.createElement("option"), { value, textContent: label, selected });
 
   // Your characters: names that were surely you somewhere (a dungeon, or a
@@ -243,6 +257,18 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
         [7, t("history.period7", "Last 7 days")],
         [30, t("history.period30", "Last 30 days")],
       ].map(([v, label]) => option(String(v), label, v === periodDays)));
+    }
+    if (parseEl) {
+      parseEl.replaceChildren(
+        option("", t("history.parseAll", "Any percentile"), parseRange === ""),
+        ...PARSE_RANGES.map(([lo, hi]) => {
+          const el = option(`${lo}-${hi}`, `${lo}–${hi}`, parseRange === `${lo}-${hi}`);
+          const tier = typeof PARSE_TIERS !== "undefined" && PARSE_TIERS.find(([min]) => lo >= min);
+          if (tier) el.style.color = tier[1];
+          return el;
+        }),
+        option("none", t("history.parseNone", "Not ranked"), parseRange === "none"),
+      );
     }
     if (bestsSortEl) {
       bestsSortEl.replaceChildren(
@@ -315,6 +341,15 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
       if (character && youIn(f) && !isCharacter(f.myName, f.myServer)) return false;
       if (difficulty && tierOf(f)?.label !== difficulty) return false;
       if (since && startMs(f) < since) return false;
+      if (parseRange) {
+        const pct = youIn(f) ? myPct(f) : null;
+        if (parseRange === "none") {
+          if (pct !== null) return false;
+        } else {
+          const [lo, hi] = parseRange.split("-").map(Number);
+          if (pct === null || pct < lo || pct > hi) return false;
+        }
+      }
       if (killsOnly && (f.outcome === "wipe" || !Number(f.dungeonId))) return false;
       if (needle && !searchText(f).includes(needle)) return false;
       return true;
@@ -569,6 +604,17 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
           shareEl.className = "historyRowShare";
           shareEl.textContent = ` ${share}%`;
           mine.appendChild(shareEl);
+        }
+        // Your percentile from the fight's end, in its tier's colour.
+        const parse = myParse(fight);
+        if (parse && parse.pct !== null && typeof parseView === "function") {
+          const pv = parseView(parse);
+          const pctEl = document.createElement("span");
+          pctEl.className = "historyRowParse" + (pv.few ? " few" : "");
+          pctEl.textContent = pv.text;
+          pctEl.style.color = pv.color;
+          pctEl.title = pv.title;
+          mine.appendChild(pctEl);
         }
         metaEl.appendChild(mine);
       }
@@ -1340,6 +1386,10 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
   });
   difficultyEl?.addEventListener("change", () => {
     difficulty = difficultyEl.value;
+    renderList(allFights);
+  });
+  parseEl?.addEventListener("change", () => {
+    parseRange = parseEl.value;
     renderList(allFights);
   });
   periodEl?.addEventListener("change", () => {

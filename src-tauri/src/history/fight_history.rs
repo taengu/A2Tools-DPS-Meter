@@ -95,7 +95,7 @@ struct IndexEntry {
 }
 
 /// A new version drops every entry: their summaries lack what it adds.
-const INDEX_VERSION: u32 = 4;
+const INDEX_VERSION: u32 = 5;
 
 /// Manages saving and loading fight records as JSON files.
 pub struct FightHistoryManager {

@@ -130,6 +130,13 @@ pub struct FightSummary {
     pub my_server: u16,
     #[serde(default)]
     pub my_damage: i64,
+    /// Your parse at the fight's end (`crate::ranks`), overall and by CP, as
+    /// the meter showed it once the boss died: History's percentile on the
+    /// row and its filter. None in a wipe, unranked, or saved before ranks.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub my_parse: Option<crate::ranks::Parse>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub my_parse_cp: Option<crate::ranks::Parse>,
     /// Whether `my_name` is surely you: the fight recorded you (2.0.87 on),
     /// or it was in a dungeon, where only your party can be. In the open
     /// world an older fight's one unmasked name can be a stranger's fight

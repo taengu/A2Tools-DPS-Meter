@@ -61,6 +61,8 @@ pub fn of(record: &FightRecord) -> FightSummary {
         my_job: me.map(|a| a.job.clone()).unwrap_or_default(),
         my_server: me.map(|a| a.server_id).filter(|&s| s != 0).unwrap_or(record.server_id),
         my_damage,
+        my_parse: me.and_then(|a| a.parse),
+        my_parse_cp: me.and_then(|a| a.parse_cp),
         my_certain: record.local_actor_id.is_some() || record.dungeon_id != 0,
         outcome: outcome(record).to_string(),
         final_boss: is_final_boss(record.mob_code),

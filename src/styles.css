@@ -6513,6 +6513,15 @@ body.isHistoryWindow .historyPanel .historyHeader .closeX {
 .historyPanel .historyRowShare {
   color: var(--hud-faint);
 }
+/* Your percentile at the fight's end, in its tier's colour (meter.js). */
+.historyPanel .historyRowParse {
+  margin-left: 6px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.historyPanel .historyRowParse.few {
+  opacity: 0.6;
+}
 .historyPanel .historyWipeBadge,
 .historyPanel .historyPbBadge,
 .historyPanel .historyFinalBadge {
