@@ -621,6 +621,9 @@
       "label": "Balken-Deckkraft"
     },
     "barPreview": "Vorschau",
+    "uiScale": {
+      "label": "Größe der Oberfläche"
+    },
     "meterSaturation": {
       "label": "Balkenfarbstärke"
     },
@@ -772,6 +775,7 @@
       "windowOpacity": "Wie durchsichtig der Hintergrund des Meters ist. Balken und Text bleiben, wie sie sind.",
       "titleOpacity": "Wie durchsichtig die Titelleiste des Meters ist, getrennt vom Hintergrund darunter. Bis du ihn bewegst, folgt er dem Hintergrund.",
       "meterOpacity": "Wie deckend die farbigen Schadensbalken sind.",
+      "uiScale": "Alle Fenster des Meters, auch die der Plugins, größer oder kleiner: für einen Fernseher auf Abstand oder damit es weniger im Weg ist.",
       "meterSaturation": "Wie kräftig die Balkenfarben sind: niedriger für sanfter, höher für leuchtender.",
       "bossNameSize": "Größe des Boss- oder Zielnamens über den Balken.",
       "partyStat": "Die Zahl neben jedem Spielernamen, im Meter und in den Details. Nur Mitglieder deiner eigenen Gruppe haben eine.",

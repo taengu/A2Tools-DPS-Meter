@@ -256,12 +256,12 @@ fn build(app: &tauri::AppHandle, visible: bool) -> Result<(), String> {
     if app.get_webview_window(LABEL).is_some() {
         return Ok(());
     }
-    let (w, h) = super::saved_size(app, PLACE_ID).unwrap_or((380.0, 520.0));
+    let (w, h) = super::saved_size(app, PLACE_ID).unwrap_or((crate::ui_scale::css(380.0), crate::ui_scale::css(520.0)));
     crate::app::note_window_title(TITLE, LABEL);
     let window = crate::platform::window::share_process(tauri::WebviewWindowBuilder::new(app, LABEL, tauri::WebviewUrl::App("plugin-dock.html".into())), crate::platform::ProcessGroup::Plugins)
         .title(TITLE)
         .inner_size(w, h)
-        .min_inner_size(240.0, 120.0)
+        .min_inner_size(crate::ui_scale::css(240.0), crate::ui_scale::css(120.0))
         .decorations(false)
         .always_on_top(true)
         .resizable(true)
@@ -335,12 +335,12 @@ pub fn dock_fold(window: tauri::WebviewWindow, height: Option<f64>) -> Result<()
     let mut kept = before.lock().unwrap_or_else(|p| p.into_inner());
     match height {
         Some(h) => {
-            let h = h.clamp(24.0, 120.0);
+            let h = crate::ui_scale::css(h.clamp(24.0, 120.0));
             let scale = window.scale_factor().map_err(|e| e.to_string())?;
             let now = window.inner_size().map_err(|e| e.to_string())?;
             kept.get_or_insert(now);
             let width = now.to_logical::<f64>(scale).width;
-            let _ = window.set_min_size(Some(tauri::LogicalSize::new(240.0, h)));
+            let _ = window.set_min_size(Some(tauri::LogicalSize::new(crate::ui_scale::css(240.0), h)));
             window.set_size(tauri::LogicalSize::new(width, h)).map_err(|e| e.to_string())?;
         }
         None => {

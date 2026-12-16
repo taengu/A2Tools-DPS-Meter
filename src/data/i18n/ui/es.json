@@ -621,6 +621,9 @@
       "label": "Opacidad de las barras"
     },
     "barPreview": "Vista previa",
+    "uiScale": {
+      "label": "Tamaño de la interfaz"
+    },
     "meterSaturation": {
       "label": "Intensidad del color"
     },
@@ -772,6 +775,7 @@
       "windowOpacity": "Cuán transparente es el fondo del medidor. Las barras y el texto no cambian.",
       "titleOpacity": "Qué tan transparente es la barra de título del medidor, aparte del fondo de debajo. Hasta que lo muevas, sigue al fondo.",
       "meterOpacity": "Cuán sólidas son las barras de daño de color.",
+      "uiScale": "Todas las ventanas del medidor, también las de los plugins, más grandes o más pequeñas: para una TV a distancia o para que estorbe menos.",
       "meterSaturation": "La intensidad de los colores de las barras: más bajo para suavizar, más alto para más viveza.",
       "bossNameSize": "Tamaño del nombre del jefe u objetivo sobre las barras.",
       "partyStat": "El número junto al nombre de cada jugador, en el medidor y en Detalles. Solo los miembros de tu grupo tienen uno.",

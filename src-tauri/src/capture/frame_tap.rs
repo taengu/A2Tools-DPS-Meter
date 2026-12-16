@@ -19,6 +19,32 @@ pub fn set(tap: Option<Tap>) {
     }
 }
 
+/// Called when something plugins are told of was just stored, for the plugin
+/// host to send it now rather than at its next round (up to a second on).
+pub type Wake = Arc<dyn Fn() + Send + Sync>;
+
+static WAKE: OnceLock<RwLock<Option<Wake>>> = OnceLock::new();
+
+/// Set (or clear) the wake.
+pub fn set_wake(wake: Option<Wake>) {
+    let lock = WAKE.get_or_init(|| RwLock::new(None));
+    if let Ok(mut slot) = lock.write() {
+        *slot = wake;
+    }
+}
+
+/// Wake the plugin host, if one listens: your target changed.
+pub fn wake() {
+    let Some(lock) = WAKE.get() else { return };
+    let wake = match lock.read() {
+        Ok(slot) => slot.clone(),
+        Err(_) => return,
+    };
+    if let Some(wake) = wake {
+        wake();
+    }
+}
+
 /// Hand one frame to the tap, if one is set.
 #[inline]
 pub fn frame(packet: &[u8]) {

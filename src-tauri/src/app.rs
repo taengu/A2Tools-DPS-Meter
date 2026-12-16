@@ -1592,6 +1592,9 @@ fn update_settings(
         if key == ALL_TARGETS_WINDOW_KEY {
             apply_all_targets_window(&state, &value);
         }
+        if key == crate::ui_scale::KEY {
+            crate::ui_scale::changed(&app, &value);
+        }
         if key == TRAIN_TIME_LIMIT_KEY {
             state.data_storage.set_train_limit_ms(value.trim().parse().unwrap_or(0));
         }
@@ -3432,7 +3435,7 @@ window.__A2_VIEW__ = 'settings';
 
 fn build_settings_window(app: &tauri::AppHandle) -> Result<(), String> {
     platform::window_startup::begin_settings_load();
-    let (x, y, _, _) = birth_place(app, Some("settings"), (760.0, 820.0), false);
+    let (x, y, _, _) = birth_place(app, Some("settings"), (crate::ui_scale::css(760.0), crate::ui_scale::css(820.0)), false);
     let window = platform::window::share_process(tauri::WebviewWindowBuilder::new(
         app,
         "settings",
@@ -3450,8 +3453,8 @@ fn build_settings_window(app: &tauri::AppHandle) -> Result<(), String> {
     .resizable(true)
     .skip_taskbar(false)
     .position(x, y)
-    .inner_size(760.0, 820.0)
-    .min_inner_size(520.0, 420.0)
+    .inner_size(crate::ui_scale::css(760.0), crate::ui_scale::css(820.0))
+    .min_inner_size(crate::ui_scale::css(520.0), crate::ui_scale::css(420.0))
     // Built visible on Windows, with the app's background colour to cover the
     // load rather than flashing white. Building it hidden is not an option
     // there: a hidden WebView2 window may never load its content, so a
@@ -3463,11 +3466,11 @@ fn build_settings_window(app: &tauri::AppHandle) -> Result<(), String> {
     .map_err(|e| e.to_string())?;
     platform::window::joined(&window, platform::ProcessGroup::Meter);
     platform::window_startup::prepare_settings(&window);
-    platform::window::set_size(&window, tauri::Size::Logical(tauri::LogicalSize { width: 760.0, height: 820.0 }));
+    platform::window::set_size(&window, tauri::Size::Logical(tauri::LogicalSize { width: crate::ui_scale::css(760.0), height: crate::ui_scale::css(820.0) }));
 
     if !restore_window_geometry(app, &window, "settings") {
         platform::window_startup::center_before_show(app, &window,
-            tauri::LogicalSize { width: 760.0, height: 820.0 });
+            tauri::LogicalSize { width: crate::ui_scale::css(760.0), height: crate::ui_scale::css(820.0) });
     }
     Ok(())
 }
@@ -3706,7 +3709,7 @@ fn open_fight_window(app: &tauri::AppHandle, label: &str) -> Result<(), String> 
     // showed at the default spot first (see birth_place).
     let step = app.webview_windows().keys().filter(|l| l.starts_with("details-")).count() as f64;
     let offset = (step % 6.0) * 34.0;
-    let (x, y, w, h) = birth_place(app, Some(FIGHT_WINDOW_KEY), (1180.0, 760.0), true);
+    let (x, y, w, h) = birth_place(app, Some(FIGHT_WINDOW_KEY), (crate::ui_scale::css(1180.0), crate::ui_scale::css(760.0)), true);
 
     let window = platform::window::share_process(tauri::WebviewWindowBuilder::new(
         app,
@@ -3722,7 +3725,7 @@ fn open_fight_window(app: &tauri::AppHandle, label: &str) -> Result<(), String> 
     .skip_taskbar(false)
     .position(x + offset, y + offset)
     .inner_size(w, h)
-    .min_inner_size(520.0, 360.0)
+    .min_inner_size(crate::ui_scale::css(520.0), crate::ui_scale::css(360.0))
     .background_color(tauri::window::Color(10, 14, 22, 255))
     .build()
     .map_err(|e| e.to_string())?;
@@ -3734,7 +3737,7 @@ fn open_fight_window(app: &tauri::AppHandle, label: &str) -> Result<(), String> 
 /// The History window. Persistent by design — it is the browser you pick fights
 /// from, and it stays put while those fights open in windows of their own.
 fn open_history_window_inner(app: &tauri::AppHandle) -> Result<(), String> {
-    let (x, y, w, h) = birth_place(app, Some("history"), (1100.0, 720.0), true);
+    let (x, y, w, h) = birth_place(app, Some("history"), (crate::ui_scale::css(1100.0), crate::ui_scale::css(720.0)), true);
     let window = platform::window::share_process(tauri::WebviewWindowBuilder::new(
         app,
         "history",
@@ -3749,7 +3752,7 @@ fn open_history_window_inner(app: &tauri::AppHandle) -> Result<(), String> {
     .skip_taskbar(false)
     .position(x, y)
     .inner_size(w, h)
-    .min_inner_size(480.0, 360.0)
+    .min_inner_size(crate::ui_scale::css(480.0), crate::ui_scale::css(360.0))
     .background_color(tauri::window::Color(10, 14, 22, 255))
     .build()
     .map_err(|e| e.to_string())?;
@@ -3775,7 +3778,7 @@ fn close_tool_window(window: tauri::Window) {
 /// A remembered position still wins — this is only the first-run geometry.
 fn open_details_windowed(app: &tauri::AppHandle) -> Result<(), String> {
     let placed = details_geometry_is_user_placed(app).then_some("details");
-    let (x, y, w, h) = birth_place(app, placed, (1180.0, 760.0), true);
+    let (x, y, w, h) = birth_place(app, placed, (crate::ui_scale::css(1180.0), crate::ui_scale::css(760.0)), true);
     let window = platform::window::share_process(tauri::WebviewWindowBuilder::new(
         app,
         "details",
@@ -3790,7 +3793,7 @@ fn open_details_windowed(app: &tauri::AppHandle) -> Result<(), String> {
     .skip_taskbar(false)
     .position(x, y)
     .inner_size(w, h)
-    .min_inner_size(520.0, 360.0)
+    .min_inner_size(crate::ui_scale::css(520.0), crate::ui_scale::css(360.0))
     // Visible, with the app background painted behind the load — same reason as
     // the monitor-filling path: a hidden WebView2 window may never load at all.
     .background_color(tauri::window::Color(10, 14, 22, 255))
@@ -4005,7 +4008,7 @@ fn begin_tool_resize(window: tauri::WebviewWindow, min_width: f64, min_height: f
     if window.label() == "main" {
         return;
     }
-    platform::window::release_size(&window, tauri::LogicalSize::new(min_width, min_height));
+    platform::window::release_size(&window, tauri::LogicalSize::new(crate::ui_scale::css(min_width), crate::ui_scale::css(min_height)));
     std::thread::spawn(move || {
         // Wait for release; use stable size only if the X11 pointer query fails.
         std::thread::sleep(Duration::from_millis(150));
@@ -4347,6 +4350,8 @@ pub fn run() {
         // Every window but the meter itself asks its browser to keep its
         // memory low: they draw a widget, a pin or the plugins' pages.
         .on_page_load(|webview, payload| {
+            // Every page at the interface size (Settings → Meter).
+            crate::ui_scale::apply_to(webview);
             if payload.event() == tauri::webview::PageLoadEvent::Finished && webview.label() != "main" {
                 platform::window::lean_memory(webview);
             }
@@ -4665,6 +4670,7 @@ pub fn run() {
             // uploads on by itself, audit H3).
             let new_install = !app_data_dir.join("settings.json").exists();
             let settings = Settings::new(app_data_dir.clone());
+            crate::ui_scale::load(settings.get(crate::ui_scale::KEY));
             platform::window::set_main_anchor(platform::meter_anchor::Anchor::from_setting(
                 settings.get(METER_ANCHOR_KEY).as_deref(),
             ));
@@ -5581,6 +5587,7 @@ pub fn run() {
             crate::plugins::plugin_screenshot,
             crate::plugins::widgets::plugin_widget_area,
             crate::plugins::widgets::plugin_widget_where,
+            crate::plugins::widgets::plugin_game_screen,
             crate::plugins::widgets::plugin_widget_place,
             set_meter_shown,
             meter_shown,

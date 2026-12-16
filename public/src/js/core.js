@@ -185,6 +185,7 @@ class DpsApp {
       meterAnchor: "dpsMeter.meterAnchor",
       meterFillOpacity: "dpsMeter.meterFillOpacity",
       meterFillSaturation: "dpsMeter.meterFillSaturation",
+      uiScale: "dpsMeter.uiScale",
       barGap: "dpsMeter.barGap",
       detailsBackgroundOpacity: "dpsMeter.detailsBackgroundOpacity",
       detailsFontSize: "dpsMeter.detailsFontSize",
@@ -4134,6 +4135,29 @@ class DpsApp {
         const next = this.normalizeMeterSaturation(event.target?.value);
         this.meterSaturationValue.textContent = `${next}%`;
         this.applyMeterFillSaturation(next, { persist: true });
+      });
+    }
+
+    // Interface size: the meter zooms every window (ui_scale.rs). Applied when
+    // the slider is let go: zoomed while dragged, this window's slider would
+    // move under the pointer.
+    const uiScaleInput = document.querySelector(".uiScaleInput");
+    const uiScaleValue = document.querySelector(".uiScaleValue");
+    if (uiScaleInput && uiScaleValue) {
+      this.uiScaleInput = uiScaleInput;
+      this.uiScaleValue = uiScaleValue;
+      const norm = (v) => Math.min(150, Math.max(60, Math.round((Number(v) || 100) / 10) * 10));
+      const shown = norm(this.safeGetSetting(this.storageKeys.uiScale) ?? 100);
+      uiScaleInput.value = String(shown);
+      uiScaleValue.textContent = `${shown}%`;
+      const stopDrag = (event) => event.stopPropagation();
+      uiScaleInput.addEventListener("mousedown", stopDrag);
+      uiScaleInput.addEventListener("touchstart", stopDrag, { passive: true });
+      uiScaleInput.addEventListener("input", (event) => {
+        uiScaleValue.textContent = `${norm(event.target?.value)}%`;
+      });
+      uiScaleInput.addEventListener("change", (event) => {
+        this.safeSetSetting(this.storageKeys.uiScale, String(norm(event.target?.value)));
       });
     }
 

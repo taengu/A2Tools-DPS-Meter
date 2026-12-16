@@ -3280,10 +3280,26 @@ impl DataStorage {
                 "side": side,
             })
         };
+        {
+            let mut target = self.target.lock();
+            target.entity = Some(entity);
+            target.seq += 1;
+            target.event = event;
+        }
+        crate::capture::frame_tap::wake();
+    }
+
+    /// `id` left your view (`47 36`, out of range) or the world: if it was
+    /// your target, you have none now (the game drops it too).
+    pub fn note_left_view(&self, id: i32) {
         let mut target = self.target.lock();
-        target.entity = Some(entity);
-        target.seq += 1;
-        target.event = event;
+        if target.entity == Some(id) {
+            target.entity = None;
+            target.seq += 1;
+            target.event = serde_json::json!({ "at": now_ms(), "entityId": null, "player": false });
+            drop(target);
+            crate::capture::frame_tap::wake();
+        }
     }
 
     /// Your target, if it changed since `seq` was read, and the count to ask
@@ -3534,14 +3550,7 @@ impl DataStorage {
     pub fn note_despawn(&self, id: i32) {
         self.stagger.lock().note_gone(id, now_ms(), false);
         // Gone from the world: no longer anything you have selected.
-        {
-            let mut target = self.target.lock();
-            if target.entity == Some(id) {
-                target.entity = None;
-                target.seq += 1;
-                target.event = serde_json::json!({ "at": now_ms(), "entityId": null, "player": false });
-            }
-        }
+        self.note_left_view(id);
         let mut inner = self.inner.write();
         if inner.summon_storage.contains_key(&id) {
             inner.despawned_summon_ids.insert(id);

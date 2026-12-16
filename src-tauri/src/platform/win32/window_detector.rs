@@ -109,6 +109,27 @@ pub(super) fn game_pid() -> Option<u32> {
     (pid != 0).then_some(pid)
 }
 
+/// The screen the game's window is on (physical pixels: x, y, width,
+/// height), for something to place over the game rather than over the meter.
+pub fn game_screen() -> Option<(i32, i32, u32, u32)> {
+    use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST};
+    let windows = top_level_windows();
+    let hwnd = windows.iter().copied().find(|&h| titled_game_window(h, &window_title(h))).or_else(|| {
+        windows.iter().copied().find(|&h| {
+            unsafe { IsWindowVisible(h) }.as_bool()
+                && !window_title(h).is_empty()
+                && exe_path(h).is_some_and(|p| is_game_exe(&p))
+        })
+    })?;
+    let mut info = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
+    let monitor = unsafe { MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST) };
+    if !unsafe { GetMonitorInfoW(monitor, &mut info) }.as_bool() {
+        return None;
+    }
+    let m = info.rcMonitor;
+    Some((m.left, m.top, (m.right - m.left).max(0) as u32, (m.bottom - m.top).max(0) as u32))
+}
+
 /// Check if the AION 2 game window is currently running.
 pub fn find_aion2_window() -> bool {
     find_aion2_window_title().is_some()

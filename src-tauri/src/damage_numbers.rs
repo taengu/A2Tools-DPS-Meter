@@ -107,7 +107,7 @@ fn open(app: &tauri::AppHandle) -> Result<(), String> {
         crate::platform::ProcessGroup::Meter,
     )
     .title(crate::platform::kwin_rules::FLOATING_NUMBERS_TITLE)
-    .inner_size(WIDTH, HEIGHT)
+    .inner_size(crate::ui_scale::css(WIDTH), crate::ui_scale::css(HEIGHT))
     .decorations(false)
     .transparent(true)
     .shadow(false)
@@ -123,7 +123,7 @@ fn open(app: &tauri::AppHandle) -> Result<(), String> {
     crate::platform::window::joined(&window, crate::platform::ProcessGroup::Meter);
     // Never in front of the game.
     crate::platform::window::never_activate(&window, front);
-    crate::platform::window::set_size(&window, tauri::LogicalSize::new(WIDTH, HEIGHT).into());
+    crate::platform::window::set_size(&window, tauri::LogicalSize::new(crate::ui_scale::css(WIDTH), crate::ui_scale::css(HEIGHT)).into());
     if let Some((x, y)) = saved_place(app) {
         tracing::debug!("Floating Numbers: placed at {x},{y}");
         let _ = window.set_position(tauri::PhysicalPosition::new(x, y));
@@ -186,8 +186,9 @@ pub fn damage_numbers_fit(
     if window.label() != LABEL {
         return Ok(());
     }
-    let width = width.clamp(160.0, 1600.0);
-    let height = height.clamp(120.0, 1400.0);
+    // The page's CSS px, at the interface size.
+    let width = crate::ui_scale::css(width.clamp(160.0, 1600.0));
+    let height = crate::ui_scale::css(height.clamp(120.0, 1400.0));
     crate::platform::window::set_size(&window, tauri::LogicalSize::new(width, height).into());
     let (dx, dy) = (shift_x.unwrap_or(0.0), shift_y.unwrap_or(0.0));
     if (dx != 0.0 || dy != 0.0) && dx.abs() < 2000.0 && dy.abs() < 2000.0 {
@@ -218,7 +219,7 @@ fn shift_by(app: &tauri::AppHandle, window: &tauri::WebviewWindow, dx: f64, dy: 
             Err(_) => return,
         },
     };
-    let scale = window.scale_factor().ok().filter(|s| *s > 0.0).unwrap_or(1.0);
+    let scale = window.scale_factor().ok().filter(|s| *s > 0.0).unwrap_or(1.0) * crate::ui_scale::zoom();
     let (x, y) = (at.x + (dx * scale).round() as i32, at.y + (dy * scale).round() as i32);
     tracing::debug!("Floating Numbers: moved by {dx:.0},{dy:.0} to keep the numbers' start, to {x},{y}");
     *LAST_SHIFT.lock().unwrap_or_else(|p| p.into_inner()) = Some((x, y, std::time::Instant::now()));

@@ -44,6 +44,8 @@ pub mod platform;
 pub mod plugins;
 #[cfg(feature = "desktop")]
 mod tray;
+#[cfg(feature = "desktop")]
+pub mod ui_scale;
 #[cfg(feature = "online")]
 mod boss_report;
 #[cfg(feature = "online")]

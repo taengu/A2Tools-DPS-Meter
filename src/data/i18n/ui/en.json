@@ -629,6 +629,9 @@
       "label": "Bar opacity"
     },
     "barPreview": "Preview",
+    "uiScale": {
+      "label": "Interface size"
+    },
     "meterSaturation": {
       "label": "Bar colour strength"
     },
@@ -781,6 +784,7 @@
       "windowOpacity": "How see-through the meter's background is. Bars and text stay as they are.",
       "titleOpacity": "How see-through the meter's title bar is, apart from the background under it. Until you move it, it follows the background.",
       "meterOpacity": "How solid the coloured damage bars are.",
+      "uiScale": "Every window the meter shows, its plugins' too, drawn larger or smaller: for a TV across the room, or to keep it out of the way.",
       "meterSaturation": "How strong the bars' colours are: lower for softer, higher for more vivid.",
       "bossNameSize": "Size of the boss or target name above the bars.",
       "partyStat": "The number beside each player's name, in the meter and in Details. Only your own party's members have one.",

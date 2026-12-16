@@ -15,6 +15,10 @@
 use crate::capture::stream_processor::read_varint;
 
 const OPCODE: [u8; 2] = [0x35, 0x38];
+/// An entity gone from your view: `47 36 <entity varint> ..`. Tropica, the
+/// player's target, walked out of range at 03:01:33 on 2026-12-16 with this
+/// as the last record naming them; nothing comes when a target is cleared.
+const LEFT_VIEW: [u8; 2] = [0x47, 0x36];
 
 /// The target and its own target (0 when it has none), if `packet` is a
 /// `35 38` frame that makes sense.
@@ -37,6 +41,17 @@ pub fn parse(packet: &[u8]) -> Option<(i32, i32)> {
         return None;
     }
     Some((target.value, of.value))
+}
+
+/// The entity a `47 36` frame says left your view.
+pub fn left_view(packet: &[u8]) -> Option<i32> {
+    let len = read_varint(packet, 0);
+    let at = usize::try_from(len.length).ok().filter(|&n| n > 0)?;
+    if packet.get(at..at + 2)? != LEFT_VIEW {
+        return None;
+    }
+    let entity = read_varint(packet, at + 2);
+    (entity.length > 0 && entity.value > 0).then_some(entity.value)
 }
 
 #[cfg(test)]
@@ -103,6 +118,14 @@ mod tests {
             assert!(seen.iter().all(|e| e["combatPower"].as_u64().is_some_and(|cp| cp > 1000)), "{name}: {seen:?}");
             assert!(seen.iter().all(|e| e["gearScore"].as_u64().is_some_and(|gs| gs > 100)), "{name}: {seen:?}");
         }
+    }
+
+    #[test]
+    fn reads_who_left_view() {
+        // Tropica (14342) out of range.
+        assert_eq!(left_view(&hex("0A473686700A46")), Some(14342));
+        assert_eq!(left_view(&hex("0A4736A2370100")), Some(7074));
+        assert_eq!(left_view(&hex("0A3538867000")), None);
     }
 
     #[test]

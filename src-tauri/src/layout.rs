@@ -334,7 +334,7 @@ fn open_bar(app: &tauri::AppHandle) -> Result<(), String> {
         crate::platform::ProcessGroup::Meter,
     )
     .title("A2Tools Layout")
-    .inner_size(BAR_WIDTH, BAR_HEIGHT)
+    .inner_size(crate::ui_scale::css(BAR_WIDTH), crate::ui_scale::css(BAR_HEIGHT))
     .decorations(false)
     .transparent(true)
     .shadow(false)
@@ -348,7 +348,7 @@ fn open_bar(app: &tauri::AppHandle) -> Result<(), String> {
     .build()
     .map_err(|e| e.to_string())?;
     crate::platform::window::joined(&bar, crate::platform::ProcessGroup::Meter);
-    crate::platform::window::set_size(&bar, tauri::LogicalSize::new(BAR_WIDTH, BAR_HEIGHT).into());
+    crate::platform::window::set_size(&bar, tauri::LogicalSize::new(crate::ui_scale::css(BAR_WIDTH), crate::ui_scale::css(BAR_HEIGHT)).into());
     // Across the middle of the meter's screen, near its top, clear of every
     // piece (Ping's widget sits at the top middle).
     let screen = app
@@ -585,5 +585,12 @@ mod tests {
         // A screen to the left: the grid counts from its corner.
         let screens = [(-1920, 0, 1920, 1032)];
         assert_eq!(snap((-1500, 300, 100, 40), &[], &screens, 0, 25), (-1495, 300));
+    }
+}
+
+/// The interface size changed: the open bar takes its new size.
+pub fn refit_bar(app: &tauri::AppHandle) {
+    if let Some(bar) = app.get_webview_window(BAR_LABEL) {
+        crate::platform::window::set_size(&bar, tauri::LogicalSize::new(crate::ui_scale::css(BAR_WIDTH), crate::ui_scale::css(BAR_HEIGHT)).into());
     }
 }

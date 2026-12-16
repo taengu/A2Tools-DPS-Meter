@@ -184,6 +184,10 @@
         if (!allowed("widgets")) throw new Error('the plugin lacks the "widgets" permission');
         return call("plugin_widget_where", { name: String(name) });
       },
+      "widgets.screen": () => {
+        if (!allowed("widgets")) throw new Error('the plugin lacks the "widgets" permission');
+        return call("plugin_game_screen");
+      },
       "widgets.place": ([name, at]) => {
         if (!allowed("widgets")) throw new Error('the plugin lacks the "widgets" permission');
         return call("plugin_widget_place", { name: String(name), x: Math.round(Number(at?.x)), y: Math.round(Number(at?.y)) });

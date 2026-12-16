@@ -270,6 +270,8 @@
 //   await a2.widgets.send("name", data)        the widget hears it: a2.on("widget", (data) => ...)
 //   await a2.widgets.lock(true / false)        locked, clicks go through them and they stay put
 //   await a2.widgets.locked()                  whether they are locked
+//   await a2.widgets.screen()                  the screen the game is on: { x, y, width, height } (physical
+//                                              px), scale, from ("game", "meter" or "primary"); meter 2.1.25 on
 //   a2.on("widget-message", ({ name, data }) => ...)  what a widget posted
 //   From a widget's page (widget.html):
 //   a2.widget.name                             its name
@@ -438,6 +440,10 @@
       // Wayland, where is right from meter 2.0.96 (before, its x and y were not).
       where: (name) => call("widgets.where", [String(name)]),
       place: (name, at) => call("widgets.place", [String(name), { x: Number(at?.x), y: Number(at?.y) }]),
+      // Meter 2.1.25 on: the screen the game is on ({ x, y, width, height } in
+      // physical pixels, scale, and from: "game", "meter" or "primary"), to
+      // place a widget over the game.
+      screen: () => call("widgets.screen", []),
     }),
     widget: Object.freeze({
       name: new URLSearchParams(location.search).get("name") || "",

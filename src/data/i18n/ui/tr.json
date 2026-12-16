@@ -629,6 +629,9 @@
       "label": "Çubuk opaklığı"
     },
     "barPreview": "Önizleme",
+    "uiScale": {
+      "label": "Arayüz boyutu"
+    },
     "meterSaturation": {
       "label": "Çubuk renk doygunluğu"
     },
@@ -781,6 +784,7 @@
       "windowOpacity": "Sayacın arka plan opaklığı. Çubuklar ve yazılar aynı kalır.",
       "titleOpacity": "Sayacın başlık çubuğunun arka plandan bağımsız opaklığı. Ayarı değiştirene kadar arka planla aynıdır.",
       "meterOpacity": "Renkli hasar çubuklarının opaklığı.",
+      "uiScale": "Ölçerin gösterdiği tüm pencereler, eklentilerinkiler de, daha büyük veya küçük: uzaktaki bir TV için ya da daha az yer kaplaması için.",
       "meterSaturation": "Çubuk renklerinin doygunluğu. Düşük değerler daha yumuşak, yüksek değerler daha canlı renkler verir.",
       "bossNameSize": "Çubukların üstündeki boss veya hedef adının boyutu.",
       "partyStat": "Sayaçta ve Ayrıntılar’da oyuncu adının yanındaki değer. Yalnızca grubunuzdaki üyeler için görünür.",

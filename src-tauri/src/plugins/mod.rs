@@ -161,7 +161,7 @@ const PLUGIN_SURFACE_COMMANDS: &[&str] = &[
     "plugin_fps_admin", "plugin_fps_watch", "plugin_alive", "plugin_hello", "plugin_log", "plugin_screenshot", "plugin_set_docked", "plugin_storage_get",
     "plugin_storage_set", "plugin_widget_area", "plugin_widget_close", "plugin_widget_drag",
     "plugin_widget_hello", "plugin_widget_open", "plugin_widget_place", "plugin_widget_post",
-    "plugin_widget_send", "plugin_widget_where", "plugin_widgets_lock", "plugin_widgets_locked",
+    "plugin_widget_send", "plugin_widget_where", "plugin_widgets_lock", "plugin_widgets_locked", "plugin_game_screen",
     // A widget's outline, double-clicked in the layout editor: its own
     // plugin's lock only, only while editing.
     "layout_toggle_widget_lock",
@@ -464,6 +464,9 @@ pub struct PluginHost {
     pending: Mutex<Vec<Pending>>,
     /// Wakes the flusher when an event is queued.
     queued: Condvar,
+    /// Set by `frame_tap::wake` (a new target stored): the flusher reads the
+    /// stores now instead of sleeping out its second.
+    nudged: AtomicBool,
     /// Each plugin's numbered events, as their JSON text (a `Value` tree took
     /// several times the memory), and the bytes held.
     log: Mutex<HashMap<String, (VecDeque<String>, usize)>>,
@@ -491,6 +494,7 @@ impl Default for PluginHost {
             local_refresh: Mutex::default(),
             pending: Mutex::default(),
             queued: Condvar::new(),
+            nudged: AtomicBool::new(false),
             log: Mutex::default(),
             off: RwLock::default(),
             seq: Mutex::new(0),
@@ -796,6 +800,16 @@ impl PluginHost {
         crate::app::sync_plugin_hotkeys(app);
 
         if !self.flusher.swap(true, Ordering::SeqCst) {
+            // A target picked shows at once: the flusher otherwise slept up
+            // to a second between rounds with nothing queued.
+            let nudge = Arc::downgrade(self);
+            crate::capture::frame_tap::set_wake(Some(Arc::new(move || {
+                if let Some(host) = nudge.upgrade() {
+                    host.nudged.store(true, Ordering::SeqCst);
+                    let _held = host.pending.lock().unwrap_or_else(|p| p.into_inner());
+                    host.queued.notify_one();
+                }
+            })));
             let host = Arc::clone(self);
             let app = app.clone();
             std::thread::Builder::new()
@@ -833,7 +847,7 @@ impl PluginHost {
                     let ready = {
                         let mut pending = host.pending.lock().unwrap_or_else(|p| p.into_inner());
                         let mut ready = take_ready(&mut pending, Instant::now());
-                        if ready.is_empty() {
+                        if ready.is_empty() && !host.nudged.swap(false, Ordering::SeqCst) {
                             let wait = if pending.is_empty() { Duration::from_secs(1) } else { Duration::from_millis(50) };
                             pending = host.queued.wait_timeout(pending, wait).unwrap_or_else(|p| p.into_inner()).0;
                             ready = take_ready(&mut pending, Instant::now());
@@ -2364,13 +2378,13 @@ fn open_window(app: &tauri::AppHandle, id: &str, visible: bool) -> Result<(), St
         return Ok(());
     }
     // The size it was left at, else the manifest's panel and its title bar.
-    let (inner_w, inner_h) = saved_size(app, id).unwrap_or((width, height + 30.0));
+    let (inner_w, inner_h) = saved_size(app, id).unwrap_or((crate::ui_scale::css(width), crate::ui_scale::css(height + 30.0)));
     crate::app::note_window_title(&format!("{name} (plugin)"), &label);
     crate::platform::window::share_process(tauri::WebviewWindowBuilder::new(app, &label, tauri::WebviewUrl::App("plugin-host.html".into())), crate::platform::ProcessGroup::Plugins)
         .initialization_script(format!("window.__A2_PLUGIN_ID__ = {};", serde_json::to_string(id).unwrap_or_default()))
         .title(format!("{name} (plugin)"))
         .inner_size(inner_w, inner_h)
-        .min_inner_size(240.0, (height + 30.0).min(230.0))
+        .min_inner_size(crate::ui_scale::css(240.0), crate::ui_scale::css((height + 30.0).min(230.0)))
         .decorations(false)
         .always_on_top(true)
         .resizable(true)
@@ -2699,7 +2713,8 @@ pub fn plugin_window_fit(app: tauri::AppHandle, window: tauri::WebviewWindow, pl
     let before = BEFORE.get_or_init(Mutex::default);
     match height {
         Some(h) => {
-            let h = h.clamp(40.0, 1200.0);
+            // The page's CSS px, at the interface size.
+            let h = crate::ui_scale::css(h.clamp(40.0, 1200.0));
             let scale = window.scale_factor().map_err(|e| e.to_string())?;
             let now = window.inner_size().map_err(|e| e.to_string())?;
             before.lock().unwrap_or_else(|p| p.into_inner()).entry(id).or_insert(now);

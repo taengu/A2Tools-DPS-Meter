@@ -27,13 +27,14 @@ fn setting(app: &tauri::AppHandle, key: &str) -> Option<String> {
 /// The pin's size: larger with the detailed timer on.
 fn size(app: &tauri::AppHandle) -> tauri::LogicalSize<f64> {
     if setting(app, DETAILED_KEY).as_deref() == Some("true") {
-        tauri::LogicalSize::new(DETAILED_WIDTH, DETAILED_HEIGHT)
+        tauri::LogicalSize::new(crate::ui_scale::css(DETAILED_WIDTH), crate::ui_scale::css(DETAILED_HEIGHT))
     } else {
-        tauri::LogicalSize::new(WIDTH, HEIGHT)
+        tauri::LogicalSize::new(crate::ui_scale::css(WIDTH), crate::ui_scale::css(HEIGHT))
     }
 }
 
-/// The detailed timer turned on or off: the open pin takes its size.
+/// The detailed timer turned on or off, or the interface size changed: the
+/// open pin takes its size.
 pub fn apply_size(app: &tauri::AppHandle) {
     if let Some(pin) = app.get_webview_window(LABEL) {
         crate::platform::window::set_size(&pin, size(app).into());

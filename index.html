@@ -796,6 +796,26 @@
                 </div>
                 <div class="settingsGroup settingsGroup-layout">
                   <h3 class="settingsGroupHead" data-i18n="settings.groups.layout">Layout and buttons</h3>
+                  <div class="settingsRow settingsRowInput">
+                    <div class="settingsInfo">
+                      <div class="settingsLabel" data-i18n="settings.uiScale.label" title="Every window the meter shows, its plugins' too, drawn larger or smaller: for a TV across the room, or to keep it out of the way." data-i18n-title="settings.tips.uiScale">Interface size</div>
+                    </div>
+                    <div class="settingsRangeInline">
+                      <input
+                        id="uiScaleInput"
+                        class="settingsRange uiScaleInput"
+                        type="range"
+                        min="60"
+                        max="150"
+                        step="10"
+                        value="100"
+                        list="uiScaleTicks"
+                        aria-label="Interface size"
+                        data-i18n-aria-label="settings.uiScale.label" />
+                      <datalist id="uiScaleTicks"><option value="60"></option><option value="70"></option><option value="80"></option><option value="90"></option><option value="100"></option><option value="110"></option><option value="120"></option><option value="130"></option><option value="140"></option><option value="150"></option></datalist>
+                      <div class="settingsValue uiScaleValue">100%</div>
+                    </div>
+                  </div>
                   <div class="settingsRow settingsRowSelect">
                     <div class="settingsInfo">
                       <div class="settingsLabel" data-i18n="settings.meterAnchor.label" title="The edge of the meter that stays put as rows come and go." data-i18n-title="settings.tips.meterAnchor">Meter stays fixed at</div>

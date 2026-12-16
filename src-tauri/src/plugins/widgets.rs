@@ -271,6 +271,8 @@ impl Drop for Opening {
 /// Open widget `name` of plugin `id`, or show it again if it is open.
 fn open(app: &tauri::AppHandle, id: &str, name: &str, width: f64, height: f64) -> Result<(), String> {
     let (app, id, name) = (app.clone(), id.to_string(), name.to_string());
+    // Asked for in the page's CSS px: at the interface size.
+    let (width, height) = (crate::ui_scale::css(width), crate::ui_scale::css(height));
     if let Some(widget) = app.get_webview_window(&label(&id, &name)) {
         closed().lock().unwrap_or_else(|p| p.into_inner()).remove(widget.label());
         crate::platform::window::set_size(&widget, tauri::LogicalSize::new(width, height).into());
@@ -566,6 +568,29 @@ pub fn plugin_widget_where(app: tauri::AppHandle, window: tauri::WebviewWindow, 
                             "width": area.size.width, "height": area.size.height })
     });
     Ok(serde_json::json!({ "x": at.x, "y": at.y, "width": size.width, "height": size.height, "screen": screen }))
+}
+
+/// The screen the game is on, for a widget meant to sit over it (physical
+/// pixels, the whole screen, and its scale): the game window's (Windows),
+/// else the meter's overlay's, which players keep over the game, else the
+/// primary screen. `from` says which.
+#[tauri::command]
+pub fn plugin_game_screen(app: tauri::AppHandle, window: tauri::WebviewWindow, plugin: Option<String>) -> Result<Value, String> {
+    let id = window_plugin(&window, plugin.as_deref())?;
+    require(&app, &id, "widgets")?;
+    let monitor_json = |m: &tauri::Monitor, from: &str| {
+        serde_json::json!({ "x": m.position().x, "y": m.position().y, "width": m.size().width,
+                            "height": m.size().height, "scale": m.scale_factor(), "from": from })
+    };
+    let monitors = app.available_monitors().unwrap_or_default();
+    if let Some((x, y, width, height)) = crate::platform::window_detector::game_screen() {
+        let scale = monitors.iter().find(|m| m.position().x == x && m.position().y == y).map_or(1.0, |m| m.scale_factor());
+        return Ok(serde_json::json!({ "x": x, "y": y, "width": width, "height": height, "scale": scale, "from": "game" }));
+    }
+    if let Some(m) = app.get_webview_window("main").and_then(|w| w.current_monitor().ok().flatten()) {
+        return Ok(monitor_json(&m, "meter"));
+    }
+    Ok(app.primary_monitor().ok().flatten().map_or(Value::Null, |m| monitor_json(&m, "primary")))
 }
 
 /// Move widget `name` of the calling plugin to `x, y` (physical screen
@@ -948,5 +973,21 @@ mod tests {
         assert_eq!(beside([].into_iter()), None);
         let places = [(100, 50, 80, 90), (300, 400, 80, 90), (200, 60, 80, 90)];
         assert_eq!(beside(places.into_iter()), Some((386, 400)));
+    }
+}
+
+/// The interface size changed: each open widget at the size its plugin asked
+/// for (kept in CSS px), times the new zoom.
+pub fn refit_all(app: &tauri::AppHandle) {
+    let Some(state) = app.try_state::<AppState>() else { return };
+    for (label, widget) in app.webview_windows() {
+        let Some((id, name)) = label.strip_prefix("pw_").and_then(|rest| rest.split_once('_')) else { continue };
+        let Some((w, h)) = state.settings.get(&size_key(id, name)).and_then(|v| {
+            let mut parts = v.split(',').map(|p| p.trim().parse::<f64>().ok());
+            Some((parts.next()??, parts.next()??))
+        }) else {
+            continue;
+        };
+        crate::platform::window::set_size(&widget, tauri::LogicalSize::new(crate::ui_scale::css(w), crate::ui_scale::css(h)).into());
     }
 }

@@ -31,6 +31,12 @@ pub fn find_aion2_window() -> bool {
     game_running()
 }
 
+/// The game's screen: not known here (no window to ask on Wayland); callers
+/// fall back to the meter's.
+pub fn game_screen() -> Option<(i32, i32, u32, u32)> {
+    None
+}
+
 /// Whether the game is showing its mouse cursor (a menu open: see
 /// `game_menus`). Under Proton the game is an X window on XWayland (or X11),
 /// and Wine hides the cursor by giving it an empty image, so: the pointer is

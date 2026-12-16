@@ -621,6 +621,9 @@
       "label": "Opacité des barres"
     },
     "barPreview": "Aperçu",
+    "uiScale": {
+      "label": "Taille de l'interface"
+    },
     "meterSaturation": {
       "label": "Intensité des couleurs"
     },
@@ -772,6 +775,7 @@
       "windowOpacity": "La transparence du fond du compteur. Les barres et le texte ne changent pas.",
       "titleOpacity": "La transparence de la barre de titre du meter, à part du fond en dessous. Tant que vous ne le bougez pas, il suit le fond.",
       "meterOpacity": "L'opacité des barres de dégâts colorées.",
+      "uiScale": "Toutes les fenêtres du meter, celles des plugins aussi, plus grandes ou plus petites : pour une télé à distance, ou pour qu'il gêne moins.",
       "meterSaturation": "L'intensité des couleurs des barres : plus bas pour plus doux, plus haut pour plus vif.",
       "bossNameSize": "Taille du nom du boss ou de la cible au-dessus des barres.",
       "partyStat": "Le nombre à côté du nom de chaque joueur, dans le compteur et dans les détails. Seuls les membres de votre groupe en ont un.",
