@@ -1823,7 +1823,7 @@ fn prompt_texts(data_dir: Option<&Path>, lang: &str) -> PromptTexts {
         perm_loot: perm("permLoot", "See your loot: the items you pick up or receive, and what you gather"),
         perm_black_market: perm("permBlackMarket", "See the Black Cloud Merchants' stock when you open their shop: the items and their prices"),
         perm_kda: perm("permKda", "Count your kills, assists and deaths against players, naming the players you kill or help kill"),
-        perm_target: perm("permTarget", "See who you have targeted: a player's name, class, level, gear score and combat power"),
+        perm_target: perm("permTarget", "See who you have targeted: a player's name, class, level, gear score, combat power, legion, server, Abyss rank and whether they are an ally or an enemy"),
         perm_stats: perm("permStats", "See your character's stats, such as cooldown reduction"),
         perm_party: perm("permParty", "See your party members' names and classes"),
         perm_ready: perm("permReady", "See how many of your party have marked Ready, not who"),

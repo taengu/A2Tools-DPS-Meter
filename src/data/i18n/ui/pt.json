@@ -884,7 +884,7 @@
       "permLoot": "Ver seu saque: os itens que você pega ou recebe, e o que você coleta",
       "permBlackMarket": "Ver o estoque do Mercador da Nuvem Negra ao abrir a loja: os itens e seus preços",
       "permKda": "Contar seus abates, assistências e mortes contra jogadores, com o nome dos jogadores que você abate ou ajuda a abater",
-      "permTarget": "Ver quem você selecionou: o nome, a classe, o nível, a pontuação de equipamento e o poder de combate de um jogador",
+      "permTarget": "Ver quem você selecionou: o nome, a classe, o nível, a pontuação de equipamento, o poder de combate, a legião, o servidor e a patente do Abismo de um jogador, e se é aliado ou inimigo",
       "permStats": "Ver os atributos do seu personagem, como a redução de recarga",
       "permParty": "Ver os nomes e classes dos membros do seu grupo",
       "permReady": "Ver quantos do seu grupo marcaram Pronto, não quem",
