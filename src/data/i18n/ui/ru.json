@@ -1394,7 +1394,7 @@
     "CLERIC": "Целитель",
     "ELEMENTALIST": "Заклинатель",
     "CHANTER": "Чародей",
-    "FIGHTER": "Мастер кулака"
+    "FIGHTER": "Кулачник"
   },
   "dungeon": {
     "difficulty": {
