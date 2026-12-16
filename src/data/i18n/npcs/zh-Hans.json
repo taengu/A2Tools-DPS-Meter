@@ -10,7 +10,7 @@
     "isDummy": true
   },
   "2000002": {
-    "name": "Draconute Ranger",
+    "name": "德拉克纽特弓手",
     "isBoss": false
   },
   "2000004": {
@@ -18,7 +18,7 @@
     "isBoss": false
   },
   "2000053": {
-    "name": "Modified Krall Warrior",
+    "name": "改造克拉尔战士",
     "isBoss": false
   },
   "2000059": {
@@ -833,39 +833,39 @@
     "isBoss": false
   },
   "2090001": {
-    "name": "Forest Spirit",
+    "name": "森林精灵",
     "isBoss": false
   },
   "2090002": {
-    "name": "Forest Spirit",
+    "name": "森林精灵",
     "isBoss": false
   },
   "2090003": {
-    "name": "Aullaeu Mage",
+    "name": "阿尔拉乌魔法师",
     "isBoss": false
   },
   "2090004": {
-    "name": "Midsize Monster",
+    "name": "中型怪物",
     "isBoss": false
   },
   "2090005": {
-    "name": "Illusion Fragment",
+    "name": "幻影破片",
     "isBoss": false
   },
   "2090006": {
-    "name": "Fungie",
+    "name": "波奇",
     "isBoss": false
   },
   "2090007": {
-    "name": "Illusion Fragment",
+    "name": "幻影破片",
     "isBoss": false
   },
   "2090008": {
-    "name": "Illusion Fragment",
+    "name": "幻影破片",
     "isBoss": false
   },
   "2090009": {
-    "name": "Ancient Revenant Knight",
+    "name": "古代冤魂骑士",
     "isBoss": false
   },
   "2090010": {
@@ -947,7 +947,7 @@
     "isBoss": false
   },
   "2090029": {
-    "name": "Poison Flower",
+    "name": "毒气花",
     "isBoss": false
   },
   "2090030": {
@@ -1874,35 +1874,35 @@
     "isBoss": false
   },
   "2090331": {
-    "name": "Minion Level 1",
+    "name": "小兵第1阶段",
     "isBoss": false
   },
   "2090332": {
-    "name": "Minion Level 2",
+    "name": "小兵第2阶段",
     "isBoss": false
   },
   "2090333": {
-    "name": "Minion Level 3",
+    "name": "小兵第3阶段",
     "isBoss": false
   },
   "2090334": {
-    "name": "Minion Level 4",
+    "name": "小兵第4阶段",
     "isBoss": false
   },
   "2090335": {
-    "name": "Turret 1 Level",
+    "name": "砲塔第1阶段",
     "isBoss": false
   },
   "2090336": {
-    "name": "Turret 2 Level",
+    "name": "砲塔第2阶段",
     "isBoss": false
   },
   "2090337": {
-    "name": "Turret 3 Level",
+    "name": "砲塔第3阶段",
     "isBoss": false
   },
   "2090338": {
-    "name": "Turret 4 Level",
+    "name": "砲塔第4阶段",
     "isBoss": false
   },
   "2090339": {
@@ -1986,19 +1986,19 @@
     "isBoss": false
   },
   "2090381": {
-    "name": "Invincible Drakan",
+    "name": "无敌德拉坎",
     "isBoss": false
   },
   "2090382": {
-    "name": "Incapacitating Lakshmi",
+    "name": "气绝拉克修米",
     "isBoss": false
   },
   "2090383": {
-    "name": "Rapid Keneire",
+    "name": "快速凯尼尔",
     "isBoss": false
   },
   "2090384": {
-    "name": "Grappling Aulak",
+    "name": "逮捕乌拉克",
     "isBoss": false
   },
   "2090385": {
@@ -2058,11 +2058,11 @@
     "isBoss": false
   },
   "2090401": {
-    "name": "Elyos Core",
+    "name": "天族核",
     "isBoss": true
   },
   "2090402": {
-    "name": "Asmodian Core",
+    "name": "魔族核",
     "isBoss": true
   },
   "2090403": {
@@ -2082,35 +2082,35 @@
     "isBoss": false
   },
   "2090407": {
-    "name": "Healing Drakan",
+    "name": "恢复德拉坎",
     "isBoss": false
   },
   "2090408": {
-    "name": "Slumber Lakshmi",
+    "name": "睡眠拉克修米",
     "isBoss": false
   },
   "2090409": {
-    "name": "Swift Keneire",
+    "name": "神速凯尼尔",
     "isBoss": false
   },
   "2090410": {
-    "name": "Weakening Aulak",
+    "name": "弱化乌拉克",
     "isBoss": false
   },
   "2090411": {
-    "name": "Elyos Outer Turret",
+    "name": "天族外部砲塔",
     "isBoss": false
   },
   "2090412": {
-    "name": "Asmodians Outer Turret",
+    "name": "魔族外部砲塔",
     "isBoss": false
   },
   "2090413": {
-    "name": "Elyos Inner Turret",
+    "name": "天族内部砲塔",
     "isBoss": false
   },
   "2090414": {
-    "name": "Asmodian Inner Turret",
+    "name": "魔族内部砲塔",
     "isBoss": false
   },
   "2090415": {
@@ -2166,7 +2166,7 @@
     "isBoss": false
   },
   "2090428": {
-    "name": "Transcendent Bakarma",
+    "name": "超越的巴卡尔摩",
     "isBoss": true
   },
   "2090429": {
@@ -2340,7 +2340,7 @@
     "isBoss": false
   },
   "2090536": {
-    "name": "Punching Bag",
+    "name": "沙包",
     "isBoss": false,
     "isDummy": true
   },
@@ -2469,17 +2469,17 @@
     "isBoss": false
   },
   "2090656": {
-    "name": "Punching Bag",
+    "name": "沙包",
     "isBoss": false,
     "isDummy": true
   },
   "2090657": {
-    "name": "Punching Bag",
+    "name": "沙包",
     "isBoss": false,
     "isDummy": true
   },
   "2090658": {
-    "name": "Punching Bag",
+    "name": "沙包",
     "isBoss": false,
     "isDummy": true
   },
@@ -2628,7 +2628,7 @@
     "isDummy": true
   },
   "2090818": {
-    "name": "All (Spirit)",
+    "name": "All(精灵)",
     "isBoss": false
   },
   "2090865": {
@@ -2740,7 +2740,7 @@
     "isBoss": false
   },
   "2100035": {
-    "name": "Baby Odyle Spider",
+    "name": "小奥德蜘蛛",
     "isBoss": false
   },
   "2100036": {
@@ -2764,7 +2764,7 @@
     "isBoss": false
   },
   "2100042": {
-    "name": "Baby Marsh Spider",
+    "name": "沼地小蜘蛛",
     "isBoss": false
   },
   "2100044": {
@@ -3332,7 +3332,7 @@
     "isBoss": false
   },
   "2100464": {
-    "name": "Activated Large Balaur Totem",
+    "name": "启用的龙族大型图腾",
     "isBoss": false
   },
   "2100468": {
@@ -12980,91 +12980,91 @@
     "isBoss": false
   },
   "2301025": {
-    "name": "Ludra Follower Drakan",
+    "name": "卢德莱随从德拉坎",
     "isBoss": false
   },
   "2301026": {
-    "name": "Ludra Follower Beast",
+    "name": "卢德莱随从野兽",
     "isBoss": false
   },
   "2301027": {
-    "name": "Ludra Follower Warmage",
+    "name": "卢德莱随从魔法兵",
     "isBoss": false
   },
   "2301028": {
-    "name": "Ludra Follower Officer",
+    "name": "卢德莱随从军官",
     "isBoss": false
   },
   "2301029": {
-    "name": "Ludra Follower Scout",
+    "name": "卢德莱随从侦察兵",
     "isBoss": false
   },
   "2301030": {
-    "name": "Isolation Specialist Rahu",
+    "name": "隔绝者拉胡",
     "isBoss": true,
     "category": "圣域",
     "dungeonId": 600081,
     "tier": "简单"
   },
   "2301031": {
-    "name": "Abyssal Wings Ketu",
+    "name": "深渊翅膀凯图",
     "isBoss": true,
     "category": "圣域",
     "dungeonId": 600081,
     "tier": "简单"
   },
   "2301032": {
-    "name": "Central Abyss Fusion Reactor",
+    "name": "中央深渊融合炉",
     "isBoss": true,
     "category": "圣域",
     "dungeonId": 600081,
     "tier": "简单"
   },
   "2301033": {
-    "name": "Auxiliary Abyss Fusion Reactor",
+    "name": "深渊辅助融合炉",
     "isBoss": false
   },
   "2301034": {
-    "name": "Laser",
+    "name": "雷射",
     "isBoss": false
   },
   "2301035": {
-    "name": "Laser",
+    "name": "雷射",
     "isBoss": false
   },
   "2301036": {
-    "name": "Auxiliary Abyss Fusion Reactor",
+    "name": "深渊辅助融合炉",
     "isBoss": false
   },
   "2301037": {
-    "name": "Auxiliary Abyss Fusion Reactor",
+    "name": "深渊辅助融合炉",
     "isBoss": false
   },
   "2301038": {
-    "name": "Eternal Ludra",
+    "name": "永劫卢德莱",
     "isBoss": true,
     "category": "圣域",
     "dungeonId": 600081,
     "tier": "简单"
   },
   "2301042": {
-    "name": "Abyssal Drakan Armed Soldier",
+    "name": "深渊德拉坎武装兵",
     "isBoss": false
   },
   "2301043": {
-    "name": "Abyssal Beast",
+    "name": "深渊野兽",
     "isBoss": false
   },
   "2301044": {
-    "name": "Abyssal Drakan Mage Officer",
+    "name": "深渊德拉坎魔法士官",
     "isBoss": false
   },
   "2301045": {
-    "name": "Abyssal Drakan Chief",
+    "name": "深渊德拉坎指挥官",
     "isBoss": false
   },
   "2301046": {
-    "name": "Abyssal Drakan Scout Officer",
+    "name": "深渊德拉坎侦察士官",
     "isBoss": false
   },
   "2301047": {
@@ -13681,7 +13681,7 @@
     "isBoss": false
   },
   "2301223": {
-    "name": "Defiled Noxious Zone",
+    "name": "变质的毒性地带",
     "isBoss": false
   },
   "2301301": {
@@ -30167,475 +30167,475 @@
     "isBoss": false
   },
   "2670001": {
-    "name": "Ashpile Vasma",
+    "name": "灰烬巴斯马",
     "isBoss": true
   },
   "2670002": {
-    "name": "Abandoned Apostle Shuska",
+    "name": "被遗弃的使徒休斯卡",
     "isBoss": true
   },
   "2670003": {
-    "name": "32nd Division Tamer Vaikul",
+    "name": "第32军团驯兽师拜库尔",
     "isBoss": true
   },
   "2670004": {
-    "name": "32nd Division Assault Captain Gavir",
+    "name": "第32军团突击队长加比尔",
     "isBoss": true
   },
   "2670005": {
-    "name": "32nd Division Latri the Pitch-Black",
+    "name": "第32军团漆黑拉特利",
     "isBoss": true
   },
   "2670006": {
-    "name": "Ekan the Long-Winded",
+    "name": "独白埃坎",
     "isBoss": true
   },
   "2670007": {
-    "name": "32nd Division Assault Trooper Vikri",
+    "name": "第32军团突击队比克里",
     "isBoss": true
   },
   "2670008": {
-    "name": "Eternal Doom Bestan",
+    "name": "永灭贝斯坦",
     "isBoss": true
   },
   "2670009": {
-    "name": "Distorted Zarama",
+    "name": "歪曲的札拉马",
     "isBoss": true
   },
   "2670010": {
-    "name": "Hermit Chayamu",
+    "name": "隐遁者查亚姆",
     "isBoss": true
   },
   "2670011": {
-    "name": "Wanderer Adar",
+    "name": "徘徊者阿达尔",
     "isBoss": true
   },
   "2670012": {
-    "name": "Executioner Vidala",
+    "name": "处刑人毕达拉",
     "isBoss": true
   },
   "2670013": {
-    "name": "Blackstorm Tuhan",
+    "name": "黑色暴风图汗",
     "isBoss": true
   },
   "2670014": {
-    "name": "Furious Rahasa",
+    "name": "激怒拉哈沙",
     "isBoss": true
   },
   "2670015": {
-    "name": "Akula of Chaos",
+    "name": "浑沌阿库尔拉",
     "isBoss": true
   },
   "2670016": {
-    "name": "Hallucinogenic Barama",
+    "name": "幻觉巴拉马",
     "isBoss": true
   },
   "2670017": {
-    "name": "Greedy Lahas",
+    "name": "贪欲拉哈斯",
     "isBoss": true
   },
   "2670018": {
-    "name": "32nd Division Twisted Kutira",
+    "name": "第32军团扭曲的库提拉",
     "isBoss": true
   },
   "2670019": {
-    "name": "Beguiling Varti",
+    "name": "迷惑巴尔提",
     "isBoss": true
   },
   "2670020": {
-    "name": "32nd Division Fanatic Uraga",
+    "name": "第32军团蛇毒乌拉加",
     "isBoss": true
   },
   "2670021": {
-    "name": "32nd Division Evil Spirit Yatu",
+    "name": "第32军团恶鬼亚图",
     "isBoss": true
   },
   "2670022": {
-    "name": "32nd Division Arrogant Dirta",
+    "name": "第32军团傲慢的迪勒塔",
     "isBoss": true
   },
   "2670023": {
-    "name": "Eroded Apostle Kalusha",
+    "name": "腐蚀的使徒卡尔路夏",
     "isBoss": true
   },
   "2670024": {
-    "name": "Withered Butam",
+    "name": "干枯的卜坦",
     "isBoss": true
   },
   "2670025": {
-    "name": "32nd Division Assault Captain Sahga",
+    "name": "第32军团突击队长沙戛",
     "isBoss": true
   },
   "2670026": {
-    "name": "32nd Division Vanguard Captain Tamatha",
+    "name": "第32军团先锋将塔玛塔",
     "isBoss": true
   },
   "2670027": {
-    "name": "Zalam the Fierce",
+    "name": "猛烈的札尔蓝",
     "isBoss": true
   },
   "2670028": {
-    "name": "Guhamu the Savage",
+    "name": "凶暴的古哈姆",
     "isBoss": true
   },
   "2670029": {
-    "name": "Shuniam the Hollow",
+    "name": "空虚的休尼安",
     "isBoss": true
   },
   "2670030": {
-    "name": "32nd Division Harvest Manager Karda",
+    "name": "第32军团收获者卡尔达",
     "isBoss": true
   },
   "2670031": {
-    "name": "32nd Division Scouts Captain Rohita",
+    "name": "第32军团侦察队长罗西塔",
     "isBoss": true
   },
   "2670032": {
-    "name": "32nd Division Scouts Captain Arishu",
+    "name": "第32军团搜索队长亚利修",
     "isBoss": true
   },
   "2670033": {
-    "name": "32nd Division Harvest Manager Ashat",
+    "name": "第32军团收获者亚夏特",
     "isBoss": true
   },
   "2670034": {
-    "name": "Upadhi the False",
+    "name": "虚伪乌帕迪",
     "isBoss": true
   },
   "2670035": {
-    "name": "Tenacious Amur",
+    "name": "执念阿姆勒",
     "isBoss": true
   },
   "2670036": {
-    "name": "Hungry Khumar",
+    "name": "饥饿的库玛尔",
     "isBoss": true
   },
   "2670037": {
-    "name": "32nd Division Berserker Gatu",
+    "name": "第32军团狂战士加图",
     "isBoss": true
   },
   "2670038": {
-    "name": "32nd Division Assault Troopers Captain Sharad",
+    "name": "第32军团突击队长夏拉德",
     "isBoss": true
   },
   "2670039": {
-    "name": "Distorted Karotei",
+    "name": "歪曲的卡罗特",
     "isBoss": true
   },
   "2670040": {
-    "name": "Distorted Muka",
+    "name": "歪曲的姆卡",
     "isBoss": true
   },
   "2670041": {
-    "name": "Air Raiders Captain Tahla",
+    "name": "空袭部队长塔尔拉",
     "isBoss": true
   },
   "2670042": {
-    "name": "Distorted Nishad",
+    "name": "歪曲的倪夏德",
     "isBoss": true
   },
   "2670043": {
-    "name": "Distorted Kavanda",
+    "name": "歪曲的卡班达",
     "isBoss": true
   },
   "2670044": {
-    "name": "Distorted Yatudana",
+    "name": "歪曲的亚图达纳",
     "isBoss": true
   },
   "2670045": {
-    "name": "Air Raiders Captain Gahana",
+    "name": "空袭部队长加哈那",
     "isBoss": true
   },
   "2670046": {
-    "name": "Distorted Gardha",
+    "name": "歪曲的加勒达",
     "isBoss": true
   },
   "2670047": {
-    "name": "Soulless Rahald",
+    "name": "失去灵魂的拉哈尔德",
     "isBoss": true
   },
   "2670048": {
-    "name": "32nd Division Conscript Morien",
+    "name": "第32军团从军守护者莫利恩",
     "isBoss": true
   },
   "2670049": {
-    "name": "32nd Division Vakra",
+    "name": "第32军团瓦克拉",
     "isBoss": true
   },
   "2670050": {
-    "name": "32nd Division Prapha",
+    "name": "第32军团普拉帕",
     "isBoss": true
   },
   "2670051": {
-    "name": "32nd Division Conscript Mostey",
+    "name": "第32军团从军守护者莫斯提",
     "isBoss": true
   },
   "2670052": {
-    "name": "Soulless Tarren",
+    "name": "失去灵魂的塔瑞",
     "isBoss": true
   },
   "2670053": {
-    "name": "Distorted High Commander Nahid",
+    "name": "歪曲的军团长纳希德",
     "isBoss": true
   },
   "2670054": {
-    "name": "Distorted High Commander Nirmala",
+    "name": "歪曲的军团长尼勒马拉",
     "isBoss": true
   },
   "2670055": {
-    "name": "Distorted Division Commander Durdhara",
+    "name": "歪曲的师团长杜勒达拉",
     "isBoss": true
   },
   "2670056": {
-    "name": "Distorted Laksha",
+    "name": "歪曲的拉克夏",
     "isBoss": true
   },
   "2670057": {
-    "name": "Distorted Archon Eldric",
+    "name": "歪曲的执政官艾德瑞克",
     "isBoss": true
   },
   "2670058": {
-    "name": "Distorted High Commander Lagta",
+    "name": "歪曲的军团长拉格塔",
     "isBoss": true
   },
   "2670059": {
-    "name": "Distorted High Commander Zunewgishe",
+    "name": "歪曲的军团长兹纽基许",
     "isBoss": true
   },
   "2670060": {
-    "name": "Distorted Guardian Lankris",
+    "name": "歪曲的守卫者蓝克利斯",
     "isBoss": true
   },
   "2670061": {
-    "name": "Distorted Thamon",
+    "name": "歪曲的塔蒙德",
     "isBoss": true
   },
   "2670062": {
-    "name": "Distorted Captain Bhasti",
+    "name": "歪曲的部队长巴斯提",
     "isBoss": true
   },
   "2670063": {
-    "name": "Distorted Captain Vashid",
+    "name": "歪曲的副队长巴许德",
     "isBoss": true
   },
   "2670064": {
-    "name": "Distorted Captain Murak",
+    "name": "歪曲的副队长姆拉克",
     "isBoss": true
   },
   "2670065": {
-    "name": "Twisted Vice Captain Urgan",
+    "name": "扭曲的部队长乌尔干",
     "isBoss": true
   },
   "2670066": {
-    "name": "Twisted Vice Captain Anushan",
+    "name": "扭曲的部队长阿努先",
     "isBoss": true
   },
   "2670067": {
-    "name": "Twisted Vice Captain Samank",
+    "name": "扭曲的部队长山曼克",
     "isBoss": true
   },
   "2670068": {
-    "name": "Twisted Vice Captain Antados",
+    "name": "扭曲的部队长安塔多斯",
     "isBoss": true
   },
   "2670069": {
-    "name": "Abandoned Warrior Hector",
+    "name": "被遗弃的战士汉托尔",
     "isBoss": true
   },
   "2670070": {
-    "name": "Accursed Pallarus",
+    "name": "被诅咒的帕拉路斯",
     "isBoss": true
   },
   "2670071": {
-    "name": "Wanderer Hansamu",
+    "name": "流浪者汉夏姆",
     "isBoss": true
   },
   "2670072": {
-    "name": "Corrupted Archon Askolt",
+    "name": "堕落的执政官阿斯阔特",
     "isBoss": true
   },
   "2670073": {
-    "name": "32nd Division Assault Trooper Putika",
+    "name": "第32军团突击队普提卡",
     "isBoss": true
   },
   "2670074": {
-    "name": "Granir the Solitary",
+    "name": "孤独的格拉尼勒",
     "isBoss": true
   },
   "2670075": {
-    "name": "Corrupted Archon Duebledd",
+    "name": "堕落的执政官杜布雷德",
     "isBoss": true
   },
   "2670076": {
-    "name": "32nd Division Samdiya of Twilight",
+    "name": "第32军团黄昏珊迪亚",
     "isBoss": true
   },
   "2670077": {
-    "name": "32nd Division Chadma of the Daybreak",
+    "name": "第32军团黎明查德玛",
     "isBoss": true
   },
   "2670078": {
-    "name": "Corrupted Archon Ghatt",
+    "name": "堕落的执政官加特",
     "isBoss": true
   },
   "2670079": {
-    "name": "Bewitching Ulos",
+    "name": "眩惑乌尔洛斯",
     "isBoss": true
   },
   "2670080": {
-    "name": "32nd Division Vanguard Brasha",
+    "name": "第32军团先锋队布拉夏",
     "isBoss": true
   },
   "2670081": {
-    "name": "Corrupted Archon Verkron",
+    "name": "堕落的执政官贝尔克伦",
     "isBoss": true
   },
   "2670082": {
-    "name": "Steel Ayas",
+    "name": "钢铁阿亚斯",
     "isBoss": true
   },
   "2670083": {
-    "name": "Dim Larson",
+    "name": "愚钝的拉尔孙",
     "isBoss": true
   },
   "2670084": {
-    "name": "Eroded Warrior Stakard",
+    "name": "腐蚀的战士斯塔卡德",
     "isBoss": true
   },
   "2670085": {
-    "name": "Distorted Deputy Commander Laturini",
+    "name": "歪曲的副军团长拉特利尼",
     "isBoss": true
   },
   "2670086": {
-    "name": "Distorted Captain Rakhta",
+    "name": "歪曲的副队长拉塔",
     "isBoss": true
   },
   "2670087": {
-    "name": "Distorted Captain Miunah",
+    "name": "歪曲的副队长玛乌那",
     "isBoss": true
   },
   "2670088": {
-    "name": "Distorted Atman",
+    "name": "歪曲的亚特曼",
     "isBoss": true
   },
   "2670089": {
-    "name": "Distorted Captain Droha",
+    "name": "歪曲的副队长德洛哈",
     "isBoss": true
   },
   "2670090": {
-    "name": "Distorted Captain Arunt",
+    "name": "歪曲的副队长亚伦特",
     "isBoss": true
   },
   "2670091": {
-    "name": "Distorted Daithi",
+    "name": "歪曲的达伊提",
     "isBoss": true
   },
   "2670092": {
-    "name": "Distorted Captain Vishaka",
+    "name": "歪曲的副队长比夏卡",
     "isBoss": true
   },
   "2670093": {
-    "name": "Distorted Captain Uparha",
+    "name": "歪曲的副队长乌帕拉",
     "isBoss": true
   },
   "2670094": {
-    "name": "Distorted Captain Vaira",
+    "name": "歪曲的副队长巴伊拉",
     "isBoss": true
   },
   "2670095": {
-    "name": "32nd Division Warlord Grumghar",
+    "name": "第32军团战争君主格鲁加尔",
     "isBoss": true
   },
   "2670096": {
-    "name": "32nd Division Warlord Dregthor",
+    "name": "第32军团战争君主德雷托尔",
     "isBoss": true
   },
   "2670097": {
-    "name": "32nd Division Skirmisher Zurta",
+    "name": "第32军团斥候队朱尔塔",
     "isBoss": true
   },
   "2670098": {
-    "name": "Samaf the Ebon Claw",
+    "name": "漆黑脚爪沙玛普",
     "isBoss": true
   },
   "2670099": {
-    "name": "Heretic Vidara",
+    "name": "叛教者毕达拉",
     "isBoss": true
   },
   "2670100": {
-    "name": "Eroded Oga",
+    "name": "腐蚀奥加",
     "isBoss": true
   },
   "2670101": {
-    "name": "Decaying Pshatcha",
+    "name": "腐烂的皮夏查",
     "isBoss": true
   },
   "2670102": {
-    "name": "Heretic Sharina",
+    "name": "叛教者夏利那",
     "isBoss": true
   },
   "2670103": {
-    "name": "Vengeful Claw Dosha",
+    "name": "怨愤脚爪杜沙",
     "isBoss": true
   },
   "2670104": {
-    "name": "32nd Division Skirmisher Rovha",
+    "name": "第32军团斥候队罗瓦",
     "isBoss": true
   },
   "2670105": {
-    "name": "32nd Division Warlord Broksha",
+    "name": "第32军团战争君主布罗夏",
     "isBoss": true
   },
   "2670106": {
-    "name": "32nd Division Warlord Tarkhan",
+    "name": "第32军团战争君主塔尔坎",
     "isBoss": true
   },
   "2670107": {
-    "name": "Distorted Captain Uchanda",
+    "name": "歪曲的副队长乌参达",
     "isBoss": true
   },
   "2670108": {
-    "name": "Distorted Tarva",
+    "name": "歪曲的塔鲁巴",
     "isBoss": true
   },
   "2670109": {
-    "name": "Distorted Captain Irisha",
+    "name": "歪曲的副队长伊利沙",
     "isBoss": true
   },
   "2670110": {
-    "name": "Distorted Captain Samaya",
+    "name": "歪曲的副队长沙玛亚",
     "isBoss": true
   },
   "2670111": {
-    "name": "Distorted Kragvald",
+    "name": "歪曲的克拉格瓦德",
     "isBoss": true
   },
   "2670112": {
-    "name": "Distorted Captain Narakha",
+    "name": "歪曲的副队长那拉卡",
     "isBoss": true
   },
   "2670113": {
-    "name": "Twisted High Commander Zorshiv",
+    "name": "扭曲的军团长卓尔许布",
     "isBoss": true
   },
   "2670114": {
-    "name": "Twisted Deputy Commander Khuntala",
+    "name": "扭曲的副军团长坤塔拉",
     "isBoss": true
   },
   "2670115": {
-    "name": "Rift Guardian Lord Mahabali",
+    "name": "裂缝守护神将玛哈巴利",
     "isBoss": true
   },
   "2670116": {
-    "name": "Rift Guardian Lord Tamapala",
+    "name": "裂缝守护神将塔玛帕拉",
     "isBoss": true
   },
   "2670117": {
-    "name": "Twisted Deputy Commander Kaliya",
+    "name": "扭曲的副军团长卡尔利亚",
     "isBoss": true
   },
   "2670118": {
-    "name": "Twisted High Commander Baranath",
+    "name": "扭曲的军团长瓦拉纳特",
     "isBoss": true
   },
   "2680000": {
@@ -30923,83 +30923,83 @@
     "isBoss": false
   },
   "2700070": {
-    "name": "Cellar Aullaeu Chaser",
+    "name": "储藏库阿尔拉乌追击兵",
     "isBoss": false
   },
   "2700071": {
-    "name": "Cellar Konutin Tracker",
+    "name": "储藏库可努提追踪员",
     "isBoss": false
   },
   "2700072": {
-    "name": "Root Aullaeu Priest",
+    "name": "根之阿尔拉乌祭司",
     "isBoss": false
   },
   "2700076": {
-    "name": "Root Aullaeu Guard",
+    "name": "根之阿尔拉乌警备兵",
     "isBoss": false
   },
   "2700077": {
-    "name": "Root Aullaeu Sentry",
+    "name": "根之阿尔拉乌警戒兵",
     "isBoss": false
   },
   "2700078": {
-    "name": "Root Aullaeu Shaman",
+    "name": "根之阿尔拉乌咒术士",
     "isBoss": false
   },
   "2700079": {
-    "name": "Cellar Aullaeu Chaser",
+    "name": "储藏库阿尔拉乌追击兵",
     "isBoss": false
   },
   "2700080": {
-    "name": "Cellar Konutin Tracker",
+    "name": "储藏库可努提追踪员",
     "isBoss": false
   },
   "2700081": {
-    "name": "Cellar Konutin Worker",
+    "name": "储藏库可努提工人",
     "isBoss": false
   },
   "2700082": {
-    "name": "Cellar Pino Worker",
+    "name": "储藏库皮诺工人",
     "isBoss": false
   },
   "2700083": {
-    "name": "Root Cellar Pino Fighter",
+    "name": "根储藏库皮诺打手",
     "isBoss": false
   },
   "2700085": {
-    "name": "Root Aullaeu Explosion Totem",
+    "name": "根之阿尔拉乌爆炸图腾",
     "isBoss": false
   },
   "2700086": {
-    "name": "Root Aullaeu Censer",
+    "name": "根之阿尔拉乌香炉",
     "isBoss": false
   },
   "2700087": {
-    "name": "Root Totem Shaman",
+    "name": "根之图腾术士",
     "isBoss": false
   },
   "2700088": {
-    "name": "Root Totem Shaman",
+    "name": "根之图腾术士",
     "isBoss": false
   },
   "2700089": {
-    "name": "Gatekeeper Pinopi",
+    "name": "守门人皮诺彼",
     "isBoss": true
   },
   "2700090": {
-    "name": "Root Totem Shaman",
+    "name": "根之图腾术士",
     "isBoss": false
   },
   "2700091": {
-    "name": "Aultross",
+    "name": "奥特罗斯",
     "isBoss": true
   },
   "2700092": {
-    "name": "Aultross",
+    "name": "奥特罗斯",
     "isBoss": true
   },
   "2700093": {
-    "name": "Gatekeeper Pinopi",
+    "name": "守门人皮诺彼",
     "isBoss": false
   },
   "2700094": {
@@ -31027,7 +31027,7 @@
     "isBoss": true
   },
   "2700209": {
-    "name": "Root Aullaeu Summoner",
+    "name": "根之阿尔拉乌召唤师",
     "isBoss": false
   },
   "2700238": {
@@ -33724,7 +33724,7 @@
     "isBoss": false
   },
   "2701585": {
-    "name": "镜子守护者",
+    "name": "遗忘荣耀阿尔玛尔",
     "isBoss": true
   },
   "2701586": {
@@ -34180,11 +34180,11 @@
     "isBoss": false
   },
   "2701699": {
-    "name": "地下神殿凶猛的拉姆普",
+    "name": "凶猛的拉姆普",
     "isBoss": false
   },
   "2701700": {
-    "name": "地下神殿拉姆普",
+    "name": "地下拉姆普",
     "isBoss": false
   },
   "2701701": {
@@ -35184,7 +35184,7 @@
     "isBoss": false
   },
   "2702022": {
-    "name": "Root Totem Shaman",
+    "name": "根之图腾术士",
     "isBoss": false
   },
   "2702023": {
@@ -35368,15 +35368,15 @@
     "isBoss": false
   },
   "2702068": {
-    "name": "莱卡恩警戒兵",
+    "name": "雾鬃战士",
     "isBoss": false
   },
   "2702069": {
-    "name": "莱卡恩警戒兵",
+    "name": "雾鬃战士",
     "isBoss": false
   },
   "2702070": {
-    "name": "莱卡恩治疗师",
+    "name": "雾鬃咒术士",
     "isBoss": false
   },
   "2702071": {
@@ -35436,23 +35436,23 @@
     "isBoss": false
   },
   "2702085": {
-    "name": "莱卡恩斗士",
+    "name": "雾鬃训练兵",
     "isBoss": false
   },
   "2702086": {
-    "name": "莱卡恩警戒兵",
+    "name": "雾鬃精锐兵",
     "isBoss": false
   },
   "2702087": {
-    "name": "莱卡恩警戒兵",
+    "name": "雾鬃精锐兵",
     "isBoss": false
   },
   "2702088": {
-    "name": "莱卡恩治疗师",
+    "name": "雾鬃咒术士",
     "isBoss": false
   },
   "2702089": {
-    "name": "莱卡恩治疗师",
+    "name": "雾鬃咒术士",
     "isBoss": false
   },
   "2702090": {
@@ -35564,23 +35564,23 @@
     "isBoss": false
   },
   "2702117": {
-    "name": "德拉坎先遣队武装野兽",
+    "name": "殿堂看门犬",
     "isBoss": false
   },
   "2702118": {
-    "name": "德拉坎武装兵",
+    "name": "殿堂监视兵",
     "isBoss": false
   },
   "2702120": {
-    "name": "德拉坎斥候兵",
+    "name": "殿堂监视兵",
     "isBoss": false
   },
   "2702121": {
-    "name": "德拉坎监视者",
+    "name": "殿堂监视队长",
     "isBoss": false
   },
   "2702122": {
-    "name": "德拉坎魔力支援兵",
+    "name": "殿堂监视兵",
     "isBoss": false
   },
   "2702123": {
@@ -35592,31 +35592,31 @@
     "isBoss": false
   },
   "2702125": {
-    "name": "堕落的命运守护者护法星",
+    "name": "西吉贝尔特亲卫队",
     "isBoss": false
   },
   "2702126": {
-    "name": "堕落的命运守护者监视者",
+    "name": "西吉贝尔特亲卫队",
     "isBoss": false
   },
   "2702127": {
-    "name": "堕落的命运守护者监视者",
+    "name": "西吉贝尔特亲卫队",
     "isBoss": false
   },
   "2702128": {
-    "name": "堕落的命运守护者首席教官",
+    "name": "西吉贝尔特亲卫队长",
     "isBoss": false
   },
   "2702129": {
-    "name": "堕落的命运守护者注视者",
+    "name": "西吉贝尔特亲卫队",
     "isBoss": false
   },
   "2702130": {
-    "name": "被支配的守护者灵魂",
+    "name": "被支配的执政官灵魂",
     "isBoss": false
   },
   "2702131": {
-    "name": "流淌的毒血",
+    "name": "毒血",
     "isBoss": false
   },
   "2702132": {
@@ -35644,11 +35644,11 @@
     "isBoss": true
   },
   "2702138": {
-    "name": "淹没的德拉坎先遣队工兵",
+    "name": "淹没的德拉坎战斗兵",
     "isBoss": false
   },
   "2702140": {
-    "name": "淹没的德拉坎空袭部队兵器",
+    "name": "淹没的空袭部队兵器",
     "isBoss": false
   },
   "2702141": {
@@ -35844,19 +35844,19 @@
     "isBoss": false
   },
   "2702195": {
-    "name": "迷宫洞警戒姆姆",
+    "name": "努努族警戒姆克尔",
     "isBoss": false
   },
   "2702196": {
-    "name": "迷宫洞战士姆姆",
+    "name": "努努族战士姆克尔",
     "isBoss": false
   },
   "2702197": {
-    "name": "迷宫洞管理者赫勒卡",
+    "name": "队长努努卡",
     "isBoss": true
   },
   "2702198": {
-    "name": "仿冒管理者姆姆",
+    "name": "看起来像队长的姆克尔",
     "isBoss": false
   },
   "2702199": {
@@ -36940,27 +36940,27 @@
     "isBoss": true
   },
   "2702515": {
-    "name": "觉醒的德拉坎先遣队工兵",
+    "name": "淹没的德拉坎战斗兵",
     "isBoss": false
   },
   "2702517": {
-    "name": "觉醒的德拉坎空袭部队兵器",
+    "name": "淹没的空袭部队兵器",
     "isBoss": false
   },
   "2702518": {
-    "name": "觉醒的德拉坎训练队长",
+    "name": "淹没的德拉坎训练队长",
     "isBoss": false
   },
   "2702519": {
-    "name": "觉醒的德拉坎一般兵",
+    "name": "淹没的德拉坎一般兵",
     "isBoss": false
   },
   "2702520": {
-    "name": "觉醒的德拉坎武装野兽",
+    "name": "淹没的德拉坎武装野兽",
     "isBoss": false
   },
   "2702521": {
-    "name": "觉醒的德拉坎魔力支援兵",
+    "name": "淹没的德拉坎魔力支援兵",
     "isBoss": false
   },
   "2702524": {
@@ -36968,11 +36968,11 @@
     "isBoss": true
   },
   "2702525": {
-    "name": "被蚕食的德拉坎先遣队工兵",
+    "name": "被蚕食的德拉坎战斗兵",
     "isBoss": false
   },
   "2702527": {
-    "name": "被蚕食的德拉坎空袭部队兵器",
+    "name": "被蚕食的空袭部队兵器",
     "isBoss": false
   },
   "2702528": {
@@ -36996,27 +36996,27 @@
     "isBoss": true
   },
   "2702535": {
-    "name": "狂暴的德拉坎先遣队工兵",
+    "name": "觉醒的德拉坎战斗兵",
     "isBoss": false
   },
   "2702537": {
-    "name": "狂暴的德拉坎空袭部队兵器",
+    "name": "觉醒的空袭部队兵器",
     "isBoss": false
   },
   "2702538": {
-    "name": "狂暴的德拉坎训练队长",
+    "name": "觉醒的德拉坎训练队长",
     "isBoss": false
   },
   "2702539": {
-    "name": "狂暴的德拉坎一般兵",
+    "name": "觉醒的德拉坎一般兵",
     "isBoss": false
   },
   "2702540": {
-    "name": "狂暴的德拉坎武装野兽",
+    "name": "觉醒的德拉坎武装野兽",
     "isBoss": false
   },
   "2702541": {
-    "name": "狂暴的德拉坎魔力支援兵",
+    "name": "觉醒的德拉坎魔力支援兵",
     "isBoss": false
   },
   "2702544": {
@@ -37024,27 +37024,27 @@
     "isBoss": true
   },
   "2702545": {
-    "name": "深渊德拉坎先遣队工兵",
+    "name": "绝望的德拉坎战斗兵",
     "isBoss": false
   },
   "2702547": {
-    "name": "深渊德拉坎空袭部队兵器",
+    "name": "绝望空袭部队兵器",
     "isBoss": false
   },
   "2702548": {
-    "name": "深渊德拉坎训练队长",
+    "name": "绝望的德拉坎训练队长",
     "isBoss": false
   },
   "2702549": {
-    "name": "深渊德拉坎一般兵",
+    "name": "绝望的德拉坎一般兵",
     "isBoss": false
   },
   "2702550": {
-    "name": "深渊德拉坎武装野兽",
+    "name": "绝望的德拉坎武装野兽",
     "isBoss": false
   },
   "2702551": {
-    "name": "深渊德拉坎魔力支援兵",
+    "name": "绝望的德拉坎魔力支援兵",
     "isBoss": false
   },
   "2702554": {
@@ -38825,455 +38825,455 @@
     "isBoss": false
   },
   "2900208": {
-    "name": "Hugo (Specimen)",
+    "name": "修古(样本)",
     "isBoss": false
   },
   "2900209": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900210": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900211": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900212": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900213": {
-    "name": "Kromede (Specimen)",
+    "name": "克罗梅德(样本)",
     "isBoss": false
   },
   "2900214": {
-    "name": "Hadala",
+    "name": "哈达尔",
     "isBoss": false
   },
   "2900215": {
-    "name": "Gerod (Specimen)",
+    "name": "凯洛特(样本)",
     "isBoss": false
   },
   "2900216": {
-    "name": "Ulgorn (Specimen)",
+    "name": "邬尔古伦(样本)",
     "isBoss": false
   },
   "2900217": {
-    "name": "Luteros",
+    "name": "路特斯",
     "isBoss": false
   },
   "2900218": {
-    "name": "Chloris (Specimen)",
+    "name": "克萝莉丝(样本)",
     "isBoss": false
   },
   "2900219": {
-    "name": "Reda (Specimen)",
+    "name": "雷伊达(样本)",
     "isBoss": false
   },
   "2900220": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900221": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900222": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900223": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900224": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900225": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900226": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900227": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900228": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900229": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900230": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900231": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900232": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900233": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900234": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900235": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900236": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900237": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900238": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900239": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900240": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900241": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900242": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900243": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900244": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900245": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900246": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900247": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900248": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900249": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900250": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900251": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900252": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900253": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900254": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900255": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900256": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900257": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900258": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900259": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900262": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900265": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900266": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900267": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900268": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900269": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900270": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900271": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900272": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900273": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900274": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900275": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900276": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900277": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900278": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900279": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900280": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900281": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900282": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900283": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900292": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900293": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900294": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900295": {
-    "name": "Nemon",
+    "name": "奈蒙",
     "isBoss": false
   },
   "2900296": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900297": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900298": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900299": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900300": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900301": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900302": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900303": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900304": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900305": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900306": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900307": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900308": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900309": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900310": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900311": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900312": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900313": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900314": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900315": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900316": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900317": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900318": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900319": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900320": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900321": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900322": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900323": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900324": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900325": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900326": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900327": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900328": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900329": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900330": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900331": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2900332": {
-    "name": "NPC (Specimen)",
+    "name": "NPC(样本)",
     "isBoss": false
   },
   "2910001": {
@@ -39449,55 +39449,55 @@
     "isBoss": false
   },
   "2920014": {
-    "name": "Explosion Trap",
+    "name": "爆炸圈套",
     "isBoss": false
   },
   "2920015": {
-    "name": "Ensnaring Trap",
+    "name": "结缚圈套",
     "isBoss": false
   },
   "2920016": {
-    "name": "Ensnaring Trap",
+    "name": "结缚圈套",
     "isBoss": false
   },
   "2920017": {
-    "name": "Ensnaring Trap",
+    "name": "结缚圈套",
     "isBoss": false
   },
   "2920018": {
-    "name": "Ensnaring Trap",
+    "name": "结缚圈套",
     "isBoss": false
   },
   "2920020": {
-    "name": "Balaur Flag",
+    "name": "龙族旗帜",
     "isBoss": false
   },
   "2920021": {
-    "name": "Sharp Aulak",
+    "name": "尖锐的乌拉克",
     "isBoss": false
   },
   "2920022": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920023": {
-    "name": "Trafficker Duduri",
+    "name": "走私商杜杜里",
     "isBoss": false
   },
   "2920024": {
-    "name": "Ritualist Aulisa",
+    "name": "祭司长奥乌利沙",
     "isBoss": false
   },
   "2920025": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920026": {
-    "name": "Contaminated Spores",
+    "name": "污染孢子",
     "isBoss": false
   },
   "2920027": {
-    "name": "Naga Elite Priest",
+    "name": "纳迦精锐祭司",
     "isBoss": false
   },
   "2920028": {
@@ -39529,11 +39529,11 @@
     "isBoss": false
   },
   "2920035": {
-    "name": "Manager Nasium",
+    "name": "管理者纳吉温",
     "isBoss": false
   },
   "2920036": {
-    "name": "Oathbreaker Gartua",
+    "name": "毁约者卡尔吐亚",
     "isBoss": false
   },
   "2920037": {
@@ -39541,87 +39541,87 @@
     "isBoss": false
   },
   "2920038": {
-    "name": "Baby Odyle Spider",
+    "name": "小奥德蜘蛛",
     "isBoss": false
   },
   "2920039": {
-    "name": "Drakan Unique",
+    "name": "德拉坎命名怪物",
     "isBoss": false
   },
   "2920040": {
-    "name": "Mutated Sura Mage",
+    "name": "变异修罗魔法师",
     "isBoss": false
   },
   "2920041": {
-    "name": "Baby Odyle Spider",
+    "name": "小奥德蜘蛛",
     "isBoss": false
   },
   "2920042": {
-    "name": "Baby Odyle Spider",
+    "name": "小奥德蜘蛛",
     "isBoss": false
   },
   "2920043": {
-    "name": "Baby Odyle Spider",
+    "name": "小奥德蜘蛛",
     "isBoss": false
   },
   "2920044": {
-    "name": "Krao Magic Test Subject",
+    "name": "克劳魔法实验体",
     "isBoss": false
   },
   "2920045": {
-    "name": "Croka",
+    "name": "克罗卡",
     "isBoss": false
   },
   "2920046": {
-    "name": "Krao Giant Test Subject",
+    "name": "克劳巨大实验体",
     "isBoss": false
   },
   "2920047": {
-    "name": "Krao Giant Test Subject",
+    "name": "克劳巨大实验体",
     "isBoss": false
   },
   "2920048": {
-    "name": "Predator Saraswati",
+    "name": "捕食者萨拉斯瓦提",
     "isBoss": false
   },
   "2920049": {
-    "name": "Draconute Elite Warden",
+    "name": "德拉克纽特精锐管理者",
     "isBoss": false
   },
   "2920050": {
-    "name": "High Priestess's Illusion",
+    "name": "大祭司幻影",
     "isBoss": false
   },
   "2920051": {
-    "name": "Baby Odyle Spider",
+    "name": "小奥德蜘蛛",
     "isBoss": false
   },
   "2920052": {
-    "name": "Baby Odyle Spider",
+    "name": "小奥德蜘蛛",
     "isBoss": false
   },
   "2920053": {
-    "name": "Baby Odyle Spider",
+    "name": "小奥德蜘蛛",
     "isBoss": false
   },
   "2920054": {
-    "name": "Aultross",
+    "name": "奥特罗斯",
     "isBoss": false
   },
   "2920055": {
-    "name": "All (Spirit)",
+    "name": "All(精灵)",
     "isBoss": false
   },
   "2920056": {
-    "name": "Healing Totem",
+    "name": "治愈图腾",
     "isBoss": false
   },
   "2920057": {
-    "name": "Large Aullaeu Totem",
+    "name": "大阿尔拉乌图腾",
     "isBoss": false
   },
   "2920058": {
-    "name": "Blazing Totem",
+    "name": "灼热图腾",
     "isBoss": false
   },
   "2920059": {
@@ -39637,15 +39637,15 @@
     "isBoss": false
   },
   "2920062": {
-    "name": "Healing Totem",
+    "name": "治愈图腾",
     "isBoss": false
   },
   "2920063": {
-    "name": "Blazing Totem",
+    "name": "灼热图腾",
     "isBoss": false
   },
   "2920064": {
-    "name": "Draconute Elite Warden",
+    "name": "德拉克纽特精锐管理者",
     "isBoss": false
   },
   "2920065": {
@@ -39657,15 +39657,15 @@
     "isBoss": false
   },
   "2920067": {
-    "name": "Fire Spirit 1",
+    "name": "火精灵1",
     "isBoss": false
   },
   "2920068": {
-    "name": "Fire Spirit 2",
+    "name": "火精灵2",
     "isBoss": false
   },
   "2920069": {
-    "name": "Water Spirit 1",
+    "name": "水精灵1",
     "isBoss": false
   },
   "2920070": {
@@ -39673,35 +39673,35 @@
     "isBoss": false
   },
   "2920071": {
-    "name": "Primeval Spirit 1",
+    "name": "太古精灵1",
     "isBoss": false
   },
   "2920072": {
-    "name": "Trafficker Duduri",
+    "name": "走私商杜杜里",
     "isBoss": false
   },
   "2920083": {
-    "name": "Healing Aura",
+    "name": "治愈气息",
     "isBoss": false
   },
   "2920084": {
-    "name": "Healing Aura",
+    "name": "治愈气息",
     "isBoss": false
   },
   "2920085": {
-    "name": "Healing Aura",
+    "name": "治愈气息",
     "isBoss": false
   },
   "2920086": {
-    "name": "Healing Aura",
+    "name": "治愈气息",
     "isBoss": false
   },
   "2920087": {
-    "name": "Healing Aura",
+    "name": "治愈气息",
     "isBoss": false
   },
   "2920088": {
-    "name": "Healing Aura",
+    "name": "治愈气息",
     "isBoss": false
   },
   "2920089": {
@@ -39713,11 +39713,11 @@
     "isBoss": false
   },
   "2920091": {
-    "name": "Gas Rock",
+    "name": "瓦斯岩块",
     "isBoss": false
   },
   "2920093": {
-    "name": "Lava Glob",
+    "name": "熔岩块状怪",
     "isBoss": false
   },
   "2920094": {
@@ -39729,7 +39729,7 @@
     "isBoss": false
   },
   "2920096": {
-    "name": "Recovery Totem",
+    "name": "恢复图腾",
     "isBoss": false
   },
   "2920097": {
@@ -39737,7 +39737,7 @@
     "isBoss": false
   },
   "2920098": {
-    "name": "Explosion Trap",
+    "name": "爆炸圈套",
     "isBoss": false
   },
   "2920099": {
@@ -39749,307 +39749,307 @@
     "isBoss": false
   },
   "2920101": {
-    "name": "Fire Spirit",
+    "name": "火之精灵",
     "isBoss": false
   },
   "2920102": {
-    "name": "Fire Spirit",
+    "name": "火之精灵",
     "isBoss": false
   },
   "2920103": {
-    "name": "Fire Spirit",
+    "name": "火之精灵",
     "isBoss": false
   },
   "2920104": {
-    "name": "Fire Spirit",
+    "name": "火之精灵",
     "isBoss": false
   },
   "2920105": {
-    "name": "Fire Spirit",
+    "name": "火之精灵",
     "isBoss": false
   },
   "2920106": {
-    "name": "Fire Spirit",
+    "name": "火之精灵",
     "isBoss": false
   },
   "2920107": {
-    "name": "Fire Spirit",
+    "name": "火之精灵",
     "isBoss": false
   },
   "2920108": {
-    "name": "Fire Spirit",
+    "name": "火之精灵",
     "isBoss": false
   },
   "2920109": {
-    "name": "Fire Spirit",
+    "name": "火之精灵",
     "isBoss": false
   },
   "2920110": {
-    "name": "Fire Spirit",
+    "name": "火之精灵",
     "isBoss": false
   },
   "2920111": {
-    "name": "Fire Spirit",
+    "name": "火之精灵",
     "isBoss": false
   },
   "2920112": {
-    "name": "Fire Spirit",
+    "name": "火之精灵",
     "isBoss": false
   },
   "2920113": {
-    "name": "Fire Spirit",
+    "name": "火之精灵",
     "isBoss": false
   },
   "2920114": {
-    "name": "Fire Spirit",
+    "name": "火之精灵",
     "isBoss": false
   },
   "2920115": {
-    "name": "Fire Spirit",
+    "name": "火之精灵",
     "isBoss": false
   },
   "2920121": {
-    "name": "Water Spirit",
+    "name": "水之精灵",
     "isBoss": false
   },
   "2920122": {
-    "name": "Water Spirit",
+    "name": "水之精灵",
     "isBoss": false
   },
   "2920123": {
-    "name": "Water Spirit",
+    "name": "水之精灵",
     "isBoss": false
   },
   "2920124": {
-    "name": "Water Spirit",
+    "name": "水之精灵",
     "isBoss": false
   },
   "2920125": {
-    "name": "Water Spirit",
+    "name": "水之精灵",
     "isBoss": false
   },
   "2920126": {
-    "name": "Water Spirit",
+    "name": "水之精灵",
     "isBoss": false
   },
   "2920127": {
-    "name": "Water Spirit",
+    "name": "水之精灵",
     "isBoss": false
   },
   "2920128": {
-    "name": "Water Spirit",
+    "name": "水之精灵",
     "isBoss": false
   },
   "2920129": {
-    "name": "Water Spirit",
+    "name": "水之精灵",
     "isBoss": false
   },
   "2920130": {
-    "name": "Water Spirit",
+    "name": "水之精灵",
     "isBoss": false
   },
   "2920131": {
-    "name": "Water Spirit",
+    "name": "水之精灵",
     "isBoss": false
   },
   "2920132": {
-    "name": "Water Spirit",
+    "name": "水之精灵",
     "isBoss": false
   },
   "2920133": {
-    "name": "Water Spirit",
+    "name": "水之精灵",
     "isBoss": false
   },
   "2920134": {
-    "name": "Water Spirit",
+    "name": "水之精灵",
     "isBoss": false
   },
   "2920135": {
-    "name": "Water Spirit",
+    "name": "水之精灵",
     "isBoss": false
   },
   "2920141": {
-    "name": "Wind Spirit",
+    "name": "风之精灵",
     "isBoss": false
   },
   "2920142": {
-    "name": "Wind Spirit",
+    "name": "风之精灵",
     "isBoss": false
   },
   "2920143": {
-    "name": "Wind Spirit",
+    "name": "风之精灵",
     "isBoss": false
   },
   "2920144": {
-    "name": "Wind Spirit",
+    "name": "风之精灵",
     "isBoss": false
   },
   "2920145": {
-    "name": "Wind Spirit",
+    "name": "风之精灵",
     "isBoss": false
   },
   "2920146": {
-    "name": "Wind Spirit",
+    "name": "风之精灵",
     "isBoss": false
   },
   "2920147": {
-    "name": "Wind Spirit",
+    "name": "风之精灵",
     "isBoss": false
   },
   "2920148": {
-    "name": "Wind Spirit",
+    "name": "风之精灵",
     "isBoss": false
   },
   "2920149": {
-    "name": "Wind Spirit",
+    "name": "风之精灵",
     "isBoss": false
   },
   "2920150": {
-    "name": "Wind Spirit",
+    "name": "风之精灵",
     "isBoss": false
   },
   "2920151": {
-    "name": "Wind Spirit",
+    "name": "风之精灵",
     "isBoss": false
   },
   "2920152": {
-    "name": "Wind Spirit",
+    "name": "风之精灵",
     "isBoss": false
   },
   "2920153": {
-    "name": "Wind Spirit",
+    "name": "风之精灵",
     "isBoss": false
   },
   "2920154": {
-    "name": "Wind Spirit",
+    "name": "风之精灵",
     "isBoss": false
   },
   "2920155": {
-    "name": "Wind Spirit",
+    "name": "风之精灵",
     "isBoss": false
   },
   "2920161": {
-    "name": "Earth Spirit",
+    "name": "地之精灵",
     "isBoss": false
   },
   "2920162": {
-    "name": "Earth Spirit",
+    "name": "地之精灵",
     "isBoss": false
   },
   "2920163": {
-    "name": "Earth Spirit",
+    "name": "地之精灵",
     "isBoss": false
   },
   "2920164": {
-    "name": "Earth Spirit",
+    "name": "地之精灵",
     "isBoss": false
   },
   "2920165": {
-    "name": "Earth Spirit",
+    "name": "地之精灵",
     "isBoss": false
   },
   "2920166": {
-    "name": "Earth Spirit",
+    "name": "地之精灵",
     "isBoss": false
   },
   "2920167": {
-    "name": "Earth Spirit",
+    "name": "地之精灵",
     "isBoss": false
   },
   "2920168": {
-    "name": "Earth Spirit",
+    "name": "地之精灵",
     "isBoss": false
   },
   "2920169": {
-    "name": "Earth Spirit",
+    "name": "地之精灵",
     "isBoss": false
   },
   "2920170": {
-    "name": "Earth Spirit",
+    "name": "地之精灵",
     "isBoss": false
   },
   "2920171": {
-    "name": "Earth Spirit",
+    "name": "地之精灵",
     "isBoss": false
   },
   "2920172": {
-    "name": "Earth Spirit",
+    "name": "地之精灵",
     "isBoss": false
   },
   "2920173": {
-    "name": "Earth Spirit",
+    "name": "地之精灵",
     "isBoss": false
   },
   "2920174": {
-    "name": "Earth Spirit",
+    "name": "地之精灵",
     "isBoss": false
   },
   "2920175": {
-    "name": "Earth Spirit",
+    "name": "地之精灵",
     "isBoss": false
   },
   "2920181": {
-    "name": "Ancient Spirit",
+    "name": "古代精灵",
     "isBoss": false
   },
   "2920182": {
-    "name": "Ancient Spirit",
+    "name": "古代精灵",
     "isBoss": false
   },
   "2920183": {
-    "name": "Ancient Spirit",
+    "name": "古代精灵",
     "isBoss": false
   },
   "2920184": {
-    "name": "Ancient Spirit",
+    "name": "古代精灵",
     "isBoss": false
   },
   "2920185": {
-    "name": "Ancient Spirit",
+    "name": "古代精灵",
     "isBoss": false
   },
   "2920186": {
-    "name": "Ancient Spirit",
+    "name": "古代精灵",
     "isBoss": false
   },
   "2920187": {
-    "name": "Ancient Spirit",
+    "name": "古代精灵",
     "isBoss": false
   },
   "2920188": {
-    "name": "Ancient Spirit",
+    "name": "古代精灵",
     "isBoss": false
   },
   "2920189": {
-    "name": "Ancient Spirit",
+    "name": "古代精灵",
     "isBoss": false
   },
   "2920190": {
-    "name": "Ancient Spirit",
+    "name": "古代精灵",
     "isBoss": false
   },
   "2920191": {
-    "name": "Ancient Spirit",
+    "name": "古代精灵",
     "isBoss": false
   },
   "2920192": {
-    "name": "Ancient Spirit",
+    "name": "古代精灵",
     "isBoss": false
   },
   "2920193": {
-    "name": "Ancient Spirit",
+    "name": "古代精灵",
     "isBoss": false
   },
   "2920194": {
-    "name": "Ancient Spirit",
+    "name": "古代精灵",
     "isBoss": false
   },
   "2920195": {
-    "name": "Ancient Spirit",
+    "name": "古代精灵",
     "isBoss": false
   },
   "2920200": {
-    "name": "Red Spark Ignus",
+    "name": "红火花伊格努斯",
     "isBoss": false
   },
   "2920201": {
@@ -40061,31 +40061,31 @@
     "isBoss": false
   },
   "2920203": {
-    "name": "Ancient Spirit",
+    "name": "古代精灵",
     "isBoss": false
   },
   "2920204": {
-    "name": "Ancient Spirit",
+    "name": "古代精灵",
     "isBoss": false
   },
   "2920205": {
-    "name": "Recovery Totem",
+    "name": "恢复图腾",
     "isBoss": false
   },
   "2920206": {
-    "name": "Divine Auldor (Specimen)",
+    "name": "神圣的奥多勒(样本)",
     "isBoss": false
   },
   "2920207": {
-    "name": "Divine Auldor (Specimen)",
+    "name": "神圣的奥多勒(样本)",
     "isBoss": false
   },
   "2920208": {
-    "name": "Divine Auldor (Specimen)",
+    "name": "神圣的奥多勒(样本)",
     "isBoss": false
   },
   "2920209": {
-    "name": "Divine Auldor (Specimen)",
+    "name": "神圣的奥多勒(样本)",
     "isBoss": false
   },
   "2920210": {
@@ -40093,11 +40093,11 @@
     "isBoss": false
   },
   "2920211": {
-    "name": "Eternal Gartua",
+    "name": "永恒卡尔吐亚",
     "isBoss": false
   },
   "2920212": {
-    "name": "Eternal Gartua",
+    "name": "永恒卡尔吐亚",
     "isBoss": false
   },
   "2920213": {
@@ -40109,11 +40109,11 @@
     "isBoss": false
   },
   "2920215": {
-    "name": "Divine Auldor (Specimen)",
+    "name": "神圣的奥多勒(样本)",
     "isBoss": false
   },
   "2920216": {
-    "name": "Executioner Nua",
+    "name": "处刑者努亚",
     "isBoss": false
   },
   "2920217": {
@@ -40133,35 +40133,35 @@
     "isBoss": true
   },
   "2920223": {
-    "name": "Wraith Giselle (Specimen)",
+    "name": "亡灵芝捷尔",
     "isBoss": false
   },
   "2920224": {
-    "name": "Wraith Giselle (Specimen)",
+    "name": "亡灵芝捷尔",
     "isBoss": false
   },
   "2920225": {
-    "name": "Odylium Ore",
+    "name": "奥德石矿石",
     "isBoss": false
   },
   "2920226": {
-    "name": "Fire Spirit",
+    "name": "火之精灵",
     "isBoss": false
   },
   "2920227": {
-    "name": "Wind Spirit",
+    "name": "风之精灵",
     "isBoss": false
   },
   "2920228": {
-    "name": "Earth Spirit",
+    "name": "地之精灵",
     "isBoss": false
   },
   "2920229": {
-    "name": "Water Spirit",
+    "name": "水之精灵",
     "isBoss": false
   },
   "2920232": {
-    "name": "Kaisinel's Illusion",
+    "name": "凯西内尔幻影",
     "isBoss": false
   },
   "2920233": {
@@ -40173,39 +40173,39 @@
     "isBoss": false
   },
   "2920239": {
-    "name": "Executioner Nua",
+    "name": "处刑者努亚",
     "isBoss": false
   },
   "2920240": {
-    "name": "Executioner Nua",
+    "name": "处刑者努亚",
     "isBoss": false
   },
   "2920241": {
-    "name": "Executioner Nua",
+    "name": "处刑者努亚",
     "isBoss": false
   },
   "2920242": {
-    "name": "Enraged Reda",
+    "name": "愤怒的雷伊达",
     "isBoss": false
   },
   "2920243": {
-    "name": "Enraged Reda",
+    "name": "愤怒的雷伊达",
     "isBoss": false
   },
   "2920245": {
-    "name": "Eternal Gartua",
+    "name": "永恒卡尔吐亚",
     "isBoss": false
   },
   "2920246": {
-    "name": "Ultimate Berk",
+    "name": "完成体贝尔克",
     "isBoss": false
   },
   "2920247": {
-    "name": "Enraged Reda",
+    "name": "愤怒的雷伊达",
     "isBoss": false
   },
   "2920248": {
-    "name": "Ultimate Berk",
+    "name": "完成体贝尔克",
     "isBoss": false
   },
   "2920249": {
@@ -40213,47 +40213,47 @@
     "isBoss": false
   },
   "2920250": {
-    "name": "Soulreaper Rathman",
+    "name": "灵魂收获者莱特曼",
     "isBoss": false
   },
   "2920251": {
-    "name": "Spirit King (Specimen)",
+    "name": "精灵王(样本)",
     "isBoss": false
   },
   "2920252": {
-    "name": "Fortress Guardian Notun",
+    "name": "要塞守护者诺顿",
     "isBoss": false
   },
   "2920253": {
-    "name": "Fortress Guardian Notun",
+    "name": "要塞守护者诺顿",
     "isBoss": false
   },
   "2920254": {
-    "name": "Transcendent Bakarma",
+    "name": "超越的巴卡尔摩",
     "isBoss": false
   },
   "2920255": {
-    "name": "Transcendent Bakarma",
+    "name": "超越的巴卡尔摩",
     "isBoss": false
   },
   "2920256": {
-    "name": "Wrapping Waterspout",
+    "name": "缠绕的水柱",
     "isBoss": false
   },
   "2920257": {
-    "name": "Wrapping Waterspout",
+    "name": "缠绕的水柱",
     "isBoss": false
   },
   "2920258": {
-    "name": "Transcendent Bakarma",
+    "name": "超越的巴卡尔摩",
     "isBoss": false
   },
   "2920259": {
-    "name": "Transcendent Bakarma",
+    "name": "超越的巴卡尔摩",
     "isBoss": false
   },
   "2920260": {
-    "name": "Transcendent Bakarma",
+    "name": "超越的巴卡尔摩",
     "isBoss": false
   },
   "2920261": {
@@ -40261,7 +40261,7 @@
     "isBoss": false
   },
   "2920262": {
-    "name": "Divine Auldor (Specimen)",
+    "name": "神圣的奥多勒(样本)",
     "isBoss": false
   },
   "2920263": {
@@ -40277,7 +40277,7 @@
     "isBoss": false
   },
   "2920266": {
-    "name": "Explosion Trap",
+    "name": "爆炸圈套",
     "isBoss": false
   },
   "2920267": {
@@ -40289,23 +40289,23 @@
     "isBoss": false
   },
   "2920269": {
-    "name": "Explosion Trap",
+    "name": "爆炸陷阱",
     "isBoss": false
   },
   "2920270": {
-    "name": "Explosion Trap",
+    "name": "爆炸圈套",
     "isBoss": false
   },
   "2920271": {
-    "name": "Explosion Trap",
+    "name": "爆炸圈套",
     "isBoss": false
   },
   "2920273": {
-    "name": "Soulless Corpse Gnat",
+    "name": "无魂的棺材大蚊",
     "isBoss": false
   },
   "2920274": {
-    "name": "Incarnated Warding Feather",
+    "name": "现身的庇护之羽",
     "isBoss": false
   },
   "2920275": {
@@ -40317,11 +40317,11 @@
     "isBoss": false
   },
   "2920277": {
-    "name": "Incarnated Warding Feather",
+    "name": "现身的庇护之羽",
     "isBoss": false
   },
   "2920278": {
-    "name": "Incarnated Warding Feather",
+    "name": "现身的庇护之羽",
     "isBoss": false
   },
   "2920279": {
@@ -40329,15 +40329,15 @@
     "isBoss": false
   },
   "2920280": {
-    "name": "Fortress Guardian Notun",
+    "name": "要塞守护者诺顿",
     "isBoss": false
   },
   "2920281": {
-    "name": "Fortress Guardian Notun",
+    "name": "要塞守护者诺顿",
     "isBoss": false
   },
   "2920282": {
-    "name": "Fortress Guardian Notun",
+    "name": "要塞守护者诺顿",
     "isBoss": false
   },
   "2920283": {
@@ -40345,15 +40345,15 @@
     "isBoss": false
   },
   "2920284": {
-    "name": "Fortress Guardian Notun",
+    "name": "要塞守护者诺顿",
     "isBoss": false
   },
   "2920285": {
-    "name": "Fortress Guardian Notun",
+    "name": "要塞守护者诺顿",
     "isBoss": false
   },
   "2920286": {
-    "name": "Fortress Guardian Notun",
+    "name": "要塞守护者诺顿",
     "isBoss": false
   },
   "2920287": {
@@ -40361,7 +40361,7 @@
     "isBoss": false
   },
   "2920289": {
-    "name": "Enraged Reda",
+    "name": "愤怒的雷伊达",
     "isBoss": false
   },
   "2920290": {
@@ -40388,11 +40388,11 @@
     "isBoss": false
   },
   "2920300": {
-    "name": "Transcendent Bakarma",
+    "name": "超越的巴卡尔摩",
     "isBoss": false
   },
   "2920303": {
-    "name": "Odylium Ore",
+    "name": "奥德石矿石",
     "isBoss": false
   },
   "2920304": {
@@ -40404,7 +40404,7 @@
     "isBoss": false
   },
   "2920306": {
-    "name": "Abyss Swarm Hive (Specimen)",
+    "name": "深渊虫子群体(样本)",
     "isBoss": false
   },
   "2920310": {
@@ -40412,7 +40412,7 @@
     "isBoss": false
   },
   "2920311": {
-    "name": "Ultimate Berk",
+    "name": "完成体贝尔克",
     "isBoss": false
   },
   "2920313": {
@@ -40440,23 +40440,23 @@
     "isBoss": false
   },
   "2920319": {
-    "name": "Mutated Gerod",
+    "name": "变异的凯洛特",
     "isBoss": false
   },
   "2920320": {
-    "name": "Mutated Gerod",
+    "name": "变异的凯洛特",
     "isBoss": false
   },
   "2920321": {
-    "name": "Mutated Gerod",
+    "name": "变异的凯洛特",
     "isBoss": false
   },
   "2920322": {
-    "name": "Mutated Gerod",
+    "name": "变异的凯洛特",
     "isBoss": false
   },
   "2920323": {
-    "name": "Oathbreaker Gartua",
+    "name": "毁约者卡尔吐亚",
     "isBoss": false
   },
   "2920324": {
@@ -40464,7 +40464,7 @@
     "isBoss": false
   },
   "2920325": {
-    "name": "Zikel's Apparition",
+    "name": "吉凯尔思念体",
     "isBoss": false
   },
   "2920326": {
@@ -40480,11 +40480,11 @@
     "isBoss": false
   },
   "2920329": {
-    "name": "Large Aullaeu Totem",
+    "name": "大阿尔拉乌图腾",
     "isBoss": false
   },
   "2920330": {
-    "name": "Idris",
+    "name": "伊德里斯",
     "isBoss": false
   },
   "2920331": {
@@ -40492,15 +40492,15 @@
     "isBoss": false
   },
   "2920332": {
-    "name": "Idris",
+    "name": "伊德里斯",
     "isBoss": false
   },
   "2920333": {
-    "name": "Baby Odyle Spider",
+    "name": "小奥德蜘蛛",
     "isBoss": false
   },
   "2920334": {
-    "name": "Baby Odyle Spider",
+    "name": "小奥德蜘蛛",
     "isBoss": false
   },
   "2920335": {
@@ -40512,47 +40512,47 @@
     "isBoss": false
   },
   "2920337": {
-    "name": "Ultimate Berk",
+    "name": "完成体贝尔克",
     "isBoss": false
   },
   "2920338": {
-    "name": "Kromede's Desire",
+    "name": "克罗梅德欲望",
     "isBoss": false
   },
   "2920339": {
-    "name": "Kromede's Desire",
+    "name": "克罗梅德欲望",
     "isBoss": false
   },
   "2920340": {
-    "name": "Kromede's Desire",
+    "name": "克罗梅德欲望",
     "isBoss": false
   },
   "2920342": {
-    "name": "Kromede's Desire",
+    "name": "克罗梅德欲望",
     "isBoss": false
   },
   "2920343": {
-    "name": "Kromede's Desire",
+    "name": "克罗梅德欲望",
     "isBoss": false
   },
   "2920344": {
-    "name": "Kromede's Desire",
+    "name": "克罗梅德欲望",
     "isBoss": false
   },
   "2920345": {
-    "name": "Kromede's Desire",
+    "name": "克罗梅德欲望",
     "isBoss": false
   },
   "2920346": {
-    "name": "Kromede's Desire",
+    "name": "克罗梅德欲望",
     "isBoss": false
   },
   "2920347": {
-    "name": "Kromede's Desire",
+    "name": "克罗梅德欲望",
     "isBoss": false
   },
   "2920348": {
-    "name": "Kromede's Desire",
+    "name": "克罗梅德欲望",
     "isBoss": false
   },
   "2920351": {
@@ -40564,11 +40564,11 @@
     "isBoss": false
   },
   "2920353": {
-    "name": "Guardian Lord Nahma (Specimen)",
+    "name": "守护神将纳赫玛(样本)",
     "isBoss": false
   },
   "2920354": {
-    "name": "Guardian Lord Nahma (Specimen)",
+    "name": "守护神将纳赫玛(样本)",
     "isBoss": false
   },
   "2920355": {
@@ -40576,39 +40576,39 @@
     "isBoss": false
   },
   "2920356": {
-    "name": "Decaying Durvati",
+    "name": "腐败的杜勒巴提",
     "isBoss": false
   },
   "2920357": {
-    "name": "Decaying Durvati",
+    "name": "腐败的杜勒巴提",
     "isBoss": false
   },
   "2920358": {
-    "name": "Decaying Durvati",
+    "name": "腐败的杜勒巴提",
     "isBoss": false
   },
   "2920359": {
-    "name": "Decaying Durvati",
+    "name": "腐败的杜勒巴提",
     "isBoss": false
   },
   "2920360": {
-    "name": "Vakron's Thorn Root",
+    "name": "巴克隆尖刺束缚",
     "isBoss": false
   },
   "2920361": {
-    "name": "Gelcos",
+    "name": "格尔阔斯",
     "isBoss": false
   },
   "2920362": {
-    "name": "Detoxifying Rafflesia",
+    "name": "解毒拉普蕾西亚",
     "isBoss": false
   },
   "2920363": {
-    "name": "Gluttonous Tiere",
+    "name": "贪食提耶",
     "isBoss": false
   },
   "2920364": {
-    "name": "Gluttonous Tiere",
+    "name": "贪食提耶",
     "isBoss": false
   },
   "2920365": {
@@ -40616,7 +40616,7 @@
     "isBoss": false
   },
   "2920366": {
-    "name": "Detoxifying Rafflesia",
+    "name": "解毒拉普蕾西亚",
     "isBoss": false
   },
   "2920367": {
@@ -40624,11 +40624,11 @@
     "isBoss": true
   },
   "2920368": {
-    "name": "Gelcos",
+    "name": "格尔阔斯",
     "isBoss": false
   },
   "2920369": {
-    "name": "Gelcos",
+    "name": "格尔阔斯",
     "isBoss": false
   },
   "2920370": {
@@ -40636,7 +40636,7 @@
     "isBoss": false
   },
   "2920371": {
-    "name": "Thamon",
+    "name": "塔蒙",
     "isBoss": false
   },
   "2920372": {
@@ -40644,19 +40644,19 @@
     "isBoss": false
   },
   "2920373": {
-    "name": "Modified Krao Guardian",
+    "name": "改造的克劳守护者",
     "isBoss": false
   },
   "2920374": {
-    "name": "Oathbreaker Gartua",
+    "name": "毁约者卡尔吐亚",
     "isBoss": false
   },
   "2920375": {
-    "name": "Oathbreaker Gartua",
+    "name": "毁约者卡尔吐亚",
     "isBoss": false
   },
   "2920376": {
-    "name": "Decaying Durvati",
+    "name": "腐败的杜勒巴提",
     "isBoss": false
   },
   "2920378": {
@@ -40664,7 +40664,7 @@
     "isBoss": false
   },
   "2920379": {
-    "name": "Zikel's Apparition",
+    "name": "吉凯尔思念体",
     "isBoss": false
   },
   "2920380": {
@@ -40684,7 +40684,7 @@
     "isBoss": false
   },
   "2920384": {
-    "name": "Decaying Durvati",
+    "name": "腐败的杜勒巴提",
     "isBoss": false
   },
   "2920387": {
@@ -40704,7 +40704,7 @@
     "isBoss": false
   },
   "2920391": {
-    "name": "Manager Nasium",
+    "name": "管理者纳吉温",
     "isBoss": false
   },
   "2920392": {
@@ -40724,11 +40724,11 @@
     "isBoss": false
   },
   "2920396": {
-    "name": "Mutated Gerod",
+    "name": "变异的凯洛特",
     "isBoss": false
   },
   "2920397": {
-    "name": "Mutated Gerod",
+    "name": "变异的凯洛特",
     "isBoss": false
   },
   "2920398": {
@@ -40756,11 +40756,11 @@
     "isBoss": false
   },
   "2920405": {
-    "name": "Vakron's Thorn Vines",
+    "name": "巴克隆尖刺藤蔓",
     "isBoss": false
   },
   "2920406": {
-    "name": "Vakron's Thorn Vines",
+    "name": "巴克隆尖刺藤蔓",
     "isBoss": false
   },
   "2920407": {
@@ -40780,35 +40780,35 @@
     "isBoss": false
   },
   "2920411": {
-    "name": "Atiel",
+    "name": "亚提埃尔",
     "isBoss": false
   },
   "2920412": {
-    "name": "Atiel",
+    "name": "亚提埃尔",
     "isBoss": false
   },
   "2920413": {
-    "name": "Atiel",
+    "name": "亚提埃尔",
     "isBoss": false
   },
   "2920414": {
-    "name": "Atiel",
+    "name": "亚提埃尔",
     "isBoss": false
   },
   "2920415": {
-    "name": "Atiel",
+    "name": "亚提埃尔",
     "isBoss": false
   },
   "2920416": {
-    "name": "Fortress Guardian Notun",
+    "name": "要塞守护者诺顿",
     "isBoss": false
   },
   "2920417": {
-    "name": "Fortress Guardian Notun",
+    "name": "要塞守护者诺顿",
     "isBoss": false
   },
   "2920418": {
-    "name": "Fortress Guardian Notun",
+    "name": "要塞守护者诺顿",
     "isBoss": false
   },
   "2920419": {
@@ -40832,55 +40832,55 @@
     "isBoss": false
   },
   "2920430": {
-    "name": "Ultimate Berk",
+    "name": "完成体贝尔克",
     "isBoss": false
   },
   "2920431": {
-    "name": "Ultimate Berk",
+    "name": "完成体贝尔克",
     "isBoss": false
   },
   "2920432": {
-    "name": "Kaisinel's Illusion",
+    "name": "凯西内尔幻影",
     "isBoss": false
   },
   "2920433": {
-    "name": "Fafnir's Poison Blood",
+    "name": "法夫尼尔毒血",
     "isBoss": false
   },
   "2920434": {
-    "name": "Fafnir's Poison Blood",
+    "name": "法夫尼尔毒血",
     "isBoss": false
   },
   "2920435": {
-    "name": "Fafnir's Poison Blood",
+    "name": "法夫尼尔毒血",
     "isBoss": false
   },
   "2920436": {
-    "name": "Fafnir's Poison Blood",
+    "name": "法夫尼尔毒血",
     "isBoss": false
   },
   "2920437": {
-    "name": "Fafnir's Poison Blood",
+    "name": "法夫尼尔毒血",
     "isBoss": false
   },
   "2920438": {
-    "name": "Fafnir's Poison Blood",
+    "name": "法夫尼尔毒血",
     "isBoss": false
   },
   "2920439": {
-    "name": "Ultimate Berk",
+    "name": "完成体贝尔克",
     "isBoss": false
   },
   "2920440": {
-    "name": "Nazmun's Weapon",
+    "name": "纳兹文兵器",
     "isBoss": false
   },
   "2920441": {
-    "name": "Nazmun's Weapon",
+    "name": "纳兹文兵器",
     "isBoss": false
   },
   "2920444": {
-    "name": "Nazmun's Weapon",
+    "name": "纳兹文兵器",
     "isBoss": false
   },
   "2920445": {
@@ -40904,19 +40904,19 @@
     "isBoss": false
   },
   "2920450": {
-    "name": "Vakron's Thorn Vines",
+    "name": "巴克隆尖刺藤蔓",
     "isBoss": false
   },
   "2920451": {
-    "name": "Vakron's Thorn Vines",
+    "name": "巴克隆尖刺藤蔓",
     "isBoss": false
   },
   "2920452": {
-    "name": "Vakron's Thorn Vines",
+    "name": "巴克隆尖刺藤蔓",
     "isBoss": false
   },
   "2920453": {
-    "name": "Vakron's Thorn Vines",
+    "name": "巴克隆尖刺藤蔓",
     "isBoss": false
   },
   "2920454": {
@@ -40928,11 +40928,11 @@
     "isBoss": false
   },
   "2920456": {
-    "name": "Modified Bargott",
+    "name": "改造的巴考特",
     "isBoss": false
   },
   "2920457": {
-    "name": "Kromede's Desire",
+    "name": "克罗梅德欲望",
     "isBoss": false
   },
   "2920458": {
@@ -40944,27 +40944,27 @@
     "isBoss": false
   },
   "2920460": {
-    "name": "Modified Bargott",
+    "name": "改造的巴考特",
     "isBoss": false
   },
   "2920461": {
-    "name": "Vakron's Thorn Vines",
+    "name": "巴克隆尖刺藤蔓",
     "isBoss": false
   },
   "2920462": {
-    "name": "Vakron's Thorn Vines",
+    "name": "巴克隆尖刺藤蔓",
     "isBoss": false
   },
   "2920463": {
-    "name": "Vakron's Thorn Root",
+    "name": "巴克隆尖刺束缚",
     "isBoss": false
   },
   "2920464": {
-    "name": "Vakron's Thorn Root",
+    "name": "巴克隆尖刺束缚",
     "isBoss": false
   },
   "2920465": {
-    "name": "Atiel",
+    "name": "亚提埃尔",
     "isBoss": false
   },
   "2920466": {
@@ -40972,27 +40972,27 @@
     "isBoss": false
   },
   "2920467": {
-    "name": "Atiel",
+    "name": "亚提埃尔",
     "isBoss": false
   },
   "2920469": {
-    "name": "Atiel",
+    "name": "亚提埃尔",
     "isBoss": false
   },
   "2920470": {
-    "name": "Atiel",
+    "name": "亚提埃尔",
     "isBoss": false
   },
   "2920471": {
-    "name": "Flame",
+    "name": "火焰",
     "isBoss": false
   },
   "2920472": {
-    "name": "Judgment",
+    "name": "审判",
     "isBoss": false
   },
   "2920473": {
-    "name": "Lieutenant Hebran",
+    "name": "副官希夫兰",
     "isBoss": false
   },
   "2920474": {
@@ -41000,19 +41000,19 @@
     "isBoss": false
   },
   "2920476": {
-    "name": "Frozen Executor Erne",
+    "name": "冰冻的执行者艾伦",
     "isBoss": false
   },
   "2920477": {
-    "name": "Frozen Executor Erne",
+    "name": "冰冻的执行者艾伦",
     "isBoss": false
   },
   "2920480": {
-    "name": "Ruthilis of Pain",
+    "name": "痛苦路堤里斯",
     "isBoss": false
   },
   "2920481": {
-    "name": "Ruthilis of Pain",
+    "name": "痛苦路堤里斯",
     "isBoss": false
   },
   "2920482": {
@@ -41020,7 +41020,7 @@
     "isBoss": false
   },
   "2920483": {
-    "name": "Ruthilis of Pain",
+    "name": "痛苦路堤里斯",
     "isBoss": false
   },
   "2920484": {
@@ -41028,19 +41028,19 @@
     "isBoss": false
   },
   "2920485": {
-    "name": "Nazmun's Weapon",
+    "name": "纳兹文兵器",
     "isBoss": false
   },
   "2920486": {
-    "name": "Zaigolem",
+    "name": "札伊盖仑",
     "isBoss": false
   },
   "2920487": {
-    "name": "Zaigolem",
+    "name": "札伊盖仑",
     "isBoss": false
   },
   "2920488": {
-    "name": "Zaigolem",
+    "name": "札伊盖仑",
     "isBoss": false
   },
   "2920492": {
@@ -41048,7 +41048,7 @@
     "isBoss": false
   },
   "2920493": {
-    "name": "Judgment",
+    "name": "审判",
     "isBoss": false
   },
   "2920494": {
@@ -41056,11 +41056,11 @@
     "isBoss": false
   },
   "2920495": {
-    "name": "Spinning Turren (Specimen)",
+    "name": "角楼旋转型(样本)",
     "isBoss": false
   },
   "2920496": {
-    "name": "Spinning Turren (Specimen)",
+    "name": "角楼旋转型(样本)",
     "isBoss": false
   },
   "2920497": {
@@ -41076,7 +41076,7 @@
     "isBoss": false
   },
   "2920500": {
-    "name": "Decaying Durvati",
+    "name": "腐败的杜勒巴提",
     "isBoss": false
   },
   "2920501": {
@@ -41084,7 +41084,7 @@
     "isBoss": false
   },
   "2920502": {
-    "name": "Guardian Lord Nahma (Specimen)",
+    "name": "守护神将纳赫玛(样本)",
     "isBoss": false
   },
   "2920503": {
@@ -41092,31 +41092,31 @@
     "isBoss": false
   },
   "2920504": {
-    "name": "Manager Nasium",
+    "name": "管理者纳吉温",
     "isBoss": false
   },
   "2920505": {
-    "name": "Nazmun",
+    "name": "纳兹文",
     "isBoss": false
   },
   "2920506": {
-    "name": "Nazmun",
+    "name": "纳兹文",
     "isBoss": false
   },
   "2920507": {
-    "name": "Nazmun",
+    "name": "纳兹文",
     "isBoss": false
   },
   "2920508": {
-    "name": "Balaur Flag",
+    "name": "龙族旗帜",
     "isBoss": false
   },
   "2920509": {
-    "name": "Nazmun's Weapon",
+    "name": "纳兹文兵器",
     "isBoss": false
   },
   "2920510": {
-    "name": "Zikel's Apparition",
+    "name": "吉凯尔思念体",
     "isBoss": false
   },
   "2920511": {
@@ -41128,11 +41128,11 @@
     "isBoss": false
   },
   "2920513": {
-    "name": "Nazmun's Weapon",
+    "name": "纳兹文兵器",
     "isBoss": false
   },
   "2920514": {
-    "name": "Nazmun's Weapon",
+    "name": "纳兹文兵器",
     "isBoss": false
   },
   "2920515": {
@@ -41192,19 +41192,19 @@
     "isBoss": false
   },
   "2920530": {
-    "name": "Kromede's Desire",
+    "name": "克罗梅德欲望",
     "isBoss": false
   },
   "2920531": {
-    "name": "Kromede's Desire",
+    "name": "克罗梅德欲望",
     "isBoss": false
   },
   "2920532": {
-    "name": "Kromede's Desire",
+    "name": "克罗梅德欲望",
     "isBoss": false
   },
   "2920533": {
-    "name": "Kromede's Desire",
+    "name": "克罗梅德欲望",
     "isBoss": false
   },
   "2920534": {
@@ -41224,15 +41224,15 @@
     "isBoss": false
   },
   "2920538": {
-    "name": "Incarnated Warding Feather",
+    "name": "现身的庇护之羽",
     "isBoss": false
   },
   "2920539": {
-    "name": "Destruction Spear",
+    "name": "破坏枪",
     "isBoss": false
   },
   "2920540": {
-    "name": "Destruction Spear",
+    "name": "破坏枪",
     "isBoss": false
   },
   "2920541": {
@@ -41276,7 +41276,7 @@
     "isBoss": false
   },
   "2920552": {
-    "name": "Gas Rock",
+    "name": "瓦斯岩块",
     "isBoss": false
   },
   "2920553": {
@@ -41296,19 +41296,19 @@
     "isBoss": false
   },
   "2920557": {
-    "name": "Frozen Executor Erne",
+    "name": "冰冻的执行者艾伦",
     "isBoss": false
   },
   "2920558": {
-    "name": "Frozen Executor Erne",
+    "name": "冰冻的执行者艾伦",
     "isBoss": false
   },
   "2920559": {
-    "name": "Frozen Executor Erne",
+    "name": "冰冻的执行者艾伦",
     "isBoss": false
   },
   "2920560": {
-    "name": "Frozen Executor Erne",
+    "name": "冰冻的执行者艾伦",
     "isBoss": false
   },
   "2920561": {
@@ -41328,19 +41328,19 @@
     "isBoss": false
   },
   "2920565": {
-    "name": "Fire Spirit",
+    "name": "火之精灵",
     "isBoss": false
   },
   "2920566": {
-    "name": "Wind Spirit",
+    "name": "风之精灵",
     "isBoss": false
   },
   "2920567": {
-    "name": "Water Spirit",
+    "name": "水之精灵",
     "isBoss": false
   },
   "2920568": {
-    "name": "Earth Spirit",
+    "name": "地之精灵",
     "isBoss": false
   },
   "2920569": {
@@ -41364,7 +41364,7 @@
     "isBoss": false
   },
   "2920574": {
-    "name": "Monster (Specimen)",
+    "name": "怪物(样本)",
     "isBoss": false
   },
   "2920575": {
@@ -41388,11 +41388,11 @@
     "isBoss": false
   },
   "2920583": {
-    "name": "Watchdog Kwapo",
+    "name": "护卫犬库哈普",
     "isBoss": false
   },
   "2920584": {
-    "name": "Watchdog Kwapo",
+    "name": "护卫犬库哈普",
     "isBoss": false
   },
   "2920585": {
@@ -41420,7 +41420,7 @@
     "isBoss": false
   },
   "2920591": {
-    "name": "Mau Sentry's Soul",
+    "name": "莱卡恩警戒兵灵魂",
     "isBoss": false
   },
   "2920592": {
@@ -41464,7 +41464,7 @@
     "isBoss": false
   },
   "2920602": {
-    "name": "Condensed Energy",
+    "name": "凝聚的能量",
     "isBoss": false
   },
   "2920603": {
@@ -41476,7 +41476,7 @@
     "isBoss": false
   },
   "2920605": {
-    "name": "Condensed Energy",
+    "name": "凝聚的能量",
     "isBoss": false
   },
   "2920606": {
@@ -41484,7 +41484,7 @@
     "isBoss": false
   },
   "2920607": {
-    "name": "Watchdog Kwapo",
+    "name": "护卫犬库哈普",
     "isBoss": false
   },
   "2920608": {
@@ -41520,55 +41520,55 @@
     "isBoss": false
   },
   "2920618": {
-    "name": "Vakron's Thorn Vines",
+    "name": "巴克隆尖刺藤蔓",
     "isBoss": false
   },
   "2920619": {
-    "name": "Vakron's Thorn Root",
+    "name": "巴克隆尖刺束缚",
     "isBoss": false
   },
   "2920620": {
-    "name": "Explosion Trap",
+    "name": "爆炸圈套",
     "isBoss": false
   },
   "2920621": {
-    "name": "Explosion Trap",
+    "name": "爆炸圈套",
     "isBoss": false
   },
   "2920622": {
-    "name": "Explosion Trap",
+    "name": "爆炸圈套",
     "isBoss": false
   },
   "2920623": {
-    "name": "Explosion Trap",
+    "name": "爆炸圈套",
     "isBoss": false
   },
   "2920624": {
-    "name": "Explosion Trap",
+    "name": "爆炸圈套",
     "isBoss": false
   },
   "2920625": {
-    "name": "Explosion Trap",
+    "name": "爆炸圈套",
     "isBoss": false
   },
   "2920626": {
-    "name": "Explosion Trap",
+    "name": "爆炸圈套",
     "isBoss": false
   },
   "2920627": {
-    "name": "Explosion Trap",
+    "name": "爆炸圈套",
     "isBoss": false
   },
   "2920628": {
-    "name": "Explosion Trap",
+    "name": "爆炸圈套",
     "isBoss": false
   },
   "2920629": {
-    "name": "Explosion Trap",
+    "name": "爆炸圈套",
     "isBoss": false
   },
   "2920630": {
-    "name": "Explosion Trap",
+    "name": "爆炸圈套",
     "isBoss": false
   },
   "2920631": {
@@ -41588,67 +41588,67 @@
     "isBoss": false
   },
   "2920637": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920638": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920639": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920640": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920641": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920642": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920643": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920644": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920645": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920646": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920647": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920648": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920649": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920650": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920651": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920652": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920653": {
@@ -41696,11 +41696,11 @@
     "isBoss": false
   },
   "2920664": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920665": {
-    "name": "Ultimate Berk",
+    "name": "完成体贝尔克",
     "isBoss": false
   },
   "2920666": {
@@ -41708,7 +41708,7 @@
     "isBoss": false
   },
   "2920667": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920668": {
@@ -41720,15 +41720,15 @@
     "isBoss": false
   },
   "2920670": {
-    "name": "Ketu's Scythe",
+    "name": "凯图镰刀",
     "isBoss": false
   },
   "2920671": {
-    "name": "Abyssal Wings Ketu",
+    "name": "深渊翅膀凯图",
     "isBoss": false
   },
   "2920672": {
-    "name": "Mortal Soul Stone",
+    "name": "必灭者灵魂石",
     "isBoss": false
   },
   "2920673": {
@@ -41736,11 +41736,11 @@
     "isBoss": false
   },
   "2920674": {
-    "name": "Fearsome Evil Spirit",
+    "name": "恐惧恶灵",
     "isBoss": false
   },
   "2920675": {
-    "name": "Destruction Evil Spirit",
+    "name": "破坏恶灵",
     "isBoss": false
   },
   "2920676": {
@@ -41836,7 +41836,7 @@
     "isBoss": false
   },
   "2920699": {
-    "name": "Lava Glob",
+    "name": "熔岩块状怪",
     "isBoss": false
   },
   "2920702": {
@@ -41844,23 +41844,23 @@
     "isBoss": false
   },
   "2920703": {
-    "name": "Odylium Ore",
+    "name": "奥德石矿石",
     "isBoss": false
   },
   "2920704": {
-    "name": "Fire Spirit",
+    "name": "火之精灵",
     "isBoss": false
   },
   "2920705": {
-    "name": "Wind Spirit",
+    "name": "风之精灵",
     "isBoss": false
   },
   "2920706": {
-    "name": "Earth Spirit",
+    "name": "地之精灵",
     "isBoss": false
   },
   "2920707": {
-    "name": "Water Spirit",
+    "name": "水之精灵",
     "isBoss": false
   },
   "2920708": {
@@ -41916,7 +41916,7 @@
     "isBoss": false
   },
   "2920721": {
-    "name": "Balaur Flag",
+    "name": "龙族旗帜",
     "isBoss": false
   },
   "2920722": {
@@ -41940,7 +41940,7 @@
     "isBoss": false
   },
   "2920727": {
-    "name": "Mau Sentry's Soul",
+    "name": "莱卡恩警戒兵灵魂",
     "isBoss": false
   },
   "2920728": {
@@ -41952,7 +41952,7 @@
     "isBoss": false
   },
   "2920730": {
-    "name": "Watchdog Kwapo",
+    "name": "护卫犬库哈普",
     "isBoss": false
   },
   "2920731": {
@@ -42152,19 +42152,19 @@
     "isBoss": false
   },
   "2920781": {
-    "name": "Explosion Trap",
+    "name": "爆炸圈套",
     "isBoss": false
   },
   "2920782": {
-    "name": "Explosion Trap",
+    "name": "爆炸圈套",
     "isBoss": false
   },
   "2920783": {
-    "name": "Explosion Trap",
+    "name": "爆炸圈套",
     "isBoss": false
   },
   "2920784": {
-    "name": "Explosion Trap",
+    "name": "爆炸圈套",
     "isBoss": false
   },
   "2920785": {
@@ -42204,19 +42204,19 @@
     "isBoss": false
   },
   "2920794": {
-    "name": "Mutated Gerod",
+    "name": "变异的凯洛特",
     "isBoss": false
   },
   "2920795": {
-    "name": "Mutated Gerod",
+    "name": "变异的凯洛特",
     "isBoss": false
   },
   "2920796": {
-    "name": "Mutated Gerod",
+    "name": "变异的凯洛特",
     "isBoss": false
   },
   "2920797": {
-    "name": "Mutated Gerod",
+    "name": "变异的凯洛特",
     "isBoss": false
   },
   "2920798": {
@@ -42236,15 +42236,15 @@
     "isBoss": false
   },
   "2920802": {
-    "name": "Wraith Giselle (Specimen)",
+    "name": "亡灵芝捷尔",
     "isBoss": false
   },
   "2920803": {
-    "name": "Wraith Giselle (Specimen)",
+    "name": "亡灵芝捷尔",
     "isBoss": false
   },
   "2920804": {
-    "name": "Fafnir's Poison Blood Pool",
+    "name": "法夫尼尔毒血池",
     "isBoss": false
   },
   "2920805": {
@@ -42264,7 +42264,7 @@
     "isBoss": false
   },
   "2920809": {
-    "name": "Afflicted Bakarma",
+    "name": "苦恼的巴卡尔摩",
     "isBoss": false
   },
   "2920810": {
@@ -42276,7 +42276,7 @@
     "isBoss": false
   },
   "2920812": {
-    "name": "Distorted Rift Hammer",
+    "name": "歪曲的裂缝锤子",
     "isBoss": false
   },
   "2920813": {
@@ -42288,7 +42288,7 @@
     "isBoss": false
   },
   "2920815": {
-    "name": "Afflicted Bakarma",
+    "name": "苦恼的巴卡尔摩",
     "isBoss": false
   },
   "2920816": {
@@ -42376,11 +42376,11 @@
     "isBoss": false
   },
   "2920843": {
-    "name": "Afflicted Bakarma",
+    "name": "苦恼的巴卡尔摩",
     "isBoss": false
   },
   "2920844": {
-    "name": "Afflicted Bakarma",
+    "name": "苦恼的巴卡尔摩",
     "isBoss": false
   },
   "2920845": {
@@ -42400,7 +42400,7 @@
     "isBoss": false
   },
   "2920849": {
-    "name": "Blazing Totem",
+    "name": "灼热图腾",
     "isBoss": false
   },
   "2920850": {
@@ -42420,35 +42420,35 @@
     "isBoss": false
   },
   "2920854": {
-    "name": "Black Blood Blatt",
+    "name": "黑血布拉特",
     "isBoss": false
   },
   "2920855": {
-    "name": "Black Blood Blatt",
+    "name": "黑血布拉特",
     "isBoss": false
   },
   "2920856": {
-    "name": "Black Blood Blatt",
+    "name": "黑血布拉特",
     "isBoss": false
   },
   "2920857": {
-    "name": "Black Blood Blatt",
+    "name": "黑血布拉特",
     "isBoss": false
   },
   "2920858": {
-    "name": "Black Blood Blatt",
+    "name": "黑血布拉特",
     "isBoss": false
   },
   "2920859": {
-    "name": "Black Blood Blatt",
+    "name": "黑血布拉特",
     "isBoss": false
   },
   "2920860": {
-    "name": "Black Blood Blatt",
+    "name": "黑血布拉特",
     "isBoss": false
   },
   "2920861": {
-    "name": "Black Tentacle Lawa",
+    "name": "黑血触手",
     "isBoss": false
   },
   "2920862": {
@@ -42464,71 +42464,71 @@
     "isBoss": false
   },
   "2920865": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920866": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920867": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920868": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920869": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920870": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920871": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920872": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920873": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920874": {
-    "name": "Divine Aura",
+    "name": "神圣气息",
     "isBoss": false
   },
   "2920875": {
-    "name": "Singing Ellyde",
+    "name": "唱歌的艾拉伊德",
     "isBoss": false
   },
   "2920876": {
-    "name": "Singing Ellyde",
+    "name": "唱歌的艾拉伊德",
     "isBoss": false
   },
   "2920877": {
-    "name": "Singing Ellyde",
+    "name": "唱歌的艾拉伊德",
     "isBoss": false
   },
   "2920878": {
-    "name": "Singing Ellyde",
+    "name": "唱歌的艾拉伊德",
     "isBoss": false
   },
   "2920879": {
-    "name": "Singing Ellyde",
+    "name": "唱歌的艾拉伊德",
     "isBoss": false
   },
   "2920880": {
-    "name": "Singing Ellyde",
+    "name": "唱歌的艾拉伊德",
     "isBoss": false
   },
   "2920881": {
-    "name": "Singing Ellyde",
+    "name": "唱歌的艾拉伊德",
     "isBoss": false
   },
   "2920882": {
@@ -42536,19 +42536,19 @@
     "isBoss": false
   },
   "2920883": {
-    "name": "Deep Sea Pydeon",
+    "name": "深海帕伊迪温",
     "isBoss": false
   },
   "2920884": {
-    "name": "Deep Sea Pydeon",
+    "name": "深海帕伊迪温",
     "isBoss": false
   },
   "2920885": {
-    "name": "Deep Sea Pydeon",
+    "name": "深海帕伊迪温",
     "isBoss": false
   },
   "2920886": {
-    "name": "Deep Sea Pydeon",
+    "name": "深海帕伊迪温",
     "isBoss": false
   },
   "2920887": {
@@ -42560,31 +42560,31 @@
     "isBoss": false
   },
   "2920889": {
-    "name": "Explosion Trap",
+    "name": "爆炸圈套",
     "isBoss": false
   },
   "2920890": {
-    "name": "Detritus",
+    "name": "废弃物块状怪",
     "isBoss": false
   },
   "2920891": {
-    "name": "Detritus",
+    "name": "废弃物块状怪",
     "isBoss": false
   },
   "2920892": {
-    "name": "Singing Ellyde",
+    "name": "唱歌的艾拉伊德",
     "isBoss": false
   },
   "2920893": {
-    "name": "Singing Ellyde",
+    "name": "唱歌的艾拉伊德",
     "isBoss": false
   },
   "2920894": {
-    "name": "Singing Ellyde",
+    "name": "唱歌的艾拉伊德",
     "isBoss": false
   },
   "2920895": {
-    "name": "Afflicted Bakarma",
+    "name": "苦恼的巴卡尔摩",
     "isBoss": false
   },
   "2920896": {
@@ -42592,11 +42592,11 @@
     "isBoss": false
   },
   "2920897": {
-    "name": "Afflicted Bakarma",
+    "name": "苦恼的巴卡尔摩",
     "isBoss": false
   },
   "2920898": {
-    "name": "Afflicted Bakarma",
+    "name": "苦恼的巴卡尔摩",
     "isBoss": false
   },
   "2920899": {
@@ -42612,7 +42612,7 @@
     "isBoss": false
   },
   "2920902": {
-    "name": "Black Blood Blatt",
+    "name": "黑血布拉特",
     "isBoss": false
   },
   "2920903": {
@@ -42620,7 +42620,7 @@
     "isBoss": false
   },
   "2920904": {
-    "name": "Kromede's Desire",
+    "name": "克罗梅德欲望",
     "isBoss": false
   },
   "2920905": {
@@ -42632,7 +42632,7 @@
     "isBoss": false
   },
   "2920907": {
-    "name": "Hydraulic Press",
+    "name": "液压冲床",
     "isBoss": false
   },
   "2920908": {
@@ -42656,7 +42656,7 @@
     "isBoss": false
   },
   "2920913": {
-    "name": "Ultimate Berk",
+    "name": "完成体贝尔克",
     "isBoss": false
   },
   "2920914": {
@@ -42664,11 +42664,11 @@
     "isBoss": false
   },
   "2920915": {
-    "name": "Nazarak",
+    "name": "那萨拉克",
     "isBoss": false
   },
   "2920916": {
-    "name": "Nazarak",
+    "name": "那萨拉克",
     "isBoss": false
   },
   "2920917": {
@@ -42688,11 +42688,11 @@
     "isBoss": false
   },
   "2920922": {
-    "name": "Sniping Croka",
+    "name": "狙击的克罗卡",
     "isBoss": false
   },
   "2920923": {
-    "name": "Afflicted Bakarma",
+    "name": "苦恼的巴卡尔摩",
     "isBoss": false
   },
   "2920924": {
@@ -42700,11 +42700,11 @@
     "isBoss": false
   },
   "2920925": {
-    "name": "Black Blood Blatt",
+    "name": "黑血布拉特",
     "isBoss": false
   },
   "2920926": {
-    "name": "Black Blood Blatt",
+    "name": "黑血布拉特",
     "isBoss": false
   },
   "2920931": {
@@ -42756,7 +42756,7 @@
     "isBoss": false
   },
   "2920944": {
-    "name": "Blatt's Tentacles",
+    "name": "布拉特触手",
     "isBoss": false
   },
   "2920945": {
@@ -42768,23 +42768,23 @@
     "isBoss": false
   },
   "2920947": {
-    "name": "Afflicted Bakarma",
+    "name": "苦恼的巴卡尔摩",
     "isBoss": false
   },
   "2920948": {
-    "name": "Black Tentacle Lawa",
+    "name": "黑血触手",
     "isBoss": false
   },
   "2920949": {
-    "name": "Black Tentacle Lawa",
+    "name": "黑血触手",
     "isBoss": false
   },
   "2920950": {
-    "name": "Black Tentacle Lawa",
+    "name": "黑血触手",
     "isBoss": false
   },
   "2920951": {
-    "name": "Contaminated Slime",
+    "name": "被污染的史莱姆",
     "isBoss": false
   },
   "2920952": {
@@ -42792,19 +42792,19 @@
     "isBoss": false
   },
   "2920953": {
-    "name": "Black Tentacle Lawa",
+    "name": "黑血触手",
     "isBoss": false
   },
   "2920954": {
-    "name": "Black Blood Blatt",
+    "name": "黑血布拉特",
     "isBoss": false
   },
   "2920955": {
-    "name": "Black Blood Blatt",
+    "name": "黑血布拉特",
     "isBoss": false
   },
   "2920956": {
-    "name": "Blatt's Crimson Tentacles",
+    "name": "布拉特红色触手",
     "isBoss": false
   },
   "2920957": {
@@ -42816,19 +42816,19 @@
     "isBoss": false
   },
   "2920959": {
-    "name": "Deep Sea Pydeon",
+    "name": "深海帕伊迪温",
     "isBoss": false
   },
   "2920960": {
-    "name": "Deep Sea Pydeon",
+    "name": "深海帕伊迪温",
     "isBoss": false
   },
   "2920961": {
-    "name": "Deep Sea Pydeon",
+    "name": "深海帕伊迪温",
     "isBoss": false
   },
   "2920962": {
-    "name": "Deep Sea Pydeon",
+    "name": "深海帕伊迪温",
     "isBoss": false
   },
   "2920963": {
@@ -42848,11 +42848,11 @@
     "isBoss": false
   },
   "2920967": {
-    "name": "Expanding Xyrepe",
+    "name": "膨胀的札伊尔佩",
     "isBoss": false
   },
   "2920968": {
-    "name": "Expanding Xyrepe",
+    "name": "膨胀的札伊尔佩",
     "isBoss": false
   },
   "2920969": {
@@ -42876,7 +42876,7 @@
     "isBoss": true
   },
   "2920974": {
-    "name": "Terminator Bargott",
+    "name": "聚合物巴考特",
     "isBoss": false
   },
   "2920975": {
@@ -42892,7 +42892,7 @@
     "isBoss": false
   },
   "2920978": {
-    "name": "Afflicted Bakarma",
+    "name": "苦恼的巴卡尔摩",
     "isBoss": false
   },
   "2920979": {
@@ -42920,27 +42920,27 @@
     "isBoss": false
   },
   "2920985": {
-    "name": "Decaying Durvati",
+    "name": "腐败的杜勒巴提",
     "isBoss": false
   },
   "2920986": {
-    "name": "Devouring Klawfly",
+    "name": "捕食的纽特拉",
     "isBoss": false
   },
   "2920987": {
-    "name": "Devouring Klawfly",
+    "name": "捕食的纽特拉",
     "isBoss": false
   },
   "2920988": {
-    "name": "Afflicted Bakarma",
+    "name": "苦恼的巴卡尔摩",
     "isBoss": false
   },
   "2920989": {
-    "name": "Afflicted Bakarma",
+    "name": "苦恼的巴卡尔摩",
     "isBoss": false
   },
   "2920990": {
-    "name": "Devouring Klawfly",
+    "name": "捕食的纽特拉",
     "isBoss": false
   },
   "2920991": {
@@ -42952,11 +42952,11 @@
     "isBoss": false
   },
   "2920993": {
-    "name": "Afflicted Bakarma",
+    "name": "苦恼的巴卡尔摩",
     "isBoss": false
   },
   "2920994": {
-    "name": "Afflicted Bakarma",
+    "name": "苦恼的巴卡尔摩",
     "isBoss": false
   },
   "2920995": {
@@ -42972,7 +42972,7 @@
     "isBoss": false
   },
   "2920998": {
-    "name": "Kaisinel's Illusion",
+    "name": "凯西内尔幻影",
     "isBoss": false
   },
   "2920999": {
@@ -42980,7 +42980,7 @@
     "isBoss": false
   },
   "2921000": {
-    "name": "Kaisinel's Illusion",
+    "name": "凯西内尔幻影",
     "isBoss": false
   },
   "2921001": {
@@ -42992,7 +42992,7 @@
     "isBoss": false
   },
   "2921003": {
-    "name": "Poison Pouch",
+    "name": "毒袋",
     "isBoss": false
   },
   "2921004": {
@@ -43052,15 +43052,15 @@
     "isBoss": false
   },
   "2921018": {
-    "name": "Afflicted Bakarma",
+    "name": "苦恼的巴卡尔摩",
     "isBoss": false
   },
   "2921019": {
-    "name": "Afflicted Bakarma",
+    "name": "苦恼的巴卡尔摩",
     "isBoss": false
   },
   "2921020": {
-    "name": "Afflicted Bakarma",
+    "name": "苦恼的巴卡尔摩",
     "isBoss": false
   },
   "2921021": {
@@ -43068,7 +43068,7 @@
     "isBoss": false
   },
   "2921022": {
-    "name": "Awakened Alturadon",
+    "name": "苏醒的艾图拉顿",
     "isBoss": false
   },
   "2921023": {
@@ -43080,27 +43080,27 @@
     "isBoss": false
   },
   "2921025": {
-    "name": "Turgen's Blazing Sword",
+    "name": "图勒根的爆裂剑",
     "isBoss": false
   },
   "2921026": {
-    "name": "Awakened Alturadon",
+    "name": "苏醒的艾图拉顿",
     "isBoss": false
   },
   "2921027": {
-    "name": "Awakened Alturadon",
+    "name": "苏醒的艾图拉顿",
     "isBoss": false
   },
   "2921028": {
-    "name": "Awakened Alturadon",
+    "name": "苏醒的艾图拉顿",
     "isBoss": false
   },
   "2921029": {
-    "name": "Awakened Alturadon",
+    "name": "苏醒的艾图拉顿",
     "isBoss": false
   },
   "2921030": {
-    "name": "Awakened Alturadon",
+    "name": "苏醒的艾图拉顿",
     "isBoss": false
   },
   "2921031": {
@@ -43108,39 +43108,39 @@
     "isBoss": true
   },
   "2921032": {
-    "name": "Orb of Vows",
+    "name": "诺言法珠",
     "isBoss": false
   },
   "2921033": {
-    "name": "Orb of Vows",
+    "name": "诺言法珠",
     "isBoss": false
   },
   "2921034": {
-    "name": "Orb of Vows",
+    "name": "诺言法珠",
     "isBoss": false
   },
   "2921035": {
-    "name": "Orb of Vows",
+    "name": "诺言法珠",
     "isBoss": false
   },
   "2921036": {
-    "name": "Orb of Vows",
+    "name": "诺言法珠",
     "isBoss": false
   },
   "2921037": {
-    "name": "Orb of Vows",
+    "name": "诺言法珠",
     "isBoss": false
   },
   "2921038": {
-    "name": "Orb of Vows",
+    "name": "诺言法珠",
     "isBoss": false
   },
   "2921039": {
-    "name": "Orb of Vows",
+    "name": "诺言法珠",
     "isBoss": false
   },
   "2921040": {
-    "name": "Orb of Vows",
+    "name": "诺言法珠",
     "isBoss": false
   },
   "2921041": {
@@ -43148,11 +43148,11 @@
     "isBoss": false
   },
   "2921042": {
-    "name": "Orb of Vows",
+    "name": "诺言法珠",
     "isBoss": false
   },
   "2921043": {
-    "name": "Orb of Vows",
+    "name": "诺言法珠",
     "isBoss": false
   },
   "2921044": {
@@ -43164,11 +43164,11 @@
     "isBoss": false
   },
   "2921046": {
-    "name": "Robstino",
+    "name": "罗普斯提诺",
     "isBoss": false
   },
   "2921047": {
-    "name": "Robstino",
+    "name": "罗普斯提诺",
     "isBoss": false
   },
   "2921048": {
@@ -43176,15 +43176,15 @@
     "isBoss": false
   },
   "2921049": {
-    "name": "Hydraulic Press",
+    "name": "液压冲床",
     "isBoss": false
   },
   "2921050": {
-    "name": "Deep Sea Pydeon",
+    "name": "深海帕伊迪温",
     "isBoss": false
   },
   "2921051": {
-    "name": "Rotar",
+    "name": "罗塔尔",
     "isBoss": false
   },
   "2921052": {
@@ -43192,7 +43192,7 @@
     "isBoss": false
   },
   "2921053": {
-    "name": "Awakened Alturadon",
+    "name": "苏醒的艾图拉顿",
     "isBoss": false
   },
   "2921054": {
@@ -43268,7 +43268,7 @@
     "isBoss": false
   },
   "2921073": {
-    "name": "None",
+    "name": "聚合物巴考特",
     "isBoss": false
   },
   "2921074": {
@@ -43280,27 +43280,27 @@
     "isBoss": false
   },
   "2921076": {
-    "name": "Tyrant Tassin",
+    "name": "暴君塔辛",
     "isBoss": false
   },
   "2921077": {
-    "name": "Tyrant Tassin",
+    "name": "暴君塔辛",
     "isBoss": false
   },
   "2921078": {
-    "name": "Tyrant Tassin",
+    "name": "暴君塔辛",
     "isBoss": false
   },
   "2921079": {
-    "name": "Tyrant Tassin",
+    "name": "暴君塔辛",
     "isBoss": false
   },
   "2921080": {
-    "name": "Tyrant Tassin",
+    "name": "暴君塔辛",
     "isBoss": false
   },
   "2921081": {
-    "name": "Tyrant Tassin",
+    "name": "暴君塔辛",
     "isBoss": false
   },
   "2921082": {
@@ -43328,39 +43328,39 @@
     "isBoss": false
   },
   "2921088": {
-    "name": "Muspel Volcanic Range Essence",
+    "name": "穆斯费尔火脉精气",
     "isBoss": false
   },
   "2921089": {
-    "name": "Muspel Volcanic Range Essence",
+    "name": "穆斯费尔火脉精气",
     "isBoss": false
   },
   "2921090": {
-    "name": "Muspel Volcanic Range Essence",
+    "name": "穆斯费尔火脉精气",
     "isBoss": false
   },
   "2921091": {
-    "name": "Muspel Volcanic Range Essence",
+    "name": "穆斯费尔火脉精气",
     "isBoss": false
   },
   "2921092": {
-    "name": "Muspel Volcanic Range Essence",
+    "name": "穆斯费尔火脉精气",
     "isBoss": false
   },
   "2921093": {
-    "name": "Muspel Volcanic Range Essence",
+    "name": "穆斯费尔火脉精气",
     "isBoss": false
   },
   "2921094": {
-    "name": "Muspel Volcanic Range Essence",
+    "name": "穆斯费尔火脉精气",
     "isBoss": false
   },
   "2921095": {
-    "name": "Muspel Volcanic Range Essence",
+    "name": "穆斯费尔火脉精气",
     "isBoss": false
   },
   "2921096": {
-    "name": "None",
+    "name": "聚合物巴考特",
     "isBoss": false
   },
   "2921097": {
@@ -43372,55 +43372,55 @@
     "isBoss": false
   },
   "2921099": {
-    "name": "Kromede's Desolation",
+    "name": "克罗梅德深渊",
     "isBoss": false
   },
   "2921100": {
-    "name": "Kromede's Desolation",
+    "name": "克罗梅德深渊",
     "isBoss": false
   },
   "2921101": {
-    "name": "Kromede's Desolation",
+    "name": "克罗梅德深渊",
     "isBoss": false
   },
   "2921102": {
-    "name": "Kromede's Desolation",
+    "name": "克罗梅德深渊",
     "isBoss": false
   },
   "2921103": {
-    "name": "Kromede's Desolation",
+    "name": "克罗梅德深渊",
     "isBoss": false
   },
   "2921104": {
-    "name": "Kromede's Desolation",
+    "name": "克罗梅德深渊",
     "isBoss": false
   },
   "2921105": {
-    "name": "Kromede's Desolation",
+    "name": "克罗梅德深渊",
     "isBoss": false
   },
   "2921106": {
-    "name": "Kromede's Desolation",
+    "name": "克罗梅德深渊",
     "isBoss": false
   },
   "2921107": {
-    "name": "Kromede's Desolation",
+    "name": "克罗梅德深渊",
     "isBoss": false
   },
   "2921108": {
-    "name": "Kromede's Desolation",
+    "name": "克罗梅德深渊",
     "isBoss": false
   },
   "2921109": {
-    "name": "Kromede's Desolation",
+    "name": "克罗梅德深渊",
     "isBoss": false
   },
   "2921110": {
-    "name": "Kromede's Desolation",
+    "name": "克罗梅德深渊",
     "isBoss": false
   },
   "2921111": {
-    "name": "Kromede's Desolation",
+    "name": "克罗梅德深渊",
     "isBoss": false
   },
   "2921112": {
@@ -43464,7 +43464,7 @@
     "isBoss": false
   },
   "2921122": {
-    "name": "Spirit King (Specimen)",
+    "name": "精灵王(样本)",
     "isBoss": false
   },
   "2921123": {
@@ -43472,7 +43472,7 @@
     "isBoss": false
   },
   "2921124": {
-    "name": "Balaur Flag",
+    "name": "龙族旗帜",
     "isBoss": false
   },
   "2921125": {
@@ -43496,11 +43496,11 @@
     "isBoss": false
   },
   "2921130": {
-    "name": "Balaur Flag",
+    "name": "龙族旗帜",
     "isBoss": false
   },
   "2921131": {
-    "name": "Drana Bomb Insectoid",
+    "name": "德拉那炸弹虫",
     "isBoss": false
   },
   "2921132": {
@@ -43524,23 +43524,23 @@
     "isBoss": false
   },
   "2921137": {
-    "name": "Lava Glob",
+    "name": "熔岩块状怪",
     "isBoss": false
   },
   "2921138": {
-    "name": "Guardian Sword Fragment",
+    "name": "守护剑碎片",
     "isBoss": false
   },
   "2921139": {
-    "name": "Kromede's Desolation",
+    "name": "克罗梅德深渊",
     "isBoss": false
   },
   "2921141": {
-    "name": "Frozen Executor Erne",
+    "name": "冰冻的执行者艾伦",
     "isBoss": false
   },
   "2921142": {
-    "name": "Frozen Executor Erne",
+    "name": "冰冻的执行者艾伦",
     "isBoss": false
   },
   "2921143": {
@@ -43552,11 +43552,11 @@
     "isBoss": false
   },
   "2921145": {
-    "name": "Forbidden Hexbeast Griosa",
+    "name": "禁忌魔手格里欧萨",
     "isBoss": false
   },
   "2921146": {
-    "name": "Forbidden Hexbeast Griosa",
+    "name": "禁忌魔手格里欧萨",
     "isBoss": false
   },
   "2921147": {
@@ -43572,15 +43572,15 @@
     "isBoss": false
   },
   "2921150": {
-    "name": "Watchdog Kwapo",
+    "name": "护卫犬库哈普",
     "isBoss": false
   },
   "2921151": {
-    "name": "Magic Feather",
+    "name": "魔力羽毛",
     "isBoss": false
   },
   "2921152": {
-    "name": "Petrification Trap (Specimen)",
+    "name": "石化陷阱机关(样本)",
     "isBoss": false
   },
   "2921153": {
@@ -43604,7 +43604,7 @@
     "isBoss": false
   },
   "2921158": {
-    "name": "Tyrant Tassin",
+    "name": "暴君塔辛",
     "isBoss": false
   },
   "2921159": {
@@ -43612,7 +43612,7 @@
     "isBoss": false
   },
   "2921160": {
-    "name": "Tyrant Tassin",
+    "name": "暴君塔辛",
     "isBoss": false
   },
   "2921161": {
@@ -43620,23 +43620,23 @@
     "isBoss": false
   },
   "2921162": {
-    "name": "Healing Aura",
+    "name": "治愈气息",
     "isBoss": false
   },
   "2921163": {
-    "name": "Healing Aura",
+    "name": "治愈气息",
     "isBoss": false
   },
   "2921164": {
-    "name": "Healing Aura",
+    "name": "治愈气息",
     "isBoss": false
   },
   "2921165": {
-    "name": "Healing Aura",
+    "name": "治愈气息",
     "isBoss": false
   },
   "2921166": {
-    "name": "Healing Aura",
+    "name": "治愈气息",
     "isBoss": false
   },
   "2921167": {
@@ -43656,43 +43656,43 @@
     "isBoss": false
   },
   "2921171": {
-    "name": "Iscariel",
+    "name": "伊斯卡利尔",
     "isBoss": false
   },
   "2921172": {
-    "name": "Iscariel",
+    "name": "伊斯卡利尔",
     "isBoss": false
   },
   "2921173": {
-    "name": "Iscariel",
+    "name": "伊斯卡利尔",
     "isBoss": false
   },
   "2921174": {
-    "name": "Iscariel",
+    "name": "伊斯卡利尔",
     "isBoss": false
   },
   "2921175": {
-    "name": "Iscariel",
+    "name": "伊斯卡利尔",
     "isBoss": false
   },
   "2921176": {
-    "name": "Iscariel",
+    "name": "伊斯卡利尔",
     "isBoss": false
   },
   "2921177": {
-    "name": "Iscariel",
+    "name": "伊斯卡利尔",
     "isBoss": false
   },
   "2921178": {
-    "name": "Scarlet Portal",
+    "name": "红色通路",
     "isBoss": false
   },
   "2921179": {
-    "name": "Green Portal",
+    "name": "绿色通路",
     "isBoss": false
   },
   "2921180": {
-    "name": "Purple Portal",
+    "name": "紫色通路",
     "isBoss": false
   },
   "2921181": {
@@ -43704,55 +43704,55 @@
     "isBoss": false
   },
   "2921183": {
-    "name": "Overcharged Scarlet Orb",
+    "name": "超载的朱红法珠",
     "isBoss": false
   },
   "2921184": {
-    "name": "Overcharged Green Orb",
+    "name": "超载的翠绿法珠",
     "isBoss": false
   },
   "2921185": {
-    "name": "Tyrant Tassin",
+    "name": "暴君塔辛",
     "isBoss": false
   },
   "2921186": {
-    "name": "Awakened Alturadon",
+    "name": "苏醒的艾图拉顿",
     "isBoss": false
   },
   "2921187": {
-    "name": "Awakened Alturadon",
+    "name": "苏醒的艾图拉顿",
     "isBoss": false
   },
   "2921188": {
-    "name": "Awakened Alturadon",
+    "name": "苏醒的艾图拉顿",
     "isBoss": false
   },
   "2921189": {
-    "name": "Iscariel",
+    "name": "伊斯卡利尔",
     "isBoss": false
   },
   "2921190": {
-    "name": "Tyrant Tassin",
+    "name": "暴君塔辛",
     "isBoss": false
   },
   "2921191": {
-    "name": "Aultross",
+    "name": "奥特罗斯",
     "isBoss": false
   },
   "2921192": {
-    "name": "Charged Scarlet Orb",
+    "name": "充能的朱红法珠",
     "isBoss": false
   },
   "2921193": {
-    "name": "Charged Green Orb",
+    "name": "充能的翠绿法珠",
     "isBoss": false
   },
   "2921194": {
-    "name": "Charged Scarlet Orb",
+    "name": "充能的朱红法珠",
     "isBoss": false
   },
   "2921195": {
-    "name": "Charged Green Orb",
+    "name": "充能的翠绿法珠",
     "isBoss": false
   },
   "2921196": {
@@ -43764,19 +43764,19 @@
     "isBoss": false
   },
   "2921199": {
-    "name": "Iscariel",
+    "name": "伊斯卡利尔",
     "isBoss": false
   },
   "2921200": {
-    "name": "Awakened Alturadon",
+    "name": "苏醒的艾图拉顿",
     "isBoss": false
   },
   "2921201": {
-    "name": "Awakened Alturadon",
+    "name": "苏醒的艾图拉顿",
     "isBoss": false
   },
   "2921202": {
-    "name": "Awakened Alturadon",
+    "name": "苏醒的艾图拉顿",
     "isBoss": false
   },
   "2921203": {
@@ -43788,23 +43788,23 @@
     "isBoss": false
   },
   "2921205": {
-    "name": "Kromede's Desolation",
+    "name": "克罗梅德深渊",
     "isBoss": false
   },
   "2921206": {
-    "name": "Kromede's Desolation",
+    "name": "克罗梅德深渊",
     "isBoss": false
   },
   "2921207": {
-    "name": "Kromede's Desolation",
+    "name": "克罗梅德深渊",
     "isBoss": false
   },
   "2921208": {
-    "name": "Kromede's Desolation",
+    "name": "克罗梅德深渊",
     "isBoss": false
   },
   "2921209": {
-    "name": "Awakened Alturadon",
+    "name": "苏醒的艾图拉顿",
     "isBoss": false
   },
   "2921210": {
@@ -43828,7 +43828,7 @@
     "isBoss": false
   },
   "2921215": {
-    "name": "Awakened Alturadon",
+    "name": "苏醒的艾图拉顿",
     "isBoss": false
   },
   "2921216": {
@@ -43848,11 +43848,11 @@
     "isBoss": false
   },
   "2921220": {
-    "name": "Kromede's Desolation",
+    "name": "克罗梅德深渊",
     "isBoss": false
   },
   "2921221": {
-    "name": "Iscariel's Flame",
+    "name": "伊斯卡利尔的热气",
     "isBoss": false
   },
   "2921222": {
@@ -43860,19 +43860,19 @@
     "isBoss": false
   },
   "2921223": {
-    "name": "Kromede's Desolation",
+    "name": "克罗梅德深渊",
     "isBoss": false
   },
   "2921224": {
-    "name": "Kromede's Desolation",
+    "name": "克罗梅德深渊",
     "isBoss": false
   },
   "2921225": {
-    "name": "Awakened Alturadon",
+    "name": "苏醒的艾图拉顿",
     "isBoss": false
   },
   "2921226": {
-    "name": "Awakened Alturadon",
+    "name": "苏醒的艾图拉顿",
     "isBoss": false
   },
   "2921227": {
@@ -43884,15 +43884,15 @@
     "isBoss": false
   },
   "2921229": {
-    "name": "Awakened Alturadon",
+    "name": "苏醒的艾图拉顿",
     "isBoss": false
   },
   "2921230": {
-    "name": "Iscariel",
+    "name": "伊斯卡利尔",
     "isBoss": false
   },
   "2921231": {
-    "name": "Iscariel",
+    "name": "伊斯卡利尔",
     "isBoss": false
   },
   "2921233": {
@@ -43900,163 +43900,163 @@
     "isBoss": false
   },
   "2921234": {
-    "name": "Iscariel",
+    "name": "伊斯卡利尔",
     "isBoss": false
   },
   "2921235": {
-    "name": "Gargaum",
+    "name": "加尔加姆",
     "isBoss": false
   },
   "2921236": {
-    "name": "Condensed Energy",
+    "name": "凝聚的能量",
     "isBoss": false
   },
   "2921237": {
-    "name": "Gargaum",
+    "name": "加尔加姆",
     "isBoss": false
   },
   "2921238": {
-    "name": "Gargaum",
+    "name": "加尔加姆",
     "isBoss": false
   },
   "2921239": {
-    "name": "Condensed Energy",
+    "name": "凝聚的能量",
     "isBoss": false
   },
   "2921240": {
-    "name": "Gargaum",
+    "name": "加尔加姆",
     "isBoss": false
   },
   "2921241": {
-    "name": "Gargaum",
+    "name": "加尔加姆",
     "isBoss": false
   },
   "2921242": {
-    "name": "Gargaum",
+    "name": "加尔加姆",
     "isBoss": false
   },
   "2921243": {
-    "name": "Gargaum",
+    "name": "加尔加姆",
     "isBoss": false
   },
   "2921244": {
-    "name": "Gargaum",
+    "name": "加尔加姆",
     "isBoss": false
   },
   "2921245": {
-    "name": "Gargaum",
+    "name": "加尔加姆",
     "isBoss": false
   },
   "2921246": {
-    "name": "Gargaum",
+    "name": "加尔加姆",
     "isBoss": false
   },
   "2921247": {
-    "name": "Gargaum",
+    "name": "加尔加姆",
     "isBoss": false
   },
   "2921248": {
-    "name": "Basilus the False",
+    "name": "伪恶巴席路斯",
     "isBoss": false
   },
   "2921249": {
-    "name": "Basilus the False",
+    "name": "伪恶巴席路斯",
     "isBoss": false
   },
   "2921250": {
-    "name": "Basilus the False",
+    "name": "伪恶巴席路斯",
     "isBoss": false
   },
   "2921251": {
-    "name": "Basilus the False",
+    "name": "伪恶巴席路斯",
     "isBoss": false
   },
   "2921252": {
-    "name": "Basilus the False",
+    "name": "伪恶巴席路斯",
     "isBoss": false
   },
   "2921253": {
-    "name": "Basilus the False",
+    "name": "伪恶巴席路斯",
     "isBoss": false
   },
   "2921254": {
-    "name": "Basilus the False",
+    "name": "伪恶巴席路斯",
     "isBoss": false
   },
   "2921255": {
-    "name": "Basilus the False",
+    "name": "伪恶巴席路斯",
     "isBoss": false
   },
   "2921256": {
-    "name": "Shield of Corruption",
+    "name": "侵蚀盾牌",
     "isBoss": false
   },
   "2921257": {
-    "name": "Shield of Judgment",
+    "name": "试炼盾牌",
     "isBoss": false
   },
   "2921258": {
-    "name": "Iscariel",
+    "name": "伊斯卡利尔",
     "isBoss": false
   },
   "2921259": {
-    "name": "Sacred Flame Barrier of Protection",
+    "name": "圣火保护结界",
     "isBoss": false
   },
   "2921260": {
-    "name": "Basilus the False",
+    "name": "伪恶巴席路斯",
     "isBoss": false
   },
   "2921261": {
-    "name": "Balaur Mini Totem",
+    "name": "龙族迷你图腾",
     "isBoss": false
   },
   "2921262": {
-    "name": "Muspel Guardian Statue",
+    "name": "穆斯费尔守护像",
     "isBoss": false
   },
   "2921263": {
-    "name": "Iscariel",
+    "name": "伊斯卡利尔",
     "isBoss": false
   },
   "2921264": {
-    "name": "Basilus the False",
+    "name": "伪恶巴席路斯",
     "isBoss": false
   },
   "2921265": {
-    "name": "Basilus the False",
+    "name": "伪恶巴席路斯",
     "isBoss": false
   },
   "2921266": {
-    "name": "Basilus the False",
+    "name": "伪恶巴席路斯",
     "isBoss": false
   },
   "2921267": {
-    "name": "Basilus the False",
+    "name": "伪恶巴席路斯",
     "isBoss": false
   },
   "2921268": {
-    "name": "Basilus the False",
+    "name": "伪恶巴席路斯",
     "isBoss": false
   },
   "2921269": {
-    "name": "Basilus the False",
+    "name": "伪恶巴席路斯",
     "isBoss": false
   },
   "2921270": {
-    "name": "Robstino",
+    "name": "罗普斯提诺",
     "isBoss": false
   },
   "2921271": {
-    "name": "Corrupted Daeva Cleric",
+    "name": "堕落守护者引导人",
     "isBoss": false
   },
   "2921272": {
-    "name": "Basilus the False",
+    "name": "伪恶巴席路斯",
     "isBoss": false
   },
   "2921273": {
-    "name": "Ordeal of Love",
+    "name": "爱的试炼",
     "isBoss": false
   },
   "2921274": {
@@ -44076,15 +44076,15 @@
     "isBoss": false
   },
   "2921278": {
-    "name": "Sword of Judgment",
+    "name": "试炼之剑",
     "isBoss": false
   },
   "2921279": {
-    "name": "Iscariel",
+    "name": "伊斯卡利尔",
     "isBoss": false
   },
   "2921280": {
-    "name": "Muspel Guardian Statue",
+    "name": "穆斯费尔守护像",
     "isBoss": false
   },
   "2921281": {
@@ -44104,11 +44104,11 @@
     "isBoss": false
   },
   "2921288": {
-    "name": "Iscariel",
+    "name": "伊斯卡利尔",
     "isBoss": false
   },
   "2921289": {
-    "name": "Iscariel",
+    "name": "伊斯卡利尔",
     "isBoss": false
   },
   "2921290": {
@@ -44116,31 +44116,31 @@
     "isBoss": false
   },
   "2921291": {
-    "name": "Scarlet Portal",
+    "name": "红色通路",
     "isBoss": false
   },
   "2921292": {
-    "name": "Green Portal",
+    "name": "绿色通路",
     "isBoss": false
   },
   "2921293": {
-    "name": "Atiel",
+    "name": "亚提埃尔",
     "isBoss": false
   },
   "2921294": {
-    "name": "Atiel",
+    "name": "亚提埃尔",
     "isBoss": false
   },
   "2921295": {
-    "name": "Atiel",
+    "name": "亚提埃尔",
     "isBoss": false
   },
   "2921296": {
-    "name": "Atiel",
+    "name": "亚提埃尔",
     "isBoss": false
   },
   "2921297": {
-    "name": "Atiel",
+    "name": "亚提埃尔",
     "isBoss": false
   },
   "2921298": {
@@ -44156,19 +44156,19 @@
     "isBoss": false
   },
   "2921301": {
-    "name": "Atiel",
+    "name": "亚提埃尔",
     "isBoss": false
   },
   "2921302": {
-    "name": "Atiel",
+    "name": "亚提埃尔",
     "isBoss": false
   },
   "2921303": {
-    "name": "Atiel",
+    "name": "亚提埃尔",
     "isBoss": false
   },
   "2921304": {
-    "name": "Atiel",
+    "name": "亚提埃尔",
     "isBoss": false
   },
   "2921305": {
@@ -44176,15 +44176,15 @@
     "isBoss": false
   },
   "2921306": {
-    "name": "Iscariel",
+    "name": "伊斯卡利尔",
     "isBoss": false
   },
   "2921307": {
-    "name": "Iscariel",
+    "name": "伊斯卡利尔",
     "isBoss": false
   },
   "2921308": {
-    "name": "Forbidden Hexbeast Griosa",
+    "name": "禁忌魔手格里欧萨",
     "isBoss": false
   },
   "2921309": {
@@ -44192,7 +44192,7 @@
     "isBoss": false
   },
   "2921310": {
-    "name": "Forbidden Hexbeast Griosa",
+    "name": "禁忌魔手格里欧萨",
     "isBoss": false
   },
   "2921311": {
@@ -44216,23 +44216,23 @@
     "isBoss": false
   },
   "2921316": {
-    "name": "Forbidden Hexbeast Griosa",
+    "name": "禁忌魔手格里欧萨",
     "isBoss": false
   },
   "2921317": {
-    "name": "Basilus the False",
+    "name": "伪恶巴席路斯",
     "isBoss": false
   },
   "2921318": {
-    "name": "Sword of Judgment",
+    "name": "试炼之剑",
     "isBoss": false
   },
   "2921319": {
-    "name": "Sacred Flame Barrier of Protection",
+    "name": "圣火保护结界",
     "isBoss": false
   },
   "2921320": {
-    "name": "Basilus the False",
+    "name": "伪恶巴席路斯",
     "isBoss": false
   },
   "2921321": {
@@ -44240,7 +44240,7 @@
     "isBoss": false
   },
   "2921322": {
-    "name": "Kapu",
+    "name": "卡普",
     "isBoss": false
   },
   "2921323": {
@@ -44256,67 +44256,67 @@
     "isBoss": false
   },
   "2921326": {
-    "name": "Mau Sentry's Soul",
+    "name": "莱卡恩警戒兵灵魂",
     "isBoss": false
   },
   "2921327": {
-    "name": "Ascended Atheron",
+    "name": "觉醒阿特隆",
     "isBoss": false
   },
   "2921328": {
-    "name": "Ascended Atheron",
+    "name": "觉醒阿特隆",
     "isBoss": false
   },
   "2921329": {
-    "name": "Ascended Atheron",
+    "name": "觉醒阿特隆",
     "isBoss": false
   },
   "2921330": {
-    "name": "Ascended Atheron",
+    "name": "觉醒阿特隆",
     "isBoss": false
   },
   "2921331": {
-    "name": "Ascended Atheron",
+    "name": "觉醒阿特隆",
     "isBoss": false
   },
   "2921332": {
-    "name": "Atheron's Crystal",
+    "name": "阿特隆水晶",
     "isBoss": false
   },
   "2921333": {
-    "name": "Atheron's Crystal",
+    "name": "阿特隆水晶",
     "isBoss": false
   },
   "2921334": {
-    "name": "Ascended Atheron",
+    "name": "觉醒阿特隆",
     "isBoss": false
   },
   "2921335": {
-    "name": "Ascended Atheron",
+    "name": "觉醒阿特隆",
     "isBoss": false
   },
   "2921336": {
-    "name": "Ascended Atheron",
+    "name": "觉醒阿特隆",
     "isBoss": false
   },
   "2921337": {
-    "name": "Ascended Atheron",
+    "name": "觉醒阿特隆",
     "isBoss": false
   },
   "2921338": {
-    "name": "Ascended Atheron",
+    "name": "觉醒阿特隆",
     "isBoss": false
   },
   "2921339": {
-    "name": "Ascended Atheron",
+    "name": "觉醒阿特隆",
     "isBoss": false
   },
   "2921340": {
-    "name": "Ascended Atheron",
+    "name": "觉醒阿特隆",
     "isBoss": false
   },
   "2921341": {
-    "name": "Willful Turgen",
+    "name": "意志图勒根",
     "isBoss": false
   },
   "2921342": {
@@ -44356,15 +44356,15 @@
     "isBoss": false
   },
   "2921351": {
-    "name": "Basilus the False",
+    "name": "伪恶巴席路斯",
     "isBoss": false
   },
   "2921352": {
-    "name": "Electrifying Core",
+    "name": "蓄电核",
     "isBoss": false
   },
   "2921353": {
-    "name": "Electrifying Core",
+    "name": "蓄电核",
     "isBoss": false
   },
   "2921354": {
@@ -44384,11 +44384,11 @@
     "isBoss": false
   },
   "2921358": {
-    "name": "Vakron",
+    "name": "巴克隆",
     "isBoss": false
   },
   "2921359": {
-    "name": "Sword of Judgment",
+    "name": "试炼之剑",
     "isBoss": false
   },
   "2921360": {
@@ -44444,7 +44444,7 @@
     "isBoss": false
   },
   "2921373": {
-    "name": "???",
+    "name": "阿斯克蓝",
     "isBoss": false
   },
   "2921374": {
@@ -44456,7 +44456,7 @@
     "isBoss": false
   },
   "2921376": {
-    "name": "Willful Turgen",
+    "name": "意志图勒根",
     "isBoss": false
   },
   "2921377": {
@@ -44484,19 +44484,19 @@
     "isBoss": false
   },
   "2921383": {
-    "name": "Basilus the False",
+    "name": "伪恶巴席路斯",
     "isBoss": false
   },
   "2921384": {
-    "name": "Basilus the False",
+    "name": "伪恶巴席路斯",
     "isBoss": false
   },
   "2921385": {
-    "name": "Shield of Corruption",
+    "name": "侵蚀盾牌",
     "isBoss": false
   },
   "2921386": {
-    "name": "Shield of Judgment",
+    "name": "试炼盾牌",
     "isBoss": false
   },
   "2921387": {
@@ -44504,23 +44504,23 @@
     "isBoss": false
   },
   "2921388": {
-    "name": "Lava Glob",
+    "name": "熔岩块状怪",
     "isBoss": false
   },
   "2921389": {
-    "name": "Willful Turgen",
+    "name": "意志图勒根",
     "isBoss": false
   },
   "2921390": {
-    "name": "Kapu",
+    "name": "卡普",
     "isBoss": false
   },
   "2921391": {
-    "name": "Sword of Judgment",
+    "name": "试炼之剑",
     "isBoss": false
   },
   "2921392": {
-    "name": "Gargaum",
+    "name": "加尔加姆",
     "isBoss": false
   },
   "2921393": {
@@ -44576,15 +44576,15 @@
     "isBoss": false
   },
   "2921406": {
-    "name": "Vakron's Thorn Root",
+    "name": "巴克隆尖刺束缚",
     "isBoss": false
   },
   "2921407": {
-    "name": "Eternal Gartua",
+    "name": "永恒卡尔吐亚",
     "isBoss": false
   },
   "2921408": {
-    "name": "Eternal Gartua",
+    "name": "永恒卡尔吐亚",
     "isBoss": false
   },
   "2921409": {
@@ -44592,7 +44592,7 @@
     "isBoss": false
   },
   "2921410": {
-    "name": "Eternal Gartua",
+    "name": "永恒卡尔吐亚",
     "isBoss": false
   },
   "2921411": {
@@ -44604,19 +44604,19 @@
     "isBoss": false
   },
   "2921414": {
-    "name": "Detoxifying Rafflesia",
+    "name": "解毒拉普蕾西亚",
     "isBoss": false
   },
   "2921415": {
-    "name": "Gluttonous Tiere",
+    "name": "贪食提耶",
     "isBoss": false
   },
   "2921416": {
-    "name": "Gluttonous Tiere",
+    "name": "贪食提耶",
     "isBoss": false
   },
   "2921417": {
-    "name": "Detoxifying Rafflesia",
+    "name": "解毒拉普蕾西亚",
     "isBoss": false
   },
   "2921418": {
@@ -44624,11 +44624,11 @@
     "isBoss": false
   },
   "2921419": {
-    "name": "Vakron's Thorn Vines",
+    "name": "巴克隆尖刺藤蔓",
     "isBoss": false
   },
   "2921420": {
-    "name": "Vakron's Thorn Vines",
+    "name": "巴克隆尖刺藤蔓",
     "isBoss": false
   },
   "2921425": {
@@ -48312,7 +48312,7 @@
     "isBoss": false
   },
   "2931296": {
-    "name": "雷伊达",
+    "name": "雷伊达残念",
     "isBoss": false
   },
   "2931297": {
@@ -58542,7 +58542,7 @@
     "isBoss": false
   },
   "2989289": {
-    "name": "雷伊达",
+    "name": "雷伊达残念",
     "isBoss": false
   },
   "2989290": {
@@ -58550,7 +58550,7 @@
     "isBoss": false
   },
   "2989291": {
-    "name": "雷伊达",
+    "name": "雷伊达残念",
     "isBoss": false
   },
   "2989292": {

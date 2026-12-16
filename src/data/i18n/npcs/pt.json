@@ -1842,19 +1842,19 @@
     "isBoss": false
   },
   "2090305": {
-    "name": "Minion Nível 1",
+    "name": "Minion Etapa 1",
     "isBoss": false
   },
   "2090306": {
-    "name": "Minion Nível 1",
+    "name": "Minion Etapa 1",
     "isBoss": false
   },
   "2090307": {
-    "name": "Minion Nível 1",
+    "name": "Minion Etapa 1",
     "isBoss": false
   },
   "2090308": {
-    "name": "Minion Nível 1",
+    "name": "Minion Etapa 1",
     "isBoss": false
   },
   "2090309": {
@@ -1874,35 +1874,35 @@
     "isBoss": false
   },
   "2090331": {
-    "name": "Minion Nível 1",
+    "name": "Minion Etapa 1",
     "isBoss": false
   },
   "2090332": {
-    "name": "Minion Nível 2",
+    "name": "Minion Etapa 2",
     "isBoss": false
   },
   "2090333": {
-    "name": "Minion Nível 3",
+    "name": "Minion Etapa 3",
     "isBoss": false
   },
   "2090334": {
-    "name": "Minion Nível 4",
+    "name": "Minion Etapa 4",
     "isBoss": false
   },
   "2090335": {
-    "name": "Torreta Nível 1",
+    "name": "Torreta Etapa 1",
     "isBoss": false
   },
   "2090336": {
-    "name": "Torreta Nível 2",
+    "name": "Torreta Etapa 2",
     "isBoss": false
   },
   "2090337": {
-    "name": "Torreta Nível 3",
+    "name": "Torreta Etapa 3",
     "isBoss": false
   },
   "2090338": {
-    "name": "Torreta Nível 4",
+    "name": "Torreta Etapa 4",
     "isBoss": false
   },
   "2090339": {
@@ -2836,7 +2836,7 @@
     "isBoss": false
   },
   "2100076": {
-    "name": "Combatente Insano Kusan",
+    "name": "Kusan, Combatente Insano",
     "isBoss": true
   },
   "2100077": {
@@ -3208,7 +3208,7 @@
     "isBoss": false
   },
   "2100343": {
-    "name": "Soldado de Exploração Krall Aprimorado",
+    "name": "Krall Explorador Aprimorado",
     "isBoss": false
   },
   "2100346": {
@@ -3916,7 +3916,7 @@
     "isBoss": false
   },
   "2100815": {
-    "name": "Sujeito de Teste de Lupyllini",
+    "name": "Cobaia de Lupyllini",
     "isBoss": false
   },
   "2100816": {
@@ -4384,11 +4384,11 @@
     "isBoss": false
   },
   "2101004": {
-    "name": "Sujeito de Teste de Sura",
+    "name": "Cobaia de Sura",
     "isBoss": false
   },
   "2101005": {
-    "name": "Sujeito de Teste de Krall",
+    "name": "Cobaia de Krall",
     "isBoss": false
   },
   "2101006": {
@@ -4396,7 +4396,7 @@
     "isBoss": false
   },
   "2101007": {
-    "name": "Observador de Sujeito de Teste de Nahid",
+    "name": "Observador de Cobaia de Nahid",
     "isBoss": false
   },
   "2101008": {
@@ -5032,7 +5032,7 @@
     "isBoss": false
   },
   "2101263": {
-    "name": "Sujeito de Teste de Pretor",
+    "name": "Cobaia de Pretor",
     "isBoss": false
   },
   "2101264": {
@@ -5192,7 +5192,7 @@
     "isBoss": false
   },
   "2101306": {
-    "name": "Meltim da Raiz Podre",
+    "name": "Meltlim da Raiz Podre",
     "isBoss": true
   },
   "2101307": {
@@ -5224,7 +5224,7 @@
     "isBoss": false
   },
   "2101331": {
-    "name": "Sujeito de Teste Hoka",
+    "name": "Cobaia Hoka",
     "isBoss": false
   },
   "2101332": {
@@ -5292,11 +5292,11 @@
     "isBoss": false
   },
   "2101348": {
-    "name": "Sujeito de Teste de Lupyllini Putrefato",
+    "name": "Cobaia de Lupyllini Putrefata",
     "isBoss": false
   },
   "2101349": {
-    "name": "Nihogg Raivoso",
+    "name": "Nihogg Cego",
     "isBoss": true
   },
   "2101350": {
@@ -5652,7 +5652,7 @@
     "isBoss": false
   },
   "2101516": {
-    "name": "Sylphen das Terras Selvagens",
+    "name": "Frugon das Terras Selvagens",
     "isBoss": false
   },
   "2101517": {
@@ -6708,11 +6708,11 @@
     "isBoss": false
   },
   "2110449": {
-    "name": "Sujeito de Teste Gigante de Drana",
+    "name": "Cobaia Gigante de Drana",
     "isBoss": false
   },
   "2110450": {
-    "name": "Sujeito de Teste de Drana",
+    "name": "Cobaia de Drana",
     "isBoss": false
   },
   "2110451": {
@@ -6856,7 +6856,7 @@
     "isBoss": false
   },
   "2110504": {
-    "name": "Sujeito de Teste de Krao Escarlate",
+    "name": "Cobaia de Krao Escarlate",
     "isBoss": false
   },
   "2110505": {
@@ -8308,7 +8308,7 @@
     "isBoss": false
   },
   "2200164": {
-    "name": "Coágulo de Contaminação",
+    "name": "Aglomeração Contaminada",
     "isBoss": false
   },
   "2200165": {
@@ -10043,11 +10043,11 @@
     "isBoss": false
   },
   "2300101": {
-    "name": "Sujeito de Teste Mágico de Krao",
+    "name": "Cobaia Mágica de Krao",
     "isBoss": false
   },
   "2300102": {
-    "name": "Sujeito de Teste de Krao Aprimorado",
+    "name": "Cobaia de Krao Aprimorada",
     "isBoss": false
   },
   "2300103": {
@@ -10425,7 +10425,7 @@
     "dungeonId": 600141
   },
   "2300189": {
-    "name": "Baumnute Prudente",
+    "name": "Baumunt Prudente",
     "isBoss": true,
     "category": "Colisão",
     "tier": "Exploração",
@@ -10563,7 +10563,7 @@
     "dungeonId": 600012
   },
   "2300219": {
-    "name": "Baumnute Prudente",
+    "name": "Baumunt Prudente",
     "isBoss": true,
     "category": "Colisão",
     "tier": "Conquista",
@@ -10673,7 +10673,7 @@
     "dungeonId": 600143
   },
   "2300244": {
-    "name": "Baumnute Prudente",
+    "name": "Baumunt Prudente",
     "isBoss": true,
     "category": "Colisão",
     "tier": "Conquista [Difícil]",
@@ -10991,7 +10991,7 @@
     "dungeonId": 600022
   },
   "2300313": {
-    "name": "Estátua Guardiã da Pedra de Flama",
+    "name": "Estátua Guardiã da Pedra das Chamas",
     "isBoss": false
   },
   "2300314": {
@@ -11614,7 +11614,7 @@
     "isBoss": false
   },
   "2300467": {
-    "name": "Guerreiro Licano do Chifre do Abismo",
+    "name": "Combatente Licano do Chifre Abissal",
     "isBoss": false
   },
   "2300468": {
@@ -11696,7 +11696,7 @@
     "isBoss": false
   },
   "2300487": {
-    "name": "Guerreiro Licano do Chifre do Abismo",
+    "name": "Combatente Licano do Chifre Abissal",
     "isBoss": false
   },
   "2300488": {
@@ -11854,7 +11854,7 @@
     "isBoss": false
   },
   "2300523": {
-    "name": "Guerreiro Licano do Chifre do Abismo",
+    "name": "Combatente Licano do Chifre Abissal",
     "isBoss": false
   },
   "2300524": {
@@ -11918,7 +11918,7 @@
     "isBoss": false
   },
   "2300540": {
-    "name": "Guerreiro Licano do Chifre do Abismo",
+    "name": "Combatente Licano do Chifre Abissal",
     "isBoss": false
   },
   "2300541": {
@@ -12064,7 +12064,7 @@
     "isBoss": false
   },
   "2300576": {
-    "name": "Seteiro Guardião da Ilha",
+    "name": "Arqueiro Guardião da Ilha",
     "isBoss": false
   },
   "2300577": {
@@ -12345,7 +12345,7 @@
     "isBoss": false
   },
   "2300806": {
-    "name": "Seteiro Guardião da Ilha",
+    "name": "Arqueiro Guardião da Ilha",
     "isBoss": false
   },
   "2300807": {
@@ -13617,7 +13617,7 @@
     "isBoss": false
   },
   "2301207": {
-    "name": "Blat de Sangue Negro",
+    "name": "Blatt de Sangue Negro",
     "isBoss": true,
     "category": "Santuário",
     "dungeonId": 620011,
@@ -13631,7 +13631,7 @@
     "tier": "Médio"
   },
   "2301209": {
-    "name": "Neuthra Devorador",
+    "name": "Klawfly Devorador",
     "isBoss": true,
     "category": "Santuário",
     "dungeonId": 620011,
@@ -13734,7 +13734,7 @@
     "isBoss": false
   },
   "2301311": {
-    "name": "Fera Armada da Vanguarda dos Drakan",
+    "name": "Fera Armada da Vanguarda Drakan",
     "isBoss": false
   },
   "2301312": {
@@ -14192,11 +14192,11 @@
     "isBoss": false
   },
   "2310101": {
-    "name": "Sujeito de Teste Mágico de Krao",
+    "name": "Cobaia Mágica de Krao",
     "isBoss": false
   },
   "2310102": {
-    "name": "Sujeito de Teste de Krao Aprimorado",
+    "name": "Cobaia de Krao Aprimorada",
     "isBoss": false
   },
   "2310103": {
@@ -14493,7 +14493,7 @@
     "dungeonId": 600021
   },
   "2310313": {
-    "name": "Estátua Guardiã da Pedra de Flama",
+    "name": "Estátua Guardiã da Pedra das Chamas",
     "isBoss": false
   },
   "2310314": {
@@ -14795,7 +14795,7 @@
     "isBoss": false
   },
   "2310806": {
-    "name": "Seteiro Guardião da Ilha",
+    "name": "Arqueiro Guardião da Ilha",
     "isBoss": false
   },
   "2310807": {
@@ -14995,7 +14995,7 @@
     "isBoss": false
   },
   "2311311": {
-    "name": "Fera Armada da Vanguarda dos Drakan",
+    "name": "Fera Armada da Vanguarda Drakan",
     "isBoss": false
   },
   "2311312": {
@@ -15132,11 +15132,11 @@
     "isBoss": false
   },
   "2320101": {
-    "name": "Sujeito de Teste Mágico de Krao",
+    "name": "Cobaia Mágica de Krao",
     "isBoss": false
   },
   "2320102": {
-    "name": "Sujeito de Teste de Krao Aprimorado",
+    "name": "Cobaia de Krao Aprimorada",
     "isBoss": false
   },
   "2320103": {
@@ -15433,7 +15433,7 @@
     "dungeonId": 600023
   },
   "2320313": {
-    "name": "Estátua Guardiã da Pedra de Flama",
+    "name": "Estátua Guardiã da Pedra das Chamas",
     "isBoss": false
   },
   "2320314": {
@@ -15742,7 +15742,7 @@
     "isBoss": false
   },
   "2320806": {
-    "name": "Seteiro Guardião da Ilha",
+    "name": "Arqueiro Guardião da Ilha",
     "isBoss": false
   },
   "2320807": {
@@ -15954,7 +15954,7 @@
     "isBoss": false
   },
   "2321311": {
-    "name": "Fera Armada da Vanguarda dos Drakan",
+    "name": "Fera Armada da Vanguarda Drakan",
     "isBoss": false
   },
   "2321312": {
@@ -16839,11 +16839,11 @@
     "isBoss": false
   },
   "2330101": {
-    "name": "Sujeito de Teste Mágico de Krao",
+    "name": "Cobaia Mágica de Krao",
     "isBoss": false
   },
   "2330102": {
-    "name": "Sujeito de Teste de Krao Aprimorado",
+    "name": "Cobaia de Krao Aprimorada",
     "isBoss": false
   },
   "2330103": {
@@ -17039,7 +17039,7 @@
     "isBoss": true
   },
   "2330313": {
-    "name": "Estátua Guardiã da Pedra de Flama",
+    "name": "Estátua Guardiã da Pedra das Chamas",
     "isBoss": false
   },
   "2330314": {
@@ -18938,7 +18938,7 @@
     "isBoss": false
   },
   "2360123": {
-    "name": "Shulack Carroceiro Envenenado",
+    "name": "Carroceiro Shulack Envenenado",
     "isBoss": false
   },
   "2360124": {
@@ -19022,11 +19022,11 @@
     "isBoss": false
   },
   "2360149": {
-    "name": "Sujeito de Teste Mágico de Krao",
+    "name": "Cobaia Mágica de Krao",
     "isBoss": false
   },
   "2360150": {
-    "name": "Sujeito de Teste de Krao Aprimorado",
+    "name": "Cobaia de Krao Aprimorada",
     "isBoss": false
   },
   "2360151": {
@@ -19214,7 +19214,7 @@
     "isBoss": false
   },
   "2360203": {
-    "name": "Shulack Carroceiro Envenenado",
+    "name": "Carroceiro Shulack Envenenado",
     "isBoss": false
   },
   "2360204": {
@@ -19282,7 +19282,7 @@
     "isBoss": false
   },
   "2360225": {
-    "name": "Fera Armada da Vanguarda dos Drakan",
+    "name": "Fera Armada da Vanguarda Drakan",
     "isBoss": false
   },
   "2360226": {
@@ -21567,7 +21567,7 @@
     "isBoss": false
   },
   "2400035": {
-    "name": "Espantalho de Treino Corpo a Corpo",
+    "name": "Espantalho de Treinamento Corpo a Corpo",
     "isBoss": true,
     "isDummy": true
   },
@@ -21576,7 +21576,7 @@
     "isBoss": false
   },
   "2400053": {
-    "name": "Serva com Karas Corrompida",
+    "name": "Serva Karas Corrompida",
     "isBoss": false
   },
   "2400054": {
@@ -21716,7 +21716,7 @@
     "isBoss": false
   },
   "2400111": {
-    "name": "Fera Armada dos Drakan",
+    "name": "Fera Armada Drakan",
     "isBoss": false
   },
   "2400112": {
@@ -21728,7 +21728,7 @@
     "isBoss": false
   },
   "2400114": {
-    "name": "Fera Armada dos Drakan",
+    "name": "Fera Armada Drakan",
     "isBoss": false
   },
   "2400115": {
@@ -22597,7 +22597,7 @@
     "isBoss": false
   },
   "2400587": {
-    "name": "Fera Armada da Patrulha dos Drakan",
+    "name": "Fera Armada da Patrulha Drakan",
     "isBoss": false
   },
   "2400588": {
@@ -23837,7 +23837,7 @@
     "isBoss": false
   },
   "2405234": {
-    "name": "Sujeito de Teste Aprimorado",
+    "name": "Cobaia Aprimorada",
     "isBoss": false
   },
   "2405235": {
@@ -24074,7 +24074,7 @@
     "isBoss": true
   },
   "2406035": {
-    "name": "Balakh, Estátua Colossal Predadora",
+    "name": "Balakh, Fera Colossal Predadora",
     "isBoss": true
   },
   "2406036": {
@@ -24175,7 +24175,7 @@
     "isBoss": false
   },
   "2406060": {
-    "name": "Vigilante Drakan das Terras Nevadas",
+    "name": "Observador Drakan das Terras Nevadas",
     "isBoss": false
   },
   "2406061": {
@@ -24307,7 +24307,7 @@
     "isBoss": true
   },
   "2406094": {
-    "name": "Glacia das Nuvens Azuis",
+    "name": "Glacia das Lágrimas Azuis",
     "isBoss": true
   },
   "2406095": {
@@ -25257,15 +25257,15 @@
     "isBoss": false
   },
   "2407011": {
-    "name": "Marca Amaldiçoada",
+    "name": "Pedra de Selagem Amaldiçoada",
     "isBoss": false
   },
   "2407012": {
-    "name": "Marca Amaldiçoada",
+    "name": "Pedra de Selagem Amaldiçoada",
     "isBoss": false
   },
   "2407013": {
-    "name": "Marca Amaldiçoada",
+    "name": "Pedra de Selagem Amaldiçoada",
     "isBoss": false
   },
   "2407020": {
@@ -26425,7 +26425,7 @@
     "isBoss": false
   },
   "2500057": {
-    "name": "Aberração Gigante Contaminada",
+    "name": "Mutante Gigante Contaminado",
     "isBoss": false
   },
   "2500058": {
@@ -27627,7 +27627,7 @@
     "isBoss": false
   },
   "2590256": {
-    "name": "Espectro Furioso",
+    "name": "Espectro em Descontrole",
     "isBoss": false
   },
   "2590259": {
@@ -27667,7 +27667,7 @@
     "isBoss": false
   },
   "2590272": {
-    "name": "Espírito de Fogo Furioso",
+    "name": "Espírito de Fogo em Descontrole",
     "isBoss": false
   },
   "2590273": {
@@ -28215,7 +28215,7 @@
     "isBoss": false
   },
   "2600068": {
-    "name": "Rei dos Espíritos Argo",
+    "name": "Argo, Rei dos Espíritos",
     "isBoss": true
   },
   "2600069": {
@@ -29135,7 +29135,7 @@
     "isBoss": false
   },
   "2600368": {
-    "name": "Rei dos Espíritos Argo",
+    "name": "Argo, Rei dos Espíritos",
     "isBoss": true
   },
   "2600369": {
@@ -29451,7 +29451,7 @@
     "isBoss": false
   },
   "2600468": {
-    "name": "Rei dos Espíritos Argo",
+    "name": "Argo, Rei dos Espíritos",
     "isBoss": true
   },
   "2600469": {
@@ -29883,15 +29883,15 @@
     "isBoss": false
   },
   "2600616": {
-    "name": "Guardião Imortal",
+    "name": "Guarda da Imortalidade",
     "isBoss": false
   },
   "2600617": {
-    "name": "Guardião Imortal",
+    "name": "Guarda da Imortalidade",
     "isBoss": false
   },
   "2600618": {
-    "name": "Guardião Imortal",
+    "name": "Guarda da Imortalidade",
     "isBoss": false
   },
   "2600621": {
@@ -29955,15 +29955,15 @@
     "isBoss": false
   },
   "2600636": {
-    "name": "Guardião Imortal",
+    "name": "Guarda da Imortalidade",
     "isBoss": false
   },
   "2600637": {
-    "name": "Guardião Imortal",
+    "name": "Guarda da Imortalidade",
     "isBoss": false
   },
   "2600638": {
-    "name": "Guardião Imortal",
+    "name": "Guarda da Imortalidade",
     "isBoss": false
   },
   "2600641": {
@@ -30027,15 +30027,15 @@
     "isBoss": false
   },
   "2600656": {
-    "name": "Guardião Imortal",
+    "name": "Guarda da Imortalidade",
     "isBoss": false
   },
   "2600657": {
-    "name": "Guardião Imortal",
+    "name": "Guarda da Imortalidade",
     "isBoss": false
   },
   "2600658": {
-    "name": "Guardião Imortal",
+    "name": "Guarda da Imortalidade",
     "isBoss": false
   },
   "2600661": {
@@ -30099,15 +30099,15 @@
     "isBoss": false
   },
   "2600676": {
-    "name": "Guardião Imortal",
+    "name": "Guarda da Imortalidade",
     "isBoss": false
   },
   "2600677": {
-    "name": "Guardião Imortal",
+    "name": "Guarda da Imortalidade",
     "isBoss": false
   },
   "2600678": {
-    "name": "Guardião Imortal",
+    "name": "Guarda da Imortalidade",
     "isBoss": false
   },
   "2600681": {
@@ -31779,15 +31779,15 @@
     "isBoss": true
   },
   "2700965": {
-    "name": "Sujeito de Teste de Karas",
+    "name": "Cobaia de Karas",
     "isBoss": false
   },
   "2700966": {
-    "name": "Sujeito de Teste de Karas Furioso",
+    "name": "Cobaia de Karas Furiosa",
     "isBoss": false
   },
   "2700967": {
-    "name": "Sujeito de Teste de Karas em Descontrole",
+    "name": "Cobaia de Karas em Descontrole",
     "isBoss": false
   },
   "2700968": {
@@ -32303,7 +32303,7 @@
     "isBoss": false
   },
   "2701145": {
-    "name": "Inseto Venenoso Sram",
+    "name": "Inseto Peçonhento Sram",
     "isBoss": true
   },
   "2701146": {
@@ -32471,11 +32471,11 @@
     "isBoss": false
   },
   "2701195": {
-    "name": "Sujeito de Teste de Drana Aberrante",
+    "name": "Cobaia de Drana Aberrante",
     "isBoss": false
   },
   "2701196": {
-    "name": "Sujeito de Teste de Drana Aberrante",
+    "name": "Cobaia de Drana Aberrante",
     "isBoss": false
   },
   "2701197": {
@@ -32995,11 +32995,11 @@
     "isBoss": false
   },
   "2701371": {
-    "name": "Sujeito de Teste de Pretor",
+    "name": "Cobaia de Pretor",
     "isBoss": false
   },
   "2701372": {
-    "name": "Sujeito de Teste de Pretor",
+    "name": "Cobaia de Pretor",
     "isBoss": false
   },
   "2701373": {
@@ -33484,11 +33484,11 @@
     "isBoss": false
   },
   "2701519": {
-    "name": "Sujeito de Teste de Krao da Caverna",
+    "name": "Cobaia de Krao da Caverna",
     "isBoss": false
   },
   "2701520": {
-    "name": "Sujeito de Teste Mágico da Caverna",
+    "name": "Cobaia Mágica da Caverna",
     "isBoss": false
   },
   "2701521": {
@@ -34991,7 +34991,7 @@
     "isBoss": false
   },
   "2701970": {
-    "name": "Sujeito de Teste Morto-vivo do Esconderijo",
+    "name": "Cobaia Morto-vivo do Esconderijo",
     "isBoss": false
   },
   "2701971": {
@@ -35023,7 +35023,7 @@
     "isBoss": false
   },
   "2701981": {
-    "name": "Passe pela Fresta.",
+    "name": "Passe pela Fresta",
     "isBoss": false
   },
   "2701982": {
@@ -35074,7 +35074,7 @@
     "isBoss": false
   },
   "2701996": {
-    "name": "Sujeito de Teste Morto-vivo Despertado",
+    "name": "Cobaia Morto-vivo Despertada",
     "isBoss": false
   },
   "2701997": {
@@ -35121,7 +35121,7 @@
     "isBoss": false
   },
   "2702007": {
-    "name": "Sujeito de Teste Morto-vivo do Tirano",
+    "name": "Cobaia Morto-vivo do Tirano",
     "isBoss": false
   },
   "2702008": {
@@ -35168,7 +35168,7 @@
     "isBoss": false
   },
   "2702018": {
-    "name": "Sujeito de Teste Morto-vivo em Frenesi",
+    "name": "Cobaia Morto-vivo em Frenesi",
     "isBoss": false
   },
   "2702019": {
@@ -35428,15 +35428,15 @@
     "isBoss": false
   },
   "2702083": {
-    "name": "Sigebert's Minion",
+    "name": "Sentinela Licano",
     "isBoss": false
   },
   "2702084": {
-    "name": "Sigebert's Minion",
+    "name": "Combatente Licano",
     "isBoss": false
   },
   "2702085": {
-    "name": "Guerreiro Licano",
+    "name": "Combatente Licano",
     "isBoss": false
   },
   "2702086": {
@@ -35564,7 +35564,7 @@
     "isBoss": false
   },
   "2702117": {
-    "name": "Fera Armada da Vanguarda dos Drakan",
+    "name": "Fera Armada da Vanguarda Drakan",
     "isBoss": false
   },
   "2702118": {
@@ -35744,7 +35744,7 @@
     "isBoss": false
   },
   "2702168": {
-    "name": "Guardião de Elite Draconute",
+    "name": "Gestor de Elite Draconute",
     "isBoss": false
   },
   "2702169": {
@@ -36024,7 +36024,7 @@
     "isBoss": false
   },
   "2702246": {
-    "name": "Vigilante Drakan",
+    "name": "Observador Drakan",
     "isBoss": false
   },
   "2702247": {
@@ -36134,7 +36134,7 @@
     "isBoss": false
   },
   "2702292": {
-    "name": "Sujeito de Teste Morto-Vivo da Perdição",
+    "name": "Cobaia Morto-Vivo da Perdição",
     "isBoss": false
   },
   "2702293": {
@@ -36292,7 +36292,7 @@
     "isBoss": false
   },
   "2702336": {
-    "name": "Coração Furioso",
+    "name": "Coração em Descontrole",
     "isBoss": false
   },
   "2702339": {
@@ -37040,7 +37040,7 @@
     "isBoss": false
   },
   "2702550": {
-    "name": "Fera Armada Drakan do Abismo",
+    "name": "Fera Armada Drakan Abissal",
     "isBoss": false
   },
   "2702551": {
@@ -37212,7 +37212,7 @@
     "isBoss": false
   },
   "2702605": {
-    "name": "Espantalho de Treino",
+    "name": "Espantalho de Treinamento",
     "isBoss": false,
     "isDummy": true
   },
@@ -39565,7 +39565,7 @@
     "isBoss": false
   },
   "2920044": {
-    "name": "Sujeito de Teste Mágico de Krao",
+    "name": "Cobaia Mágica de Krao",
     "isBoss": false
   },
   "2920045": {
@@ -39573,11 +39573,11 @@
     "isBoss": false
   },
   "2920046": {
-    "name": "Sujeito de Teste Gigante de Krao",
+    "name": "Cobaia Gigante de Krao",
     "isBoss": false
   },
   "2920047": {
-    "name": "Sujeito de Teste Gigante de Krao",
+    "name": "Cobaia Gigante de Krao",
     "isBoss": false
   },
   "2920048": {
@@ -42420,31 +42420,31 @@
     "isBoss": false
   },
   "2920854": {
-    "name": "Blat de Sangue Negro",
+    "name": "Blatt de Sangue Negro",
     "isBoss": false
   },
   "2920855": {
-    "name": "Blat de Sangue Negro",
+    "name": "Blatt de Sangue Negro",
     "isBoss": false
   },
   "2920856": {
-    "name": "Blat de Sangue Negro",
+    "name": "Blatt de Sangue Negro",
     "isBoss": false
   },
   "2920857": {
-    "name": "Blat de Sangue Negro",
+    "name": "Blatt de Sangue Negro",
     "isBoss": false
   },
   "2920858": {
-    "name": "Blat de Sangue Negro",
+    "name": "Blatt de Sangue Negro",
     "isBoss": false
   },
   "2920859": {
-    "name": "Blat de Sangue Negro",
+    "name": "Blatt de Sangue Negro",
     "isBoss": false
   },
   "2920860": {
-    "name": "Blat de Sangue Negro",
+    "name": "Blatt de Sangue Negro",
     "isBoss": false
   },
   "2920861": {
@@ -42612,7 +42612,7 @@
     "isBoss": false
   },
   "2920902": {
-    "name": "Blat de Sangue Negro",
+    "name": "Blatt de Sangue Negro",
     "isBoss": false
   },
   "2920903": {
@@ -42700,11 +42700,11 @@
     "isBoss": false
   },
   "2920925": {
-    "name": "Blat de Sangue Negro",
+    "name": "Blatt de Sangue Negro",
     "isBoss": false
   },
   "2920926": {
-    "name": "Blat de Sangue Negro",
+    "name": "Blatt de Sangue Negro",
     "isBoss": false
   },
   "2920931": {
@@ -42796,11 +42796,11 @@
     "isBoss": false
   },
   "2920954": {
-    "name": "Blat de Sangue Negro",
+    "name": "Blatt de Sangue Negro",
     "isBoss": false
   },
   "2920955": {
-    "name": "Blat de Sangue Negro",
+    "name": "Blatt de Sangue Negro",
     "isBoss": false
   },
   "2920956": {
@@ -42924,11 +42924,11 @@
     "isBoss": false
   },
   "2920986": {
-    "name": "Neuthra Devorador",
+    "name": "Klawfly Devorador",
     "isBoss": false
   },
   "2920987": {
-    "name": "Neuthra Devorador",
+    "name": "Klawfly Devorador",
     "isBoss": false
   },
   "2920988": {
@@ -42940,7 +42940,7 @@
     "isBoss": false
   },
   "2920990": {
-    "name": "Neuthra Devorador",
+    "name": "Klawfly Devorador",
     "isBoss": false
   },
   "2920991": {
@@ -44552,15 +44552,15 @@
     "isBoss": false
   },
   "2921400": {
-    "name": "STR_Askran_01_Affix_01",
+    "name": "Cobaia na Mira",
     "isBoss": true
   },
   "2921401": {
-    "name": "STR_Askran_01_Affix_01",
+    "name": "Cobaia na Mira",
     "isBoss": true
   },
   "2921402": {
-    "name": "STR_Askran_01_Affix_02",
+    "name": "Bombardeio de Projéteis Flamejantes",
     "isBoss": true
   },
   "2921403": {
@@ -44960,19 +44960,19 @@
     "isBoss": false
   },
   "2921580": {
-    "name": "Dratona Egg",
+    "name": "Ovo de Dratona",
     "isBoss": false
   },
   "2921581": {
-    "name": "Cave Dratona Larva",
+    "name": "Larva de Dratona da Caverna",
     "isBoss": false
   },
   "2921582": {
-    "name": "Dratona Egg",
+    "name": "Ovo de Dratona",
     "isBoss": false
   },
   "2921583": {
-    "name": "Dratona Brute",
+    "name": "Brutamonte Dratona",
     "isBoss": false
   },
   "2921584": {
@@ -54628,7 +54628,7 @@
     "isBoss": false
   },
   "2959496": {
-    "name": "Tobikhi",
+    "name": "Tobikin",
     "isBoss": false
   },
   "2959497": {
@@ -55268,7 +55268,7 @@
     "isBoss": false
   },
   "2968360": {
-    "name": "Shugo Ecologist",
+    "name": "Shugo Ecólogo",
     "isBoss": false
   },
   "2969000": {
@@ -55732,11 +55732,11 @@
     "isBoss": false
   },
   "2970204": {
-    "name": "Reflection of Perion",
+    "name": "Perion",
     "isBoss": false
   },
   "2970205": {
-    "name": "Reflection of Luteros",
+    "name": "Luteros",
     "isBoss": false
   },
   "2970206": {
@@ -55744,7 +55744,7 @@
     "isBoss": false
   },
   "2970207": {
-    "name": "Reflection of Chloris",
+    "name": "Chloris",
     "isBoss": false
   },
   "2970208": {
@@ -59794,7 +59794,7 @@
     "isBoss": false
   },
   "2989666": {
-    "name": "Bing",
+    "name": "Biliring",
     "isBoss": false
   },
   "2989667": {
@@ -59922,27 +59922,27 @@
     "isBoss": false
   },
   "2990000": {
-    "name": "Caelid",
+    "name": "Morador da Vila de Zumion",
     "isBoss": false
   },
   "2990001": {
-    "name": "Luteros",
+    "name": "Criança Refugiada",
     "isBoss": false
   },
   "2990002": {
-    "name": "Nania",
+    "name": "Criança Refugiada",
     "isBoss": false
   },
   "2990003": {
-    "name": "Phernos",
+    "name": "Criança Refugiada",
     "isBoss": false
   },
   "2990004": {
-    "name": "Chloris",
+    "name": "Criança Refugiada",
     "isBoss": false
   },
   "2990005": {
-    "name": "Nemon",
+    "name": "Criança Refugiada",
     "isBoss": false
   },
   "2990006": {
@@ -61874,7 +61874,7 @@
     "isBoss": false
   },
   "2990614": {
-    "name": "Ollie",
+    "name": "Oliver",
     "isBoss": false
   },
   "2990615": {

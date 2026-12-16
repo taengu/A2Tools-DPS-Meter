@@ -845,7 +845,7 @@
     "isBoss": false
   },
   "2090004": {
-    "name": "Midsize Monster",
+    "name": "Medium Monster",
     "isBoss": false
   },
   "2090005": {
@@ -909,11 +909,11 @@
     "isBoss": false
   },
   "2090020": {
-    "name": "Midsize Monster",
+    "name": "Medium Monster",
     "isBoss": false
   },
   "2090021": {
-    "name": "Midsize Monster",
+    "name": "Medium Monster",
     "isBoss": false
   },
   "2090022": {
@@ -1746,31 +1746,31 @@
     "isBoss": true
   },
   "2090242": {
-    "name": "Midsize Monster",
+    "name": "Medium Monster",
     "isBoss": false
   },
   "2090243": {
-    "name": "Midsize Monster",
+    "name": "Medium Monster",
     "isBoss": false
   },
   "2090244": {
-    "name": "Midsize Monster",
+    "name": "Medium Monster",
     "isBoss": false
   },
   "2090245": {
-    "name": "Midsize Monster",
+    "name": "Medium Monster",
     "isBoss": false
   },
   "2090246": {
-    "name": "Midsize Monster",
+    "name": "Medium Monster",
     "isBoss": false
   },
   "2090247": {
-    "name": "Midsize Monster",
+    "name": "Medium Monster",
     "isBoss": false
   },
   "2090248": {
-    "name": "Midsize Monster",
+    "name": "Medium Monster",
     "isBoss": false
   },
   "2090249": {
@@ -1778,7 +1778,7 @@
     "isBoss": false
   },
   "2090250": {
-    "name": "Midsize Monster",
+    "name": "Medium Monster",
     "isBoss": false
   },
   "2090251": {
@@ -1794,11 +1794,11 @@
     "isBoss": false
   },
   "2090254": {
-    "name": "Midsize Monster",
+    "name": "Medium Monster",
     "isBoss": false
   },
   "2090255": {
-    "name": "Midsize Monster",
+    "name": "Medium Monster",
     "isBoss": false
   },
   "2090269": {
@@ -8780,7 +8780,7 @@
     "isBoss": false
   },
   "2290046": {
-    "name": "Drana Supervisor",
+    "name": "Drana Overseer",
     "isBoss": false
   },
   "2290047": {
@@ -18902,7 +18902,7 @@
     "isBoss": false
   },
   "2360105": {
-    "name": "Grudge Bearing Wraith",
+    "name": "Grudge-Bearing Wraith",
     "isBoss": false
   },
   "2360106": {
@@ -19162,7 +19162,7 @@
     "isBoss": false
   },
   "2360185": {
-    "name": "Grudge Bearing Wraith",
+    "name": "Grudge-Bearing Wraith",
     "isBoss": false
   },
   "2360186": {
@@ -21604,7 +21604,7 @@
     "isBoss": false
   },
   "2400063": {
-    "name": "Grudge Bearing Warrior",
+    "name": "Grudge-Bearing Warrior",
     "isBoss": false
   },
   "2400064": {
@@ -21744,7 +21744,7 @@
     "isBoss": false
   },
   "2400118": {
-    "name": "Midsize Fafnium",
+    "name": "Medium Fafnium",
     "isBoss": false
   },
   "2400121": {
@@ -22020,7 +22020,7 @@
     "isBoss": false
   },
   "2400281": {
-    "name": "Midsize Fafnium",
+    "name": "Medium Fafnium",
     "isBoss": false
   },
   "2400301": {
@@ -22361,7 +22361,7 @@
     "isBoss": false
   },
   "2400421": {
-    "name": "Midsize Fafnium",
+    "name": "Medium Fafnium",
     "isBoss": false
   },
   "2400422": {
@@ -23998,7 +23998,7 @@
     "isBoss": false
   },
   "2406016": {
-    "name": "Midsize Fafnium",
+    "name": "Medium Fafnium",
     "isBoss": false
   },
   "2406017": {
@@ -24006,7 +24006,7 @@
     "isBoss": false
   },
   "2406018": {
-    "name": "Midsize Fafnium",
+    "name": "Medium Fafnium",
     "isBoss": false
   },
   "2406019": {
@@ -24014,7 +24014,7 @@
     "isBoss": false
   },
   "2406020": {
-    "name": "Snowfield Lagur",
+    "name": "Tundra Lagur",
     "isBoss": false
   },
   "2406021": {
@@ -25277,7 +25277,7 @@
     "isBoss": false
   },
   "2407022": {
-    "name": "Grudge Bearing Wraith",
+    "name": "Grudge-Bearing Wraith",
     "isBoss": false
   },
   "2407023": {
@@ -25285,15 +25285,15 @@
     "isBoss": true
   },
   "2407024": {
-    "name": "Grudge Bearing Wraith",
+    "name": "Grudge-Bearing Wraith",
     "isBoss": false
   },
   "2407025": {
-    "name": "Grudge Bearing Wraith",
+    "name": "Grudge-Bearing Wraith",
     "isBoss": false
   },
   "2407026": {
-    "name": "Grudge Bearing Wraith",
+    "name": "Grudge-Bearing Wraith",
     "isBoss": false
   },
   "2407027": {
@@ -25313,27 +25313,27 @@
     "isBoss": false
   },
   "2407031": {
-    "name": "Grudge Bearing Wraith",
+    "name": "Grudge-Bearing Wraith",
     "isBoss": false
   },
   "2407032": {
-    "name": "Grudge Bearing Wraith",
+    "name": "Grudge-Bearing Wraith",
     "isBoss": false
   },
   "2407033": {
-    "name": "Grudge Bearing Wraith",
+    "name": "Grudge-Bearing Wraith",
     "isBoss": false
   },
   "2407034": {
-    "name": "Grudge Bearing Wraith",
+    "name": "Grudge-Bearing Wraith",
     "isBoss": false
   },
   "2407035": {
-    "name": "Grudge Bearing Wraith",
+    "name": "Grudge-Bearing Wraith",
     "isBoss": false
   },
   "2407036": {
-    "name": "Grudge Bearing Wraith",
+    "name": "Grudge-Bearing Wraith",
     "isBoss": false
   },
   "2407040": {
@@ -26453,7 +26453,7 @@
     "isBoss": false
   },
   "2500064": {
-    "name": "Grudge Bearing Dead",
+    "name": "Grudge-Bearing Dead",
     "isBoss": false
   },
   "2500065": {
@@ -26991,7 +26991,7 @@
     "isBoss": false
   },
   "2590017": {
-    "name": "Grudge Bearing Warrior",
+    "name": "Grudge-Bearing Warrior",
     "isBoss": false
   },
   "2590018": {
@@ -27323,7 +27323,7 @@
     "isBoss": false
   },
   "2590124": {
-    "name": "Midsize Fafnium",
+    "name": "Medium Fafnium",
     "isBoss": false
   },
   "2590125": {
@@ -39521,7 +39521,7 @@
     "isBoss": false
   },
   "2920033": {
-    "name": "Midsize Monster",
+    "name": "Medium Monster",
     "isBoss": false
   },
   "2920034": {
@@ -43268,7 +43268,7 @@
     "isBoss": false
   },
   "2921073": {
-    "name": "None",
+    "name": "Terminator Bargott",
     "isBoss": false
   },
   "2921074": {
@@ -43360,7 +43360,7 @@
     "isBoss": false
   },
   "2921096": {
-    "name": "None",
+    "name": "Terminator Bargott",
     "isBoss": false
   },
   "2921097": {

@@ -8308,7 +8308,7 @@
     "isBoss": false
   },
   "2200164": {
-    "name": "Verseuchter Klumpen",
+    "name": "Verunreinigter Klumpen",
     "isBoss": false
   },
   "2200165": {
@@ -28099,11 +28099,11 @@
     "isBoss": false
   },
   "2600038": {
-    "name": "Überlegener Kampfsoldat (Drakonut) (Abyssus)",
+    "name": "Überlegener Kampfsoldat (Drakonut) (Abyss)",
     "isBoss": false
   },
   "2600039": {
-    "name": "Überlegener Scharfschütze (Drakonut) (Abyssus)",
+    "name": "Überlegener Scharfschütze (Drakonut) (Abyss)",
     "isBoss": false
   },
   "2600040": {
@@ -28119,11 +28119,11 @@
     "isBoss": false
   },
   "2600043": {
-    "name": "Eingreiftruppenmitglied (Drakan) (Abyss)",
+    "name": "Exekutionstruppenmitglied (Drakan) (Abyss)",
     "isBoss": false
   },
   "2600044": {
-    "name": "Eingreiftruppenhauptmann (Drakan) (Abyss)",
+    "name": "Exekutionstruppenhauptmann (Drakan) (Abyss)",
     "isBoss": false
   },
   "2600045": {
@@ -28243,7 +28243,7 @@
     "isBoss": false
   },
   "2600075": {
-    "name": "Überlegener Drakan (Abyssus)",
+    "name": "Überlegener Drakan (Abyss)",
     "isBoss": false
   },
   "2600076": {
@@ -28947,7 +28947,7 @@
     "isBoss": false
   },
   "2600318": {
-    "name": "Gefallener Daeva (Risszone)",
+    "name": "Verdorbener Daeva (Risszone)",
     "isBoss": false
   },
   "2600319": {
@@ -29387,7 +29387,7 @@
     "isBoss": false
   },
   "2600451": {
-    "name": "Blauer Kalgolem (Abyssus)",
+    "name": "Blauer Kalgolem (Abyss)",
     "isBoss": false
   },
   "2600452": {
@@ -29459,7 +29459,7 @@
     "isBoss": false
   },
   "2600470": {
-    "name": "Kalgolem (Abyssus)",
+    "name": "Kalgolem (Abyss)",
     "isBoss": false
   },
   "2600471": {
@@ -29615,7 +29615,7 @@
     "isBoss": false
   },
   "2600513": {
-    "name": "Blauer Kalgolem (Abyssus)",
+    "name": "Blauer Kalgolem (Abyss)",
     "isBoss": false
   },
   "2600514": {
@@ -29759,7 +29759,7 @@
     "isBoss": false
   },
   "2600575": {
-    "name": "Blauer Kalgolem (Abyssus)",
+    "name": "Blauer Kalgolem (Abyss)",
     "isBoss": false
   },
   "2600576": {
@@ -29799,7 +29799,7 @@
     "isBoss": false
   },
   "2600585": {
-    "name": "Blauer Kalgolem (Abyssus)",
+    "name": "Blauer Kalgolem (Abyss)",
     "isBoss": false
   },
   "2600586": {
@@ -35428,11 +35428,11 @@
     "isBoss": false
   },
   "2702083": {
-    "name": "Sigebert's Minion",
+    "name": "Wachsoldat (Mau)",
     "isBoss": false
   },
   "2702084": {
-    "name": "Sigebert's Minion",
+    "name": "Streiter (Mau)",
     "isBoss": false
   },
   "2702085": {
@@ -35732,7 +35732,7 @@
     "isBoss": false
   },
   "2702165": {
-    "name": "Oberer Waldläufer (Drakonut)",
+    "name": "Überlegener Waldläufer (Drakonut)",
     "isBoss": false
   },
   "2702166": {
@@ -35744,7 +35744,7 @@
     "isBoss": false
   },
   "2702168": {
-    "name": "Elite-Aufseher (Drakonut)",
+    "name": "Eliteverwalter (Drakonut)",
     "isBoss": false
   },
   "2702169": {
@@ -35872,11 +35872,11 @@
     "isBoss": false
   },
   "2702202": {
-    "name": "Oberer Kampfsoldat (Drakonut)",
+    "name": "Überlegener Kampfsoldat (Drakonut)",
     "isBoss": false
   },
   "2702203": {
-    "name": "Oberer Waldläufer (Drakonut)",
+    "name": "Überlegener Waldläufer (Drakonut)",
     "isBoss": false
   },
   "2702204": {
@@ -36312,7 +36312,7 @@
     "isBoss": false
   },
   "2702345": {
-    "name": "Riesiger Verseuchter Klumpen",
+    "name": "Riesiger Verunreinigter Klumpen",
     "isBoss": false
   },
   "2702346": {
@@ -37104,7 +37104,7 @@
     "isBoss": false
   },
   "2702576": {
-    "name": "Verlorene Seele (Daeva-Ritter)",
+    "name": "Seele des verirrten Daeva-Bogenschützen",
     "isBoss": false
   },
   "2702577": {
@@ -44368,7 +44368,7 @@
     "isBoss": false
   },
   "2921354": {
-    "name": "Brüllen",
+    "name": "Gebrüll",
     "isBoss": false
   },
   "2921355": {
@@ -44480,7 +44480,7 @@
     "isBoss": false
   },
   "2921382": {
-    "name": "Brüllen",
+    "name": "Gebrüll",
     "isBoss": false
   },
   "2921383": {
@@ -44552,15 +44552,15 @@
     "isBoss": false
   },
   "2921400": {
-    "name": "STR_Askran_01_Affix_01",
+    "name": "Versuchsperson im Visier",
     "isBoss": true
   },
   "2921401": {
-    "name": "STR_Askran_01_Affix_01",
+    "name": "Versuchsperson im Visier",
     "isBoss": true
   },
   "2921402": {
-    "name": "STR_Askran_01_Affix_02",
+    "name": "Feuerbombenhagel",
     "isBoss": true
   },
   "2921403": {
@@ -44960,19 +44960,19 @@
     "isBoss": false
   },
   "2921580": {
-    "name": "Dratona Egg",
+    "name": "Dratona-Ei",
     "isBoss": false
   },
   "2921581": {
-    "name": "Cave Dratona Larva",
+    "name": "Dratonalarve (Höhle)",
     "isBoss": false
   },
   "2921582": {
-    "name": "Dratona Egg",
+    "name": "Dratona-Ei",
     "isBoss": false
   },
   "2921583": {
-    "name": "Dratona Brute",
+    "name": "Brecher (Dratona)",
     "isBoss": false
   },
   "2921584": {
@@ -55268,7 +55268,7 @@
     "isBoss": false
   },
   "2968360": {
-    "name": "Shugo Ecologist",
+    "name": "Shugo-Ökologe",
     "isBoss": false
   },
   "2969000": {
@@ -55732,11 +55732,11 @@
     "isBoss": false
   },
   "2970204": {
-    "name": "Reflection of Perion",
+    "name": "Perion",
     "isBoss": false
   },
   "2970205": {
-    "name": "Reflection of Luteros",
+    "name": "Luteros",
     "isBoss": false
   },
   "2970206": {
@@ -55744,7 +55744,7 @@
     "isBoss": false
   },
   "2970207": {
-    "name": "Reflection of Chloris",
+    "name": "Chloris",
     "isBoss": false
   },
   "2970208": {
@@ -59794,7 +59794,7 @@
     "isBoss": false
   },
   "2989666": {
-    "name": "Bing",
+    "name": "Binringring",
     "isBoss": false
   },
   "2989667": {
@@ -59922,27 +59922,27 @@
     "isBoss": false
   },
   "2990000": {
-    "name": "Caelid",
+    "name": "Dorfbewohner (Zumionstätt)",
     "isBoss": false
   },
   "2990001": {
-    "name": "Luteros",
+    "name": "Geflüchtetenkind",
     "isBoss": false
   },
   "2990002": {
-    "name": "Nania",
+    "name": "Geflüchtetenkind",
     "isBoss": false
   },
   "2990003": {
-    "name": "Phernos",
+    "name": "Geflüchtetenkind",
     "isBoss": false
   },
   "2990004": {
-    "name": "Chloris",
+    "name": "Geflüchtetenkind",
     "isBoss": false
   },
   "2990005": {
-    "name": "Nemon",
+    "name": "Geflüchtetenkind",
     "isBoss": false
   },
   "2990006": {
@@ -61874,7 +61874,7 @@
     "isBoss": false
   },
   "2990614": {
-    "name": "Ollie",
+    "name": "Oliver",
     "isBoss": false
   },
   "2990615": {

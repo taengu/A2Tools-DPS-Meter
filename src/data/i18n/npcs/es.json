@@ -10,7 +10,7 @@
     "isDummy": true
   },
   "2000002": {
-    "name": "Draconute saetero",
+    "name": "Draconute arquero",
     "isBoss": false
   },
   "2000004": {
@@ -873,7 +873,7 @@
     "isBoss": false
   },
   "2090011": {
-    "name": "Artilugio tipo bomba (espéc.)",
+    "name": "Artilugio tipo bomba (espécimen)",
     "isBoss": false
   },
   "2090012": {
@@ -935,7 +935,7 @@
     "isBoss": false
   },
   "2090026": {
-    "name": "Draconute saetero",
+    "name": "Draconute arquero",
     "isBoss": false
   },
   "2090027": {
@@ -1574,31 +1574,31 @@
     "isBoss": true
   },
   "2090176": {
-    "name": "Drakan oficial élite (espéc.)",
+    "name": "Drakan oficial élite (espécimen)",
     "isBoss": false
   },
   "2090177": {
-    "name": "Kobold peón F (espéc.)",
+    "name": "Kobold peón F (espécimen)",
     "isBoss": false
   },
   "2090178": {
-    "name": "Kobold peón F (espéc.)",
+    "name": "Kobold peón F (espécimen)",
     "isBoss": false
   },
   "2090179": {
-    "name": "Kobold peón F (espéc.)",
+    "name": "Kobold peón F (espécimen)",
     "isBoss": false
   },
   "2090180": {
-    "name": "Kobold peón F (espéc.)",
+    "name": "Kobold peón F (espécimen)",
     "isBoss": false
   },
   "2090181": {
-    "name": "Kobold peón F (espéc.)",
+    "name": "Kobold peón F (espécimen)",
     "isBoss": false
   },
   "2090182": {
-    "name": "Kobold peón F (espéc.)",
+    "name": "Kobold peón F (espécimen)",
     "isBoss": false
   },
   "2090187": {
@@ -1614,11 +1614,11 @@
     "isBoss": false
   },
   "2090190": {
-    "name": "Todos(espíritus)",
+    "name": "Todos (Espíritu)",
     "isBoss": false
   },
   "2090192": {
-    "name": "Shulak ladrón (espéc.)",
+    "name": "Shulak ladrón (espécimen)",
     "isBoss": false
   },
   "2090193": {
@@ -1638,7 +1638,7 @@
     "isBoss": false
   },
   "2090197": {
-    "name": "Kobold peón M (espéc.)",
+    "name": "Kobold peón M (espécimen)",
     "isBoss": false
   },
   "2090198": {
@@ -1842,23 +1842,23 @@
     "isBoss": false
   },
   "2090305": {
-    "name": "Secuaz Nivel 1",
+    "name": "Secuaz Fase 1",
     "isBoss": false
   },
   "2090306": {
-    "name": "Secuaz Nivel 1",
+    "name": "Secuaz Fase 1",
     "isBoss": false
   },
   "2090307": {
-    "name": "Secuaz Nivel 1",
+    "name": "Secuaz Fase 1",
     "isBoss": false
   },
   "2090308": {
-    "name": "Secuaz Nivel 1",
+    "name": "Secuaz Fase 1",
     "isBoss": false
   },
   "2090309": {
-    "name": "Artilugio tipo bomba (espéc.)",
+    "name": "Artilugio tipo bomba (espécimen)",
     "isBoss": false
   },
   "2090328": {
@@ -1874,35 +1874,35 @@
     "isBoss": false
   },
   "2090331": {
-    "name": "Secuaz Nivel 1",
+    "name": "Secuaz Fase 1",
     "isBoss": false
   },
   "2090332": {
-    "name": "Secuaz Nivel 2",
+    "name": "Secuaz Fase 2",
     "isBoss": false
   },
   "2090333": {
-    "name": "Secuaz Nivel 3",
+    "name": "Secuaz Fase 3",
     "isBoss": false
   },
   "2090334": {
-    "name": "Secuaz Nivel 4",
+    "name": "Secuaz Fase 4",
     "isBoss": false
   },
   "2090335": {
-    "name": "Torreta Nivel 1",
+    "name": "Torreta Fase 1",
     "isBoss": false
   },
   "2090336": {
-    "name": "Torreta Nivel 2",
+    "name": "Torreta Fase 2",
     "isBoss": false
   },
   "2090337": {
-    "name": "Torreta Nivel 3",
+    "name": "Torreta Fase 3",
     "isBoss": false
   },
   "2090338": {
-    "name": "Torreta Nivel 4",
+    "name": "Torreta Fase 4",
     "isBoss": false
   },
   "2090339": {
@@ -2283,7 +2283,7 @@
     "isBoss": false
   },
   "2090457": {
-    "name": "Portero de llamas (espéc.)",
+    "name": "Portero de llamas (espécimen)",
     "isBoss": false
   },
   "2090458": {
@@ -2349,7 +2349,7 @@
     "isBoss": false
   },
   "2090553": {
-    "name": "Prueba de Stagger_Persistente",
+    "name": "Prueba de Tambaleo_Persistente",
     "isBoss": true
   },
   "2090554": {
@@ -2369,7 +2369,7 @@
     "isBoss": false
   },
   "2090614": {
-    "name": "Ursus élite (espéc.)",
+    "name": "Ursus élite (espécimen)",
     "isBoss": false
   },
   "2090615": {
@@ -2504,7 +2504,7 @@
     "isBoss": false
   },
   "2090667": {
-    "name": "Kobold avizor",
+    "name": "Vigía Kobold",
     "isBoss": false
   },
   "2090668": {
@@ -2524,7 +2524,7 @@
     "isBoss": false
   },
   "2090672": {
-    "name": "Drakan celador",
+    "name": "Drakan vigilante",
     "isBoss": false
   },
   "2090673": {
@@ -2540,15 +2540,15 @@
     "isBoss": false
   },
   "2090680": {
-    "name": "Ilusión de la suma sacerdotisa",
+    "name": "Ilusión de la Suma Sacerdotisa",
     "isBoss": true
   },
   "2090681": {
-    "name": "Ilusión de la suma sacerdotisa",
+    "name": "Ilusión de la Suma Sacerdotisa",
     "isBoss": true
   },
   "2090682": {
-    "name": "Ilusión de la suma sacerdotisa",
+    "name": "Ilusión de la Suma Sacerdotisa",
     "isBoss": true
   },
   "2090683": {
@@ -2613,7 +2613,7 @@
     "isBoss": false
   },
   "2090773": {
-    "name": "Espantapájaros de entrenamiento (espéc.)",
+    "name": "Muñeco de entrenamiento (espécimen)",
     "isBoss": true,
     "isDummy": true
   },
@@ -2628,7 +2628,7 @@
     "isDummy": true
   },
   "2090818": {
-    "name": "Todos(espíritus)",
+    "name": "Todos (Espíritu)",
     "isBoss": false
   },
   "2090865": {
@@ -2800,7 +2800,7 @@
     "isBoss": false
   },
   "2100067": {
-    "name": "Kobold avizor",
+    "name": "Vigía Kobold",
     "isBoss": false
   },
   "2100068": {
@@ -2936,7 +2936,7 @@
     "isBoss": false
   },
   "2100149": {
-    "name": "Alma de arquero del lamento",
+    "name": "Alma de Arquero del lamento",
     "isBoss": false
   },
   "2100150": {
@@ -3076,7 +3076,7 @@
     "isBoss": false
   },
   "2100205": {
-    "name": "Krall saetero del Río Ellun",
+    "name": "Krall arquero del Río Ellun",
     "isBoss": false
   },
   "2100206": {
@@ -3336,7 +3336,7 @@
     "isBoss": false
   },
   "2100468": {
-    "name": "Velador de Kantas",
+    "name": "Vigilante de Kantas",
     "isBoss": false
   },
   "2100469": {
@@ -3476,7 +3476,7 @@
     "isBoss": false
   },
   "2100570": {
-    "name": "Daeva velador renegado",
+    "name": "Daeva vigilante renegado",
     "isBoss": false
   },
   "2100571": {
@@ -3856,11 +3856,11 @@
     "isBoss": false
   },
   "2100800": {
-    "name": "Daeva arquero fugitivo",
+    "name": "Daeva Arquero fugitivo",
     "isBoss": false
   },
   "2100801": {
-    "name": "Daeva Sicario fugitivo",
+    "name": "Daeva Asesino fugitivo",
     "isBoss": false
   },
   "2100802": {
@@ -3868,11 +3868,11 @@
     "isBoss": false
   },
   "2100803": {
-    "name": "Daeva arquero fugitivo",
+    "name": "Daeva Arquero fugitivo",
     "isBoss": false
   },
   "2100804": {
-    "name": "Daeva Sicario fugitivo",
+    "name": "Daeva Asesino fugitivo",
     "isBoss": false
   },
   "2100805": {
@@ -4128,7 +4128,7 @@
     "isBoss": false
   },
   "2100905": {
-    "name": "Saetero errante de Sura",
+    "name": "Arquero errante de Sura",
     "isBoss": false
   },
   "2100906": {
@@ -4156,7 +4156,7 @@
     "isBoss": false
   },
   "2100912": {
-    "name": "Krall saetero modificado",
+    "name": "Krall arquero modificado",
     "isBoss": false
   },
   "2100913": {
@@ -4344,7 +4344,7 @@
     "isBoss": false
   },
   "2100994": {
-    "name": "Aprendiz de la aldea Aullaeu",
+    "name": "Recluta de la Aldea Aullaeu",
     "isBoss": false
   },
   "2100995": {
@@ -4680,7 +4680,7 @@
     "isBoss": true
   },
   "2101107": {
-    "name": "Velador Sandha",
+    "name": "Vigilante Sandha",
     "isBoss": true
   },
   "2101108": {
@@ -4880,7 +4880,7 @@
     "isBoss": false
   },
   "2101214": {
-    "name": "Soldado de reconocimiento de Hillsroter",
+    "name": "Exploradores de Hillsroter",
     "isBoss": false
   },
   "2101215": {
@@ -4908,7 +4908,7 @@
     "isBoss": false
   },
   "2101230": {
-    "name": "Soldado de reconocimiento de la colina sospechoso",
+    "name": "Exploradores de la colina sospechosa",
     "isBoss": false
   },
   "2101231": {
@@ -5000,7 +5000,7 @@
     "isBoss": false
   },
   "2101253": {
-    "name": "Soldado de reconocimiento de la ruina sospechoso",
+    "name": "Exploradores de la ruina sospechosa",
     "isBoss": false
   },
   "2101254": {
@@ -5060,7 +5060,7 @@
     "isBoss": false
   },
   "2101270": {
-    "name": "Pretor soldado de reconocimiento",
+    "name": "Explorador Pretor",
     "isBoss": false
   },
   "2101271": {
@@ -5080,7 +5080,7 @@
     "isBoss": true
   },
   "2101275": {
-    "name": "Manduri lanzador del yermo",
+    "name": "Lanzapiedras Manduri del yermo",
     "isBoss": true
   },
   "2101277": {
@@ -5676,7 +5676,7 @@
     "isBoss": false
   },
   "2101600": {
-    "name": "Comandante de la Tercera Unidad Karkoti",
+    "name": "Capitana de la Tercera Unidad Karkoti",
     "isBoss": true
   },
   "2101601": {
@@ -6244,43 +6244,43 @@
     "isBoss": true
   },
   "2110301": {
-    "name": "Asaltante del patíbulo",
+    "name": "Asaltante del Patíbulo",
     "isBoss": false
   },
   "2110302": {
-    "name": "Hurtador del patíbulo",
+    "name": "Hurtador del Patíbulo",
     "isBoss": false
   },
   "2110303": {
-    "name": "Patrullero del patíbulo",
+    "name": "Patrullero del Patíbulo",
     "isBoss": false
   },
   "2110304": {
-    "name": "Zaif explorador del patíbulo",
+    "name": "Zaif explorador del Patíbulo",
     "isBoss": false
   },
   "2110305": {
-    "name": "Patrullero del patíbulo",
+    "name": "Patrullero del Patíbulo",
     "isBoss": false
   },
   "2110306": {
-    "name": "Jefe del patíbulo",
+    "name": "Jefe del Patíbulo",
     "isBoss": false
   },
   "2110307": {
-    "name": "Hurtador del patíbulo",
+    "name": "Hurtador del Patíbulo",
     "isBoss": false
   },
   "2110308": {
-    "name": "Patrullero del patíbulo",
+    "name": "Patrullero del Patíbulo",
     "isBoss": false
   },
   "2110309": {
-    "name": "Zaif explorador del patíbulo",
+    "name": "Zaif explorador del Patíbulo",
     "isBoss": false
   },
   "2110310": {
-    "name": "Jefe del patíbulo",
+    "name": "Jefe del Patíbulo",
     "isBoss": false
   },
   "2110311": {
@@ -6612,7 +6612,7 @@
     "isBoss": false
   },
   "2110420": {
-    "name": "Draconute saetero del Campo de Detención",
+    "name": "Draconute arquero del Campo de Detención",
     "isBoss": false
   },
   "2110421": {
@@ -6672,7 +6672,7 @@
     "isBoss": false
   },
   "2110439": {
-    "name": "Draconute saetero",
+    "name": "Draconute arquero",
     "isBoss": false
   },
   "2110440": {
@@ -6692,7 +6692,7 @@
     "isBoss": false
   },
   "2110445": {
-    "name": "Draconute saetero",
+    "name": "Draconute arquero",
     "isBoss": false
   },
   "2110446": {
@@ -6728,7 +6728,7 @@
     "isBoss": false
   },
   "2110455": {
-    "name": "Draconute saetero",
+    "name": "Draconute arquero",
     "isBoss": false
   },
   "2110456": {
@@ -6868,7 +6868,7 @@
     "isBoss": false
   },
   "2110507": {
-    "name": "Manduri lanzador rubí",
+    "name": "Lanzapiedras Manduri de rubí",
     "isBoss": false
   },
   "2110508": {
@@ -7124,7 +7124,7 @@
     "isBoss": false
   },
   "2110642": {
-    "name": "Draconute saetero",
+    "name": "Draconute arquero",
     "isBoss": false
   },
   "2110643": {
@@ -7808,7 +7808,7 @@
     "isBoss": false
   },
   "2200030": {
-    "name": "Saetero bandido",
+    "name": "Arquero bandido",
     "isBoss": false
   },
   "2200031": {
@@ -7864,7 +7864,7 @@
     "isBoss": false
   },
   "2200044": {
-    "name": "Eón en forma de Fossa",
+    "name": "Espectro en forma de Fossa",
     "isBoss": false
   },
   "2200045": {
@@ -8088,7 +8088,7 @@
     "isBoss": false
   },
   "2200108": {
-    "name": "Ectoplasma de la Suma sacerdotisa iracunda",
+    "name": "Ectoplasma de la Suma Sacerdotisa iracunda",
     "isBoss": true
   },
   "2200109": {
@@ -8148,11 +8148,11 @@
     "isBoss": false
   },
   "2200123": {
-    "name": "Ectoplasma de saetero errante",
+    "name": "Ectoplasma de arquero errante",
     "isBoss": false
   },
   "2200124": {
-    "name": "Eón misterioso",
+    "name": "Espectro misterioso",
     "isBoss": false
   },
   "2200125": {
@@ -8164,7 +8164,7 @@
     "isBoss": false
   },
   "2200127": {
-    "name": "Drakan celador",
+    "name": "Drakan vigilante",
     "isBoss": false
   },
   "2200128": {
@@ -8172,23 +8172,23 @@
     "isBoss": false
   },
   "2200129": {
-    "name": "Capitán de escuadra convertido en Sura",
+    "name": "Comandante de escuadra convertido en Sura",
     "isBoss": false
   },
   "2200130": {
-    "name": "Drakan celador",
+    "name": "Drakan vigilante",
     "isBoss": false
   },
   "2200131": {
-    "name": "Drakan celador",
+    "name": "Drakan vigilante",
     "isBoss": false
   },
   "2200132": {
-    "name": "Drakan celador",
+    "name": "Drakan vigilante",
     "isBoss": false
   },
   "2200133": {
-    "name": "Drakan celador",
+    "name": "Drakan vigilante",
     "isBoss": false
   },
   "2200134": {
@@ -8244,7 +8244,7 @@
     "isBoss": true
   },
   "2200147": {
-    "name": "Drakan celador",
+    "name": "Drakan vigilante",
     "isBoss": false
   },
   "2200148": {
@@ -8284,7 +8284,7 @@
     "isBoss": false
   },
   "2200158": {
-    "name": "Traidora de los Comerciantes Tsenka",
+    "name": "Traidor de los Comerciantes Tsenka",
     "isBoss": false
   },
   "2200159": {
@@ -8292,7 +8292,7 @@
     "isBoss": false
   },
   "2200160": {
-    "name": "Traidora de los Comerciantes Tsenka",
+    "name": "Traidor de los Comerciantes Tsenka",
     "isBoss": false
   },
   "2200161": {
@@ -8308,7 +8308,7 @@
     "isBoss": false
   },
   "2200164": {
-    "name": "Coágulo de contaminación",
+    "name": "Masa contaminada",
     "isBoss": false
   },
   "2200165": {
@@ -8320,7 +8320,7 @@
     "isBoss": false
   },
   "2200167": {
-    "name": "Soldado de reconocimiento del almacén sospechoso",
+    "name": "Exploradores del almacén sospechoso",
     "isBoss": false
   },
   "2200168": {
@@ -8428,7 +8428,7 @@
     "isBoss": false
   },
   "2200201": {
-    "name": "Soldado de reconocimiento de la biblioteca sospechoso",
+    "name": "Exploradores de la biblioteca sospechosa",
     "isBoss": false
   },
   "2200202": {
@@ -8784,11 +8784,11 @@
     "isBoss": false
   },
   "2290047": {
-    "name": "Drakan soldado raso de la torre de energía",
+    "name": "Drakan soldado raso de la Torre de Energía",
     "isBoss": false
   },
   "2290048": {
-    "name": "Drakan celador de la torre de energía",
+    "name": "Drakan celador de la Torre de Energía",
     "isBoss": false
   },
   "2290049": {
@@ -8808,7 +8808,7 @@
     "isBoss": false
   },
   "2290053": {
-    "name": "Dispositivo de alarma de la Torre de energía",
+    "name": "Dispositivo de alarma de la Torre de Energía",
     "isBoss": false
   },
   "2290054": {
@@ -8972,7 +8972,7 @@
     "isBoss": false
   },
   "2290103": {
-    "name": "Artilugio tipo bomba (espéc.)",
+    "name": "Artilugio tipo bomba (espécimen)",
     "isBoss": false
   },
   "2290104": {
@@ -9000,11 +9000,11 @@
     "isBoss": false
   },
   "2290112": {
-    "name": "Avizor del Grupo de Mercenarios de Astin",
+    "name": "Vigía del Grupo de Mercenarios de Astin",
     "isBoss": false
   },
   "2290113": {
-    "name": "Avizor del Grupo de Mercenarios de Astin",
+    "name": "Vigía del Grupo de Mercenarios de Astin",
     "isBoss": false
   },
   "2290116": {
@@ -9340,7 +9340,7 @@
     "isBoss": false
   },
   "2290267": {
-    "name": "Soldado de reconocimiento Lepharista",
+    "name": "Explorador Lepharista",
     "isBoss": false
   },
   "2290268": {
@@ -10606,7 +10606,7 @@
     "isBoss": false
   },
   "2300229": {
-    "name": "Espantapájaros de entrenamiento",
+    "name": "Muñeco de entrenamiento",
     "isBoss": true,
     "isDummy": true
   },
@@ -12064,7 +12064,7 @@
     "isBoss": false
   },
   "2300576": {
-    "name": "Saetero protector de la isla",
+    "name": "Arquero protector de la isla",
     "isBoss": false
   },
   "2300577": {
@@ -12345,7 +12345,7 @@
     "isBoss": false
   },
   "2300806": {
-    "name": "Saetero protector de la isla",
+    "name": "Arquero protector de la isla",
     "isBoss": false
   },
   "2300807": {
@@ -12590,7 +12590,7 @@
     "isBoss": false
   },
   "2300919": {
-    "name": "Espantapájaros de entrenamiento",
+    "name": "Muñeco de entrenamiento",
     "isBoss": true,
     "isDummy": true
   },
@@ -13799,7 +13799,7 @@
     "isBoss": false
   },
   "2301405": {
-    "name": "Alma de Ranger de la Ilusión",
+    "name": "Alma de Arquero de la Ilusión",
     "isBoss": false
   },
   "2301406": {
@@ -13827,7 +13827,7 @@
     "isBoss": false
   },
   "2301412": {
-    "name": "Velador del corredor",
+    "name": "Vigilante del corredor",
     "isBoss": false
   },
   "2301413": {
@@ -13941,7 +13941,7 @@
     "isBoss": false
   },
   "2301606": {
-    "name": "Daeva verdugo corrupto",
+    "name": "Daeva ejecutor corrupto",
     "isBoss": false
   },
   "2301607": {
@@ -13957,11 +13957,11 @@
     "isBoss": false
   },
   "2301610": {
-    "name": "Daeva caballero corrupto",
+    "name": "Daeva verdugo corrupto",
     "isBoss": false
   },
   "2301611": {
-    "name": "Daeva hechicero de élite corrupto",
+    "name": "Daeva sabio de élite corrupto",
     "isBoss": false
   },
   "2301612": {
@@ -14006,7 +14006,7 @@
     "isBoss": false
   },
   "2301706": {
-    "name": "Daeva verdugo corrupto",
+    "name": "Daeva ejecutor corrupto",
     "isBoss": false
   },
   "2301707": {
@@ -14022,11 +14022,11 @@
     "isBoss": false
   },
   "2301710": {
-    "name": "Daeva caballero corrupto",
+    "name": "Daeva verdugo corrupto",
     "isBoss": false
   },
   "2301711": {
-    "name": "Daeva hechicero de élite corrupto",
+    "name": "Daeva sabio de élite corrupto",
     "isBoss": false
   },
   "2301712": {
@@ -14083,7 +14083,7 @@
     "isBoss": false
   },
   "2301726": {
-    "name": "Daeva verdugo corrupto",
+    "name": "Daeva ejecutor corrupto",
     "isBoss": false
   },
   "2301727": {
@@ -14099,11 +14099,11 @@
     "isBoss": false
   },
   "2301730": {
-    "name": "Daeva caballero corrupto",
+    "name": "Daeva verdugo corrupto",
     "isBoss": false
   },
   "2301731": {
-    "name": "Daeva hechicero de élite corrupto",
+    "name": "Daeva sabio de élite corrupto",
     "isBoss": false
   },
   "2301732": {
@@ -14431,7 +14431,7 @@
     "isBoss": false
   },
   "2310229": {
-    "name": "Espantapájaros de entrenamiento",
+    "name": "Muñeco de entrenamiento",
     "isBoss": true,
     "isDummy": true
   },
@@ -14795,7 +14795,7 @@
     "isBoss": false
   },
   "2310806": {
-    "name": "Saetero protector de la isla",
+    "name": "Arquero protector de la isla",
     "isBoss": false
   },
   "2310807": {
@@ -14933,7 +14933,7 @@
     "isBoss": false
   },
   "2310919": {
-    "name": "Espantapájaros de entrenamiento",
+    "name": "Muñeco de entrenamiento",
     "isBoss": true,
     "isDummy": true
   },
@@ -15080,7 +15080,7 @@
     "isBoss": false
   },
   "2311405": {
-    "name": "Alma de Ranger de la Ilusión",
+    "name": "Alma de Arquero de la Ilusión",
     "isBoss": false
   },
   "2311406": {
@@ -15108,7 +15108,7 @@
     "isBoss": false
   },
   "2311412": {
-    "name": "Velador del corredor",
+    "name": "Vigilante del corredor",
     "isBoss": false
   },
   "2311413": {
@@ -15371,7 +15371,7 @@
     "isBoss": false
   },
   "2320229": {
-    "name": "Espantapájaros de entrenamiento",
+    "name": "Muñeco de entrenamiento",
     "isBoss": true,
     "isDummy": true
   },
@@ -15742,7 +15742,7 @@
     "isBoss": false
   },
   "2320806": {
-    "name": "Saetero protector de la isla",
+    "name": "Arquero protector de la isla",
     "isBoss": false
   },
   "2320807": {
@@ -15888,7 +15888,7 @@
     "isBoss": false
   },
   "2320919": {
-    "name": "Espantapájaros de entrenamiento",
+    "name": "Muñeco de entrenamiento",
     "isBoss": true,
     "isDummy": true
   },
@@ -16023,7 +16023,7 @@
     "isBoss": false
   },
   "2321405": {
-    "name": "Alma de Ranger de la Ilusión",
+    "name": "Alma de Arquero de la Ilusión",
     "isBoss": false
   },
   "2321406": {
@@ -16051,7 +16051,7 @@
     "isBoss": false
   },
   "2321412": {
-    "name": "Velador del corredor",
+    "name": "Vigilante del corredor",
     "isBoss": false
   },
   "2321413": {
@@ -17620,7 +17620,7 @@
     "isBoss": false
   },
   "2340412": {
-    "name": "Vórtice del tiempo (espéc.)",
+    "name": "Vórtice del tiempo (espécimen)",
     "isBoss": false
   },
   "2340413": {
@@ -18910,7 +18910,7 @@
     "isBoss": false
   },
   "2360107": {
-    "name": "Alma de Daeva saetero",
+    "name": "Alma de Daeva arquero",
     "isBoss": false
   },
   "2360108": {
@@ -19054,11 +19054,11 @@
     "isBoss": false
   },
   "2360157": {
-    "name": "Daeva Sicario renegado",
+    "name": "Daeva Asesino renegado",
     "isBoss": false
   },
   "2360158": {
-    "name": "Daeva arquero renegado",
+    "name": "Daeva Arquero renegado",
     "isBoss": false
   },
   "2360160": {
@@ -19094,11 +19094,11 @@
     "isBoss": false
   },
   "2360168": {
-    "name": "Fossa renegado de Daeva",
+    "name": "Fossa de Daeva renegado",
     "isBoss": false
   },
   "2360169": {
-    "name": "Velador de la Legión de la Cuchilla",
+    "name": "Vigilante de la Legión de la Cuchilla",
     "isBoss": false
   },
   "2360170": {
@@ -19170,7 +19170,7 @@
     "isBoss": false
   },
   "2360187": {
-    "name": "Alma de Daeva saetero",
+    "name": "Alma de Daeva arquero",
     "isBoss": false
   },
   "2360188": {
@@ -19266,7 +19266,7 @@
     "isBoss": false
   },
   "2360221": {
-    "name": "Slime contaminado (espéc.)",
+    "name": "Slime contaminado (espécimen)",
     "isBoss": false
   },
   "2360222": {
@@ -19306,7 +19306,7 @@
     "isBoss": false
   },
   "2360231": {
-    "name": "Klaw explorador (espéc.)",
+    "name": "Klaw explorador (espécimen)",
     "isBoss": false
   },
   "2370001": {
@@ -19334,7 +19334,7 @@
     "isBoss": false
   },
   "2370007": {
-    "name": "Draconute saetero inferior",
+    "name": "Draconute arquero inferior",
     "isBoss": false
   },
   "2370008": {
@@ -19350,7 +19350,7 @@
     "isBoss": false
   },
   "2370011": {
-    "name": "Draconute saetero inferior",
+    "name": "Draconute arquero inferior",
     "isBoss": false
   },
   "2370012": {
@@ -19366,7 +19366,7 @@
     "isBoss": false
   },
   "2370015": {
-    "name": "Draconute saetero inferior",
+    "name": "Draconute arquero inferior",
     "isBoss": false
   },
   "2370016": {
@@ -19382,7 +19382,7 @@
     "isBoss": false
   },
   "2370019": {
-    "name": "Draconute saetero inferior",
+    "name": "Draconute arquero inferior",
     "isBoss": false
   },
   "2370020": {
@@ -19398,7 +19398,7 @@
     "isBoss": false
   },
   "2370023": {
-    "name": "Draconute saetero inferior",
+    "name": "Draconute arquero inferior",
     "isBoss": false
   },
   "2370024": {
@@ -19414,7 +19414,7 @@
     "isBoss": false
   },
   "2370027": {
-    "name": "Draconute saetero inferior",
+    "name": "Draconute arquero inferior",
     "isBoss": false
   },
   "2370028": {
@@ -19482,7 +19482,7 @@
     "isBoss": false
   },
   "2370044": {
-    "name": "Draconute saetero inferior",
+    "name": "Draconute arquero inferior",
     "isBoss": false
   },
   "2370045": {
@@ -19498,7 +19498,7 @@
     "isBoss": false
   },
   "2370048": {
-    "name": "Draconute saetero inferior",
+    "name": "Draconute arquero inferior",
     "isBoss": false
   },
   "2370049": {
@@ -19514,7 +19514,7 @@
     "isBoss": false
   },
   "2370052": {
-    "name": "Draconute saetero inferior",
+    "name": "Draconute arquero inferior",
     "isBoss": false
   },
   "2370053": {
@@ -19530,7 +19530,7 @@
     "isBoss": false
   },
   "2370056": {
-    "name": "Draconute saetero inferior",
+    "name": "Draconute arquero inferior",
     "isBoss": false
   },
   "2370057": {
@@ -19546,7 +19546,7 @@
     "isBoss": false
   },
   "2370060": {
-    "name": "Draconute saetero inferior",
+    "name": "Draconute arquero inferior",
     "isBoss": false
   },
   "2370061": {
@@ -19562,7 +19562,7 @@
     "isBoss": false
   },
   "2370064": {
-    "name": "Draconute saetero inferior",
+    "name": "Draconute arquero inferior",
     "isBoss": false
   },
   "2370065": {
@@ -19618,7 +19618,7 @@
     "isBoss": false
   },
   "2370078": {
-    "name": "Draconute saetero inferior",
+    "name": "Draconute arquero inferior",
     "isBoss": false
   },
   "2370079": {
@@ -19634,7 +19634,7 @@
     "isBoss": false
   },
   "2370082": {
-    "name": "Draconute saetero inferior",
+    "name": "Draconute arquero inferior",
     "isBoss": false
   },
   "2370083": {
@@ -19650,7 +19650,7 @@
     "isBoss": false
   },
   "2370086": {
-    "name": "Draconute saetero inferior",
+    "name": "Draconute arquero inferior",
     "isBoss": false
   },
   "2370087": {
@@ -19666,7 +19666,7 @@
     "isBoss": false
   },
   "2370090": {
-    "name": "Draconute saetero inferior",
+    "name": "Draconute arquero inferior",
     "isBoss": false
   },
   "2370091": {
@@ -19682,7 +19682,7 @@
     "isBoss": false
   },
   "2370094": {
-    "name": "Draconute saetero inferior",
+    "name": "Draconute arquero inferior",
     "isBoss": false
   },
   "2370095": {
@@ -19698,7 +19698,7 @@
     "isBoss": false
   },
   "2370098": {
-    "name": "Draconute saetero inferior",
+    "name": "Draconute arquero inferior",
     "isBoss": false
   },
   "2370099": {
@@ -21554,7 +21554,7 @@
     "isBoss": false
   },
   "2400032": {
-    "name": "Espantapájaros de entrenamiento",
+    "name": "Muñeco de entrenamiento",
     "isBoss": true,
     "isDummy": true
   },
@@ -21567,7 +21567,7 @@
     "isBoss": false
   },
   "2400035": {
-    "name": "Espantapájaros de entrenamiento cuerpo a cuerpo",
+    "name": "Muñeco de entrenamiento cuerpo a cuerpo",
     "isBoss": true,
     "isDummy": true
   },
@@ -21696,7 +21696,7 @@
     "isBoss": false
   },
   "2400106": {
-    "name": "Draconute saetero",
+    "name": "Draconute arquero",
     "isBoss": false
   },
   "2400107": {
@@ -21716,7 +21716,7 @@
     "isBoss": false
   },
   "2400111": {
-    "name": "Drakan bestia armada",
+    "name": "Bestia armada Drakan",
     "isBoss": false
   },
   "2400112": {
@@ -21728,7 +21728,7 @@
     "isBoss": false
   },
   "2400114": {
-    "name": "Drakan bestia armada",
+    "name": "Bestia armada Drakan",
     "isBoss": false
   },
   "2400115": {
@@ -21920,15 +21920,15 @@
     "isBoss": false
   },
   "2400252": {
-    "name": "Daeva Sicario renegado",
+    "name": "Daeva Asesino renegado",
     "isBoss": false
   },
   "2400253": {
-    "name": "Daeva arquero renegado",
+    "name": "Daeva Arquero renegado",
     "isBoss": false
   },
   "2400254": {
-    "name": "Fossa renegado de Daeva",
+    "name": "Fossa de Daeva renegado",
     "isBoss": false
   },
   "2400255": {
@@ -21952,7 +21952,7 @@
     "isBoss": false
   },
   "2400261": {
-    "name": "Velador de la Legión de la Cuchilla",
+    "name": "Vigilante de la Legión de la Cuchilla",
     "isBoss": false
   },
   "2400262": {
@@ -21980,7 +21980,7 @@
     "isBoss": false
   },
   "2400268": {
-    "name": "Saetero ancestral bajo control mental",
+    "name": "Arquero ancestral bajo control mental",
     "isBoss": false
   },
   "2400269": {
@@ -22156,7 +22156,7 @@
     "isBoss": false
   },
   "2400356": {
-    "name": "Drakan celador",
+    "name": "Drakan vigilante",
     "isBoss": false
   },
   "2400358": {
@@ -22276,7 +22276,7 @@
     "isBoss": false
   },
   "2400392": {
-    "name": "Espantapájaros de entrenamiento",
+    "name": "Muñeco de entrenamiento",
     "isBoss": true,
     "isDummy": true
   },
@@ -22301,7 +22301,7 @@
     "isBoss": false
   },
   "2400406": {
-    "name": "Saqueador velador",
+    "name": "Saqueador vigilante",
     "isBoss": false
   },
   "2400407": {
@@ -22309,7 +22309,7 @@
     "isBoss": false
   },
   "2400408": {
-    "name": "Saqueadora saetera",
+    "name": "Arquero saqueador",
     "isBoss": false
   },
   "2400409": {
@@ -22465,7 +22465,7 @@
     "isBoss": false
   },
   "2400502": {
-    "name": "Velador del cuartel de la Legión de la Cuchilla",
+    "name": "Vigilante del cuartel de la Legión de la Cuchilla",
     "isBoss": false
   },
   "2400503": {
@@ -22473,7 +22473,7 @@
     "isBoss": false
   },
   "2400504": {
-    "name": "Barthien verdugo",
+    "name": "Verdugo Barthien",
     "isBoss": true
   },
   "2400505": {
@@ -22613,7 +22613,7 @@
     "isBoss": false
   },
   "2400591": {
-    "name": "Drakan velador de unidad de patrulla",
+    "name": "Drakan vigilante de unidad de patrulla",
     "isBoss": false
   },
   "2400592": {
@@ -23209,7 +23209,7 @@
     "isBoss": true
   },
   "2404006": {
-    "name": "Velador Brons",
+    "name": "Vigilante Brons",
     "isBoss": true
   },
   "2404007": {
@@ -23293,11 +23293,11 @@
     "isBoss": false
   },
   "2404111": {
-    "name": "Velador de Azrakar",
+    "name": "Vigilante de Azrakar",
     "isBoss": false
   },
   "2404112": {
-    "name": "Velador del Campo de Detención",
+    "name": "Vigilante del Campo de Detención",
     "isBoss": false
   },
   "2404113": {
@@ -23305,7 +23305,7 @@
     "isBoss": false
   },
   "2405001": {
-    "name": "Saetera de los bandoleros de Rubek",
+    "name": "Arquera de los bandoleros de Rubek",
     "isBoss": false
   },
   "2405002": {
@@ -23329,7 +23329,7 @@
     "isBoss": true
   },
   "2405007": {
-    "name": "Saetera de los bandoleros de Rubek",
+    "name": "Arquera de los bandoleros de Rubek",
     "isBoss": false
   },
   "2405008": {
@@ -23349,7 +23349,7 @@
     "isBoss": false
   },
   "2405013": {
-    "name": "Artilugio tipo bomba (espéc.)",
+    "name": "Artilugio tipo bomba (espécimen)",
     "isBoss": false
   },
   "2405020": {
@@ -23493,7 +23493,7 @@
     "isBoss": false
   },
   "2405069": {
-    "name": "Espectro de saetero guardabosques corrupto",
+    "name": "Espectro de arquero guardabosques corrupto",
     "isBoss": false
   },
   "2405070": {
@@ -23517,7 +23517,7 @@
     "isBoss": true
   },
   "2405086": {
-    "name": "Saetera bandida de las ruinas",
+    "name": "Arquera bandida de las ruinas",
     "isBoss": false
   },
   "2405087": {
@@ -23593,7 +23593,7 @@
     "isBoss": true
   },
   "2405121": {
-    "name": "Saqueadora saetera del bosque",
+    "name": "Saqueadora arquera del bosque",
     "isBoss": false
   },
   "2405122": {
@@ -23705,7 +23705,7 @@
     "isBoss": false
   },
   "2405172": {
-    "name": "Saetera contrabandista",
+    "name": "Arquera contrabandista",
     "isBoss": false
   },
   "2405173": {
@@ -23733,7 +23733,7 @@
     "isBoss": false
   },
   "2405179": {
-    "name": "Saetera contrabandista",
+    "name": "Arquera contrabandista",
     "isBoss": false
   },
   "2405180": {
@@ -23749,7 +23749,7 @@
     "isBoss": false
   },
   "2405183": {
-    "name": "Saetera contrabandista",
+    "name": "Arquera contrabandista",
     "isBoss": false
   },
   "2405184": {
@@ -23825,7 +23825,7 @@
     "isBoss": false
   },
   "2405231": {
-    "name": "Saetero de la Unidad de Exterminación",
+    "name": "Arquero de la Unidad de Exterminación",
     "isBoss": false
   },
   "2405232": {
@@ -23853,7 +23853,7 @@
     "isBoss": false
   },
   "2405251": {
-    "name": "Saetero vigilante de Amurahta",
+    "name": "Arquero vigilante de Amurahta",
     "isBoss": false
   },
   "2405252": {
@@ -23893,7 +23893,7 @@
     "isBoss": false
   },
   "2405261": {
-    "name": "Saetero vigilante de Amurahta",
+    "name": "Arquero vigilante de Amurahta",
     "isBoss": false
   },
   "2405262": {
@@ -24002,7 +24002,7 @@
     "isBoss": false
   },
   "2406017": {
-    "name": "Joya del Velo",
+    "name": "Joya del velo",
     "isBoss": false
   },
   "2406018": {
@@ -24030,7 +24030,7 @@
     "isBoss": false
   },
   "2406024": {
-    "name": "Saetero del escuadrón de combate de la guarnición de Patamor",
+    "name": "Arquero del escuadrón de combate de la guarnición de Patamor",
     "isBoss": false
   },
   "2406025": {
@@ -24147,7 +24147,7 @@
     "isBoss": false
   },
   "2406053": {
-    "name": "Joya del Velo",
+    "name": "Joya del velo",
     "isBoss": false
   },
   "2406054": {
@@ -24155,7 +24155,7 @@
     "isBoss": false
   },
   "2406055": {
-    "name": "Drakan saetero congelado",
+    "name": "Drakan arquero congelado",
     "isBoss": false
   },
   "2406056": {
@@ -24509,7 +24509,7 @@
     "isBoss": false
   },
   "2406153": {
-    "name": "Guardián espíritu de fuego iracundo",
+    "name": "Protector Espíritu de fuego iracundo",
     "isBoss": false
   },
   "2406154": {
@@ -24525,7 +24525,7 @@
     "isBoss": false
   },
   "2406157": {
-    "name": "Guardián espíritu de fuego violento",
+    "name": "Protector Espíritu de fuego violento",
     "isBoss": false
   },
   "2406158": {
@@ -25213,7 +25213,7 @@
     "isBoss": false
   },
   "2406990": {
-    "name": "Comandante de la Tercera Unidad Minasara",
+    "name": "Capitana de la Tercera Unidad Minasara",
     "isBoss": true
   },
   "2406991": {
@@ -25229,7 +25229,7 @@
     "isBoss": true
   },
   "2407002": {
-    "name": "Saetera forajida del campo nevado",
+    "name": "Arquera forajida del campo nevado",
     "isBoss": false
   },
   "2407003": {
@@ -26221,7 +26221,7 @@
     "isBoss": false
   },
   "2500000": {
-    "name": "Velador de los Bandoleros",
+    "name": "Vigilante de los Bandoleros",
     "isBoss": false
   },
   "2500001": {
@@ -26493,16 +26493,16 @@
     "isBoss": false
   },
   "2500074": {
-    "name": "Trampa de petrificación (espéc.)",
+    "name": "Trampa de petrificación (espécimen)",
     "isBoss": false
   },
   "2500075": {
-    "name": "Espantapájaros de entrenamiento",
+    "name": "Muñeco de entrenamiento",
     "isBoss": true,
     "isDummy": true
   },
   "2500076": {
-    "name": "Espantapájaros de entrenamiento",
+    "name": "Muñeco de entrenamiento",
     "isBoss": true,
     "isDummy": true
   },
@@ -26615,7 +26615,7 @@
     "isBoss": false
   },
   "2500106": {
-    "name": "Velador de la Legión de la Cuchilla",
+    "name": "Vigilante de la Legión de la Cuchilla",
     "isBoss": false
   },
   "2500107": {
@@ -26639,7 +26639,7 @@
     "isBoss": false
   },
   "2500112": {
-    "name": "Drakan celador",
+    "name": "Drakan vigilante",
     "isBoss": false
   },
   "2500113": {
@@ -26655,7 +26655,7 @@
     "isBoss": false
   },
   "2500116": {
-    "name": "Saetero saqueador",
+    "name": "Arquero saqueador",
     "isBoss": false
   },
   "2500117": {
@@ -26791,7 +26791,7 @@
     "isBoss": false
   },
   "2500150": {
-    "name": "Draconute vigía",
+    "name": "Draconute vigilante",
     "isBoss": false
   },
   "2500151": {
@@ -27007,7 +27007,7 @@
     "isBoss": false
   },
   "2590021": {
-    "name": "Velador de la Legión de la Cuchilla",
+    "name": "Vigilante de la Legión de la Cuchilla",
     "isBoss": false
   },
   "2590022": {
@@ -27023,7 +27023,7 @@
     "isBoss": false
   },
   "2590025": {
-    "name": "Pilar de piedra",
+    "name": "Columna de piedra",
     "isBoss": false
   },
   "2590026": {
@@ -27051,7 +27051,7 @@
     "isBoss": false
   },
   "2590034": {
-    "name": "Velador de la Legión de la Cuchilla",
+    "name": "Vigilante de la Legión de la Cuchilla",
     "isBoss": false
   },
   "2590035": {
@@ -27131,15 +27131,15 @@
     "isBoss": false
   },
   "2590057": {
-    "name": "Guarda del almacén de la Legión de la Cuchilla",
+    "name": "Guardia del almacén de la Legión de la Cuchilla",
     "isBoss": false
   },
   "2590058": {
-    "name": "Guarda del almacén de la Legión de la Cuchilla",
+    "name": "Guardia del almacén de la Legión de la Cuchilla",
     "isBoss": false
   },
   "2590059": {
-    "name": "Derrumbe",
+    "name": "Derrumbe de Rocas",
     "isBoss": false
   },
   "2590060": {
@@ -27179,7 +27179,7 @@
     "isBoss": false
   },
   "2590071": {
-    "name": "Artilugio tipo bomba (espéc.)",
+    "name": "Artilugio tipo bomba (espécimen)",
     "isBoss": false
   },
   "2590072": {
@@ -27579,11 +27579,11 @@
     "isBoss": false
   },
   "2590236": {
-    "name": "Seguidora engañada",
+    "name": "Seguidor engañado",
     "isBoss": false
   },
   "2590237": {
-    "name": "Seguidora engañada",
+    "name": "Seguidor engañado",
     "isBoss": false
   },
   "2590242": {
@@ -27627,7 +27627,7 @@
     "isBoss": false
   },
   "2590256": {
-    "name": "Ánima enloquecida",
+    "name": "Espectro enloquecido",
     "isBoss": false
   },
   "2590259": {
@@ -28019,7 +28019,7 @@
     "isBoss": false
   },
   "2600016": {
-    "name": "Krall saetero del escuadrón de reconocimiento del Abismo",
+    "name": "Krall arquero del escuadrón de reconocimiento del Abismo",
     "isBoss": false
   },
   "2600017": {
@@ -28215,7 +28215,7 @@
     "isBoss": false
   },
   "2600068": {
-    "name": "Rey Espíritu Agro",
+    "name": "Agro, el Rey Espíritu",
     "isBoss": true
   },
   "2600069": {
@@ -28279,11 +28279,11 @@
     "isBoss": true
   },
   "2600084": {
-    "name": "Señor guardián Nahma",
+    "name": "Gran Vigía Nahma",
     "isBoss": true
   },
   "2600085": {
-    "name": "Daeva jefe corrupto",
+    "name": "Daeva comandante corrupto",
     "isBoss": false
   },
   "2600086": {
@@ -28299,7 +28299,7 @@
     "isBoss": false
   },
   "2600089": {
-    "name": "Velador Kaira",
+    "name": "Kaira, la Vigilante",
     "isBoss": true
   },
   "2600091": {
@@ -28311,11 +28311,11 @@
     "isBoss": false
   },
   "2600093": {
-    "name": "Señor guardián Nahma",
+    "name": "Gran Vigía Nahma",
     "isBoss": true
   },
   "2600094": {
-    "name": "Señor guardián Nahma",
+    "name": "Gran Vigía Nahma",
     "isBoss": true
   },
   "2600095": {
@@ -28515,7 +28515,7 @@
     "isBoss": false
   },
   "2600150": {
-    "name": "Señor guardián Nahma iracundo",
+    "name": "Gran Vigía Nahma iracundo",
     "isBoss": true
   },
   "2600151": {
@@ -28539,7 +28539,7 @@
     "isBoss": false
   },
   "2600156": {
-    "name": "Señor guardián Nahma iracundo",
+    "name": "Gran Vigía Nahma iracundo",
     "isBoss": true
   },
   "2600157": {
@@ -28903,7 +28903,7 @@
     "isBoss": false
   },
   "2600306": {
-    "name": "Krall saetero de Takshaka",
+    "name": "Krall arquero de Takshaka",
     "isBoss": false
   },
   "2600307": {
@@ -28939,7 +28939,7 @@
     "isBoss": false
   },
   "2600316": {
-    "name": "Krall saetero de Takshaka",
+    "name": "Krall arquero de Takshaka",
     "isBoss": false
   },
   "2600317": {
@@ -29135,7 +29135,7 @@
     "isBoss": false
   },
   "2600368": {
-    "name": "Rey Espíritu Agro",
+    "name": "Agro, el Rey Espíritu",
     "isBoss": true
   },
   "2600369": {
@@ -29163,7 +29163,7 @@
     "isBoss": false
   },
   "2600375": {
-    "name": "Drakan soldado élite Takshaka",
+    "name": "Drakan soldado de élite Takshaka",
     "isBoss": false
   },
   "2600376": {
@@ -29199,7 +29199,7 @@
     "isBoss": true
   },
   "2600387": {
-    "name": "Señor guardián Prasada",
+    "name": "Gran Vigía Prasada",
     "isBoss": true
   },
   "2600401": {
@@ -29223,7 +29223,7 @@
     "isBoss": false
   },
   "2600406": {
-    "name": "Krall saetero del Abismo",
+    "name": "Krall arquero del Abismo",
     "isBoss": false
   },
   "2600407": {
@@ -29259,7 +29259,7 @@
     "isBoss": false
   },
   "2600416": {
-    "name": "Krall saetero del Abismo",
+    "name": "Krall arquero del Abismo",
     "isBoss": false
   },
   "2600417": {
@@ -29451,7 +29451,7 @@
     "isBoss": false
   },
   "2600468": {
-    "name": "Rey Espíritu Agro",
+    "name": "Agro, el Rey Espíritu",
     "isBoss": true
   },
   "2600469": {
@@ -29491,15 +29491,15 @@
     "isBoss": false
   },
   "2600478": {
-    "name": "Señor guardián Nahma iracundo",
+    "name": "Gran Vigía Nahma iracundo",
     "isBoss": true
   },
   "2600479": {
-    "name": "Señor guardián Nahma iracundo",
+    "name": "Gran Vigía Nahma iracundo",
     "isBoss": true
   },
   "2600480": {
-    "name": "Señor guardián Nahma iracundo",
+    "name": "Gran Vigía Nahma iracundo",
     "isBoss": true
   },
   "2600481": {
@@ -29519,7 +29519,7 @@
     "isBoss": false
   },
   "2600485": {
-    "name": "Krall saetero del Abismo",
+    "name": "Krall arquero del Abismo",
     "isBoss": false
   },
   "2600486": {
@@ -29555,7 +29555,7 @@
     "isBoss": false
   },
   "2600495": {
-    "name": "Krall saetero del Abismo",
+    "name": "Krall arquero del Abismo",
     "isBoss": false
   },
   "2600496": {
@@ -29859,11 +29859,11 @@
     "isBoss": false
   },
   "2600610": {
-    "name": "Krall saetero de Chandala",
+    "name": "Krall arquero de Chandala",
     "isBoss": false
   },
   "2600611": {
-    "name": "Krall saetero de Chandala",
+    "name": "Krall arquero de Chandala",
     "isBoss": false
   },
   "2600612": {
@@ -29931,11 +29931,11 @@
     "isBoss": false
   },
   "2600630": {
-    "name": "Krall saetero de Chandala",
+    "name": "Krall arquero de Chandala",
     "isBoss": false
   },
   "2600631": {
-    "name": "Krall saetero de Chandala",
+    "name": "Krall arquero de Chandala",
     "isBoss": false
   },
   "2600632": {
@@ -30003,11 +30003,11 @@
     "isBoss": false
   },
   "2600650": {
-    "name": "Krall saetero de Makarah",
+    "name": "Krall arquero de Makarah",
     "isBoss": false
   },
   "2600651": {
-    "name": "Krall saetero de Makarah",
+    "name": "Krall arquero de Makarah",
     "isBoss": false
   },
   "2600652": {
@@ -30075,11 +30075,11 @@
     "isBoss": false
   },
   "2600670": {
-    "name": "Krall saetero de Makarah",
+    "name": "Krall arquero de Makarah",
     "isBoss": false
   },
   "2600671": {
-    "name": "Krall saetero de Makarah",
+    "name": "Krall arquero de Makarah",
     "isBoss": false
   },
   "2600672": {
@@ -30115,7 +30115,7 @@
     "isBoss": false
   },
   "2600682": {
-    "name": "Colonia de swarms del Abismo",
+    "name": "Colonia de Swarm del Abismo",
     "isBoss": false
   },
   "2600683": {
@@ -30175,11 +30175,11 @@
     "isBoss": true
   },
   "2670003": {
-    "name": "Adiestrador de la 32.ª división Vaikul",
+    "name": "Adiestrador Vaikul de la 32.ª división",
     "isBoss": true
   },
   "2670004": {
-    "name": "Capitán de asalto de la 32.ª división Gavir",
+    "name": "Capitán Gavir de asalto de la 32.ª división",
     "isBoss": true
   },
   "2670005": {
@@ -30191,7 +30191,7 @@
     "isBoss": true
   },
   "2670007": {
-    "name": "Soldado de asalto de la 32.ª división Vikri",
+    "name": "Soldado de asalto Vikri de la 32.ª división",
     "isBoss": true
   },
   "2670008": {
@@ -30247,7 +30247,7 @@
     "isBoss": true
   },
   "2670021": {
-    "name": "Espíritu maligno de la 32.ª división Yatu",
+    "name": "Espíritu maligno Yatu de la 32.ª división",
     "isBoss": true
   },
   "2670022": {
@@ -30263,11 +30263,11 @@
     "isBoss": true
   },
   "2670025": {
-    "name": "Capitán de asalto de la 32.ª división Sahga",
+    "name": "Capitán Sahga de soldados de asalto de la 32.ª división",
     "isBoss": true
   },
   "2670026": {
-    "name": "Capitán de vanguardia de la 32.ª división Tamatha",
+    "name": "Capitán de vanguardia Tamatha de la 32.ª división",
     "isBoss": true
   },
   "2670027": {
@@ -30283,19 +30283,19 @@
     "isBoss": true
   },
   "2670030": {
-    "name": "Administrador de cosecha de la 32.ª división Karda",
+    "name": "Administrador Karda de cosecha de la 32.ª división",
     "isBoss": true
   },
   "2670031": {
-    "name": "Capitán de reconocimiento de la 32.ª división Rohita",
+    "name": "Capitán de reconocimiento Rohita de la 32.ª división",
     "isBoss": true
   },
   "2670032": {
-    "name": "Capitán de reconocimiento de la 32.ª división Arishu",
+    "name": "Capitán de reconocimiento Arishu de la 32.ª división",
     "isBoss": true
   },
   "2670033": {
-    "name": "Administrador de cosecha de la 32.ª división Ashat",
+    "name": "Administrador de cosecha Ashat de la 32.ª división",
     "isBoss": true
   },
   "2670034": {
@@ -30311,11 +30311,11 @@
     "isBoss": true
   },
   "2670037": {
-    "name": "Berserker de la 32.ª división Gatu",
+    "name": "Berserker Gatu de la 32.ª división",
     "isBoss": true
   },
   "2670038": {
-    "name": "Capitán de soldados de asalto de la 32.ª división Sharad",
+    "name": "Capitán Sharad de soldados de asalto de la 32.ª división",
     "isBoss": true
   },
   "2670039": {
@@ -30355,7 +30355,7 @@
     "isBoss": true
   },
   "2670048": {
-    "name": "Recluta de la 32.ª división Morien",
+    "name": "Recluta Morien de la 32.ª división",
     "isBoss": true
   },
   "2670049": {
@@ -30367,7 +30367,7 @@
     "isBoss": true
   },
   "2670051": {
-    "name": "Recluta de la 32.ª división Mostey",
+    "name": "Recluta Mostey de la 32.ª división",
     "isBoss": true
   },
   "2670052": {
@@ -30455,7 +30455,7 @@
     "isBoss": true
   },
   "2670073": {
-    "name": "Soldado de asalto de la 32.ª división Putika",
+    "name": "Soldado de asalto Putika de la 32.ª división",
     "isBoss": true
   },
   "2670074": {
@@ -30483,7 +30483,7 @@
     "isBoss": true
   },
   "2670080": {
-    "name": "Vanguardia de la 32.ª división Brasha",
+    "name": "Brasha de la Vanguardia de la 32.ª división",
     "isBoss": true
   },
   "2670081": {
@@ -30543,11 +30543,11 @@
     "isBoss": true
   },
   "2670095": {
-    "name": "Caudillo de la 32.ª división Grumghar",
+    "name": "Caudillo Grumghar de la 32.ª división",
     "isBoss": true
   },
   "2670096": {
-    "name": "Caudillo de la 32.ª división Dregthor",
+    "name": "Caudillo Dregthor de la 32.ª división",
     "isBoss": true
   },
   "2670097": {
@@ -30583,11 +30583,11 @@
     "isBoss": true
   },
   "2670105": {
-    "name": "Caudillo de la 32.ª división Broksha",
+    "name": "Caudillo Broksha de la 32.ª división",
     "isBoss": true
   },
   "2670106": {
-    "name": "Caudillo de la 32.ª división Tarkhan",
+    "name": "Caudillo Tarkhan de la 32.ª división",
     "isBoss": true
   },
   "2670107": {
@@ -30623,11 +30623,11 @@
     "isBoss": true
   },
   "2670115": {
-    "name": "Señor guardián de la Grieta Mahabali",
+    "name": "Gran Vigía de la Grieta Mahabali",
     "isBoss": true
   },
   "2670116": {
-    "name": "Señor guardián de la Grieta Tamapala",
+    "name": "Gran Vigía de la Grieta Tamapala",
     "isBoss": true
   },
   "2670117": {
@@ -30899,7 +30899,7 @@
     "isBoss": false
   },
   "2700009": {
-    "name": "Ilusión de la suma sacerdotisa",
+    "name": "Ilusión de la Suma Sacerdotisa",
     "isBoss": true
   },
   "2700010": {
@@ -30907,7 +30907,7 @@
     "isBoss": false
   },
   "2700011": {
-    "name": "Derrumbe",
+    "name": "Derrumbe de Rocas",
     "isBoss": false
   },
   "2700012": {
@@ -31227,15 +31227,15 @@
     "isBoss": true
   },
   "2700694": {
-    "name": "Nua verdugo",
+    "name": "Nua, el Verdugo",
     "isBoss": true
   },
   "2700695": {
-    "name": "Nua verdugo",
+    "name": "Nua, el Verdugo",
     "isBoss": true
   },
   "2700696": {
-    "name": "Nua verdugo",
+    "name": "Nua, el Verdugo",
     "isBoss": true
   },
   "2700697": {
@@ -31403,7 +31403,7 @@
     "isBoss": true
   },
   "2700844": {
-    "name": "Artilugio tipo bomba (espéc.)",
+    "name": "Artilugio tipo bomba (espécimen)",
     "isBoss": false
   },
   "2700845": {
@@ -31431,11 +31431,11 @@
     "isBoss": false
   },
   "2700852": {
-    "name": "Saetero de Sura de la Cueva de Odylium",
+    "name": "Arquero de Sura de la Cueva de Odylium",
     "isBoss": false
   },
   "2700853": {
-    "name": "Saetero de Sura de la Cueva de Odylium",
+    "name": "Arquero de Sura de la Cueva de Odylium",
     "isBoss": false
   },
   "2700854": {
@@ -31467,7 +31467,7 @@
     "isBoss": false
   },
   "2700863": {
-    "name": "Saetera de los bandoleros de Akilo",
+    "name": "Arquera de los bandoleros de Akilo",
     "isBoss": false
   },
   "2700864": {
@@ -31559,19 +31559,19 @@
     "isBoss": false
   },
   "2700892": {
-    "name": "Drakan eón de guerrero",
+    "name": "Espectro de guerrero Drakan",
     "isBoss": false
   },
   "2700893": {
-    "name": "Drakan eón de sacerdote",
+    "name": "Espectro de sacerdote Drakan",
     "isBoss": false
   },
   "2700894": {
-    "name": "Drakan eón de soldado élite",
+    "name": "Espectro de Drakan soldado de élite",
     "isBoss": false
   },
   "2700895": {
-    "name": "Drakan eón de guerrero",
+    "name": "Espectro de guerrero Drakan",
     "isBoss": false
   },
   "2700896": {
@@ -31603,7 +31603,7 @@
     "isBoss": false
   },
   "2700905": {
-    "name": "Saetera de los bandoleros de Akilo",
+    "name": "Arquera de los bandoleros de Akilo",
     "isBoss": false
   },
   "2700906": {
@@ -31643,7 +31643,7 @@
     "isBoss": false
   },
   "2700918": {
-    "name": "Saetera de los furtivos",
+    "name": "Arquera de los furtivos",
     "isBoss": false
   },
   "2700919": {
@@ -31655,23 +31655,23 @@
     "isBoss": false
   },
   "2700921": {
-    "name": "Jefe estafador Korhe",
+    "name": "Jefe embaucador Korhe",
     "isBoss": true
   },
   "2700922": {
-    "name": "Estafador contendiente",
+    "name": "Embaucador contendiente",
     "isBoss": false
   },
   "2700924": {
-    "name": "Estafador flechero",
+    "name": "Embaucador flechero",
     "isBoss": false
   },
   "2700925": {
-    "name": "Estafador guerrero",
+    "name": "Guerrero embaucador",
     "isBoss": false
   },
   "2700926": {
-    "name": "Estafadora guerrera",
+    "name": "Embaucadora guerrera",
     "isBoss": false
   },
   "2700927": {
@@ -31687,7 +31687,7 @@
     "isBoss": false
   },
   "2700931": {
-    "name": "Estafador guerrero",
+    "name": "Guerrero embaucador",
     "isBoss": false
   },
   "2700933": {
@@ -31963,7 +31963,7 @@
     "isBoss": true
   },
   "2701022": {
-    "name": "Balaur saetero Nartis",
+    "name": "Balaur arquero Nartis",
     "isBoss": false
   },
   "2701023": {
@@ -32047,7 +32047,7 @@
     "isBoss": true
   },
   "2701052": {
-    "name": "Saetero protector del santuario de Kaisinel",
+    "name": "Arquero protector del santuario de Kaisinel",
     "isBoss": false
   },
   "2701053": {
@@ -32207,7 +32207,7 @@
     "isBoss": false
   },
   "2701112": {
-    "name": "Karas saetero oculto",
+    "name": "Karas arquero oculto",
     "isBoss": false
   },
   "2701113": {
@@ -32287,7 +32287,7 @@
     "isBoss": true
   },
   "2701141": {
-    "name": "Derrumbe",
+    "name": "Derrumbe de Rocas",
     "isBoss": false
   },
   "2701142": {
@@ -32307,7 +32307,7 @@
     "isBoss": true
   },
   "2701146": {
-    "name": "Derrumbe",
+    "name": "Derrumbe de Rocas",
     "isBoss": false
   },
   "2701147": {
@@ -32319,11 +32319,11 @@
     "isBoss": true
   },
   "2701149": {
-    "name": "Derrumbe",
+    "name": "Derrumbe de Rocas",
     "isBoss": false
   },
   "2701150": {
-    "name": "Derrumbe",
+    "name": "Derrumbe de Rocas",
     "isBoss": false
   },
   "2701151": {
@@ -32495,15 +32495,15 @@
     "isBoss": false
   },
   "2701204": {
-    "name": "Krall alcaide",
+    "name": "Krall carcelero",
     "isBoss": false
   },
   "2701205": {
-    "name": "Krall alcaide",
+    "name": "Krall carcelero",
     "isBoss": false
   },
   "2701206": {
-    "name": "Krall alcaide",
+    "name": "Krall carcelero",
     "isBoss": false
   },
   "2701207": {
@@ -32519,7 +32519,7 @@
     "isBoss": false
   },
   "2701210": {
-    "name": "Alma de saetero errante",
+    "name": "Alma de arquero errante",
     "isBoss": false
   },
   "2701211": {
@@ -32587,7 +32587,7 @@
     "isBoss": false
   },
   "2701232": {
-    "name": "Saetero de la Legión de Forajidos",
+    "name": "Arquero de la Legión de Forajidos",
     "isBoss": false
   },
   "2701233": {
@@ -32619,7 +32619,7 @@
     "isBoss": false
   },
   "2701245": {
-    "name": "Alma de saetero retorcido",
+    "name": "Alma de arquero retorcido",
     "isBoss": false
   },
   "2701246": {
@@ -32723,7 +32723,7 @@
     "isBoss": false
   },
   "2701286": {
-    "name": "Saetera de los bandoleros de Moslan",
+    "name": "Arquera de los bandoleros de Moslan",
     "isBoss": false
   },
   "2701287": {
@@ -32775,7 +32775,7 @@
     "isBoss": false
   },
   "2701302": {
-    "name": "Karas saetero del escondite",
+    "name": "Karas arquero del escondite",
     "isBoss": false
   },
   "2701305": {
@@ -32827,11 +32827,11 @@
     "isBoss": false
   },
   "2701321": {
-    "name": "Kerubian velador del Archivo",
+    "name": "Kerubian vigilante del Archivo",
     "isBoss": false
   },
   "2701322": {
-    "name": "Kerubian velador del Archivo",
+    "name": "Kerubian vigilante del Archivo",
     "isBoss": false
   },
   "2701323": {
@@ -33015,7 +33015,7 @@
     "isBoss": false
   },
   "2701376": {
-    "name": "Espantapájaros de entrenamiento (espéc.)",
+    "name": "Muñeco de entrenamiento (espécimen)",
     "isBoss": true,
     "isDummy": true
   },
@@ -33124,7 +33124,7 @@
     "isBoss": false
   },
   "2701405": {
-    "name": "Daeva velador misterioso del almacén secreto",
+    "name": "Daeva vigilante misterioso del almacén secreto",
     "isBoss": false
   },
   "2701406": {
@@ -33140,7 +33140,7 @@
     "isBoss": true
   },
   "2701412": {
-    "name": "Daeva velador misterioso del almacén secreto",
+    "name": "Daeva vigilante misterioso del almacén secreto",
     "isBoss": false
   },
   "2701413": {
@@ -33304,7 +33304,7 @@
     "isBoss": true
   },
   "2701469": {
-    "name": "Derrumbe",
+    "name": "Derrumbe de Rocas",
     "isBoss": false
   },
   "2701470": {
@@ -33404,19 +33404,19 @@
     "isBoss": false
   },
   "2701497": {
-    "name": "Akan gladiador del albergue",
+    "name": "Albergue de Akan gladiador",
     "isBoss": false
   },
   "2701498": {
-    "name": "Akan templario del albergue",
+    "name": "Albergue de Akan templario",
     "isBoss": false
   },
   "2701499": {
-    "name": "Akan gladiador del albergue",
+    "name": "Albergue de Akan gladiador",
     "isBoss": false
   },
   "2701500": {
-    "name": "Akan templario del albergue",
+    "name": "Albergue de Akan templario",
     "isBoss": false
   },
   "2701501": {
@@ -33664,11 +33664,11 @@
     "isBoss": false
   },
   "2701566": {
-    "name": "Balaur saetero superior atento",
+    "name": "Balaur arquero superior atento",
     "isBoss": false
   },
   "2701567": {
-    "name": "Balaur saetero atento",
+    "name": "Balaur arquero atento",
     "isBoss": false
   },
   "2701568": {
@@ -33680,7 +33680,7 @@
     "isBoss": true
   },
   "2701570": {
-    "name": "Balaur saetero atento",
+    "name": "Balaur arquero atento",
     "isBoss": false
   },
   "2701571": {
@@ -33872,11 +33872,11 @@
     "isBoss": false
   },
   "2701622": {
-    "name": "Alma de saetero de tormento",
+    "name": "Alma de arquero de tormento",
     "isBoss": false
   },
   "2701623": {
-    "name": "Alma de saetero de tormento",
+    "name": "Alma de arquero de tormento",
     "isBoss": false
   },
   "2701624": {
@@ -33896,7 +33896,7 @@
     "isBoss": false
   },
   "2701628": {
-    "name": "Guarda del almacén",
+    "name": "Guardia del almacén",
     "isBoss": false
   },
   "2701629": {
@@ -34020,7 +34020,7 @@
     "isBoss": false
   },
   "2701659": {
-    "name": "Saetero cazador de tesoros errante",
+    "name": "Arquero cazador de tesoros errante",
     "isBoss": false
   },
   "2701660": {
@@ -34132,7 +34132,7 @@
     "isBoss": false
   },
   "2701687": {
-    "name": "Saetero cazador de tesoros errante",
+    "name": "Arquero cazador de tesoros errante",
     "isBoss": false
   },
   "2701688": {
@@ -34843,7 +34843,7 @@
     "isBoss": false
   },
   "2701901": {
-    "name": "Raptor saetero del Depósito",
+    "name": "Raptor arquero del Depósito",
     "isBoss": false
   },
   "2701902": {
@@ -34886,7 +34886,7 @@
     "isBoss": false
   },
   "2701922": {
-    "name": "Raptor saetero impetuoso",
+    "name": "Raptor arquero impetuoso",
     "isBoss": false
   },
   "2701923": {
@@ -34917,7 +34917,7 @@
     "isBoss": false
   },
   "2701939": {
-    "name": "Aullaeu saetero de los destinos",
+    "name": "Aullaeu arquero de los destinos",
     "isBoss": false
   },
   "2701940": {
@@ -34948,7 +34948,7 @@
     "isBoss": false
   },
   "2701956": {
-    "name": "Raptor saetero frenético",
+    "name": "Raptor arquero frenético",
     "isBoss": false
   },
   "2701957": {
@@ -34987,7 +34987,7 @@
     "isBoss": false
   },
   "2701969": {
-    "name": "Saetero muerto viviente del escondite",
+    "name": "Arquero muerto viviente del escondite",
     "isBoss": false
   },
   "2701970": {
@@ -34999,7 +34999,7 @@
     "isBoss": false
   },
   "2701972": {
-    "name": "Espectro de saetero del escondite",
+    "name": "Espectro de arquero del escondite",
     "isBoss": false
   },
   "2701973": {
@@ -35031,7 +35031,7 @@
     "isBoss": false
   },
   "2701983": {
-    "name": "Aullaeu saetero de los destinos",
+    "name": "Aullaeu arquero de los destinos",
     "isBoss": false
   },
   "2701986": {
@@ -35070,7 +35070,7 @@
     "isBoss": false
   },
   "2701995": {
-    "name": "Saetero muerto viviente ascendido",
+    "name": "Arquero muerto viviente ascendido",
     "isBoss": false
   },
   "2701996": {
@@ -35082,7 +35082,7 @@
     "isBoss": false
   },
   "2701998": {
-    "name": "Espectro de saetero ascendido",
+    "name": "Espectro de arquero ascendido",
     "isBoss": false
   },
   "2701999": {
@@ -35117,7 +35117,7 @@
     "isBoss": false
   },
   "2702006": {
-    "name": "Saetero muerto viviente del tirano",
+    "name": "Arquero muerto viviente del tirano",
     "isBoss": false
   },
   "2702007": {
@@ -35129,7 +35129,7 @@
     "isBoss": false
   },
   "2702009": {
-    "name": "Espectro de saetero del tirano",
+    "name": "Espectro de arquero del tirano",
     "isBoss": false
   },
   "2702010": {
@@ -35164,7 +35164,7 @@
     "isBoss": false
   },
   "2702017": {
-    "name": "Saetero muerto viviente frenético",
+    "name": "Arquero muerto viviente frenético",
     "isBoss": false
   },
   "2702018": {
@@ -35176,7 +35176,7 @@
     "isBoss": false
   },
   "2702020": {
-    "name": "Espectro de saetero frenético",
+    "name": "Espectro de arquero frenético",
     "isBoss": false
   },
   "2702021": {
@@ -35260,7 +35260,7 @@
     "isBoss": false
   },
   "2702041": {
-    "name": "Vigilante de la bodega secreta",
+    "name": "Vigilante de la Bodega Secreta",
     "isBoss": false
   },
   "2702042": {
@@ -35268,19 +35268,19 @@
     "isBoss": false
   },
   "2702043": {
-    "name": "Soldado bombardero de la bodega secreta",
+    "name": "Soldado bombardero de la Bodega Secreta",
     "isBoss": false
   },
   "2702044": {
-    "name": "Soldado bombardero de la bodega secreta",
+    "name": "Soldado bombardero de la Bodega Secreta",
     "isBoss": false
   },
   "2702045": {
-    "name": "Soldado mago de la bodega secreta",
+    "name": "Soldado mago de la Bodega Secreta",
     "isBoss": false
   },
   "2702046": {
-    "name": "Soldado mago de la bodega secreta",
+    "name": "Soldado mago de la Bodega Secreta",
     "isBoss": false
   },
   "2702047": {
@@ -35288,7 +35288,7 @@
     "isBoss": false
   },
   "2702048": {
-    "name": "Guerrero de la bodega secreta",
+    "name": "Guerrero de la Bodega Secreta",
     "isBoss": false
   },
   "2702049": {
@@ -35412,7 +35412,7 @@
     "isBoss": false
   },
   "2702079": {
-    "name": "Akan velador del destino",
+    "name": "Akan vigilante del destino",
     "isBoss": false
   },
   "2702080": {
@@ -35428,11 +35428,11 @@
     "isBoss": false
   },
   "2702083": {
-    "name": "Sigebert's Minion",
+    "name": "Mau vigía",
     "isBoss": false
   },
   "2702084": {
-    "name": "Sigebert's Minion",
+    "name": "Mau contendiente",
     "isBoss": false
   },
   "2702085": {
@@ -35464,7 +35464,7 @@
     "isBoss": false
   },
   "2702092": {
-    "name": "Drakan saetero",
+    "name": "Drakan arquero",
     "isBoss": false
   },
   "2702093": {
@@ -35488,11 +35488,11 @@
     "isBoss": false
   },
   "2702098": {
-    "name": "Drakan velador",
+    "name": "Drakan vigilante",
     "isBoss": false
   },
   "2702099": {
-    "name": "Drakan velador",
+    "name": "Drakan vigilante",
     "isBoss": false
   },
   "2702100": {
@@ -35524,15 +35524,15 @@
     "isBoss": false
   },
   "2702107": {
-    "name": "Silueta de saetero muerto",
+    "name": "Silueta de Arquero muerto",
     "isBoss": false
   },
   "2702108": {
-    "name": "Silueta de saetero muerto",
+    "name": "Silueta de Arquero muerto",
     "isBoss": false
   },
   "2702109": {
-    "name": "Silueta de saetero muerto",
+    "name": "Silueta de Arquero muerto",
     "isBoss": false
   },
   "2702110": {
@@ -35592,15 +35592,15 @@
     "isBoss": false
   },
   "2702125": {
-    "name": "Daeva conjurador del destino corrupto",
+    "name": "Daeva Cantor del destino corrupto",
     "isBoss": false
   },
   "2702126": {
-    "name": "Daeva velador del destino corrupto",
+    "name": "Daeva vigilante del destino corrupto",
     "isBoss": false
   },
   "2702127": {
-    "name": "Daeva velador del destino corrupto",
+    "name": "Daeva vigilante del destino corrupto",
     "isBoss": false
   },
   "2702128": {
@@ -35668,11 +35668,11 @@
     "isBoss": false
   },
   "2702145": {
-    "name": "Derrumbe",
+    "name": "Derrumbe de Rocas",
     "isBoss": false
   },
   "2702146": {
-    "name": "Derrumbe",
+    "name": "Derrumbe de Rocas",
     "isBoss": false
   },
   "2702147": {
@@ -35744,7 +35744,7 @@
     "isBoss": false
   },
   "2702168": {
-    "name": "Draconute alcaide de élite",
+    "name": "Draconute administrador élite",
     "isBoss": false
   },
   "2702169": {
@@ -35760,7 +35760,7 @@
     "isBoss": false
   },
   "2702173": {
-    "name": "Draconute saetero de élite",
+    "name": "Draconute arquero de élite",
     "isBoss": false
   },
   "2702174": {
@@ -35864,7 +35864,7 @@
     "isBoss": false
   },
   "2702200": {
-    "name": "Draconute saetero",
+    "name": "Draconute arquero",
     "isBoss": false
   },
   "2702201": {
@@ -35976,11 +35976,11 @@
     "isBoss": false
   },
   "2702228": {
-    "name": "Saetera de los bandoleros de Eiron",
+    "name": "Arquera de los bandoleros de Eiron",
     "isBoss": false
   },
   "2702229": {
-    "name": "Saetera de los bandoleros de Eiron",
+    "name": "Arquera de los bandoleros de Eiron",
     "isBoss": false
   },
   "2702230": {
@@ -36028,7 +36028,7 @@
     "isBoss": false
   },
   "2702247": {
-    "name": "Drakan guardia",
+    "name": "Drakan guarda",
     "isBoss": false
   },
   "2702248": {
@@ -36079,7 +36079,7 @@
     "isBoss": false
   },
   "2702279": {
-    "name": "Saetero muerto viviente de desesperación",
+    "name": "Arquero muerto viviente de desesperación",
     "isBoss": false
   },
   "2702280": {
@@ -36091,7 +36091,7 @@
     "isBoss": false
   },
   "2702282": {
-    "name": "Espectro de saetero de desesperación",
+    "name": "Espectro de arquero de desesperación",
     "isBoss": false
   },
   "2702283": {
@@ -36130,7 +36130,7 @@
     "isBoss": false
   },
   "2702291": {
-    "name": "Saetero muerto viviente de perdición",
+    "name": "Arquero muerto viviente de perdición",
     "isBoss": false
   },
   "2702292": {
@@ -36142,7 +36142,7 @@
     "isBoss": false
   },
   "2702294": {
-    "name": "Espectro de saetero de perdición",
+    "name": "Espectro de arquero de perdición",
     "isBoss": false
   },
   "2702295": {
@@ -36173,7 +36173,7 @@
     "isBoss": false
   },
   "2702301": {
-    "name": "Raptor saetero de desesperación",
+    "name": "Raptor arquero de desesperación",
     "isBoss": false
   },
   "2702302": {
@@ -36212,7 +36212,7 @@
     "isBoss": false
   },
   "2702312": {
-    "name": "Raptor saetero de perdición",
+    "name": "Raptor arquero de perdición",
     "isBoss": false
   },
   "2702313": {
@@ -36268,7 +36268,7 @@
     "isBoss": true
   },
   "2702330": {
-    "name": "Aparición de Daeva de la vida saetero",
+    "name": "Aparición de Daeva de la vida arquero",
     "isBoss": false
   },
   "2702331": {
@@ -36507,7 +36507,7 @@
     "isBoss": false
   },
   "2702395": {
-    "name": "Velador élite de perdición",
+    "name": "Vigilante élite de perdición",
     "isBoss": false
   },
   "2702396": {
@@ -36637,7 +36637,7 @@
     "isBoss": false
   },
   "2702426": {
-    "name": "Portero del laboratorio",
+    "name": "Portero del Centro de Investigación",
     "isBoss": false
   },
   "2702427": {
@@ -37104,7 +37104,7 @@
     "isBoss": false
   },
   "2702576": {
-    "name": "Alma de saetero Daeva perdida",
+    "name": "Alma de arquero Daeva perdida",
     "isBoss": false
   },
   "2702577": {
@@ -37144,11 +37144,11 @@
     "isBoss": false
   },
   "2702588": {
-    "name": "Saetero de la Unidad de Operaciones Especiales Kurpak",
+    "name": "Arquero de la Unidad de Operaciones Especiales Kurpak",
     "isBoss": false
   },
   "2702589": {
-    "name": "Saetero de la Unidad de Operaciones Especiales Kurpak",
+    "name": "Arquero de la Unidad de Operaciones Especiales Kurpak",
     "isBoss": false
   },
   "2702590": {
@@ -37212,7 +37212,7 @@
     "isBoss": false
   },
   "2702605": {
-    "name": "Espantapájaros de entrenamiento",
+    "name": "Muñeco de entrenamiento",
     "isBoss": false,
     "isDummy": true
   },
@@ -37272,7 +37272,7 @@
     "isBoss": false
   },
   "2702619": {
-    "name": "Depredador de perdición",
+    "name": "Azote de la perdición",
     "isBoss": false
   },
   "2702620": {
@@ -39589,7 +39589,7 @@
     "isBoss": false
   },
   "2920050": {
-    "name": "Ilusión del sumo sacerdote",
+    "name": "Ilusión del Sumo Sacerdote",
     "isBoss": false
   },
   "2920051": {
@@ -39609,7 +39609,7 @@
     "isBoss": false
   },
   "2920055": {
-    "name": "Todos(espíritus)",
+    "name": "Todos (Espíritu)",
     "isBoss": false
   },
   "2920056": {
@@ -40113,7 +40113,7 @@
     "isBoss": false
   },
   "2920216": {
-    "name": "Nua verdugo",
+    "name": "Nua, el Verdugo",
     "isBoss": false
   },
   "2920217": {
@@ -40173,15 +40173,15 @@
     "isBoss": false
   },
   "2920239": {
-    "name": "Nua verdugo",
+    "name": "Nua, el Verdugo",
     "isBoss": false
   },
   "2920240": {
-    "name": "Nua verdugo",
+    "name": "Nua, el Verdugo",
     "isBoss": false
   },
   "2920241": {
-    "name": "Nua verdugo",
+    "name": "Nua, el Verdugo",
     "isBoss": false
   },
   "2920242": {
@@ -43580,7 +43580,7 @@
     "isBoss": false
   },
   "2921152": {
-    "name": "Trampa de petrificación (espéc.)",
+    "name": "Trampa de petrificación (espécimen)",
     "isBoss": false
   },
   "2921153": {
@@ -44552,15 +44552,15 @@
     "isBoss": false
   },
   "2921400": {
-    "name": "STR_Askran_01_Affix_01",
+    "name": "Sujeto de pruebas en la mira",
     "isBoss": true
   },
   "2921401": {
-    "name": "STR_Askran_01_Affix_01",
+    "name": "Sujeto de pruebas en la mira",
     "isBoss": true
   },
   "2921402": {
-    "name": "STR_Askran_01_Affix_02",
+    "name": "Bombardeo de proyectiles de fuego",
     "isBoss": true
   },
   "2921403": {
@@ -44960,19 +44960,19 @@
     "isBoss": false
   },
   "2921580": {
-    "name": "Dratona Egg",
+    "name": "Huevo de Dratona",
     "isBoss": false
   },
   "2921581": {
-    "name": "Cave Dratona Larva",
+    "name": "Larva de Dratona de la cueva",
     "isBoss": false
   },
   "2921582": {
-    "name": "Dratona Egg",
+    "name": "Huevo de Dratona",
     "isBoss": false
   },
   "2921583": {
-    "name": "Dratona Brute",
+    "name": "Bruto Dratona",
     "isBoss": false
   },
   "2921584": {
@@ -54628,7 +54628,7 @@
     "isBoss": false
   },
   "2959496": {
-    "name": "Tobikhi",
+    "name": "Tobikin",
     "isBoss": false
   },
   "2959497": {
@@ -55268,7 +55268,7 @@
     "isBoss": false
   },
   "2968360": {
-    "name": "Shugo Ecologist",
+    "name": "Shugo ecólogo",
     "isBoss": false
   },
   "2969000": {
@@ -55732,11 +55732,11 @@
     "isBoss": false
   },
   "2970204": {
-    "name": "Reflection of Perion",
+    "name": "Perion",
     "isBoss": false
   },
   "2970205": {
-    "name": "Reflection of Luteros",
+    "name": "Luteros",
     "isBoss": false
   },
   "2970206": {
@@ -55744,7 +55744,7 @@
     "isBoss": false
   },
   "2970207": {
-    "name": "Reflection of Chloris",
+    "name": "Chloris",
     "isBoss": false
   },
   "2970208": {
@@ -56096,70 +56096,70 @@
     "isBoss": false
   },
   "2980000": {
-    "name": "Ilusión de la suma sacerdotisa",
+    "name": "Ilusión de la Suma Sacerdotisa",
     "isBoss": true,
     "category": "Pesadilla",
     "tier": "Fase 1",
     "dungeonId": 200003
   },
   "2980001": {
-    "name": "Ilusión de la suma sacerdotisa",
+    "name": "Ilusión de la Suma Sacerdotisa",
     "isBoss": true,
     "category": "Pesadilla",
     "tier": "Fase 2",
     "dungeonId": 200003
   },
   "2980002": {
-    "name": "Ilusión de la suma sacerdotisa",
+    "name": "Ilusión de la Suma Sacerdotisa",
     "isBoss": true,
     "category": "Pesadilla",
     "tier": "Fase 3",
     "dungeonId": 200003
   },
   "2980003": {
-    "name": "Ilusión de la suma sacerdotisa",
+    "name": "Ilusión de la Suma Sacerdotisa",
     "isBoss": true,
     "category": "Pesadilla",
     "tier": "Fase 4",
     "dungeonId": 200003
   },
   "2980004": {
-    "name": "Ilusión de la suma sacerdotisa",
+    "name": "Ilusión de la Suma Sacerdotisa",
     "isBoss": true,
     "category": "Pesadilla",
     "tier": "Fase 5",
     "dungeonId": 200003
   },
   "2980005": {
-    "name": "Ilusión de la suma sacerdotisa",
+    "name": "Ilusión de la Suma Sacerdotisa",
     "isBoss": true,
     "category": "Pesadilla",
     "tier": "Fase 6",
     "dungeonId": 200003
   },
   "2980006": {
-    "name": "Ilusión de la suma sacerdotisa",
+    "name": "Ilusión de la Suma Sacerdotisa",
     "isBoss": true,
     "category": "Pesadilla",
     "tier": "Fase 7",
     "dungeonId": 200003
   },
   "2980007": {
-    "name": "Ilusión de la suma sacerdotisa",
+    "name": "Ilusión de la Suma Sacerdotisa",
     "isBoss": true,
     "category": "Pesadilla",
     "tier": "Fase 8",
     "dungeonId": 200003
   },
   "2980008": {
-    "name": "Ilusión de la suma sacerdotisa",
+    "name": "Ilusión de la Suma Sacerdotisa",
     "isBoss": true,
     "category": "Pesadilla",
     "tier": "Fase 9",
     "dungeonId": 200003
   },
   "2980009": {
-    "name": "Ilusión de la suma sacerdotisa",
+    "name": "Ilusión de la Suma Sacerdotisa",
     "isBoss": true,
     "category": "Pesadilla",
     "tier": "Fase 10",
@@ -56726,70 +56726,70 @@
     "dungeonId": 200003
   },
   "2980100": {
-    "name": "Nua verdugo",
+    "name": "Nua, el Verdugo",
     "isBoss": true,
     "category": "Pesadilla",
     "tier": "Fase 1",
     "dungeonId": 200003
   },
   "2980101": {
-    "name": "Nua verdugo",
+    "name": "Nua, el Verdugo",
     "isBoss": true,
     "category": "Pesadilla",
     "tier": "Fase 2",
     "dungeonId": 200003
   },
   "2980102": {
-    "name": "Nua verdugo",
+    "name": "Nua, el Verdugo",
     "isBoss": true,
     "category": "Pesadilla",
     "tier": "Fase 3",
     "dungeonId": 200003
   },
   "2980103": {
-    "name": "Nua verdugo",
+    "name": "Nua, el Verdugo",
     "isBoss": true,
     "category": "Pesadilla",
     "tier": "Fase 4",
     "dungeonId": 200003
   },
   "2980104": {
-    "name": "Nua verdugo",
+    "name": "Nua, el Verdugo",
     "isBoss": true,
     "category": "Pesadilla",
     "tier": "Fase 5",
     "dungeonId": 200003
   },
   "2980105": {
-    "name": "Nua verdugo",
+    "name": "Nua, el Verdugo",
     "isBoss": true,
     "category": "Pesadilla",
     "tier": "Fase 6",
     "dungeonId": 200003
   },
   "2980106": {
-    "name": "Nua verdugo",
+    "name": "Nua, el Verdugo",
     "isBoss": true,
     "category": "Pesadilla",
     "tier": "Fase 7",
     "dungeonId": 200003
   },
   "2980107": {
-    "name": "Nua verdugo",
+    "name": "Nua, el Verdugo",
     "isBoss": true,
     "category": "Pesadilla",
     "tier": "Fase 8",
     "dungeonId": 200003
   },
   "2980108": {
-    "name": "Nua verdugo",
+    "name": "Nua, el Verdugo",
     "isBoss": true,
     "category": "Pesadilla",
     "tier": "Fase 9",
     "dungeonId": 200003
   },
   "2980109": {
-    "name": "Nua verdugo",
+    "name": "Nua, el Verdugo",
     "isBoss": true,
     "category": "Pesadilla",
     "tier": "Fase 10",
@@ -59794,7 +59794,7 @@
     "isBoss": false
   },
   "2989666": {
-    "name": "Bing",
+    "name": "Binringring",
     "isBoss": false
   },
   "2989667": {
@@ -59922,27 +59922,27 @@
     "isBoss": false
   },
   "2990000": {
-    "name": "Caelid",
+    "name": "Aldeano de la Aldea de Zumion",
     "isBoss": false
   },
   "2990001": {
-    "name": "Luteros",
+    "name": "Niño refugiado",
     "isBoss": false
   },
   "2990002": {
-    "name": "Nania",
+    "name": "Niño refugiado",
     "isBoss": false
   },
   "2990003": {
-    "name": "Phernos",
+    "name": "Niño refugiado",
     "isBoss": false
   },
   "2990004": {
-    "name": "Chloris",
+    "name": "Niño refugiado",
     "isBoss": false
   },
   "2990005": {
-    "name": "Nemon",
+    "name": "Niño refugiado",
     "isBoss": false
   },
   "2990006": {
@@ -61874,7 +61874,7 @@
     "isBoss": false
   },
   "2990614": {
-    "name": "Ollie",
+    "name": "Oliver",
     "isBoss": false
   },
   "2990615": {
