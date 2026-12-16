@@ -2488,7 +2488,7 @@
     "isBoss": false
   },
   "2090663": {
-    "name": "Planton Mumu",
+    "name": "Planton Mumu",
     "isBoss": false
   },
   "2090664": {
@@ -8300,7 +8300,7 @@
     "isBoss": false
   },
   "2200162": {
-    "name": "Zone de contamination",
+    "name": "Zone contaminée",
     "isBoss": false
   },
   "2200163": {
@@ -8956,7 +8956,7 @@
     "isBoss": false
   },
   "2290110": {
-    "name": "Planton des Mercenaires d'Astin",
+    "name": "Planton des Mercenaires d'Astin",
     "isBoss": false
   },
   "2290111": {
@@ -11621,7 +11621,7 @@
     "isBoss": false
   },
   "2300478": {
-    "name": "Sentinelle Shulack intoxiquée",
+    "name": "Sentinelle Shulack intoxiqué",
     "isBoss": false
   },
   "2300479": {
@@ -11692,7 +11692,7 @@
     "isBoss": false
   },
   "2300496": {
-    "name": "Sentinelle Shulack intoxiquée",
+    "name": "Sentinelle Shulack intoxiqué",
     "isBoss": false
   },
   "2300497": {
@@ -11850,7 +11850,7 @@
     "isBoss": false
   },
   "2300532": {
-    "name": "Sentinelle Shulack intoxiquée",
+    "name": "Sentinelle Shulack intoxiqué",
     "isBoss": false
   },
   "2300533": {
@@ -11914,7 +11914,7 @@
     "isBoss": false
   },
   "2300549": {
-    "name": "Sentinelle Shulack intoxiquée",
+    "name": "Sentinelle Shulack intoxiqué",
     "isBoss": false
   },
   "2300550": {
@@ -21964,7 +21964,7 @@
     "isBoss": false
   },
   "2400350": {
-    "name": "Planton Mumu",
+    "name": "Planton Mumu",
     "isBoss": false
   },
   "2400351": {
@@ -24288,7 +24288,7 @@
     "isBoss": false
   },
   "2406131": {
-    "name": "Batu le cœur de la lave",
+    "name": "Batu le cœur de lave",
     "isBoss": true
   },
   "2406132": {
@@ -26871,7 +26871,7 @@
     "isBoss": false
   },
   "2590042": {
-    "name": "Planton Mumu",
+    "name": "Planton Mumu",
     "isBoss": false
   },
   "2590043": {
@@ -27151,7 +27151,7 @@
     "isBoss": false
   },
   "2590133": {
-    "name": "Planton Mumu",
+    "name": "Planton Mumu",
     "isBoss": false
   },
   "2590134": {
@@ -29971,15 +29971,15 @@
     "isBoss": true
   },
   "2670003": {
-    "name": "Dresseur Vaikul de la 32e division",
+    "name": "Dresseur Vaikul de la 32e division",
     "isBoss": true
   },
   "2670004": {
-    "name": "Capitaine d'assaut Gavir de la 32e division",
+    "name": "Capitaine d'assaut Gavir de la 32e division",
     "isBoss": true
   },
   "2670005": {
-    "name": "Latri l'obscur de la 32e division",
+    "name": "Latri l'obscur de la 32e division",
     "isBoss": true
   },
   "2670006": {
@@ -29987,7 +29987,7 @@
     "isBoss": true
   },
   "2670007": {
-    "name": "Soldat d'assaut Vikri de la 32e division",
+    "name": "Soldat d'assaut Vikri de la 32e division",
     "isBoss": true
   },
   "2670008": {
@@ -30031,7 +30031,7 @@
     "isBoss": true
   },
   "2670018": {
-    "name": "Kutira sadique de la 32e division",
+    "name": "Kutira sadique de la 32e division",
     "isBoss": true
   },
   "2670019": {
@@ -30039,7 +30039,7 @@
     "isBoss": true
   },
   "2670020": {
-    "name": "Fanatique Uraga de la 32e division",
+    "name": "Fanatique Uraga de la 32e division",
     "isBoss": true
   },
   "2670021": {
@@ -30047,7 +30047,7 @@
     "isBoss": true
   },
   "2670022": {
-    "name": "Dirta arrogant de la 32e division",
+    "name": "Dirta arrogant de la 32e division",
     "isBoss": true
   },
   "2670023": {
@@ -30059,11 +30059,11 @@
     "isBoss": true
   },
   "2670025": {
-    "name": "Capitaine d'assaut Sahga de la 32e division",
+    "name": "Capitaine d'assaut Sahga de la 32e division",
     "isBoss": true
   },
   "2670026": {
-    "name": "Capitaine de l'avant-garde Tamatha de la 32e division",
+    "name": "Capitaine de l'avant-garde Tamatha de la 32e division",
     "isBoss": true
   },
   "2670027": {
@@ -30079,19 +30079,19 @@
     "isBoss": true
   },
   "2670030": {
-    "name": "Responsable des récoltes Karda de la 32e division",
+    "name": "Responsable des récoltes Karda de la 32e division",
     "isBoss": true
   },
   "2670031": {
-    "name": "Capitaine des éclaireurs Rohita de la 32e division",
+    "name": "Capitaine des éclaireurs Rohita de la 32e division",
     "isBoss": true
   },
   "2670032": {
-    "name": "Capitaine des éclaireurs Arishu de la 32e division",
+    "name": "Capitaine des éclaireurs Arishu de la 32e division",
     "isBoss": true
   },
   "2670033": {
-    "name": "Responsable des récoltes Ashat de la 32e division",
+    "name": "Responsable des récoltes Ashat de la 32e division",
     "isBoss": true
   },
   "2670034": {
@@ -30107,11 +30107,11 @@
     "isBoss": true
   },
   "2670037": {
-    "name": "Berserker Gatu de la 32e division",
+    "name": "Berserker Gatu de la 32e division",
     "isBoss": true
   },
   "2670038": {
-    "name": "Capitaine des soldats d'assaut Sharad de la 32e division",
+    "name": "Capitaine des soldats d'assaut Sharad de la 32e division",
     "isBoss": true
   },
   "2670039": {
@@ -30151,19 +30151,19 @@
     "isBoss": true
   },
   "2670048": {
-    "name": "Morien conscrit de la 32e division",
+    "name": "Morien conscrit de la 32e division",
     "isBoss": true
   },
   "2670049": {
-    "name": "Vakra de la 32e division",
+    "name": "Vakra de la 32e division",
     "isBoss": true
   },
   "2670050": {
-    "name": "Prapha de la 32e division",
+    "name": "Prapha de la 32e division",
     "isBoss": true
   },
   "2670051": {
-    "name": "Mostey conscrit de la 32e division",
+    "name": "Mostey conscrit de la 32e division",
     "isBoss": true
   },
   "2670052": {
@@ -30251,7 +30251,7 @@
     "isBoss": true
   },
   "2670073": {
-    "name": "Soldat d'assaut Putika de la 32e division",
+    "name": "Soldat d'assaut Putika de la 32e division",
     "isBoss": true
   },
   "2670074": {
@@ -30263,11 +30263,11 @@
     "isBoss": true
   },
   "2670076": {
-    "name": "Samdiya du Crépuscule de la 32e division",
+    "name": "Samdiya du Crépuscule de la 32e division",
     "isBoss": true
   },
   "2670077": {
-    "name": "Chadma de l'aube de la 32e division",
+    "name": "Chadma de l'aube de la 32e division",
     "isBoss": true
   },
   "2670078": {
@@ -30279,7 +30279,7 @@
     "isBoss": true
   },
   "2670080": {
-    "name": "Avant-garde Brasha de la 32e division",
+    "name": "Avant-garde Brasha de la 32e division",
     "isBoss": true
   },
   "2670081": {
@@ -30339,15 +30339,15 @@
     "isBoss": true
   },
   "2670095": {
-    "name": "Chef de guerre Grumghar de la 32e division",
+    "name": "Chef de guerre Grumghar de la 32e division",
     "isBoss": true
   },
   "2670096": {
-    "name": "Chef de guerre Dregthor de la 32e division",
+    "name": "Chef de guerre Dregthor de la 32e division",
     "isBoss": true
   },
   "2670097": {
-    "name": "Tirailleur Zurta de la 32e division",
+    "name": "Tirailleur Zurta de la 32e division",
     "isBoss": true
   },
   "2670098": {
@@ -30375,15 +30375,15 @@
     "isBoss": true
   },
   "2670104": {
-    "name": "Tirailleur Rovha de la 32e division",
+    "name": "Tirailleur Rovha de la 32e division",
     "isBoss": true
   },
   "2670105": {
-    "name": "Chef de guerre Broksha de la 32e division",
+    "name": "Chef de guerre Broksha de la 32e division",
     "isBoss": true
   },
   "2670106": {
-    "name": "Chef de guerre Tarkhan de la 32e division",
+    "name": "Chef de guerre Tarkhan de la 32e division",
     "isBoss": true
   },
   "2670107": {
@@ -35524,7 +35524,7 @@
     "isBoss": false
   },
   "2702164": {
-    "name": "Soldat archer Draconute",
+    "name": "Soldat arbalétrier Draconute",
     "isBoss": false
   },
   "2702165": {
@@ -37008,7 +37008,7 @@
     "isBoss": false
   },
   "2702605": {
-    "name": "Épouvantail d'entraînement",
+    "name": "Mannequin d'entraînement",
     "isBoss": false,
     "isDummy": true
   },
@@ -37068,7 +37068,7 @@
     "isBoss": false
   },
   "2702619": {
-    "name": "Prédateur destructeur",
+    "name": "Prédateur de l'anéantissement",
     "isBoss": false
   },
   "2702620": {
@@ -37417,7 +37417,7 @@
     "isBoss": false
   },
   "2702705": {
-    "name": "Ghula des glaces",
+    "name": "Ghula de glace",
     "isBoss": false
   },
   "2702706": {
@@ -41228,19 +41228,19 @@
     "isBoss": false
   },
   "2920594": {
-    "name": "???",
+    "name": "Illusion de Kaisinel",
     "isBoss": false
   },
   "2920595": {
-    "name": "???",
+    "name": "Illusion de Kaisinel",
     "isBoss": false
   },
   "2920596": {
-    "name": "???",
+    "name": "Illusion de Kaisinel",
     "isBoss": false
   },
   "2920597": {
-    "name": "???",
+    "name": "Illusion de Kaisinel",
     "isBoss": false
   },
   "2920598": {
@@ -41376,7 +41376,7 @@
     "isBoss": false
   },
   "2920635": {
-    "name": "???",
+    "name": "Illusion de Kaisinel",
     "isBoss": false
   },
   "2920636": {
@@ -41664,7 +41664,7 @@
     "isBoss": false
   },
   "2920709": {
-    "name": "???",
+    "name": "Illusion de Kaisinel",
     "isBoss": false
   },
   "2920710": {
@@ -41672,11 +41672,11 @@
     "isBoss": true
   },
   "2920711": {
-    "name": "???",
+    "name": "Illusion de Kaisinel",
     "isBoss": false
   },
   "2920712": {
-    "name": "???",
+    "name": "Illusion de Kaisinel",
     "isBoss": false
   },
   "2920713": {
@@ -41816,11 +41816,11 @@
     "isBoss": false
   },
   "2920747": {
-    "name": "???",
+    "name": "Ludra de perpétuité",
     "isBoss": false
   },
   "2920748": {
-    "name": "???",
+    "name": "Ludra de perpétuité",
     "isBoss": false
   },
   "2920749": {
@@ -41984,11 +41984,11 @@
     "isBoss": false
   },
   "2920790": {
-    "name": "???",
+    "name": "Bargott polymère",
     "isBoss": false
   },
   "2920791": {
-    "name": "???",
+    "name": "Bargott polymère",
     "isBoss": false
   },
   "2920792": {
@@ -42108,15 +42108,15 @@
     "isBoss": false
   },
   "2920821": {
-    "name": "???",
+    "name": "Notun le gardien de la Forteresse",
     "isBoss": false
   },
   "2920822": {
-    "name": "???",
+    "name": "Notun le gardien de la Forteresse",
     "isBoss": false
   },
   "2920823": {
-    "name": "???",
+    "name": "Notun le gardien de la Forteresse",
     "isBoss": false
   },
   "2920824": {
@@ -42676,11 +42676,11 @@
     "isBoss": false
   },
   "2920975": {
-    "name": "???",
+    "name": "Bargott polymère",
     "isBoss": false
   },
   "2920976": {
-    "name": "???",
+    "name": "Illusion de Kaisinel",
     "isBoss": false
   },
   "2920977": {
@@ -42696,19 +42696,19 @@
     "isBoss": false
   },
   "2920980": {
-    "name": "???",
+    "name": "Bargott polymère",
     "isBoss": false
   },
   "2920981": {
-    "name": "???",
+    "name": "Bargott polymère",
     "isBoss": false
   },
   "2920982": {
-    "name": "???",
+    "name": "Bargott polymère",
     "isBoss": false
   },
   "2920983": {
-    "name": "???",
+    "name": "Bargott polymère",
     "isBoss": false
   },
   "2920984": {
@@ -42756,11 +42756,11 @@
     "isBoss": false
   },
   "2920995": {
-    "name": "???",
+    "name": "Bargott polymère",
     "isBoss": false
   },
   "2920996": {
-    "name": "???",
+    "name": "Bargott polymère",
     "isBoss": false
   },
   "2920997": {
@@ -42844,7 +42844,7 @@
     "isBoss": false
   },
   "2921017": {
-    "name": "???",
+    "name": "Bargott polymère",
     "isBoss": false
   },
   "2921018": {
@@ -42872,7 +42872,7 @@
     "isBoss": false
   },
   "2921024": {
-    "name": "???",
+    "name": "Bargott polymère",
     "isBoss": false
   },
   "2921025": {
@@ -43064,11 +43064,11 @@
     "isBoss": false
   },
   "2921073": {
-    "name": "???",
+    "name": "Bargott polymère",
     "isBoss": false
   },
   "2921074": {
-    "name": "???",
+    "name": "Bargott polymère",
     "isBoss": false
   },
   "2921075": {
@@ -43156,7 +43156,7 @@
     "isBoss": false
   },
   "2921096": {
-    "name": "???",
+    "name": "Bargott polymère",
     "isBoss": false
   },
   "2921097": {
@@ -43632,11 +43632,11 @@
     "isBoss": false
   },
   "2921217": {
-    "name": "???",
+    "name": "Bargott polymère",
     "isBoss": false
   },
   "2921218": {
-    "name": "???",
+    "name": "Bargott polymère",
     "isBoss": false
   },
   "2921219": {
@@ -43872,7 +43872,7 @@
     "isBoss": false
   },
   "2921278": {
-    "name": "Épée du Jugement",
+    "name": "Lame du Jugement",
     "isBoss": false
   },
   "2921279": {
@@ -44020,7 +44020,7 @@
     "isBoss": false
   },
   "2921318": {
-    "name": "Épée du Jugement",
+    "name": "Lame du Jugement",
     "isBoss": false
   },
   "2921319": {
@@ -44184,7 +44184,7 @@
     "isBoss": false
   },
   "2921359": {
-    "name": "Épée du Jugement",
+    "name": "Lame du Jugement",
     "isBoss": false
   },
   "2921360": {
@@ -44312,7 +44312,7 @@
     "isBoss": false
   },
   "2921391": {
-    "name": "Épée du Jugement",
+    "name": "Lame du Jugement",
     "isBoss": false
   },
   "2921392": {
@@ -49036,7 +49036,7 @@
     "isBoss": false
   },
   "2939442": {
-    "name": "Marchand d'échange des Grelots",
+    "name": "Marchand d'échange des Grelots d'hiver",
     "isBoss": false
   },
   "2939443": {
@@ -53612,7 +53612,7 @@
     "isBoss": false
   },
   "2959293": {
-    "name": "Marchand d'échange des Grelots",
+    "name": "Marchand d'échange des Grelots d'hiver",
     "isBoss": false
   },
   "2959294": {
