@@ -118,6 +118,28 @@ test("built UI resources support language switching and English game-data fallba
   // Conquest dungeons keep their labels.
   assert.equal(window.i18n.getDungeonLabel(600072), "Vakron Sky Island (Normal)");
   assert.equal(window.i18n.getDungeonLabel(600004), "Krao Cave (Hard)");
+  // Global's Season 2 patch (2026-12-16) renumbered Transcendence: a Global
+  // fight from then reads the new stage, one before it (or from Korea and
+  // Taiwan, or with no server) the stage it had.
+  const after = { at: Date.UTC(2026, 11, 17, 12), server: 1304 };
+  const before = { at: Date.UTC(2026, 11, 15, 12), server: 1304 };
+  const krtw = { at: Date.UTC(2026, 11, 17, 12), server: 2004 };
+  assert.equal(window.i18n.getDungeonLabel(610011, after), "Submerged Life Temple (Stage 1)");
+  assert.equal(window.i18n.getDungeonLabel(610013, after), "Submerged Life Temple (Stage 3)");
+  assert.equal(window.i18n.getDungeonLabel(610023, after), "Mirror of Scarlet Desire (Stage 3)");
+  assert.equal(window.i18n.getDungeonLabel(600055, after), "Deus Research Base (Stage 1)");
+  assert.equal(window.i18n.getDungeonLabel(610052, after), "Deus Research Base (Stage 2)");
+  assert.equal(window.i18n.getDungeonLabel(600065, after), "Shattered Arkanis (Stage 1)");
+  assert.equal(window.i18n.getDungeonLabel(610062, after), "Shattered Arkanis (Stage 2)");
+  assert.equal(window.i18n.getDungeonLabel(610011, before), "Submerged Life Temple (Stage 2)");
+  assert.equal(window.i18n.getDungeonLabel(610052, before), "Deus Research Base (Stage 4)");
+  assert.equal(window.i18n.getDungeonLabel(610011, krtw), "Submerged Life Temple (Stage 2)");
+  assert.equal(window.i18n.getDungeonLabel(610011, { at: after.at, server: 0 }), "Submerged Life Temple (Stage 2)");
+  assert.equal(window.i18n.getDungeonDifficulty(610012, after).label, "Stage 2");
+  // Live: now, on the server of the character playing.
+  window.i18n.setCurrentServer(1304);
+  assert.equal(window.i18n.getDungeonLabel(610011, { at: after.at }), "Submerged Life Temple (Stage 1)");
+  window.i18n.setCurrentServer(0);
 });
 
 function settingsI18n({ ready, fetchJson, elements = [] } = {}) {

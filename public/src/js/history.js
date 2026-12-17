@@ -190,11 +190,14 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
     const twin = keys.some((k) => k !== key && k.split("|")[0] === name);
     return twin && Number(server) ? `${name} (${server})` : name;
   };
+  // When and where a fight was, for its dungeon's stage as the game numbered
+  // it then (i18n stageAt): its start and the recording character's server.
+  const whenOf = (f) => ({ at: Number(f?.startTimeMs) || 0, server: Number(f?.myServer) || 0 });
   // A fight's difficulty: its boss's level (Nightmare) or its dungeon's tier.
   const tierOf = (f) => {
     const npcLevel = window.i18n?.getNpcLevel?.(Number(f.mobCode)) || "";
     if (npcLevel) return { key: "level", label: npcLevel };
-    return Number(f.dungeonId) ? window.i18n?.getDungeonDifficulty?.(Number(f.dungeonId)) : null;
+    return Number(f.dungeonId) ? window.i18n?.getDungeonDifficulty?.(Number(f.dungeonId), whenOf(f)) : null;
   };
   // Your parse in a fight, as the meter's menu shows parses (By CP, else
   // overall): what the row shows and the percentile filter reads.
@@ -327,7 +330,7 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
   const partyDps = historyNearbyDps;
   const myDps = (f) => (Number(f.durationMs) > 0 ? (Number(f.myDamage) || 0) * 1000 / Number(f.durationMs) : 0);
   // What the search matches: the boss and its dungeon, in the shown language.
-  const searchText = (f) => `${f.bossName || ""} ${dungeonTitle(f.dungeonId, f.mobCode)}`.toLowerCase();
+  const searchText = (f) => `${f.bossName || ""} ${dungeonTitle(f.dungeonId, f.mobCode, f)}`.toLowerCase();
 
   const applyFilters = (fights) => {
     const since = periodDays ? Date.now() - periodDays * 86_400_000 : 0;
@@ -534,7 +537,7 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
     const tier = npcLevel
       ? { key: "level", label: npcLevel }
       : fight.dungeonId
-        ? window.i18n?.getDungeonDifficulty?.(Number(fight.dungeonId))
+        ? window.i18n?.getDungeonDifficulty?.(Number(fight.dungeonId), whenOf(fight))
         : null;
     if (tier) {
       const badge = document.createElement("span");
@@ -936,10 +939,10 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
   // A dungeon section's title: the dungeon and its difficulty, or Open world.
   // An instance the dungeon table doesn't name (Nightmare, 200003) takes the
   // category the NPC table gives its boss.
-  const dungeonTitle = (dungeonId, mobCode) => {
+  const dungeonTitle = (dungeonId, mobCode, fight) => {
     const id = Number(dungeonId) || 0;
     if (!id) return t("history.openWorld", "Open world");
-    return window.i18n?.getDungeonLabel?.(id)
+    return window.i18n?.getDungeonLabel?.(id, whenOf(fight))
       || window.i18n?.getNpcCategory?.(Number(mobCode))
       || `#${id}`;
   };
@@ -953,7 +956,7 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
       const training = byDungeon && !!f.isTrain;
       const key = training
         ? t("history.training", "Training")
-        : byDungeon ? dungeonTitle(f.dungeonId, f.mobCode) : (f.bossName || `Boss #${f.targetId}`);
+        : byDungeon ? dungeonTitle(f.dungeonId, f.mobCode, f) : (f.bossName || `Boss #${f.targetId}`);
       let g = groups.get(key);
       if (!g) {
         g = {
@@ -1021,7 +1024,7 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
       const tier = tierOf(e);
       if (difficulty && tier?.label !== difficulty) continue;
       if (filterPlayer && e.myDps?.job !== filterPlayer && e.fastest?.job !== filterPlayer) continue;
-      if (needle && !`${e.bossName} ${dungeonTitle(e.dungeonId, e.mobCode)}`.toLowerCase().includes(needle)) continue;
+      if (needle && !`${e.bossName} ${dungeonTitle(e.dungeonId, e.mobCode, e)}`.toLowerCase().includes(needle)) continue;
       const key = `${e.dungeonId}|${e.mobCode}`;
       const live = liveCounts(e);
       const counts = {
@@ -1190,7 +1193,7 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
     }
     const dungeons = new Map();
     for (const e of rows) {
-      const title = dungeonTitle(e.dungeonId, e.mobCode);
+      const title = dungeonTitle(e.dungeonId, e.mobCode, e);
       if (!dungeons.has(title)) dungeons.set(title, []);
       dungeons.get(title).push(e);
     }

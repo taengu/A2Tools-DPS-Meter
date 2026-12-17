@@ -1052,6 +1052,8 @@ class DpsApp {
     const server = Number(info.serverId) || 0;
     if (server !== this.USER_SERVER) {
       this.USER_SERVER = server;
+      // Live dungeon stages are numbered as the character's region has them.
+      window.i18n?.setCurrentServer?.(server);
       this.updateOdyle();
     }
     if (name === this.USER_NAME) return true;

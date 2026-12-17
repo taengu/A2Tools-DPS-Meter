@@ -77,6 +77,9 @@ const createDetailsUI = ({
   let fightBossName = "";
   // The instance the fight was in (0 in the open world), for its difficulty.
   let fightDungeonId = 0;
+  // The recording character's server for a saved fight (its region numbers
+  // the dungeon's stages); undefined live, the character playing now.
+  let fightServer;
   let fightMobCode = 0;
   let lastUnfilteredDetails = null;
   const detailsCacheByRowId = new Map();
@@ -182,7 +185,9 @@ const createDetailsUI = ({
     // level.
     const i18n = window.i18n;
     let place = fightDungeonId > 0 ? (i18n?.getDungeonName?.(fightDungeonId) || "") : "";
-    let tier = fightDungeonId > 0 ? i18n?.getDungeonDifficulty?.(fightDungeonId) : null;
+    let tier = fightDungeonId > 0
+      ? i18n?.getDungeonDifficulty?.(fightDungeonId, { at: fightStartMs, server: fightServer })
+      : null;
     if (fightMobCode > 0) {
       if (!place) place = i18n?.getNpcCategory?.(fightMobCode) || "";
       const level = i18n?.getNpcLevel?.(fightMobCode) || "";
@@ -3991,6 +3996,7 @@ const createDetailsUI = ({
       : 0;
     fightBossName = firstTarget ? getTargetLabel(firstTarget) : (row?.name ?? "");
     fightDungeonId = Number(getDungeonId?.()) || 0;
+    fightServer = undefined;
     fightMobCode = Number(firstTarget?.mobCode) || 0;
     updateHeaderText();
     restoreLayout();
@@ -4061,6 +4067,7 @@ const createDetailsUI = ({
     fightStartMs = 0;
     fightBossName = "";
     fightDungeonId = 0;
+    fightServer = undefined;
     fightMobCode = 0;
     window._resumeFpsMonitor?.();
   };
@@ -4127,6 +4134,7 @@ const createDetailsUI = ({
     fightStartMs = Number(record.startTimeMs) || 0;
     fightBossName = record.bossName || (Number(record.targetId) > 0 ? `Mob #${record.targetId}` : "");
     fightDungeonId = Number(record.dungeonId) || 0;
+    fightServer = Number(record.serverId) || 0;
     fightMobCode = Number(record.mobCode) || 0;
     updateHeaderText();
     restoreLayout();

@@ -413,6 +413,54 @@ const createI18n = ({
     return dungeonTiers.get(Number(dungeonId)) || "";
   };
 
+  // Transcendence stages the game renumbered, by region and from when. The
+  // NPC table's stages are the numbers before, so fights from before (and
+  // other regions' fights) read as they always did. Global's Season 2 patch
+  // (2026-12-16) moved Submerged Life Temple's and Mirror of Scarlet Desire's
+  // Stage 1 (SunkenTemple_G_01, MirrorHeart_G_01) and Deus Research Base's
+  // and Shattered Arkanis' Stages 1 and 3 (_G_01, _G_06) out of their
+  // dungeon's group (Dungeon.json DungeonGroupName): the rest moved down,
+  // 2-4 to 1-3 and 2, 4 to 1, 2. Korea's and Taiwan's client still had all
+  // four (2026-11-11); their entry goes here once they renumber. `since` is
+  // the day's start (UTC): the maintenance ended by 10:48 UTC.
+  const STAGE_RENUMBERING = [
+    {
+      region: "global",
+      since: Date.UTC(2026, 11, 16),
+      stages: {
+        600055: 1, 610052: 2, // Deus Research Base
+        600065: 1, 610062: 2, // Shattered Arkanis
+        610011: 1, 610012: 2, 610013: 3, // Submerged Life Temple
+        610021: 1, 610022: 2, 610023: 3, // Mirror of Scarlet Desire
+      },
+    },
+  ];
+  // A server's region: Korea and Taiwan's ids are 10xx and 20xx, Global's
+  // second digit names its region (1304 Europe). "" for no server.
+  const regionOfServer = (server) => {
+    const id = Number(server) || 0;
+    if (!id) return "";
+    return Math.floor(id / 100) % 10 === 0 ? "kr-tw" : "global";
+  };
+  // The character playing now (core.js), for what is shown live.
+  let currentServer = 0;
+  const setCurrentServer = (server) => {
+    currentServer = Number(server) || 0;
+  };
+  // `tier` ("Stage 2", "2단계") as the game numbered the instance at `at`
+  // (ms; now when not given) on `server` (the character playing now when not
+  // given; 0: not known, the table's number).
+  const stageAt = (id, tier, { at, server } = {}) => {
+    const when = Number(at) > 0 ? Number(at) : Date.now();
+    const region = regionOfServer(server === undefined || server === null ? currentServer : server);
+    for (const period of STAGE_RENUMBERING) {
+      if (period.region !== region || when < period.since) continue;
+      const stage = period.stages[id];
+      if (stage) return tier.replace(/\d+/, String(stage));
+    }
+    return tier;
+  };
+
   // A family (ids differing in the last digit) any of whose instances the
   // NPC table gives a stage (Transcendence). Its last digit is no
   // difficulty there.
@@ -422,7 +470,8 @@ const createI18n = ({
     return false;
   };
 
-  const getDungeonDifficulty = (dungeonId) => {
+  // `when`: { at, server } of the fight (see stageAt); live by default.
+  const getDungeonDifficulty = (dungeonId, when = {}) => {
     const id = Number(dungeonId) || 0;
     const entry = dungeonStrings?.[String(id)];
     if (!entry) return null;
@@ -433,7 +482,7 @@ const createI18n = ({
     // (Shattered Arkanis, Stage 1) showed Level 3, 610011 (Submerged Life
     // Temple, Stage 2) Exploration.
     const tier = npcTierOfDungeon(id);
-    if (tier) return { key: "level", label: tier };
+    if (tier) return { key: "level", label: stageAt(id, tier, when) };
     // Another instance of the family has a tier: so would this one, it's
     // just not in the table. Name alone, rather than a guess.
     if (tieredFamily(group)) return null;
@@ -459,10 +508,10 @@ const createI18n = ({
     return npc && typeof npc === "object" && npc.category ? String(npc.category) : "";
   };
 
-  const getDungeonLabel = (dungeonId) => {
+  const getDungeonLabel = (dungeonId, when = {}) => {
     const entry = dungeonStrings?.[String(dungeonId)];
     if (!entry || !entry.name) return "";
-    const tier = getDungeonDifficulty(dungeonId);
+    const tier = getDungeonDifficulty(dungeonId, when);
     return tier ? `${entry.name} (${tier.label})` : entry.name;
   };
 
@@ -482,6 +531,7 @@ const createI18n = ({
     getDungeonName,
     getNpcCategory,
     getDungeonDifficulty,
+    setCurrentServer,
     getLanguage: () => currentLanguage,
     onChange,
   };
