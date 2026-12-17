@@ -520,8 +520,11 @@
       "sourceDamageNumbers": "フローティング数値",
       "sourceWidget": "ウィジェット: {name}",
       "appTitle": "スマートフォン / タブレット アプリ",
+      "appHelp": "スマートフォンまたはタブレットのカメラ(または iPhone・iPad・Android 用の AiDPS Companion アプリ)でこのコードを読み取ると、そちらでメーターを表示できます。端末はこのコンピュータと同じネットワークに接続してください。",
       "appHide": "アプリ接続中はここでメーターを隠す",
-      "appConnected": "接続中のアプリ: {count}"
+      "appConnected": "接続中のアプリ: {count}",
+      "appShowCode": "ペアリングコードを表示",
+      "appHideCode": "ペアリングコードを隠す"
     },
     "version": "バージョン",
     "update": {

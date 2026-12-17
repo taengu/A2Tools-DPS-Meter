@@ -520,8 +520,11 @@
       "sourceDamageNumbers": "浮動數字",
       "sourceWidget": "小工具：{name}",
       "appTitle": "手機 / 平板 App",
+      "appHelp": "用手機或平板的相機(或在適用於 iPhone、iPad 與 Android 的 AiDPS Companion App 中)掃描此碼,即可在裝置上查看統計。裝置需與這台電腦連接同一網路。",
       "appHide": "App 連線時在此隱藏統計視窗",
-      "appConnected": "已連線的 App:{count}"
+      "appConnected": "已連線的 App:{count}",
+      "appShowCode": "顯示配對碼",
+      "appHideCode": "隱藏配對碼"
     },
     "version": "版本",
     "update": {

@@ -8779,8 +8779,15 @@ class DpsApp {
     const sourcesEl = group.querySelector(".streamOverlaySources");
     const sourcesBlock = group.querySelector(".streamOverlaySourcesBlock");
     const appBlock = group.querySelector(".streamOverlayAppBlock");
+    const appQr = group.querySelector(".streamOverlayAppQr");
     const appConnected = group.querySelector(".streamOverlayAppConnected");
     const appHide = group.querySelector(".streamOverlayAppHideCheckbox");
+    const appPair = group.querySelector(".streamOverlayAppPair");
+    const appPairBtn = group.querySelector(".streamOverlayAppPairBtn");
+    // The QR code holds the key: shown only when asked for (it could end up
+    // on a stream otherwise), and hidden again when Settings goes away.
+    let pairShown = false;
+    let lastQr = "";
     if (!checkbox || !details || !portInput || !newKeyBtn || !urlsEl || !statusEl) return;
     const t = (key, fallback) => window.i18n?.t?.(key, fallback) ?? fallback;
     let lastPort = 18731;
@@ -8867,9 +8874,14 @@ class DpsApp {
         if (sourcesBlock) sourcesBlock.style.display = enabled && sources.length ? "" : "none";
       }
 
-      // The companion app: how many apps read the feed now.
-      if (appBlock) {
-        appBlock.style.display = enabled && status.running ? "" : "none";
+      // The companion app: how many apps read the feed now, and, when asked
+      // for, a QR code holding the pairing link (an SVG the backend draws).
+      if (appBlock && appQr) {
+        const qr = typeof status.pairQr === "string" ? status.pairQr : "";
+        lastQr = qr;
+        appBlock.style.display = enabled && qr ? "" : "none";
+        if (!enabled || !qr) pairShown = false;
+        showPair();
         if (appConnected) {
           const count = Number(status.appsConnected) || 0;
           appConnected.textContent = count > 0
@@ -8964,6 +8976,32 @@ class DpsApp {
     });
     // Off the game's screen while the app shows the meter; the meter reads
     // it every half second.
+    function showPair() {
+      if (!appPair || !appQr) return;
+      const src = pairShown && lastQr ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(lastQr)}` : "";
+      if (appQr.getAttribute("src") !== src) {
+        if (src) appQr.setAttribute("src", src);
+        else appQr.removeAttribute("src");
+      }
+      appPair.style.display = src ? "" : "none";
+      if (appPairBtn) {
+        const key = pairShown ? "settings.streamOverlay.appHideCode" : "settings.streamOverlay.appShowCode";
+        const fallback = pairShown ? "Hide pairing code" : "Show pairing code";
+        appPairBtn.textContent = window.i18n?.t?.(key, fallback) ?? fallback;
+        appPairBtn.setAttribute("data-i18n", key);
+      }
+    }
+    appPairBtn?.addEventListener("click", () => {
+      pairShown = !pairShown;
+      showPair();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && pairShown) {
+        pairShown = false;
+        showPair();
+      }
+    });
+
     if (appHide) {
       appHide.checked = this.safeGetSetting("dpsMeter.streamOverlayHideForApp") === "true";
       appHide.addEventListener("change", () => {

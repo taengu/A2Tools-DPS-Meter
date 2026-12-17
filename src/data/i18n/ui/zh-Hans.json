@@ -520,8 +520,11 @@
       "sourceDamageNumbers": "浮动数字",
       "sourceWidget": "小组件：{name}",
       "appTitle": "手机 / 平板应用",
+      "appHelp": "用手机或平板的相机(或在适用于 iPhone、iPad 和 Android 的 AiDPS Companion 应用中)扫描此码,即可在设备上查看统计。设备需与这台电脑连接同一网络。",
       "appHide": "应用连接时在此隐藏统计窗口",
-      "appConnected": "已连接的应用:{count}"
+      "appConnected": "已连接的应用:{count}",
+      "appShowCode": "显示配对码",
+      "appHideCode": "隐藏配对码"
     },
     "version": "版本",
     "update": {

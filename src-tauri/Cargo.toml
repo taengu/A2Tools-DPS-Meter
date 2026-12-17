@@ -43,6 +43,7 @@ online = [
     "dep:ed25519-dalek",
     "dep:tokio-tungstenite",
     "dep:mdns-sd",
+    "dep:qrcode",
 ]
 desktop = [
     "dep:tauri",
@@ -157,8 +158,9 @@ flate2 = { version = "1.1.10", optional = true }
 zstd = { version = "0.14.3", default-features = false, optional = true }
 # The companion app for phones and tablets (stream_overlay::discovery): the meter
 # announces its live feed on the local network (mDNS/Bonjour, pure Rust, the
-# same on every system).
+# same on every system) and shows a QR code to pair the app with.
 mdns-sd = { version = "0.22", default-features = false, optional = true }
+qrcode = { version = "0.15", default-features = false, features = ["std", "svg"], optional = true }
 
 [target.'cfg(windows)'.dependencies]
 # WebView2's own interfaces (the ones Tauri uses), for asking a window's

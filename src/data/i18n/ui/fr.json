@@ -520,8 +520,11 @@
       "sourceDamageNumbers": "Nombres flottants",
       "sourceWidget": "Widget : {name}",
       "appTitle": "App téléphone / tablette",
+      "appHelp": "Scannez ce code avec l’appareil photo de votre téléphone ou tablette (ou dans l’app AiDPS Companion pour iPhone, iPad et Android) pour y voir le compteur. L’appareil doit être sur le même réseau que cet ordinateur.",
       "appHide": "Masquer le compteur ici pendant que l’app est connectée",
-      "appConnected": "Apps connectées : {count}"
+      "appConnected": "Apps connectées : {count}",
+      "appShowCode": "Afficher le code d’appairage",
+      "appHideCode": "Masquer le code d’appairage"
     },
     "version": "Version",
     "update": {

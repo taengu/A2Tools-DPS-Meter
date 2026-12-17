@@ -520,8 +520,11 @@
       "sourceDamageNumbers": "Números flutuantes",
       "sourceWidget": "Widget: {name}",
       "appTitle": "App para celular / tablet",
+      "appHelp": "Escaneie este código com a câmera do seu celular ou tablet (ou no app AiDPS Companion para iPhone, iPad e Android) para ver o medidor nele. O aparelho precisa estar na mesma rede que este computador.",
       "appHide": "Ocultar o medidor aqui enquanto o app estiver conectado",
-      "appConnected": "Apps conectados: {count}"
+      "appConnected": "Apps conectados: {count}",
+      "appShowCode": "Mostrar código de emparelhamento",
+      "appHideCode": "Ocultar código de emparelhamento"
     },
     "version": "Versão",
     "update": {

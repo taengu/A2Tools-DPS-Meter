@@ -528,8 +528,11 @@
       "sourceDamageNumbers": "Floating numbers",
       "sourceWidget": "Widget: {name}",
       "appTitle": "Phone / tablet app",
+      "appHelp": "Scan this code with your phone or tablet camera (or in the AiDPS Companion app for iPhone, iPad and Android) to see the meter there. The phone or tablet must be on the same network as this computer.",
       "appHide": "Hide the meter here while the app is connected",
-      "appConnected": "Apps connected: {count}"
+      "appConnected": "Apps connected: {count}",
+      "appShowCode": "Show pairing code",
+      "appHideCode": "Hide pairing code"
     },
     "version": "Version",
     "update": {
