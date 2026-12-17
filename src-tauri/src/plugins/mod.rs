@@ -471,6 +471,9 @@ pub struct PluginHost {
     /// several times the memory), and the bytes held.
     log: Mutex<HashMap<String, (VecDeque<String>, usize)>>,
     seq: Mutex<u64>,
+    /// The character as last put on a numbered event, by plugin (a hash of
+    /// its JSON): an event carries it only when it changed since (see `flush`).
+    character_told: Mutex<HashMap<String, u64>>,
     run: String,
     flusher: AtomicBool,
     /// Plugins closed with their window's ×, this run: a reload (an install,
@@ -498,6 +501,7 @@ impl Default for PluginHost {
             log: Mutex::default(),
             off: RwLock::default(),
             seq: Mutex::new(0),
+            character_told: Mutex::default(),
             run,
             flusher: AtomicBool::new(false),
             closed: Mutex::default(),
@@ -903,8 +907,11 @@ impl PluginHost {
                     let flushing = Instant::now();
                     let count = ready.len();
                     let kinds = (count > 0).then(|| event_counts(&ready));
+                    // The character once a round, for the events and for the
+                    // change check below (it was built twice, its bag included).
+                    let now = character(&app);
                     wd::PLUGINS.enter(wd::PLUGINS_EVENTS);
-                    host.flush(&app, ready);
+                    host.flush(&app, ready, &now);
                     wd::PLUGINS.leave();
                     if flushing.elapsed() >= SLOW_FLUSH {
                         tracing::warn!("Plugins: {count} events took {} ms to send ({})",
@@ -926,7 +933,6 @@ impl PluginHost {
                     // The character as the meter learns it (a login, a switch,
                     // or the meter starting mid-game): open plugins hear it then,
                     // not only when their window opens.
-                    let now = character(&app);
                     if now != told {
                         host.tell_character(&app, now.clone());
                         told = now;
@@ -1207,11 +1213,22 @@ impl PluginHost {
     /// Send events that are ready (`take_ready`): number them, stamp them
     /// with the character (for plugins allowed to know it), keep them in the
     /// run's log, and pass them to the plugin's window if it is open.
-    fn flush(&self, app: &tauri::AppHandle, ready: Vec<Pending>) {
+    fn flush(&self, app: &tauri::AppHandle, ready: Vec<Pending>, who: &Option<Value>) {
         if ready.is_empty() {
             return;
         }
-        let who = character(app);
+        // The character (its bag, warehouse and Server Storage among it, tens
+        // of KB) went on every event: cloned, logged and sent hundreds of
+        // times a round, 1,000 events took 50 s to send and the backlog stood
+        // at 19,000, every plugin minutes behind the game (2026-12-17). Now an
+        // event carries it only when it changed since that plugin's last one;
+        // pluginFrame.js keeps the last for the events after.
+        let who_hash = who.as_ref().map(|c| {
+            use std::hash::{Hash, Hasher};
+            let mut h = std::collections::hash_map::DefaultHasher::new();
+            c.to_string().hash(&mut h);
+            h.finish()
+        });
         // One message to each window per flush (`emit_plugins`): each emit is
         // a script the page runs, with the event in its source, and a zone's
         // load sent thousands, one by one, to every listening page: the
@@ -1228,14 +1245,25 @@ impl PluginHost {
             };
             // Named for its plugin: a window's listener hears events sent to
             // any window (see pluginHost.js).
-            let event = serde_json::json!({
+            let mut event = serde_json::json!({
                 "plugin": item.plugin,
                 "seq": seq,
                 "event": item.event,
                 "data": item.data,
                 "at": item.read_ms,
-                "character": if allowed { who.clone() } else { None },
             });
+            if allowed {
+                let mut told = self.character_told.lock().unwrap_or_else(|p| p.into_inner());
+                let changed = match who_hash {
+                    Some(h) => told.insert(item.plugin.clone(), h) != Some(h),
+                    None => told.remove(&item.plugin).is_some(),
+                };
+                if changed {
+                    event["character"] = who.clone().unwrap_or(Value::Null);
+                }
+            } else {
+                event["character"] = Value::Null;
+            }
             {
                 let text = event.to_string();
                 let mut log = self.log.lock().unwrap_or_else(|p| p.into_inner());

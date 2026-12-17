@@ -39,7 +39,23 @@
     const saveCursor = () => {
       try { localStorage.setItem(CURSOR_KEY, JSON.stringify({ run, seq: delivered })); } catch {}
     };
+    // Once for a batch of events (they come in one go): a write per event
+    // was hundreds a second in a busy fight.
+    let cursorDue = false;
+    const saveCursorSoon = () => {
+      if (cursorDue) return;
+      cursorDue = true;
+      queueMicrotask(() => {
+        cursorDue = false;
+        saveCursor();
+      });
+    };
 
+    // The meter puts the character on a numbered event only when it changed
+    // since that plugin's last (meter 2.1.26 on; it carried the whole bag on
+    // every event before): the last one stands for the events after. Without
+    // "events:inventory" the plugin gets it without the items.
+    let lastCharacter = null;
     // The character's items go only to plugins allowed them.
     const ownCharacter = (c) => {
       if (!c || typeof c !== "object" || allowed("events:inventory") || !("inventory" in c)) return c;
@@ -49,7 +65,7 @@
     const deliver = (event, data, extra = {}) => {
       if (event.startsWith("decoded:") && !allowed(`decoder:${event.slice(8)}`)) return;
       if (event === "character" && !allowed("events:character")) return;
-      if (event === "character") data = ownCharacter(data);
+      if (event === "character") data = lastCharacter = ownCharacter(data);
       if ((event === "bossMap" || event === "bossLive" || event === "abyss") && !allowed("feed:boss-timers")) return;
       if (event === "deathRecap" && !allowed("events:death-recap")) return;
       if (event === "lootRoll" && !allowed("events:loot-rolls")) return;
@@ -69,8 +85,9 @@
     const deliverLogged = (e) => {
       if (typeof e?.seq !== "number" || e.seq <= delivered) return;
       delivered = e.seq;
-      deliver(e.event, e.data, { character: e.character ?? null, at: e.at ?? null });
-      if (ready) saveCursor();
+      if (e.character !== undefined) lastCharacter = ownCharacter(e.character ?? null);
+      deliver(e.event, e.data, { character: lastCharacter, at: e.at ?? null });
+      if (ready) saveCursorSoon();
     };
     // Events that arrive before the page knows the run and the manifest.
     let early = [];
@@ -251,7 +268,10 @@
     // What a plugin is told as it starts, from its hello: [event, data] each.
     const startState = (hello) => {
       const out = [["language", hello.language || "en"], ["theme", hello.theme], ["compact", compact]];
-      if (hello.character && allowed("events:character")) out.push(["character", ownCharacter(hello.character)]);
+      if (hello.character && allowed("events:character")) {
+        lastCharacter = ownCharacter(hello.character);
+        out.push(["character", lastCharacter]);
+      }
       if (typeof hello.game === "boolean") out.push(["game", { running: hello.game }]);
       // A game menu open, null while not known (meter 2.1.12 on).
       if ("gameMenu" in hello) {
