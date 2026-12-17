@@ -30872,7 +30872,8 @@
   },
   "2680084": {
     "name": "Trainingspuppe",
-    "isBoss": false
+    "isBoss": true,
+    "isDummy": true
   },
   "2700000": {
     "name": "Ritter (Sura)",

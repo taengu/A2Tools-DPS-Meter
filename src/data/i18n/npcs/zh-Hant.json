@@ -30872,7 +30872,8 @@
   },
   "2680084": {
     "name": "訓練用稻草人",
-    "isBoss": false
+    "isBoss": true,
+    "isDummy": true
   },
   "2700000": {
     "name": "修羅騎士",

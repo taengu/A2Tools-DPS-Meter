@@ -30872,7 +30872,8 @@
   },
   "2680084": {
     "name": "Muñeco de entrenamiento",
-    "isBoss": false
+    "isBoss": true,
+    "isDummy": true
   },
   "2700000": {
     "name": "Sura caballero",
