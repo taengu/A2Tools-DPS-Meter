@@ -149,6 +149,8 @@
       "contribution": "Anteil",
       "hits": "Treffer",
       "critRate": "Kritrate",
+      "accuracy": "Trefferquote",
+      "accuracyTip": "Von deinen Angriffen: der Anteil, der traf. Verfehlte zählen dagegen, Widerstände nicht",
       "perfectRate": "Perfekt-Rate",
       "doubleRate": "Doppel-Rate",
       "backRate": "Rückenangriffsrate",

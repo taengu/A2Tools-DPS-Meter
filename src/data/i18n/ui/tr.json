@@ -154,6 +154,8 @@
       "contribution": "Katkı",
       "hits": "Vuruş",
       "critRate": "Kritik Vuruş Oranı",
+      "accuracy": "İsabet oranı",
+      "accuracyTip": "Saldırılarının isabet eden kısmı. Iskalar düşürür, dirençler sayılmaz",
       "perfectRate": "Kusursuz Vuruş Oranı",
       "doubleRate": "Çift Vuruş Oranı",
       "backRate": "Arkadan Saldırı Oranı",

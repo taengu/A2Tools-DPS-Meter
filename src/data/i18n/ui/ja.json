@@ -149,6 +149,8 @@
       "contribution": "貢献度",
       "hits": "ヒット数",
       "critRate": "クリティカル率",
+      "accuracy": "命中率",
+      "accuracyTip": "攻撃のうち命中した割合。ミスは下げ、抵抗は含みません",
       "perfectRate": "パーフェクト率",
       "doubleRate": "ダブル率",
       "backRate": "バックアタック率",

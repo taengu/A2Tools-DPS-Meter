@@ -3913,6 +3913,7 @@ html.supporterFlair .supporterLetter {
     }
 
     .detailsScreenshotBtn,
+    .detailsUploadBtn,
     .detailsChatCopyBtn {
       cursor: pointer;
       display: inline-flex;
@@ -3926,6 +3927,7 @@ html.supporterFlair .supporterLetter {
     }
 
     .detailsScreenshotBtn svg,
+    .detailsUploadBtn svg,
     .detailsChatCopyBtn svg {
       width: 18px;
       height: 18px;
@@ -4357,6 +4359,7 @@ html.supporterFlair .supporterLetter {
   margin: 0;
 }
 .detailsPanel .detailsHeader .detailsScreenshotBtn,
+.detailsPanel .detailsHeader .detailsUploadBtn,
 .detailsPanel .detailsHeader .detailsChatCopyBtn {
   cursor: pointer;
   display: inline-flex;
@@ -4369,6 +4372,7 @@ html.supporterFlair .supporterLetter {
   color: var(--isUser-fill);
 }
 .detailsPanel .detailsHeader .detailsScreenshotBtn svg,
+.detailsPanel .detailsHeader .detailsUploadBtn svg,
 .detailsPanel .detailsHeader .detailsChatCopyBtn svg {
   width: 28px;
   height: 28px;
@@ -6161,6 +6165,7 @@ body.layoutEditing.overlayLocked .layoutLockMark {
 .historyPanel .historyDeleteToggle,
 .detailsPanel .detailsHeader .detailsScreenshotBtn,
 .detailsPanel .detailsHeader .detailsChatCopyBtn,
+.detailsPanel .detailsHeader .detailsUploadBtn,
 .detailsPanel .detailsHeader .fightCompareBtn,
 .detailsPanel .detailsHeader .detailsSettingsBtn,
 .detailsPanel .detailsHeader .detailsRefreshBtn,
@@ -6189,6 +6194,7 @@ body.layoutEditing.overlayLocked .layoutLockMark {
 .historyPanel .historyDeleteToggle:hover,
 .detailsPanel .detailsHeader .detailsScreenshotBtn:hover,
 .detailsPanel .detailsHeader .detailsChatCopyBtn:hover,
+.detailsPanel .detailsHeader .detailsUploadBtn:hover,
 .detailsPanel .detailsHeader .fightCompareBtn:hover,
 .detailsPanel .detailsHeader .detailsSettingsBtn:hover,
 .detailsPanel .detailsHeader .detailsRefreshBtn:hover,
@@ -6211,6 +6217,7 @@ body.layoutEditing.overlayLocked .layoutLockMark {
 .historyPanel .historyDeleteToggle svg,
 .detailsPanel .detailsHeader .detailsScreenshotBtn svg,
 .detailsPanel .detailsHeader .detailsChatCopyBtn svg,
+.detailsPanel .detailsHeader .detailsUploadBtn svg,
 .detailsPanel .detailsHeader .fightCompareBtn svg,
 .detailsPanel .detailsHeader .detailsSettingsBtn svg,
 .detailsPanel .detailsHeader .detailsRefreshBtn svg {
@@ -6540,6 +6547,20 @@ body.isHistoryWindow .historyPanel .historyHeader .closeX {
 .historyPanel .historyPbBadge {
   color: #1a1204;
   background: #f3c969;
+}
+/* The group's bests, not yours alone: outlined, so PB stays your own. */
+.historyPanel .historyPbBadge.isFastest {
+  color: #8fd8ff;
+  background: none;
+  border: 1px solid rgba(143, 216, 255, 0.55);
+}
+.historyPanel .historyPbBadge.isParty {
+  color: #c9b3ff;
+  background: none;
+  border: 1px solid rgba(185, 155, 255, 0.55);
+}
+.historyPanel .historyPbBadge + .historyPbBadge {
+  margin-left: 4px;
 }
 .historyPanel .historyFinalBadge {
   margin-left: 6px;
@@ -7002,10 +7023,12 @@ body.isHistoryWindow .historyPanel .historyHeader .closeX {
 }
 
 .detailsPanel .detailsHeader .detailsScreenshotBtn,
+.detailsPanel .detailsHeader .detailsUploadBtn,
 .detailsPanel .detailsHeader .detailsChatCopyBtn {
   color: var(--hud-sub);
 }
 .detailsPanel .detailsHeader .detailsScreenshotBtn svg,
+.detailsPanel .detailsHeader .detailsUploadBtn svg,
 .detailsPanel .detailsHeader .detailsChatCopyBtn svg {
   width: 14px;
   height: 14px;
@@ -10942,6 +10965,7 @@ html.a2-offline .historyUploadBtn {
    over its rule above. */
 .detailsPanel .detailsHeader .detailsScreenshotBtn svg,
 .detailsPanel .detailsHeader .detailsChatCopyBtn svg,
+.detailsPanel .detailsHeader .detailsUploadBtn svg,
 .detailsPanel .detailsHeader .fightCompareBtn svg,
 .detailsPanel .detailsHeader .detailsSettingsBtn svg,
 .detailsPanel .detailsHeader .detailsRefreshBtn svg {
@@ -10993,3 +11017,7 @@ html.detailsWindow .detailsWindowClose svg { width: 16px; height: 16px; }
   top: 1.5px;
   line-height: 1;
 }
+
+/* Details: upload the open fight (a saved dungeon fight only); a link once uploaded. */
+.detailsPanel .detailsHeader .detailsUploadBtn[hidden] { display: none !important; }
+.detailsPanel .detailsHeader .detailsUploadBtn.isUploaded { color: var(--metric-hps, #7ee2a8); }

@@ -149,6 +149,8 @@
       "contribution": "Contribution",
       "hits": "Coups",
       "critRate": "Taux de critique",
+      "accuracy": "Précision",
+      "accuracyTip": "Sur vos attaques : la part qui a touché. Les échecs comptent contre ; les résistances non",
       "perfectRate": "Taux de parfait",
       "doubleRate": "Taux de double",
       "backRate": "Taux d'attaque dans le dos",

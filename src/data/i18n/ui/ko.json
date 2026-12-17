@@ -148,6 +148,8 @@
       "totalDamage": "총 피해",
       "contribution": "기여도",
       "critRate": "치명타율",
+      "accuracy": "명중률",
+      "accuracyTip": "공격 중 명중한 비율. 빗나감은 낮추고 저항은 포함하지 않습니다",
       "perfectRate": "퍼펙트율",
       "doubleRate": "더블율",
       "backRate": "백어택율",

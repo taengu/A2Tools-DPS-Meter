@@ -64,9 +64,10 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
   let tab = (() => {
     try { return localStorage.getItem(TAB_KEY) === "bests" ? "bests" : "fights"; } catch { return "fights"; }
   })();
-  // Personal bests (get_personal_bests), and the fights that hold one.
+  // Personal bests (get_personal_bests), and which of them each fight holds:
+  // fight id -> Set of "myDps", "fastest", "partyDps".
   let bests = [];
-  let bestIds = new Set();
+  let bestKinds = new Map();
 
   // View mode: "dungeon" (each dungeon and difficulty a collapsible section,
   // the default), "grouped" (each boss a section) or "list" (flat, newest first).
@@ -558,11 +559,20 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
       badge.textContent = t("history.wipe", "Wipe");
       nameEl.appendChild(badge);
     }
-    if (bestIds.has(fight.id)) {
+    // A badge for each best the fight holds: PB only for your own DPS; the
+    // fastest kill and the party's best DPS are the group's, not yours alone
+    // (wafgar: a party best read as a personal best).
+    const kinds = bestKinds.get(fight.id);
+    for (const [kind, cls, key, fallback, tipKey, tipFallback] of [
+      ["myDps", "", "history.pb", "PB", "history.yourBest", "Your best DPS"],
+      ["fastest", " isFastest", "history.fastestKill", "Fastest kill", "history.fastestKill", "Fastest kill"],
+      ["partyDps", " isParty", "history.partyBest", "Party best", "history.partyBest", "Party best"],
+    ]) {
+      if (!kinds?.has(kind)) continue;
       const badge = document.createElement("span");
-      badge.className = "historyPbBadge";
-      badge.textContent = t("history.pb", "PB");
-      badge.title = t("history.pbTip", "One of your personal bests");
+      badge.className = `historyPbBadge${cls}`;
+      badge.textContent = t(key, fallback);
+      badge.title = t(tipKey, tipFallback);
       nameEl.appendChild(badge);
     }
 
@@ -1341,7 +1351,15 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
     // up to date first); the fights don't wait for them.
     Promise.resolve(window.javaBridge?.getPersonalBests?.()).then((list) => {
       bests = Array.isArray(list) ? list : [];
-      bestIds = new Set(bests.flatMap((e) => [e.fastest, e.myDps, e.partyDps]).filter(Boolean).map((b) => b.fightId));
+      bestKinds = new Map();
+      for (const e of bests) {
+        for (const kind of ["myDps", "fastest", "partyDps"]) {
+          const id = e[kind]?.fightId;
+          if (!id) continue;
+          if (!bestKinds.has(id)) bestKinds.set(id, new Set());
+          bestKinds.get(id).add(kind);
+        }
+      }
       populateDropdowns(allFights);
       renderList(allFights);
     }).catch(() => {});

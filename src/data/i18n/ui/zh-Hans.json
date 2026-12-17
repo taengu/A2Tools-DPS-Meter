@@ -148,6 +148,8 @@
       "totalDamage": "总伤害",
       "contribution": "贡献度",
       "critRate": "暴击率",
+      "accuracy": "命中率",
+      "accuracyTip": "你的攻击中命中的比例。未命中会拉低，抵抗不计入",
       "perfectRate": "完美率",
       "doubleRate": "双重率",
       "backRate": "背击率",

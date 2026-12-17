@@ -75,6 +75,8 @@ function detailsView({ targetCount = 20, panelOpen = true } = {}) {
     loadDetailsContext: () => { contextReads++; },
     syncSelectedAttackersFromLabel() {}, syncSortButtons() {}, syncModeButtons() {}, updateHeaderText() {}, updateGridColumns() {},
     restoreLayout() {}, resetFtlZoom() {},
+    // Details' upload button (a saved fight's): nothing to show in these slices.
+    uploadBtn: null, uploadFor: null, refreshUploadBtn() {},
     render: (details, row) => {
       rendered.push({ details, row });
       context.lastDetails = details;

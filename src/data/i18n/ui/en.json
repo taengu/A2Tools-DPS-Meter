@@ -154,6 +154,8 @@
       "contribution": "Contribution",
       "hits": "Hits",
       "critRate": "Crit Rate",
+      "accuracy": "Accuracy",
+      "accuracyTip": "Of your attacks: the share that hit. Misses count against it; resists don't",
       "perfectRate": "Perfect Rate",
       "doubleRate": "Double Rate",
       "backRate": "Back Attack Rate",

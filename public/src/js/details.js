@@ -147,6 +147,104 @@ const createDetailsUI = ({
   const i18n = window.i18n;
   const labelText = (key, fallback) => i18n?.t?.(key, fallback) ?? fallback;
 
+  // Upload the fight open here to a2tools.app, as Battle History's button
+  // does (a best opened from Bests could only be uploaded from its row,
+  // wafgar): a saved dungeon fight, not training, and only where the build
+  // uploads at all. Once uploaded it opens the log instead.
+  const uploadBtn = document.querySelector(".detailsUploadBtn");
+  const uploadNote = document.querySelector(".detailsScreenshotNote");
+  const UPLOAD_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="m8 17 4-4 4 4"/></svg>`;
+  const LINK_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>`;
+  let uploadFor = null;
+  let uploadUrl = null;
+  let uploadNoteTimer = null;
+  // The link comes from the server: open only https on a2tools.app or a subdomain.
+  const isSiteUrl = (value) => {
+    try {
+      const u = new URL(value);
+      const host = u.hostname.toLowerCase();
+      return u.protocol === "https:" && !u.username && !u.password && !u.port &&
+        (host === "a2tools.app" || host.endsWith(".a2tools.app"));
+    } catch {
+      return false;
+    }
+  };
+  // Misses are counted since meter 2.0.52: a saved fight from before has none.
+  const missesCounted = () => {
+    if (!historyRecord) return true;
+    const [a = 0, b = 0, c = 0] = String(historyRecord.appVersion || "").split(/[.-]/).map((x) => Number(x) || 0);
+    return a > 2 || (a === 2 && (b > 0 || c >= 52));
+  };
+  const uploadable = (record) =>
+    !!record?.id && !record.isTrain && Number(record.dungeonId) > 0 &&
+    window.a2Build?.online !== false && typeof window.javaBridge?.uploadFight === "function";
+  const paintUpload = () => {
+    if (!uploadBtn) return;
+    uploadBtn.classList.toggle("isUploaded", !!uploadUrl);
+    uploadBtn.innerHTML = uploadUrl ? LINK_SVG : UPLOAD_SVG;
+    const label = uploadUrl
+      ? labelText("history.uploadOpen", "Open this fight's log on a2tools.app")
+      : labelText("history.uploadTip", "Upload this fight to a2tools.app and get a link to share");
+    uploadBtn.title = label;
+    uploadBtn.setAttribute("aria-label", label);
+  };
+  // Shown for the saved fight open now, hidden live; its link if it has one.
+  const refreshUploadBtn = async () => {
+    if (!uploadBtn) return;
+    const record = historyRecord;
+    if (!uploadable(record)) {
+      uploadBtn.hidden = true;
+      uploadFor = null;
+      return;
+    }
+    uploadFor = record.id;
+    uploadUrl = null;
+    paintUpload();
+    uploadBtn.hidden = false;
+    try {
+      const status = await window.javaBridge?.shareStatus?.();
+      if (uploadFor !== record.id) return;
+      uploadUrl = status?.[record.id]?.url || null;
+      paintUpload();
+    } catch {}
+  };
+  const showUploadNote = (text) => {
+    if (!uploadNote) return;
+    uploadNote.textContent = text;
+    uploadNote.classList.add("isVisible");
+    if (uploadNoteTimer) window.clearTimeout(uploadNoteTimer);
+    uploadNoteTimer = window.setTimeout(() => uploadNote.classList.remove("isVisible"), 4000);
+  };
+  uploadBtn?.addEventListener("click", async () => {
+    if (uploadBtn.disabled || !uploadFor) return;
+    if (uploadUrl) {
+      if (isSiteUrl(uploadUrl)) window.javaBridge?.openBrowser?.(uploadUrl);
+      return;
+    }
+    const id = uploadFor;
+    uploadBtn.disabled = true;
+    showUploadNote(labelText("history.uploadWorking", "Uploading..."));
+    try {
+      const r = await window.javaBridge.uploadFight(id);
+      if (!r?.url) throw new Error("no result");
+      try { await navigator.clipboard?.writeText?.(r.url); } catch {}
+      if (uploadFor === id) {
+        uploadUrl = r.url;
+        paintUpload();
+      }
+      const isPrivate = r.visibility === "private";
+      showUploadNote(i18n?.format?.(
+        isPrivate ? "history.uploadDonePrivate" : "history.uploadDonePublic",
+        { url: r.url },
+        isPrivate ? `Uploaded as private. Link copied: ${r.url}` : `Uploaded. Link copied: ${r.url}`,
+      ) ?? r.url);
+    } catch (err) {
+      showUploadNote(typeof err === "string" ? err : err?.message || String(err));
+    } finally {
+      uploadBtn.disabled = false;
+    }
+  });
+
   const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   const formatFightDateTime = (ms) => {
     const d = new Date(Number(ms));
@@ -393,6 +491,12 @@ const createDetailsUI = ({
     },
     { key: "details.stats.deaths", fallback: "Deaths", getValue: (d) => deathCount(d) },
     { key: "details.skills.hits", fallback: "Hits", getValue: (d) => formatCount(d?.totalHits) },
+    {
+      key: "details.stats.accuracy",
+      fallback: "Accuracy",
+      tip: ["details.stats.accuracyTip", "Of your attacks: the share that hit. Misses count against it; resists don't"],
+      getValue: (d) => (d?.accuracyPct == null ? "-" : pctText(d.accuracyPct)),
+    },
     { key: "details.stats.critRate", fallback: "Crit Rate", getValue: (d) => pctText(d?.totalCritPct) },
     { key: "details.stats.multiHitHits", fallback: "Multi-Hits", getValue: (d) => pctText(d?.multiHitPct) },
     {
@@ -3546,6 +3650,7 @@ const createDetailsUI = ({
     let totalMultiHitDamage = 0;
     let totalMultiHitHits = 0;
     let totalRegen = 0;
+    let totalMiss = 0;
 
     skills.forEach((skill) => {
       const dmg = Number(skill?.dmg) || 0;
@@ -3561,6 +3666,7 @@ const createDetailsUI = ({
         totalBack += Number(skill?.back) || 0;
         totalPerfect += Number(skill?.perfect) || 0;
         totalDouble += Number(skill?.double) || 0;
+        totalMiss += Number(skill?.miss) || 0;
       }
     });
 
@@ -3574,6 +3680,10 @@ const createDetailsUI = ({
       contributionPct: totalTargetDamage > 0 ? (totalDmg / totalTargetDamage) * 100 : 0,
       totalCritPct: pct(totalCrit, totalTimes),
       totalParryPct: pct(totalParry, totalTimes),
+      // Hits of all attempts (misses don't count as hits). Not for a saved
+      // fight from before misses were counted (meter 2.0.52), which would
+      // read 100%.
+      accuracyPct: totalTimes + totalMiss > 0 && missesCounted() ? pct(totalTimes, totalTimes + totalMiss) : null,
       totalBackPct: pct(totalBack, totalTimes),
       totalPerfectPct: pct(totalPerfect, totalTimes),
       totalDoublePct: pct(totalDouble, totalTimes),
@@ -3945,6 +4055,9 @@ const createDetailsUI = ({
     const isAlreadyPinnedForRow = pinnedRowId === rowId;
 
     if (!force && isSame && isSameCompactMode && (!requestedPin || isAlreadyPinnedForRow)) return;
+    // A live fight: nothing saved to upload yet.
+    if (uploadBtn) uploadBtn.hidden = true;
+    uploadFor = null;
 
     if (isSwitch && restartOnSwitch) {
       close();
@@ -4058,6 +4171,7 @@ const createDetailsUI = ({
     }
     detailsPanel.classList.remove("open");
     historyRecord = null;
+    refreshUploadBtn();
     fightCompare?.reset();
     liveBuffs = null;
     buffTimeline?.clear();
@@ -4082,6 +4196,7 @@ const createDetailsUI = ({
     if (autoRefreshTimer) { clearInterval(autoRefreshTimer); autoRefreshTimer = null; }
     detailsMode = "dmg";
     historyRecord = record;
+    refreshUploadBtn();
     fightCompare?.reset();
     liveBuffs = null;
     openSeq++;
