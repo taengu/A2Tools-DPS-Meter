@@ -23,6 +23,7 @@
 
 pub mod bus;
 pub mod details;
+pub mod discovery;
 pub mod server;
 pub mod snapshot;
 
@@ -96,6 +97,8 @@ pub struct Manager {
     error: Mutex<Option<String>>,
     /// How the meter window looks, as it last said (`stream_overlay_look`).
     look: Mutex<snapshot::MeterLook>,
+    /// The feed announced on the network for the companion app.
+    announcer: Mutex<Option<discovery::Announcer>>,
 }
 
 impl Default for Manager {
@@ -107,7 +110,13 @@ impl Default for Manager {
 impl Manager {
     /// `bind_ip` is every interface in the app; tests use loopback.
     pub fn new(bind_ip: IpAddr) -> Self {
-        Self { bind_ip, running: Mutex::new(None), error: Mutex::new(None), look: Mutex::new(Default::default()) }
+        Self {
+            bind_ip,
+            running: Mutex::new(None),
+            error: Mutex::new(None),
+            look: Mutex::new(Default::default()),
+            announcer: Mutex::new(None),
+        }
     }
 
     /// The meter window's look, kept for the overlay page.
@@ -153,8 +162,28 @@ impl Manager {
                 }
             }
         }
+        let listening = running.as_ref().map(|r| r.server.local_addr().port());
         drop(running);
+        self.announce(listening, settings);
         self.status(settings)
+    }
+
+    /// Announce the feed for the companion app while it runs, on its port and
+    /// key; withdraw it otherwise. Only when serving the network (tests bind
+    /// loopback and announce nothing).
+    fn announce(&self, listening: Option<u16>, settings: &Settings) {
+        let mut announcer = self.announcer.lock();
+        let key = settings.get(TOKEN_KEY).unwrap_or_default();
+        match listening {
+            Some(port) if !self.bind_ip.is_loopback() && !key.is_empty() => {
+                if !announcer.as_ref().is_some_and(|a| a.matches(port, &key)) {
+                    // The old one goes first, so the two never answer at once.
+                    *announcer = None;
+                    *announcer = discovery::Announcer::start(port, &key);
+                }
+            }
+            _ => *announcer = None,
+        }
     }
 
     pub fn status(&self, settings: &Settings) -> Status {
