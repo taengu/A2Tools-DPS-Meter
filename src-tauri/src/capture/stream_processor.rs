@@ -293,6 +293,11 @@ impl StreamProcessor {
         // from a monster at the first cast (see `skill_use`).
         if let Some((caster, skill)) = skill_use(packet) {
             self.data_storage.note_cast(caster, skill);
+            // Every field of it, kept for later (`capture::skill_cast`).
+            if let Some(cast) = crate::capture::skill_cast::parse(packet) {
+                let at = self.override_timestamp.unwrap_or_else(crate::clock::now_ms);
+                self.data_storage.keep_cast(at, cast);
+            }
         }
         // Plugin decoders (`crate::plugins`); nothing when none is loaded.
         crate::capture::frame_tap::frame(packet);
@@ -4642,6 +4647,22 @@ mod tests {
         };
         assert_eq!(skill_use(&frame(11_010_000)), Some((3359, 11_010_000)));
         assert_eq!(skill_use(&[0x05, 0x01, 0x38, 0x9f, 0x1a]), None);
+        // A whole cast (the tail after the skill) is kept with every field.
+        {
+            let storage = Arc::new(DataStorage::new());
+            let mut p = StreamProcessor::new(storage.clone(), Arc::new(SkillLookup::new()), Arc::new(NpcLookup::new()));
+            let mut f = frame(11_010_000);
+            f.extend([0x07, 0x00, 0x9f, 0x1a, 0xe0, 0x3e, 0xaa, 0x43, 0x90, 0x4e, 0x01, 0x00]);
+            f[0] = f.len() as u8 + 3;
+            p.set_override_timestamp(Some(1_000));
+            p.consume_stream(&f);
+            let kept = storage.recent_casts();
+            assert_eq!(kept.len(), 1);
+            assert_eq!(kept[0].0, 1_000);
+            assert_eq!((kept[0].1.caster, kept[0].1.skill, kept[0].1.seq, kept[0].1.speed), (3359, 11_010_000, 7, 10_000));
+            // The class still comes from the cast.
+            assert!(!storage.is_monster(3359));
+        }
         let storage = Arc::new(DataStorage::new());
         let mut p = StreamProcessor::new(storage.clone(), Arc::new(SkillLookup::new()), Arc::new(NpcLookup::new()));
         storage.append_mob_hp(3359, 40_000);

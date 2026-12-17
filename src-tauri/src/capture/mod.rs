@@ -9,6 +9,7 @@ pub mod matchup;
 pub mod target;
 pub mod genus;
 pub mod skills;
+pub mod skill_cast;
 pub mod rankings;
 pub mod flight_power;
 pub mod loot;
