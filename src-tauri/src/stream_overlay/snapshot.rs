@@ -50,6 +50,10 @@ pub struct OverlaySnapshot {
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct OverlayRow {
+    /// The player's id in this fight, kept here for the companion app's
+    /// Details (`/overlay/details`), never sent; 0 for the "others" row.
+    #[serde(skip)]
+    pub aid: i32,
     /// The name the meter shows; for you, the name chosen for the stream. For
     /// a row still being identified, the number the meter shows in its place.
     pub name: String,
@@ -512,6 +516,7 @@ pub fn build(dps: &DpsData, opts: ViewOptions, look: &MeterLook) -> OverlaySnaps
     let rows = shown
         .into_iter()
         .map(|c| OverlayRow {
+            aid: if c.others { 0 } else { c.id },
             name: match &opts.your_name {
                 Some(chosen) if is_you(c) => chosen.clone(),
                 _ => c.name.clone(),

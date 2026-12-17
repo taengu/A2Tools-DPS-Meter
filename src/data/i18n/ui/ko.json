@@ -518,7 +518,10 @@
       "sourceLayout": "전체 레이아웃 (게임 위에 맞춰 늘리기)",
       "sourceFpPin": "비행력 핀",
       "sourceDamageNumbers": "떠오르는 숫자",
-      "sourceWidget": "위젯: {name}"
+      "sourceWidget": "위젯: {name}",
+      "appTitle": "휴대폰 / 태블릿 앱",
+      "appHide": "앱이 연결된 동안 여기서 미터 숨기기",
+      "appConnected": "연결된 앱: {count}"
     },
     "version": "버전",
     "update": {

@@ -23,6 +23,11 @@
 //! - `/overlay/plugin/<id>/…`: a widget's plugin files.
 //! - `/overlay/layout`: every piece where it sits on the game's screen, from
 //!   `/overlay/layout.json`.
+//! - `/overlay/details?name=<shown name>` (or `?you=1`): a shown player's
+//!   skill breakdown (JSON), for the companion app's Details.
+//! - `/overlay/labels`: the page's words as JSON (class and metric names), for
+//!   the companion app; `/overlay/events?client=app` is the app's feed, which
+//!   counts it as connected (`app_watchers`).
 
 use std::net::SocketAddr;
 use std::sync::Arc;
@@ -48,6 +53,31 @@ const MAX_CONNECTIONS: usize = 32;
 /// A watcher that takes nothing for this long is dropped: one that stopped
 /// reading would otherwise hold its connection forever (#131).
 const WRITE_TIMEOUT: Duration = Duration::from_secs(10);
+
+/// Companion apps reading the feed now (`/overlay/events?client=app`): the
+/// meter can hide its own window while one is (Settings → Streaming).
+static APP_WATCHERS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// How many companion apps are reading the feed.
+pub fn app_watchers() -> usize {
+    APP_WATCHERS.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// Counts an app's feed for as long as it is open.
+struct AppWatcher;
+
+impl AppWatcher {
+    fn new() -> Self {
+        APP_WATCHERS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        Self
+    }
+}
+
+impl Drop for AppWatcher {
+    fn drop(&mut self) {
+        APP_WATCHERS.fetch_sub(1, std::sync::atomic::Ordering::Relaxed);
+    }
+}
 
 const PAGE: &str = include_str!("page.html");
 const LAYOUT_PAGE: &str = include_str!("layout.html");
@@ -75,6 +105,9 @@ pub type LabelsFn = Arc<dyn Fn(Option<&str>) -> PageLabels + Send + Sync>;
 pub type AssetFn = Arc<dyn Fn(&str) -> Option<Vec<u8>> + Send + Sync>;
 /// An on-screen piece by window label, if it can be shown.
 pub type PieceFn = Arc<dyn Fn(&str) -> Option<Piece> + Send + Sync>;
+/// One player's skill breakdown for the companion app, as JSON, by the name
+/// the overlay shows (or yourself, `true`); `None`: no such row shown.
+pub type DetailsFn = Arc<dyn Fn(&str, bool) -> Option<String> + Send + Sync>;
 /// Where every piece is on the game's screen, as JSON.
 pub type LayoutFn = Arc<dyn Fn() -> String + Send + Sync>;
 /// A plugin widget's file (`<id>/<path>` or `_sdk/a2.js`): body and type.
@@ -89,6 +122,7 @@ pub struct Hooks {
     pub piece: PieceFn,
     pub layout: LayoutFn,
     pub plugin_file: PluginFileFn,
+    pub details: DetailsFn,
 }
 
 /// A piece's page and what it may hear.
@@ -410,7 +444,33 @@ async fn handle(mut stream: TcpStream, shared: &Shared, stop: watch::Receiver<bo
             let json = tokio::task::spawn_blocking(move || make()).await.unwrap_or_default();
             let _ = respond(&mut stream, 200, "application/json", &[], json.as_bytes()).await;
         }
-        "/overlay/events" => events(stream, shared, given, stop).await,
+        "/overlay/details" => {
+            let you = req.param("you") == Some("1");
+            let name = req.param("name").unwrap_or("").to_string();
+            let make = shared.hooks.details.clone();
+            let json = if you || !name.is_empty() {
+                tokio::task::spawn_blocking(move || make(&name, you)).await.ok().flatten()
+            } else {
+                None
+            };
+            match json {
+                Some(json) => {
+                    let _ = respond(&mut stream, 200, "application/json", &[], json.as_bytes()).await;
+                }
+                None => {
+                    let _ = respond(&mut stream, 404, "text/plain; charset=utf-8", &[], b"not found").await;
+                }
+            }
+        }
+        "/overlay/labels" => {
+            let labels = (shared.hooks.labels)(req.param("lang"));
+            let json = serde_json::to_string(&labels).unwrap_or_else(|_| "{}".into());
+            let _ = respond(&mut stream, 200, "application/json", &[], json.as_bytes()).await;
+        }
+        "/overlay/events" => {
+            let _watcher = (req.param("client") == Some("app")).then(AppWatcher::new);
+            events(stream, shared, given, stop).await
+        }
         path => match file(shared, path, &given).await {
             Some((kind, csp, body)) => {
                 let with_csp;
@@ -657,6 +717,7 @@ pub(crate) mod tests {
                 (path == "demo/widget.html")
                     .then(|| (b"<script src=\"/_sdk/a2.js\"></script>".to_vec(), "text/html; charset=utf-8".to_string()))
             }),
+            details: Arc::new(|name, you| (you || name == "Alpha").then(|| r#"{"skills":[]}"#.to_string())),
         }
     }
 

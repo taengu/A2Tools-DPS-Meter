@@ -518,7 +518,10 @@
       "sourceLayout": "整體版面（延展覆蓋在遊戲上）",
       "sourceFpPin": "飛行力標記",
       "sourceDamageNumbers": "浮動數字",
-      "sourceWidget": "小工具：{name}"
+      "sourceWidget": "小工具：{name}",
+      "appTitle": "手機 / 平板 App",
+      "appHide": "App 連線時在此隱藏統計視窗",
+      "appConnected": "已連線的 App:{count}"
     },
     "version": "版本",
     "update": {

@@ -518,7 +518,10 @@
       "sourceLayout": "整体布局（拉伸覆盖在游戏上）",
       "sourceFpPin": "飞行力标记",
       "sourceDamageNumbers": "浮动数字",
-      "sourceWidget": "小组件：{name}"
+      "sourceWidget": "小组件：{name}",
+      "appTitle": "手机 / 平板应用",
+      "appHide": "应用连接时在此隐藏统计窗口",
+      "appConnected": "已连接的应用:{count}"
     },
     "version": "版本",
     "update": {

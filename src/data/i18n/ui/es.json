@@ -518,7 +518,10 @@
       "sourceLayout": "Diseño completo (estíralo sobre el juego)",
       "sourceFpPin": "Indicador de poder de vuelo",
       "sourceDamageNumbers": "Números flotantes",
-      "sourceWidget": "Widget: {name}"
+      "sourceWidget": "Widget: {name}",
+      "appTitle": "App para móvil / tableta",
+      "appHide": "Ocultar el medidor aquí mientras la app esté conectada",
+      "appConnected": "Apps conectadas: {count}"
     },
     "version": "Versión",
     "update": {

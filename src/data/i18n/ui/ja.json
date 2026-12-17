@@ -518,7 +518,10 @@
       "sourceLayout": "全体レイアウト（ゲームに重ねて引き伸ばす）",
       "sourceFpPin": "飛行力ピン",
       "sourceDamageNumbers": "フローティング数値",
-      "sourceWidget": "ウィジェット: {name}"
+      "sourceWidget": "ウィジェット: {name}",
+      "appTitle": "スマートフォン / タブレット アプリ",
+      "appHide": "アプリ接続中はここでメーターを隠す",
+      "appConnected": "接続中のアプリ: {count}"
     },
     "version": "バージョン",
     "update": {

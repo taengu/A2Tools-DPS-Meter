@@ -526,7 +526,10 @@
       "sourceLayout": "Tam düzen (oyun alanına sığdırın)",
       "sourceFpPin": "Sabit uçuş gücü göstergesi",
       "sourceDamageNumbers": "Uçan sayılar",
-      "sourceWidget": "Araç: {name}"
+      "sourceWidget": "Araç: {name}",
+      "appTitle": "Telefon / tablet uygulaması",
+      "appHide": "Uygulama bağlıyken ölçeri burada gizle",
+      "appConnected": "Bağlı uygulamalar: {count}"
     },
     "version": "Sürüm",
     "update": {

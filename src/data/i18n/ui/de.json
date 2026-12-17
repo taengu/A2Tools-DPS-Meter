@@ -518,7 +518,10 @@
       "sourceLayout": "Gesamtes Layout (über das Spiel strecken)",
       "sourceFpPin": "Flugkraft-Pin",
       "sourceDamageNumbers": "Schwebende Zahlen",
-      "sourceWidget": "Widget: {name}"
+      "sourceWidget": "Widget: {name}",
+      "appTitle": "Handy-/Tablet-App",
+      "appHide": "Meter hier ausblenden, während die App verbunden ist",
+      "appConnected": "Verbundene Apps: {count}"
     },
     "version": "Version",
     "update": {

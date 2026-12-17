@@ -22,6 +22,7 @@
 //! allow it on private networks.
 
 pub mod bus;
+pub mod details;
 pub mod server;
 pub mod snapshot;
 
@@ -41,6 +42,15 @@ pub const ENABLED_KEY: &str = "dpsMeter.streamOverlay";
 pub const PORT_KEY: &str = "dpsMeter.streamOverlayPort";
 pub const TOKEN_KEY: &str = "dpsMeter.streamOverlayKey";
 pub const DEFAULT_PORT: u16 = 18731;
+/// Hide the meter window on this PC while the companion app (iPhone, iPad)
+/// shows it: the game's screen stays clear.
+pub const HIDE_FOR_APP_KEY: &str = "dpsMeter.streamOverlayHideForApp";
+
+/// Whether the meter window should be out of the way now: the feed is on,
+/// the player asked for it, and a companion app is reading the feed.
+pub fn hides_meter_for_app(settings: &Settings) -> bool {
+    enabled(settings) && settings.get(HIDE_FOR_APP_KEY).as_deref() == Some("true") && server::app_watchers() > 0
+}
 
 /// Languages the meter ships UI text for; anything else falls back to English.
 const LANGUAGES: [&str; 11] = ["de", "en", "es", "fr", "ja", "ko", "pt", "ru", "tr", "zh-Hans", "zh-Hant"];
@@ -59,6 +69,8 @@ pub struct Status {
     pub error: Option<String>,
     /// Every Browser Source there is now, on the first address.
     pub sources: Vec<Source>,
+    /// How many companion apps are reading the feed now.
+    pub apps_connected: usize,
 }
 
 /// One Browser Source: the meter, the whole layout, or one other piece.
@@ -150,11 +162,8 @@ impl Manager {
         let running = self.running.lock();
         let port = running.as_ref().map(|r| r.server.local_addr().port()).unwrap_or_else(|| port(settings));
         let token = settings.get(TOKEN_KEY).unwrap_or_default();
-        let urls = if enabled && !token.is_empty() {
-            lan_ipv4s().into_iter().map(|ip| overlay_url(ip, port, &token)).collect()
-        } else {
-            Vec::new()
-        };
+        let ips = if enabled && !token.is_empty() { lan_ipv4s() } else { Vec::new() };
+        let urls = ips.iter().map(|ip| overlay_url(*ip, port, &token)).collect();
         Status {
             enabled,
             running: running.is_some(),
@@ -162,6 +171,7 @@ impl Manager {
             urls,
             error: if enabled { self.error.lock().clone() } else { None },
             sources: Vec::new(),
+            apps_connected: if running.is_some() { server::app_watchers() } else { 0 },
         }
     }
 
@@ -459,6 +469,7 @@ fn plugin_file(app: &tauri::AppHandle, path: &str) -> Option<(Vec<u8>, String)> 
 fn hooks(app: tauri::AppHandle) -> Hooks {
     let for_snapshot = app.clone();
     let (for_asset, for_piece, for_layout, for_plugin) = (app.clone(), app.clone(), app.clone(), app.clone());
+    let for_details = app.clone();
     Hooks {
         snapshot: Arc::new(move || {
             let Some(state) = for_snapshot.try_state::<AppState>() else { return String::new() };
@@ -473,6 +484,7 @@ fn hooks(app: tauri::AppHandle) -> Hooks {
         piece: Arc::new(move |label| piece(&for_piece, label)),
         layout: Arc::new(move || layout_json(&for_layout)),
         plugin_file: Arc::new(move |path| plugin_file(&for_plugin, path)),
+        details: Arc::new(move |name, you| details_json(&for_details, name, you)),
         labels: Arc::new(move |requested| {
             let state = app.try_state::<AppState>();
             let meter_lang = state.as_ref().and_then(|s| s.settings.get("dpsMeter.language"));
@@ -485,6 +497,32 @@ fn hooks(app: tauri::AppHandle) -> Hooks {
             page_labels(data_dir.as_deref(), lang)
         }),
     }
+}
+
+/// A player's Details for the companion app: only one the overlay shows now
+/// (so nothing more reaches the network than the overlay already shows), on
+/// the targets the meter's Details would read.
+fn details_json(app: &tauri::AppHandle, name: &str, you: bool) -> Option<String> {
+    let state = app.try_state::<AppState>()?;
+    let dps = state.dps_calculator.lock().get_dps();
+    let look = state.stream_overlay.look();
+    let opts = snapshot::ViewOptions::from_settings(|k| state.settings.get(k)).with_look(&look);
+    let shown = snapshot::build(&dps, opts, &look);
+    let actor = shown
+        .rows
+        .iter()
+        .find(|r| !r.others && if you { r.you } else { r.name == name })
+        .map(|r| r.aid)
+        .filter(|&id| id > 0)?;
+    let mut targets = dps.detail_target_ids.clone();
+    if targets.is_empty() && dps.target_id > 0 {
+        targets.push(dps.target_id);
+    }
+    targets.retain(|&t| t > 0);
+    targets.dedup();
+    let reader = crate::app::details_reader(&state);
+    let per_target: Vec<_> = targets.iter().map(|&t| reader.get_target_details(t, Some(&[actor]))).collect();
+    serde_json::to_string(&details::merge(actor, dps.battle_time, &per_target)).ok()
 }
 
 /// Overlay class key, its `classes.*` key in the UI text, and English.

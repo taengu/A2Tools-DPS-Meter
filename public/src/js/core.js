@@ -8778,6 +8778,9 @@ class DpsApp {
     const nameInput = group.querySelector(".streamOverlayNameInput");
     const sourcesEl = group.querySelector(".streamOverlaySources");
     const sourcesBlock = group.querySelector(".streamOverlaySourcesBlock");
+    const appBlock = group.querySelector(".streamOverlayAppBlock");
+    const appConnected = group.querySelector(".streamOverlayAppConnected");
+    const appHide = group.querySelector(".streamOverlayAppHideCheckbox");
     if (!checkbox || !details || !portInput || !newKeyBtn || !urlsEl || !statusEl) return;
     const t = (key, fallback) => window.i18n?.t?.(key, fallback) ?? fallback;
     let lastPort = 18731;
@@ -8864,6 +8867,18 @@ class DpsApp {
         if (sourcesBlock) sourcesBlock.style.display = enabled && sources.length ? "" : "none";
       }
 
+      // The companion app: how many apps read the feed now.
+      if (appBlock) {
+        appBlock.style.display = enabled && status.running ? "" : "none";
+        if (appConnected) {
+          const count = Number(status.appsConnected) || 0;
+          appConnected.textContent = count > 0
+            ? window.i18n?.format?.("settings.streamOverlay.appConnected", { count }, `Connected: ${count}`)
+              ?? `Connected: ${count}`
+            : "";
+        }
+      }
+
       let message = "";
       if (enabled && status.error) {
         message =
@@ -8947,6 +8962,14 @@ class DpsApp {
     newKeyBtn.addEventListener("click", () => {
       request(() => bridge.streamOverlayNewKey(), { mutate: true });
     });
+    // Off the game's screen while the app shows the meter; the meter reads
+    // it every half second.
+    if (appHide) {
+      appHide.checked = this.safeGetSetting("dpsMeter.streamOverlayHideForApp") === "true";
+      appHide.addEventListener("change", () => {
+        this.safeSetSetting("dpsMeter.streamOverlayHideForApp", appHide.checked ? "true" : "false");
+      });
+    }
 
     this.refreshStreamOverlaySettings();
   }

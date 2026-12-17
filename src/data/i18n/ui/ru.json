@@ -518,7 +518,10 @@
       "sourceLayout": "Весь макет (растянуть поверх игры)",
       "sourceFpPin": "Значок силы полёта",
       "sourceDamageNumbers": "Всплывающие числа",
-      "sourceWidget": "Виджет: {name}"
+      "sourceWidget": "Виджет: {name}",
+      "appTitle": "Приложение для телефона / планшета",
+      "appHide": "Скрывать метр здесь, пока приложение подключено",
+      "appConnected": "Подключено приложений: {count}"
     },
     "version": "Версия",
     "update": {

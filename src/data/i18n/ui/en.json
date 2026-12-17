@@ -526,7 +526,10 @@
       "sourceLayout": "Whole layout (stretch it over the game)",
       "sourceFpPin": "Flight power pin",
       "sourceDamageNumbers": "Floating numbers",
-      "sourceWidget": "Widget: {name}"
+      "sourceWidget": "Widget: {name}",
+      "appTitle": "Phone / tablet app",
+      "appHide": "Hide the meter here while the app is connected",
+      "appConnected": "Apps connected: {count}"
     },
     "version": "Version",
     "update": {
