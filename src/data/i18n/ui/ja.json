@@ -208,6 +208,8 @@
       "summonTag": "召喚",
       "castBy": "付与者: {name}",
       "stacks": "スタック: {n}",
+      "avgStacks": "付与中の平均 {avg}、最大 {most}",
+      "stacksAtHits": "命中時：{avg}",
       "ended": "終了: {reason}",
       "beforePull": "戦闘開始前から付与",
       "end": {

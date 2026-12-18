@@ -208,6 +208,8 @@
       "summonTag": "Invocación",
       "castBy": "Lanzado por {name}",
       "stacks": "Acumulaciones: {n}",
+      "avgStacks": "Promedio {avg} mientras dura, máximo {most}",
+      "stacksAtHits": "En sus golpes: {avg}",
       "ended": "Fin: {reason}",
       "beforePull": "Activo desde antes del combate",
       "end": {

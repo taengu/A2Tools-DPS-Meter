@@ -7829,6 +7829,19 @@ body.isHistoryWindow .historyPanel .historyHeader .closeX {
 .buffTooltip .buffTooltipSub {
   color: rgba(255, 255, 255, 0.6);
 }
+/* Stacks at the hits of each of the player's skills, under the total. */
+.buffTooltip .buffTooltipSkill {
+  color: rgba(255, 255, 255, 0.6);
+  padding-left: 10px;
+  font-variant-numeric: tabular-nums;
+}
+/* A stacking buff's average stacks, small under its uptime. */
+.detailsPanel .buffUptime .buffAvgStacks {
+  display: block;
+  font-size: 0.78em;
+  line-height: 1;
+  color: var(--hud-faint, rgba(255, 255, 255, 0.55));
+}
 
 @media (prefers-reduced-motion: reduce) {
   .historyPanel .historyLiveBadge { animation: none; }

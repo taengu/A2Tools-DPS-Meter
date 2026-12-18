@@ -208,6 +208,8 @@
       "summonTag": "Invocation",
       "castBy": "Lancé par {name}",
       "stacks": "Cumuls : {n}",
+      "avgStacks": "En moyenne {avg} tant qu'actif, au plus {most}",
+      "stacksAtHits": "À ses coups : {avg}",
       "ended": "Fin : {reason}",
       "beforePull": "Actif avant le début du combat",
       "end": {

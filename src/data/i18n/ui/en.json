@@ -213,6 +213,8 @@
       "summonTag": "Summon",
       "castBy": "Cast by {name}",
       "stacks": "Stacks: {n}",
+      "avgStacks": "Average {avg} while on, most {most}",
+      "stacksAtHits": "At their hits: {avg}",
       "ended": "Ended: {reason}",
       "beforePull": "On before the fight began",
       "end": {

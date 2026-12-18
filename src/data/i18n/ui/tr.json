@@ -213,6 +213,8 @@
       "summonTag": "Çağrılan varlık",
       "castBy": "Uygulayan: {name}",
       "stacks": "Yığın: {n}",
+      "avgStacks": "Etkinken ortalama {avg}, en fazla {most}",
+      "stacksAtHits": "Vuruşlarında: {avg}",
       "ended": "Bitiş: {reason}",
       "beforePull": "Savaş başlamadan önce etkindi",
       "end": {

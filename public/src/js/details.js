@@ -3408,6 +3408,8 @@ const createDetailsUI = ({
       playerId: Array.isArray(selectedAttackerIds) && selectedAttackerIds.length === 1
         ? Number(selectedAttackerIds[0]) : defaultBuffPlayer(target),
       actorIds: [...detailsActors.keys()],
+      // Each skill's hit times, for a stacking buff's stacks at the hits.
+      skills: Array.isArray(lastUnfilteredDetails?.skills) ? lastUnfilteredDetails.skills : [],
     };
     if (historyRecord) {
       const durationMs = ftlDurationMs || Number(historyRecord.durationMs) || 0;

@@ -208,6 +208,8 @@
       "summonTag": "Beschwörung",
       "castBy": "Gewirkt von {name}",
       "stacks": "Stapel: {n}",
+      "avgStacks": "Im Schnitt {avg} solange aktiv, höchstens {most}",
+      "stacksAtHits": "Bei den eigenen Treffern: {avg}",
       "ended": "Ende: {reason}",
       "beforePull": "Schon vor Kampfbeginn aktiv",
       "end": {

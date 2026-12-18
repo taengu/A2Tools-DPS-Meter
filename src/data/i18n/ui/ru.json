@@ -213,6 +213,8 @@
       "summonTag": "Призыв",
       "castBy": "Наложил: {name}",
       "stacks": "Стаки: {n}",
+      "avgStacks": "В среднем {avg}, пока действует, максимум {most}",
+      "stacksAtHits": "При ударах: {avg}",
       "ended": "Окончание: {reason}",
       "beforePull": "Действовал ещё до начала боя",
       "end": {
