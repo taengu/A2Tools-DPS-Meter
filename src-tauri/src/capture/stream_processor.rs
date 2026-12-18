@@ -378,6 +378,14 @@ impl StreamProcessor {
         if let Some(chosen) = crate::capture::skills::parse_specialities(packet) {
             self.data_storage.note_specialities(chosen);
         }
+        // Your skill bar, on entering the world (Cooldowns' loadout filter).
+        if let Some(record) = crate::capture::quick_slots::parse_record(packet) {
+            self.data_storage.note_quick_slots(record);
+        }
+        // Your titles and wings, as you enter the world.
+        if let Some(record) = crate::capture::titles_wings::parse(packet) {
+            self.data_storage.note_titles_wings(record);
+        }
         // Your Genus, when its window opens (`capture::genus`).
         if let Some(genus) = crate::capture::genus::parse(packet) {
             self.data_storage.note_genus(genus);

@@ -667,6 +667,12 @@ pub struct DataStorage {
     /// the character they were read for and a number that moves on each
     /// change. The game sends both at login and on each map load.
     skills: Mutex<(u64, Option<(Option<String>, OwnSkills)>)>,
+    /// Your titles and wings (`capture::titles_wings`), as `skills`.
+    titles_wings: Mutex<(u64, Option<(Option<String>, OwnTitlesWings)>)>,
+    /// Your blocks and evades, numbered, for plugins (`own_events_since`).
+    own_events: Mutex<OwnEvents>,
+    /// Your quick-slot bar's slots (`capture::quick_slots`), with whose.
+    skill_bar: Mutex<Option<(Option<String>, Vec<crate::capture::quick_slots::Slot>)>>,
     /// Items gained and gathers (`capture::loot`), for plugins.
     loot: Mutex<crate::capture::loot::Loot>,
     /// Gathering skills and finished gathers, for the shared gathering stats.
@@ -1162,6 +1168,9 @@ impl DataStorage {
             loot_rolls: Mutex::new(Default::default()),
             genus: Mutex::new((0, None)),
             skills: Mutex::new((0, None)),
+            titles_wings: Mutex::new((0, None)),
+            skill_bar: Mutex::new(None),
+            own_events: Mutex::new(OwnEvents::default()),
             loot: Mutex::new(Default::default()),
             gathering: Mutex::new(Default::default()),
             power: Mutex::new(Default::default()),
@@ -2341,6 +2350,94 @@ impl DataStorage {
         }
     }
 
+    /// A title or wing list, or a title gained (`capture::titles_wings`), for
+    /// the character playing now.
+    pub fn note_titles_wings(&self, record: crate::capture::titles_wings::Record) {
+        use crate::capture::titles_wings::Record;
+        let name = self.inner.read().local_character_name.clone();
+        let mut held = self.titles_wings.lock();
+        let mut next = match &held.1 {
+            Some((n, s)) if *n == name || n.is_none() => s.clone(),
+            _ => OwnTitlesWings::default(),
+        };
+        match record {
+            Record::Titles { owned, worn } => {
+                next.titles = Some(owned);
+                next.titles_worn = worn;
+            }
+            Record::TitleGained(id) => {
+                // Only onto a list read: alone it would pass for all of them.
+                if let Some(titles) = next.titles.as_mut()
+                    && !titles.contains(&id)
+                {
+                    titles.push(id);
+                }
+            }
+            Record::Wings(wings) => next.wings = Some(wings),
+        }
+        if held.1.as_ref().map(|(_, s)| s) != Some(&next) {
+            tracing::info!(
+                "Titles {}, wings {}",
+                next.titles.as_ref().map_or(0, Vec::len),
+                next.wings.as_ref().map_or(0, Vec::len)
+            );
+            *held = (held.0 + 1, Some((name, next)));
+        }
+    }
+
+    /// Your quick-slot bar, for the character playing now: the whole bar
+    /// (`00 56`), the slots that changed (`05 56`), or a loadout's skill
+    /// slots on switching to it (`93 e2`), which replace the skill slots kept.
+    pub fn note_quick_slots(&self, record: crate::capture::quick_slots::Record) {
+        use crate::capture::quick_slots::Record;
+        let name = self.inner.read().local_character_name.clone();
+        let mut held = self.skill_bar.lock();
+        let mut slots = match held.take() {
+            Some((n, s)) if n == name || n.is_none() => s,
+            _ => Vec::new(),
+        };
+        match record {
+            Record::Whole(all) => slots = all,
+            Record::Changed(changed) => {
+                for s in changed {
+                    slots.retain(|k| k.slot != s.slot);
+                    slots.push(s);
+                }
+            }
+            Record::Loadout(skills) => {
+                slots.retain(|k| k.kind != 0);
+                slots.extend(skills);
+            }
+        }
+        *held = Some((name, slots));
+    }
+
+    /// The skills on the playing character's bar (and their stacks), once the
+    /// game has sent it; none for a bar read for another character.
+    pub fn own_skill_bar(&self) -> Option<Vec<i32>> {
+        let me = self.inner.read().local_character_name.clone();
+        let mut held = self.skill_bar.lock();
+        let (name, skills) = held.as_mut()?;
+        if name.is_none() {
+            name.clone_from(&me);
+        }
+        (me.is_some() && *name == me).then(|| crate::capture::quick_slots::skills(skills))
+    }
+
+    /// The titles and wings held since `seq`, with whose they are (once
+    /// known): the next `seq` with them.
+    pub fn titles_wings_since(&self, seq: u64) -> Option<(u64, String, OwnTitlesWings)> {
+        let now_name = self.inner.read().local_character_name.clone();
+        let mut held = self.titles_wings.lock();
+        let at = held.0;
+        (at != seq).then_some(())?;
+        let (name, tw) = held.1.as_mut()?;
+        if name.is_none() {
+            *name = now_name;
+        }
+        Some((at, name.clone()?, tw.clone()))
+    }
+
     /// The skills held since `seq`, with whose they are (once known): the
     /// next `seq` with them.
     pub fn skills_since(&self, seq: u64) -> Option<(u64, String, OwnSkills)> {
@@ -2752,6 +2849,16 @@ impl DataStorage {
             return;
         }
 
+        // Your blocks, for plugins: the game takes time off some skills
+        // with charges on a block and sends no new time for those (Focused
+        // Block, Shield of Protection, Focused Defense; Cooldowns,
+        // `own_events`). On a kill it does send one: kills aren't kept.
+        if inner.local_player_id.and_then(|id| i32::try_from(id).ok()) == Some(target_id)
+            && pdp.specials().iter().any(|s| matches!(s, SpecialDamage::ShieldBlock | SpecialDamage::PerfectBlock))
+        {
+            self.note_own_event("block");
+        }
+
         // A tick from a spirit that has left the world: the game does not
         // count it. A direct hit means the id is back.
         if pdp.is_dot() {
@@ -2963,6 +3070,10 @@ impl DataStorage {
         // and Damage Numbers shows it all the same.
         if matches!(kind, NoDamageHit::Miss) {
             self.capture_own_miss(&inner, target_id, actor_id, skill_code);
+            // A hit on you that missed: your evade (`own_events`).
+            if inner.local_player_id.and_then(|id| i32::try_from(id).ok()) == Some(target_id) {
+                self.note_own_event("evade");
+            }
         }
         let Some(actor) = inner.target_combat.get_mut(&target_id).and_then(|t| t.actors.get_mut(&actor_id)) else {
             return false;
@@ -3356,6 +3467,28 @@ impl DataStorage {
     pub fn target_since(&self, seq: u64) -> Option<(u64, serde_json::Value)> {
         let target = self.target.lock();
         (target.seq > seq).then(|| (target.seq, target.event.clone()))
+    }
+
+    /// One of your blocks or evades (`own_events`).
+    fn note_own_event(&self, kind: &'static str) {
+        let mut log = self.own_events.lock();
+        log.seq += 1;
+        let seq = log.seq;
+        if log.events.len() == 256 {
+            log.events.pop_front();
+        }
+        log.events.push_back((seq, now_ms(), kind));
+        drop(log);
+        // Sent at once, as a target is: the plugins' flusher otherwise slept
+        // up to a second with nothing queued, and a cut came that late.
+        crate::capture::frame_tap::wake();
+    }
+
+    /// Your blocks and evades since `seq` was read (`(at ms, kind)`),
+    /// and the count to ask with next time; None when there are none.
+    pub fn own_events_since(&self, seq: u64) -> Option<(u64, Vec<(i64, &'static str)>)> {
+        let log = self.own_events.lock();
+        (log.seq != seq).then(|| (log.seq, log.events.iter().filter(|(s, _, _)| *s > seq).map(|(_, at, k)| (*at, *k)).collect()))
     }
 
     /// The kills, assists and deaths counted since `seq` was read, and the
@@ -5545,6 +5678,23 @@ fn is_mob(inner: &Inner, id: i32) -> bool {
         && !inner.nickname_storage.contains_key(&id)
 }
 
+/// Your blocks and evades, numbered (`DataStorage::own_events_since`).
+#[derive(Default)]
+struct OwnEvents {
+    seq: u64,
+    events: VecDeque<(u64, i64, &'static str)>,
+}
+
+/// Your titles and wings as last listed; `None` until a list came.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct OwnTitlesWings {
+    pub titles: Option<Vec<i32>>,
+    /// `(category, title)` worn.
+    pub titles_worn: Vec<(u8, i32)>,
+    /// `(wing, enchant level)`.
+    pub wings: Option<Vec<(i32, u8)>>,
+}
+
 /// Your skills as last read (`capture::skills`).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct OwnSkills {
@@ -5555,6 +5705,21 @@ pub struct OwnSkills {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A miss on you is your evade, for plugins (Cooldowns: the game takes
+    /// time off Evasion Stance's charges on one and says nothing).
+    #[test]
+    fn your_evades_are_numbered_for_plugins() {
+        let s = DataStorage::new();
+        s.set_local_player_id(Some(42));
+        s.append_no_damage_hit(42, 900, 1_000_000, NoDamageHit::Miss);
+        s.append_no_damage_hit(77, 42, 11_010_000, NoDamageHit::Miss);
+        let (seq, events) = s.own_events_since(0).unwrap();
+        assert_eq!(events.iter().map(|(_, k)| *k).collect::<Vec<_>>(), vec!["evade"], "only a miss on you");
+        assert!(s.own_events_since(seq).is_none());
+        s.append_no_damage_hit(42, 900, 1_000_000, NoDamageHit::Miss);
+        assert_eq!(s.own_events_since(seq).unwrap().1.len(), 1, "only the new one");
+    }
 
     /// The plugin decoders' `"npc"` filter: a spawned monster, or an unnamed
     /// entity with HP; never a player or a summon, even one with HP.

@@ -159,7 +159,7 @@ const PLUGIN_SURFACE_COMMANDS: &[&str] = &[
     "dock_close", "dock_fold", "dock_hello", "layout_edit_start", "meter_shown", "open_settings_at", "open_settings_window",
     "open_url", "plugin_abyss_siege", "plugin_boss_follow", "plugin_boss_timers", "plugin_character_sheets", "plugin_close",
     "plugin_fps_admin", "plugin_fps_watch", "plugin_alive", "plugin_hello", "plugin_log", "plugin_screenshot", "plugin_set_docked", "plugin_storage_get",
-    "plugin_storage_set", "plugin_widget_area", "plugin_widget_close", "plugin_widget_drag",
+    "plugin_storage_set", "plugin_widget_area", "plugin_widget_close", "plugin_widget_drag", "plugin_widget_forget",
     "plugin_widget_hello", "plugin_widget_open", "plugin_widget_place", "plugin_widget_post",
     "plugin_widget_send", "plugin_widget_where", "plugin_widgets_lock", "plugin_widgets_locked", "plugin_game_screen",
     // A widget's outline, double-clicked in the layout editor: its own
@@ -639,6 +639,11 @@ fn character(app: &tauri::AppHandle) -> Option<Value> {
             // owner check: past it the game's caps are 560 Odyle energy and
             // 12 Shugo keys, before it 840 and 21.
             "membershipEnds": s.data_storage.membership_ends(),
+            // The skill ids on the playing character's quick-slot bar, its
+            // stacks included (meter 2.1.27 on; `00 56` on entering the
+            // world): Cooldowns' "Only skills on your skill bar". Null until
+            // the game has sent it for this character.
+            "skillBar": s.data_storage.own_skill_bar(),
         })
     })
 }
@@ -860,6 +865,7 @@ impl PluginHost {
                 let mut loot_seq = 0u64;
                 let mut market_seq = 0u64;
                 let mut kda_seq = 0u64;
+                let mut own_events_seq = 0u64;
                 let mut target_seq = 0u64;
                 let mut stats_seq = 0u64;
                 let mut sheets_seq = 0u64;
@@ -1024,6 +1030,15 @@ impl PluginHost {
                             for e in events {
                                 let data = serde_json::to_value(&e).unwrap_or_default();
                                 host.queue_permitted("events:kda", "kda", e.at, data);
+                            }
+                        }
+                    }
+                    // Your blocks and evades, as they come (meter 2.1.27 on).
+                    if let Some(state) = app.try_state::<AppState>() {
+                        if let Some((next, events)) = state.data_storage.own_events_since(own_events_seq) {
+                            own_events_seq = next;
+                            for (at, kind) in events {
+                                host.queue_permitted("events:character", "combatEvent", at, serde_json::json!({ "kind": kind }));
                             }
                         }
                     }
@@ -1252,6 +1267,16 @@ impl PluginHost {
                 "data": item.data,
                 "at": item.read_ms,
             });
+            // A development build: when it was sent too, for a plugin to
+            // time the way from the record's read to its page (Cooldowns'
+            // latency probe). Release builds don't send it.
+            #[cfg(debug_assertions)]
+            {
+                event["sent"] = serde_json::json!(std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|d| d.as_millis() as i64)
+                    .unwrap_or_default());
+            }
             if allowed {
                 let mut told = self.character_told.lock().unwrap_or_else(|p| p.into_inner());
                 let changed = match who_hash {

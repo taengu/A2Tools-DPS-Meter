@@ -655,6 +655,30 @@ pub fn plugin_widget_close(app: tauri::AppHandle, window: tauri::WebviewWindow, 
     Ok(())
 }
 
+/// Forget widget `name` of the calling plugin: closed as `plugin_widget_close`
+/// does, and its kept place and size removed, so the layout editor no longer
+/// puts a stand-in for it. For a widget the plugin won't open again (a bar
+/// removed): Cooldowns' removed bars came back as empty outlines in every
+/// layout edit, a week long (Catson, 2026-12-18).
+#[tauri::command]
+pub fn plugin_widget_forget(app: tauri::AppHandle, window: tauri::WebviewWindow, plugin: Option<String>, name: String) -> Result<(), String> {
+    let id = window_plugin(&window, plugin.as_deref())?;
+    require(&app, &id, "widgets")?;
+    if !valid_name(&name) {
+        return Err("bad widget name".into());
+    }
+    if let Some(widget) = app.get_webview_window(&label(&id, &name)) {
+        closed().lock().unwrap_or_else(|p| p.into_inner()).insert(widget.label().to_string());
+        crate::platform::window::hide_in_place(&widget);
+    }
+    if let Some(state) = app.try_state::<AppState>() {
+        state.settings.remove(&place_key(&id, &name));
+        state.settings.remove(&size_key(&id, &name));
+    }
+    tracing::debug!("Widgets: {id} forgets {name:?} (from {})", window.label());
+    Ok(())
+}
+
 /// Hand widget `name` data from its plugin: it hears it as a "widget" event.
 #[tauri::command]
 pub fn plugin_widget_send(app: tauri::AppHandle, window: tauri::WebviewWindow, plugin: Option<String>, name: String, data: Value) -> Result<(), String> {

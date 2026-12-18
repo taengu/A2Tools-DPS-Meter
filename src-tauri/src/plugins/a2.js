@@ -112,6 +112,10 @@
 //                                              "points" with `amount`: Abyss Points just gained, and
 //                                              "zone" with `abyss` true/false: the Abyss entered or
 //                                              left (the first map load of a meter started there too).
+//   a2.on("combatEvent", ({ kind }) => ...)   a hit on you that you blocked ("block", a shield block
+//                                              or perfect block) or that missed you ("evade"), as it
+//                                              comes (permission "events:character", meter 2.1.27 on):
+//                                              the game shortens some skills' cooldowns on these
 //   a2.on("target", (t) => ...)               what you selected, as you select it (permission "events:target",
 //                                              meter 2.1.25 on): t = { entityId, player, name, class, level,
 //                                              gearScore, combatPower, legion, serverId, abyssGrade, side
@@ -267,6 +271,8 @@
 //   From the plugin's page:
 //   await a2.widgets.open("name", { width, height })  open one, or show it again; at most 16
 //   await a2.widgets.close("name")
+//   await a2.widgets.forget("name")            closed for good: its place and size go, and the layout
+//                                              editor stops showing it (a bar removed; meter 2.1.27 on)
 //   await a2.widgets.send("name", data)        the widget hears it: a2.on("widget", (data) => ...)
 //   await a2.widgets.lock(true / false)        locked, clicks go through them and they stay put
 //   await a2.widgets.locked()                  whether they are locked
@@ -377,7 +383,9 @@
       if (msg.event === "second" && ++seconds % 5 === 0) call("alive", []).catch(() => {});
       for (const fn of handlers[msg.event] || []) {
         try {
-          fn(msg.data, { character: msg.character ?? null, at: msg.at ?? null });
+          fn(msg.data, msg.sent != null
+            ? { character: msg.character ?? null, at: msg.at ?? null, sent: msg.sent }
+            : { character: msg.character ?? null, at: msg.at ?? null });
         } catch (e) {
           console.error(e);
           reportError(`in its a2.on("${msg.event}") handler: ${e?.message || e}`);
@@ -432,6 +440,7 @@
     widgets: Object.freeze({
       open: (name, size) => call("widgets.open", [String(name), size || {}]),
       close: (name) => call("widgets.close", [String(name)]),
+      forget: (name) => call("widgets.forget", [String(name)]),
       send: (name, data) => call("widgets.send", [String(name), data]),
       lock: (locked) => call("widgets.lock", [!!locked]),
       locked: () => call("widgets.locked", []),

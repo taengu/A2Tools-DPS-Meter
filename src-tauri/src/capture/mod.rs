@@ -10,6 +10,8 @@ pub mod target;
 pub mod genus;
 pub mod skills;
 pub mod skill_cast;
+pub mod titles_wings;
+pub mod quick_slots;
 pub mod rankings;
 pub mod flight_power;
 pub mod loot;

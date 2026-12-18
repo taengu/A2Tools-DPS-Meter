@@ -70,6 +70,19 @@ pub struct Sheet {
     pub specialities: Vec<Specialities>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub skills_at: Option<i64>,
+    /// The titles the character has and wears `(category, title)`, and its
+    /// wings `(wing, enchant level)`, as their windows last listed them
+    /// (`capture::titles_wings`): game ids, for the build code Roster makes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub titles: Option<Vec<i32>>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub titles_worn: Vec<(u8, i32)>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub titles_at: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wings: Option<Vec<(i32, u8)>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wings_at: Option<i64>,
 }
 
 #[derive(Default)]
@@ -80,6 +93,7 @@ struct Store {
     genus_seq: u64,
     stats_seq: u64,
     skills_seq: u64,
+    titles_wings_seq: u64,
     /// The character `seen_at` was last set for this run.
     seen: Option<String>,
 }
@@ -91,6 +105,7 @@ static STORE: Mutex<Store> = Mutex::new(Store {
     genus_seq: 0,
     stats_seq: 0,
     skills_seq: 0,
+    titles_wings_seq: 0,
     seen: None,
 });
 
@@ -172,6 +187,11 @@ pub fn refresh(storage: &DataStorage, now_ms: i64) {
         skills: Vec::new(),
         specialities: Vec::new(),
         skills_at: None,
+        titles: None,
+        titles_worn: Vec::new(),
+        titles_at: None,
+        wings: None,
+        wings_at: None,
     });
     let before = sheet.clone();
     if let Some(c) = profile.class {
@@ -211,6 +231,20 @@ pub fn refresh(storage: &DataStorage, now_ms: i64) {
                 sheet.specialities = skills.specialities;
             }
             sheet.skills_at = Some(now_ms);
+        }
+    }
+    if let Some((seq, who, tw)) = storage.titles_wings_since(s.titles_wings_seq) {
+        s.titles_wings_seq = seq;
+        if who.trim() == name {
+            if tw.titles.is_some() && (sheet.titles != tw.titles || sheet.titles_worn != tw.titles_worn) {
+                sheet.titles = tw.titles;
+                sheet.titles_worn = tw.titles_worn;
+                sheet.titles_at = Some(now_ms);
+            }
+            if tw.wings.is_some() && sheet.wings != tw.wings {
+                sheet.wings = tw.wings;
+                sheet.wings_at = Some(now_ms);
+            }
         }
     }
     if let Some((seq, stats)) = storage.own_stats_since(s.stats_seq) {
@@ -568,6 +602,64 @@ pub fn code(sheet: &Sheet, now_ms: i64) -> String {
     format!("{CODE_PREFIX}{}", base64url(&bytes))
 }
 
+/// The build code aion2maps.com's Build Analyzer loads (`A2P1.`, its
+/// companion app's "Copy build code"): titles, wings, pets, Genus and combat
+/// power, from what the sheet has. A JSON object (`v` 1; `t` title ids, `w`
+/// `[wing, enchant]`, `p` `{pet: level}`, `g` `{board: {l: Insight level, s:
+/// [[slot 1-based, EStat, raw value]]}}` with the preset in use, `k` `[combat
+/// power, unix s]`), zlib, base64url without padding. A part not seen yet is
+/// left out; `None` with none at all. The format as its app writes it
+/// (2026-12-18): no checksum or signature, only `v`.
+pub fn planner_code(sheet: &Sheet, now_ms: i64) -> Option<String> {
+    use serde_json::{json, Map, Value};
+    let mut m = Map::new();
+    m.insert("v".into(), json!(1));
+    if let Some(titles) = &sheet.titles {
+        let mut t = titles.clone();
+        t.sort_unstable();
+        t.dedup();
+        m.insert("t".into(), json!(t));
+    }
+    if let Some(wings) = &sheet.wings {
+        let mut w = wings.clone();
+        w.sort_unstable();
+        w.dedup_by_key(|x| x.0);
+        m.insert("w".into(), Value::Array(w.into_iter().map(|(id, lv)| json!([id, lv])).collect()));
+    }
+    if let Some(g) = &sheet.genus {
+        if !g.pets.is_empty() {
+            let mut pets = g.pets.clone();
+            pets.sort_unstable();
+            let p: Map<String, Value> = pets.into_iter().map(|(id, lv)| (id.to_string(), json!(lv))).collect();
+            m.insert("p".into(), Value::Object(p));
+        }
+        let mut boards = Map::new();
+        for i in &g.insights {
+            let Some(board) = genus::name(i.genus) else { continue };
+            let slots: Vec<Value> = i
+                .presets
+                .iter()
+                .find(|p| p.id == g.preset)
+                .map(|p| p.lines.iter().map(|l| json!([u32::from(l.slot) + 1, l.stat, l.value])).collect())
+                .unwrap_or_default();
+            boards.insert(board.into(), json!({ "l": i.level, "s": slots }));
+        }
+        if !boards.is_empty() {
+            m.insert("g".into(), Value::Object(boards));
+        }
+    }
+    if m.len() == 1 {
+        return None;
+    }
+    if let Some(cp) = sheet.combat_power {
+        m.insert("k".into(), json!([cp, now_ms / 1000]));
+    }
+    let json = Value::Object(m).to_string();
+    let mut z = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::best());
+    z.write_all(json.as_bytes()).ok()?;
+    Some(format!("A2P1.{}", base64url(&z.finish().ok()?)))
+}
+
 fn base64url(bytes: &[u8]) -> String {
     const A: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
     let mut out = String::with_capacity(bytes.len() * 4 / 3 + 4);
@@ -595,6 +687,8 @@ pub fn for_plugin(sheet: &Sheet, now_ms: i64) -> serde_json::Value {
     // The class as the `character` event names it.
     v["className"] = serde_json::json!(sheet.class.as_deref().and_then(game_class));
     v["code"] = serde_json::json!(code(sheet, now_ms));
+    // aion2maps.com's Build Analyzer's (Roster's "Copy build code").
+    v["plannerCode"] = serde_json::json!(planner_code(sheet, now_ms));
     v
 }
 
@@ -624,7 +718,52 @@ mod tests {
             skills: crate::capture::skills::parse_levels(include_bytes!("capture/skill_levels_sample.bin")).unwrap(),
             specialities: crate::capture::skills::parse_specialities(include_bytes!("capture/skill_specialities_sample.bin")).unwrap(),
             skills_at: Some(4),
+            titles: None,
+            titles_worn: Vec::new(),
+            titles_at: None,
+            wings: None,
+            wings_at: None,
         }
+    }
+
+    /// The build code as aion2maps.com's companion writes it: what the
+    /// sheet has, zlib'd JSON after `A2P1.`; nothing without any of it.
+    #[test]
+    fn the_planner_code_reads_back() {
+        use std::io::Read;
+        let mut s = sheet();
+        s.titles = Some(vec![1002, 1001, 1002]);
+        s.wings = Some(vec![(30002, 0), (30001, 3)]);
+        let code = planner_code(&s, 1_766_012_345_000).unwrap();
+        let b64 = code.strip_prefix("A2P1.").unwrap();
+        assert!(!b64.contains('=') && !b64.contains('+') && !b64.contains('/'));
+        let bytes = unbase64url(b64);
+        let mut json = String::new();
+        flate2::read::ZlibDecoder::new(&bytes[..]).read_to_string(&mut json).unwrap();
+        let v: serde_json::Value = serde_json::from_str(&json).unwrap();
+        assert_eq!(v["v"], 1);
+        assert_eq!(v["t"], serde_json::json!([1001, 1002]));
+        assert_eq!(v["w"], serde_json::json!([[30001, 3], [30002, 0]]));
+        assert_eq!(v["k"], serde_json::json!([119018, 1_766_012_345]));
+        let g = s.genus.as_ref().unwrap();
+        let board = genus::name(g.insights[0].genus).unwrap();
+        assert_eq!(v["g"][board]["l"], g.insights[0].level);
+        assert!(v["g"][board]["s"].as_array().unwrap().iter().all(|l| l[0].as_u64().unwrap() >= 1));
+        let none = Sheet { genus: None, titles: None, wings: None, ..sheet() };
+        assert_eq!(planner_code(&none, 0), None, "combat power alone is no code");
+    }
+
+    fn unbase64url(s: &str) -> Vec<u8> {
+        const A: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+        let vals: Vec<u32> = s.bytes().map(|c| A.iter().position(|&a| a == c).unwrap() as u32).collect();
+        let mut out = Vec::new();
+        for c in vals.chunks(4) {
+            let n = c.iter().enumerate().fold(0u32, |n, (i, &v)| n | (v << (18 - 6 * i)));
+            for i in 0..c.len() - 1 {
+                out.push((n >> (16 - 8 * i)) as u8);
+            }
+        }
+        out
     }
 
     /// The rest of aion2lab.dev's review (2026-11-28): worked-out stats,

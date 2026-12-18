@@ -318,6 +318,12 @@ pub fn is_packet_log_enabled() -> bool {
 }
 
 pub fn log_packet(cap: &CapturedPayload) {
+    log_packet_keyed(cap, crate::capture::captured_payload::stream_key(cap.src_port, cap.dst_port));
+}
+
+/// As `log_packet`, under the stream key given (the dispatcher's every-flow
+/// diagnostic writes its own, `Raw:...`, beside the parsed ones).
+pub fn log_packet_keyed(cap: &CapturedPayload, key: String) {
     if !PACKET_LOG_ENABLED.load(Ordering::Relaxed) { return; }
     let mut guard = PACKET_LOGGER.lock();
     if let Some(ref mut logger) = *guard {
@@ -327,7 +333,6 @@ pub fn log_packet(cap: &CapturedPayload) {
         use chrono::TimeZone;
         let captured = cap.capture_time_ms().and_then(|ms| chrono::Local.timestamp_millis_opt(ms).single());
         let ts = captured.unwrap_or_else(chrono::Local::now).format("%+");
-        let key = crate::capture::captured_payload::stream_key(cap.src_port, cap.dst_port);
         let hex: String = cap.data.iter().map(|b| format!("{:02X}", b)).collect();
         let line = format!("{}|{}|{}\n", ts, key, hex);
         // Timed for the watchdog: a write that never returns is a stall.

@@ -238,6 +238,14 @@ impl CaptureDispatcher {
         // Per-flow signature-rate tracker: (count_in_window, last_hit_ms).
         let mut sig_hits: HashMap<(u16, u16), (u32, i64)> = HashMap::new();
         let mut connections = ConnectionFilter::default();
+        // A file, not an environment variable: the dev meter relaunches
+        // itself elevated, which starts it with a fresh environment.
+        let log_all_flows = cfg!(debug_assertions)
+            && std::env::var_os("APPDATA")
+                .is_some_and(|d| std::path::Path::new(&d).join("com.a2tools.dps-meter").join("log-all-flows").exists());
+        if log_all_flows {
+            info!("log-all-flows: every flow's packets go to the packet log as Raw:<dst>:<src>");
+        }
         let mut last_window_check_ms: i64 = 0;
         let mut is_aion_running = false;
         let mut window_logged: Option<bool> = None;
@@ -322,6 +330,17 @@ impl CaptureDispatcher {
 
             if !is_aion_running {
                 continue;
+            }
+
+            // Diagnostic, dev builds with a `log-all-flows` file in the data
+            // folder: every TCP
+            // packet but TLS, before the lock and the signature gate, to the
+            // packet log as `Raw:<dst port>:<src port>`, unordered and
+            // unparsed. For finding which connection carries what before the
+            // world's (the title and wing lists come at character select,
+            // and were never seen). Changes nothing else.
+            if log_all_flows && !looks_like_tls(&cap.data) {
+                crate::logging::logger::log_packet_keyed(&cap, format!("Raw:{}:{}", cap.dst_port, cap.src_port));
             }
 
             // Stale connection check

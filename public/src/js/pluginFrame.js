@@ -86,7 +86,11 @@
       if (typeof e?.seq !== "number" || e.seq <= delivered) return;
       delivered = e.seq;
       if (e.character !== undefined) lastCharacter = ownCharacter(e.character ?? null);
-      deliver(e.event, e.data, { character: lastCharacter, at: e.at ?? null });
+      // `sent`: a development meter's send time (plugins::flush), for a
+      // plugin's latency probe; release meters have none.
+      deliver(e.event, e.data, e.sent != null
+        ? { character: lastCharacter, at: e.at ?? null, sent: e.sent }
+        : { character: lastCharacter, at: e.at ?? null });
       if (ready) saveCursorSoon();
     };
     // Events that arrive before the page knows the run and the manifest.
@@ -184,6 +188,10 @@
       "widgets.close": ([name]) => {
         if (!allowed("widgets")) throw new Error('the plugin lacks the "widgets" permission');
         return call("plugin_widget_close", { name: String(name) });
+      },
+      "widgets.forget": ([name]) => {
+        if (!allowed("widgets")) throw new Error('the plugin lacks the "widgets" permission');
+        return call("plugin_widget_forget", { name: String(name) });
       },
       "widgets.send": ([name, data]) => {
         if (!allowed("widgets")) throw new Error('the plugin lacks the "widgets" permission');

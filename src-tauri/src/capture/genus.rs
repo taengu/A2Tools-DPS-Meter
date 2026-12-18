@@ -6,8 +6,10 @@
 //! Read 2026-11-27 against the window (Cogni Insight Lv. 7, 3350 XP, six
 //! lines): after `<len varint> 00 90`,
 //!
-//! - `u32`, then `<n varint>` × (`u32` id, `u32` id, `u32` count) and
-//!   `<n varint>` × (`u32` id, `u32` value): not known yet, skipped;
+//! - `u32` (the pet out), then `<n varint>` pets × (`u32` id, `u32` id,
+//!   `u32` level): kept as `pets` (both ids the pet's, 1001 Black Dragon:
+//!   181 pets in a 2026-12-17 capture); `<n varint>` × (`u32` id, `u32`
+//!   value): not known yet, skipped;
 //! - `<n u8>` × (`u8` genus, `u32` total) and a `u8`: kept as `totals`;
 //! - `<n u8>` insights: `u8` genus twice, `u32` level, `u64` experience,
 //!   `<n u8>` presets, each `u8` id, `<n u8>` lines, each line `u8` slot,
@@ -42,6 +44,10 @@ pub struct Genus {
     /// Per genus, a total the game keeps (unnamed yet), for deriving later.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub totals: Vec<(u8, u32)>,
+    /// Every pet the character has, `(pet id, level)` (Shugo's Ledger's ids):
+    /// the build code's `p`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pets: Vec<(u32, u32)>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -135,7 +141,15 @@ pub fn parse(packet: &[u8]) -> Option<Genus> {
     let mut r = Reader { data: packet, at: at + 2, flags: 0, used: 0 };
     r.u32()?;
     let n = r.varint()?;
-    r.skip(n.checked_mul(12)?)?;
+    if n > 10_000 {
+        return None;
+    }
+    let pets = (0..n)
+        .map(|_| {
+            r.u32()?;
+            Some((r.u32()?, r.u32()?))
+        })
+        .collect::<Option<Vec<_>>>()?;
     let n = r.varint()?;
     r.skip(n.checked_mul(8)?)?;
     let totals = (0..r.u8()?).map(|_| Some((r.u8()?, r.u32()?))).collect::<Option<Vec<_>>>()?;
@@ -170,7 +184,7 @@ pub fn parse(packet: &[u8]) -> Option<Genus> {
         insights.push(Insight { genus, level, exp, presets });
     }
     let preset = r.u8()?;
-    (r.at == packet.len()).then_some(Genus { preset, insights, totals })
+    (r.at == packet.len()).then_some(Genus { preset, insights, totals, pets })
 }
 
 #[cfg(test)]
