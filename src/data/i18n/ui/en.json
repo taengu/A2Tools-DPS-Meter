@@ -214,7 +214,7 @@
       "castBy": "Cast by {name}",
       "stacks": "Stacks: {n}",
       "avgStacks": "Average {avg} while on, most {most}",
-      "stacksAtHits": "At their hits: {avg}",
+      "stacksAtHits": "At their hits while on: {avg}, on for {pct} of hits",
       "ended": "Ended: {reason}",
       "beforePull": "On before the fight began",
       "end": {

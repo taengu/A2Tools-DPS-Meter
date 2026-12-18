@@ -209,7 +209,7 @@
       "castBy": "시전자: {name}",
       "stacks": "중첩: {n}",
       "avgStacks": "유지 중 평균 {avg}, 최대 {most}",
-      "stacksAtHits": "적중 시: {avg}",
+      "stacksAtHits": "유지 중 적중 시: {avg}, 적중의 {pct}에서 유지",
       "ended": "종료: {reason}",
       "beforePull": "전투 시작 전부터 적용됨",
       "end": {

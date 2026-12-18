@@ -214,7 +214,7 @@
       "castBy": "Uygulayan: {name}",
       "stacks": "Yığın: {n}",
       "avgStacks": "Etkinken ortalama {avg}, en fazla {most}",
-      "stacksAtHits": "Vuruşlarında: {avg}",
+      "stacksAtHits": "Etkinken vuruşlarında: {avg}, vuruşların {pct} kadarında etkin",
       "ended": "Bitiş: {reason}",
       "beforePull": "Savaş başlamadan önce etkindi",
       "end": {

@@ -209,7 +209,7 @@
       "castBy": "付与者: {name}",
       "stacks": "スタック: {n}",
       "avgStacks": "付与中の平均 {avg}、最大 {most}",
-      "stacksAtHits": "命中時：{avg}",
+      "stacksAtHits": "付与中の命中時：{avg}（命中の{pct}で付与中）",
       "ended": "終了: {reason}",
       "beforePull": "戦闘開始前から付与",
       "end": {

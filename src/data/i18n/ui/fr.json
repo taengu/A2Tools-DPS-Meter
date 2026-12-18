@@ -209,7 +209,7 @@
       "castBy": "Lancé par {name}",
       "stacks": "Cumuls : {n}",
       "avgStacks": "En moyenne {avg} tant qu'actif, au plus {most}",
-      "stacksAtHits": "À ses coups : {avg}",
+      "stacksAtHits": "À ses coups tant qu'actif : {avg}, actif sur {pct} des coups",
       "ended": "Fin : {reason}",
       "beforePull": "Actif avant le début du combat",
       "end": {

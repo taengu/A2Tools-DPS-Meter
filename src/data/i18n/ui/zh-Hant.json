@@ -209,7 +209,7 @@
       "castBy": "施放者：{name}",
       "stacks": "層數：{n}",
       "avgStacks": "持續期間平均 {avg}，最多 {most}",
-      "stacksAtHits": "命中時：{avg}",
+      "stacksAtHits": "持續期間命中時：{avg}，{pct} 的命中時持續中",
       "ended": "結束：{reason}",
       "beforePull": "戰鬥開始前已生效",
       "end": {

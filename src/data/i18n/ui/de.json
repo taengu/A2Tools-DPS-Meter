@@ -209,7 +209,7 @@
       "castBy": "Gewirkt von {name}",
       "stacks": "Stapel: {n}",
       "avgStacks": "Im Schnitt {avg} solange aktiv, höchstens {most}",
-      "stacksAtHits": "Bei den eigenen Treffern: {avg}",
+      "stacksAtHits": "Bei Treffern, solange aktiv: {avg}, aktiv bei {pct} der Treffer",
       "ended": "Ende: {reason}",
       "beforePull": "Schon vor Kampfbeginn aktiv",
       "end": {

@@ -121,34 +121,42 @@ const buffStacksAt = (segments, ms) => {
   return n;
 };
 
-// The stacks at each of a player's hits (DoT ticks left out: they are not
-// the player acting): on average over all of them, and per skill name, the
-// most-used first. `nameOf(skill)` names a skill row. Null with no hits.
+// The stacks at a player's hits made while the buff was on (DoT ticks left
+// out: they are not the player acting), apart from how many of their hits
+// it was on for: an average with the off hits counted as 0 read as fewer
+// stacks than the buff had. Per skill name too, the most-used first.
+// `nameOf(skill)` names a skill row. Null when none of their hits had it on.
 const buffStacksAtHits = (segments, skills, actorId, nameOf = (s) => String(s?.code ?? "")) => {
   const actor = Number(actorId);
   const per = new Map();
   let sum = 0;
+  let on = 0;
   let hits = 0;
   for (const skill of Array.isArray(skills) ? skills : []) {
     if (!skill || skill.isDot || Number(skill.actorId) !== actor) continue;
     const times = Array.isArray(skill.hitTimestamps) ? skill.hitTimestamps : [];
     if (!times.length) continue;
     const name = nameOf(skill);
-    const entry = per.get(name) || { name, sum: 0, hits: 0 };
+    const entry = per.get(name) || { name, sum: 0, on: 0, hits: 0 };
     for (const ts of times) {
       const n = buffStacksAt(segments, Number(ts));
-      entry.sum += n;
       entry.hits += 1;
-      sum += n;
       hits += 1;
+      if (n > 0) {
+        entry.sum += n;
+        entry.on += 1;
+        sum += n;
+        on += 1;
+      }
     }
     per.set(name, entry);
   }
-  if (!hits) return null;
+  if (!on) return null;
   const bySkill = [...per.values()]
-    .map((e) => ({ name: e.name, hits: e.hits, avg: e.sum / e.hits }))
-    .sort((a, b) => b.hits - a.hits || a.name.localeCompare(b.name));
-  return { avg: sum / hits, hits, skills: bySkill };
+    .filter((e) => e.on > 0)
+    .map((e) => ({ name: e.name, on: e.on, hits: e.hits, avg: e.sum / e.on }))
+    .sort((a, b) => b.on - a.on || a.name.localeCompare(b.name));
+  return { avg: sum / on, on, hits, share: on / hits, skills: bySkill };
 };
 
 // "×1.6": stacks to a tenth.
@@ -852,9 +860,14 @@ const createBuffTimeline = ({ root, describeActor = () => null }) => {
       const atHits = buffStacksAtHits(track._segments, data?.skills, hitter, nameOf);
       if (atHits) {
         const atAvg = formatStacks(atHits.avg);
-        lines.push(line(fmt("details.buffs.stacksAtHits", { avg: atAvg }, `At their hits: ${atAvg}`), "buffTooltipSub"));
+        const pct = `${Math.round(atHits.share * 100)}%`;
+        lines.push(line(fmt(
+          "details.buffs.stacksAtHits",
+          { avg: atAvg, pct },
+          `At their hits while on: ${atAvg}, on for ${pct} of hits`,
+        ), "buffTooltipSub"));
         for (const s of atHits.skills.slice(0, 4)) {
-          lines.push(line(`${s.name} ${formatStacks(s.avg)} (${s.hits})`, "buffTooltipSkill"));
+          lines.push(line(`${s.name} ${formatStacks(s.avg)} (${s.on}/${s.hits})`, "buffTooltipSkill"));
         }
       }
     }
