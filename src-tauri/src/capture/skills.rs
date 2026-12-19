@@ -1,12 +1,15 @@
 //! Your skills: their levels (`00 51`) and the specialities chosen on each
-//! (`00 39`), both sent whole at login and on each map load.
+//! (`00 39`), both sent whole at login and on each map load; `00 51` again
+//! on each skill preset switch, and `0f 38` / `10 38` for one skill learnt,
+//! levelled or unlearnt between them.
 //!
 //! Read 2026-11-27 against a Cleric's skill window:
 //!
 //! - `00 51`: `<n u8>` × (`u8` kind, `u32` skill, `u8` level, `u8` base
-//!   level, `u8` bonus, `u8`, `u8` bonus, six zero bytes), a kind with bit
-//!   `0x04` (05) followed by one more byte. The level is base + both bonuses
-//!   (Condemnation 16 = 10 + 4 + 2). It lists every skill, the speciality
+//!   level, `u8` bonus, `u8`, `u8` bonus, `u8` bonus, five zero bytes), a
+//!   kind with bit `0x04` (05) followed by one more byte. The level is the
+//!   base and the bonuses (Condemnation 16 = 10 + 4 + 2; 17 = 10 + 4 + 2 +
+//!   1 with the third, 2026-12-19). It lists every skill learnt, the speciality
 //!   forms too (17120120 is Radiant Recovery with its 1st and 2nd).
 //! - `00 39`: `<n u8>` × (`u32` skill, `<n u8>` × (`u8` slot, `u32`
 //!   speciality)), a speciality 0 an open slot. A speciality id is the skill's
@@ -43,6 +46,14 @@ fn u32_at(b: &[u8], at: usize) -> Option<u32> {
     Some(u32::from_le_bytes(b.get(at..at + 4)?.try_into().ok()?))
 }
 
+/// The level bonuses after the base level: bytes 7, 9 and 10 of an entry
+/// (byte 8 is not one). Byte 10 came in December: a +1 on seven of a
+/// Cleric's skills (Condemnation 17 = 10 + 4 + 2 + 1, 2026-12-19); not
+/// counting it failed the whole list, and with it the skill-bar filter.
+fn bonuses(b: &[u8]) -> u16 {
+    u16::from(b[0]) + u16::from(b[2]) + u16::from(b[3])
+}
+
 /// `00 51`, read to its end or not at all.
 pub fn parse_levels(packet: &[u8]) -> Option<Vec<SkillLevel>> {
     let b = body(packet, [0x00, 0x51])?;
@@ -52,14 +63,41 @@ pub fn parse_levels(packet: &[u8]) -> Option<Vec<SkillLevel>> {
     for _ in 0..n {
         let rec = b.get(at..at + 16)?;
         let (kind, skill) = (rec[0], u32_at(rec, 1)?);
-        let (level, base, bonus, extra) = (rec[5], rec[6], rec[7], rec[9]);
-        if rec[10..].iter().any(|&x| x != 0) || u16::from(level) != u16::from(base) + u16::from(bonus) + u16::from(extra) {
+        let (level, base) = (rec[5], rec[6]);
+        if rec[11..].iter().any(|&x| x != 0) || u16::from(level) != u16::from(base) + bonuses(&rec[7..11]) {
             return None;
         }
         out.push(SkillLevel { skill, level, base_level: base });
         at += 16 + usize::from(kind & 0x04 != 0);
     }
     (at == b.len()).then_some(out)
+}
+
+/// One skill learnt, levelled or unlearnt since the whole list.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SkillChange {
+    /// `0f 38`: one entry laid out as in `00 51`, then `00 00 <u8>`: a
+    /// Stigma learnt or levelled (Assault Mark 17700000 at 1, 17700010 at
+    /// 5, 17700020 at 10), a bonus level from gear.
+    Set(SkillLevel),
+    /// `10 38`: `u32` skill gone (Noble Aura's 17440020 unlearnt; a lower
+    /// form as a higher one comes).
+    Removed(u32),
+}
+
+/// `0f 38` or `10 38`, read whole (2026-12-19, a Cleric's Stigmas: each
+/// unlearn and learn came at once, the whole list `00 51` only later).
+pub fn parse_change(packet: &[u8]) -> Option<SkillChange> {
+    if let Some(b) = body(packet, [0x10, 0x38]) {
+        return (b.len() == 4).then(|| u32_at(b, 0)).flatten().map(SkillChange::Removed);
+    }
+    let b = body(packet, [0x0F, 0x38])?;
+    if b.len() != 13 || b[11] != 0 {
+        return None;
+    }
+    let (skill, level, base) = (u32_at(b, 1)?, b[5], b[6]);
+    (u16::from(level) == u16::from(base) + bonuses(&b[7..11]))
+        .then_some(SkillChange::Set(SkillLevel { skill, level, base_level: base }))
 }
 
 /// `00 39`, read to its end or not at all.
@@ -92,6 +130,36 @@ pub fn parse_specialities(packet: &[u8]) -> Option<Vec<Specialities>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn frame(hex: &str) -> Vec<u8> {
+        (0..hex.len()).step_by(2).map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap()).collect()
+    }
+
+    /// The third bonus (byte 10): Condemnation 17 = 10 + 4 + 2 + 1. Without
+    /// it the whole list was refused (2026-12-19).
+    #[test]
+    fn a_third_level_bonus() {
+        let levels = parse_levels(&frame("130051010170bd0801110a040002010000000000")).expect("read");
+        assert_eq!(levels, vec![SkillLevel { skill: 17_350_000, level: 17, base_level: 10 }]);
+        assert_eq!(parse_levels(&frame("130051010170bd0801120a040002010000000000")), None, "a level not adding up");
+    }
+
+    /// Assault Mark learnt to 10, Noble Aura's form unlearnt (2026-12-19).
+    #[test]
+    fn a_skill_learnt_or_unlearnt() {
+        assert_eq!(parse_change(&frame("130f3801b4140e010a0a0000000000000006")), None, "a byte more");
+        assert_eq!(
+            parse_change(&frame("130f3801b4140e010a0a000000000006")),
+            Some(SkillChange::Set(SkillLevel { skill: 17_700_020, level: 10, base_level: 10 }))
+        );
+        // A gear bonus: 14 = 10 + 3 + 1.
+        assert_eq!(
+            parse_change(&frame("130f3801f80204010e0a030001000006")),
+            Some(SkillChange::Set(SkillLevel { skill: 17_040_120, level: 14, base_level: 10 }))
+        );
+        assert_eq!(parse_change(&frame("0a1038140a01")), None, "not a skill's length");
+        assert_eq!(parse_change(&frame("0a1038141d0a01")), Some(SkillChange::Removed(17_440_020)));
+    }
 
     #[test]
     fn the_skill_levels_read_as_the_skill_window_shows_them() {

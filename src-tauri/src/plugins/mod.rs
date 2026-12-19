@@ -584,9 +584,17 @@ fn character(app: &tauri::AppHandle) -> Option<Value> {
         let sheet = s.data_storage.own_stat_sheet();
         let cdr = (sheet.entity.is_some() && sheet.entity.map(i64::from) == s.data_storage.local_player_id() && !sheet.values.is_empty())
             .then(|| cooldown_reduction(&sheet));
+        // A meter started mid-game, the game naming no one yet: the last
+        // character played, `{ name, serverId }`, taken to be playing (meter
+        // 2.1.29 on; null once the game names one). Not their name: only
+        // Cooldowns takes it, for that character's setup and kept skill bar;
+        // a guess files nothing of other plugins' under the wrong character.
+        let assumed = p.name.is_none().then(|| s.data_storage.assumed_character()).flatten()
+            .map(|(name, server)| serde_json::json!({ "name": name, "serverId": server }));
         serde_json::json!({
             "name": p.name,
             "serverId": p.server_id,
+            "assumed": assumed,
             "level": p.level,
             "class": p.class.map(|c| c.class_name().to_string()),
             "combatPower": p.combat_power,
@@ -641,8 +649,10 @@ fn character(app: &tauri::AppHandle) -> Option<Value> {
             "membershipEnds": s.data_storage.membership_ends(),
             // The skill ids on the playing character's quick-slot bar, its
             // stacks included (meter 2.1.27 on; `00 56` on entering the
-            // world): Cooldowns' "Only skills on your skill bar". Null until
-            // the game has sent it for this character.
+            // world, `05 56` on each change and preset switch), those it
+            // has: a Stigma unlearned in the preset in use is left out
+            // (2.1.29 on). Cooldowns' "Only skills on your skill bar". Null
+            // until the game has sent it for this character.
             "skillBar": s.data_storage.own_skill_bar(),
         })
     })

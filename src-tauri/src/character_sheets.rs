@@ -70,6 +70,11 @@ pub struct Sheet {
     pub specialities: Vec<Specialities>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub skills_at: Option<i64>,
+    /// The quick-slot bar as last read (`capture::quick_slots`): with
+    /// `skills`, what a meter started mid-game gives Cooldowns' "Only
+    /// skills on your skill bar" until the game sends them again.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub skill_bar: Vec<crate::capture::quick_slots::Slot>,
     /// The titles the character has and wears `(category, title)`, and its
     /// wings `(wing, enchant level)`, as their windows last listed them
     /// (`capture::titles_wings`): game ids, for the build code Roster makes.
@@ -83,6 +88,18 @@ pub struct Sheet {
     pub wings: Option<Vec<(i32, u8)>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wings_at: Option<i64>,
+    /// The closet's Collection Effect points `(category, points)`, as sent
+    /// at the last login (`capture::titles_wings`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub closet: Option<Vec<(u8, i32)>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub closet_at: Option<i64>,
+    /// The Pantheon pieces `(piece, display slot or 0)`, as at the last login
+    /// and display change since.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pantheon: Option<Vec<(u32, u8)>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pantheon_at: Option<i64>,
 }
 
 #[derive(Default)]
@@ -94,6 +111,11 @@ struct Store {
     stats_seq: u64,
     skills_seq: u64,
     titles_wings_seq: u64,
+    /// Whether this run has assumed a character (`assume_last`).
+    assumed: bool,
+    /// The name kept skills were last given for before its server was
+    /// known (`seed_by_name`).
+    seeded_name: Option<String>,
     /// The character `seen_at` was last set for this run.
     seen: Option<String>,
 }
@@ -106,6 +128,8 @@ static STORE: Mutex<Store> = Mutex::new(Store {
     stats_seq: 0,
     skills_seq: 0,
     titles_wings_seq: 0,
+    assumed: false,
+    seeded_name: None,
     seen: None,
 });
 
@@ -119,6 +143,35 @@ pub fn path_in(app_data_dir: &Path) -> PathBuf {
 
 fn key(server_id: u16, name: &str) -> String {
     format!("{server_id}:{}", name.trim())
+}
+
+/// A meter started mid-game: the game names the character playing only at
+/// login or a map load, so until then the last one played is taken to be,
+/// with their kept bar and skills (Cooldowns' "Only skills on your skill
+/// bar" showed every ticked skill after a restart, 2026-12-19). Once a run.
+fn assume_last(storage: &DataStorage) {
+    let mut s = store();
+    if s.assumed {
+        return;
+    }
+    s.assumed = true;
+    let Some(last) = s.sheets.values().filter(|sh| sh.server_id != 0).max_by_key(|sh| sh.seen_at) else { return };
+    tracing::info!("character sheets: no character named yet, {} taken to be playing", last.name);
+    storage.assume_character(&last.name, last.server_id, last.skill_bar.clone(), last.skills.clone());
+}
+
+/// A name known before its server (the last session's, set as the meter
+/// starts): the kept bar and skills of the latest sheet with that name,
+/// once a name. Without them the meter had a name but no bar, and Cooldowns
+/// showed every ticked skill (2026-12-19).
+fn seed_by_name(storage: &DataStorage, name: &str) {
+    let mut s = store();
+    if s.seeded_name.as_deref() == Some(name) {
+        return;
+    }
+    s.seeded_name = Some(name.to_string());
+    let Some(sheet) = s.sheets.values().filter(|sh| sh.name.trim() == name).max_by_key(|sh| sh.seen_at) else { return };
+    storage.seed_skill_data(name, sheet.skill_bar.clone(), sheet.skills.clone());
 }
 
 /// Read back what an earlier run kept.
@@ -160,8 +213,12 @@ pub fn save(path: &Path) {
 /// and hand a kept Genus to `storage` when none was read this run.
 pub fn refresh(storage: &DataStorage, now_ms: i64) {
     let profile = storage.local_profile();
-    let Some(name) = profile.name.as_deref().map(str::trim).filter(|n| !n.is_empty()) else { return };
+    let Some(name) = profile.name.as_deref().map(str::trim).filter(|n| !n.is_empty()) else {
+        assume_last(storage);
+        return;
+    };
     if profile.server_id == 0 {
+        seed_by_name(storage, name);
         return;
     }
     let k = key(profile.server_id, name);
@@ -187,11 +244,16 @@ pub fn refresh(storage: &DataStorage, now_ms: i64) {
         skills: Vec::new(),
         specialities: Vec::new(),
         skills_at: None,
+        skill_bar: Vec::new(),
         titles: None,
         titles_worn: Vec::new(),
         titles_at: None,
         wings: None,
         wings_at: None,
+        closet: None,
+        closet_at: None,
+        pantheon: None,
+        pantheon_at: None,
     });
     let before = sheet.clone();
     if let Some(c) = profile.class {
@@ -211,6 +273,13 @@ pub fn refresh(storage: &DataStorage, now_ms: i64) {
         {
             storage.seed_genus(name, g);
         }
+        storage.seed_skill_data(name, sheet.skill_bar.clone(), sheet.skills.clone());
+    }
+    if let Some(bar) = storage.own_bar_slots()
+        && !bar.is_empty()
+        && sheet.skill_bar != bar
+    {
+        sheet.skill_bar = bar;
     }
     if let Some((seq, who, g)) = storage.genus_since(s.genus_seq) {
         s.genus_seq = seq;
@@ -244,6 +313,14 @@ pub fn refresh(storage: &DataStorage, now_ms: i64) {
             if tw.wings.is_some() && sheet.wings != tw.wings {
                 sheet.wings = tw.wings;
                 sheet.wings_at = Some(now_ms);
+            }
+            if tw.closet.is_some() && sheet.closet != tw.closet {
+                sheet.closet = tw.closet;
+                sheet.closet_at = Some(now_ms);
+            }
+            if tw.pantheon.is_some() && sheet.pantheon != tw.pantheon {
+                sheet.pantheon = tw.pantheon;
+                sheet.pantheon_at = Some(now_ms);
             }
         }
     }
@@ -515,6 +592,14 @@ fn region(server_id: u16) -> &'static str {
     }
 }
 
+/// Collection Effect points by category name.
+fn closet_json(points: &[(u8, i32)]) -> serde_json::Map<String, serde_json::Value> {
+    points
+        .iter()
+        .filter_map(|&(c, p)| crate::capture::titles_wings::closet_category(c).map(|name| (name.to_string(), serde_json::json!(p))))
+        .collect()
+}
+
 /// The sheet as JSON, in the layout sites reading character codes know.
 pub fn code_json(sheet: &Sheet, now_ms: i64) -> serde_json::Value {
     let region = region(sheet.server_id);
@@ -581,6 +666,18 @@ pub fn code_json(sheet: &Sheet, now_ms: i64) -> serde_json::Value {
         // chosen; empty until a login or map load was read.
         "skills": skills_json(sheet),
         "skillsAt": sheet.skills_at,
+        // The closet's Collection Effect points by category (Helmet,
+        // Shoulder, ... Mace, Earring, Necklace), as at the last login;
+        // null until one was read.
+        "closetPoints": sheet.closet.as_deref().map(closet_json),
+        "closetAt": sheet.closet_at,
+        // The Pantheon pieces had, by the game's id (artworks 1-205, statues
+        // from 1000, large pieces from 5000), each with the display slot it
+        // is in (null: not displayed); null until a login was read.
+        "pantheon": sheet.pantheon.as_ref().map(|pieces| {
+            pieces.iter().map(|&(id, slot)| serde_json::json!({ "id": id, "slot": (slot != 0).then_some(slot) })).collect::<Vec<_>>()
+        }),
+        "pantheonAt": sheet.pantheon_at,
         // The whole sheet as sent at the last login or character switch
         // (buffs on then included), before any change after it; null when
         // the meter wasn't running at that login.
@@ -606,7 +703,8 @@ pub fn code(sheet: &Sheet, now_ms: i64) -> String {
 /// companion app's "Copy build code"): titles, wings, pets, Genus and combat
 /// power, from what the sheet has. A JSON object (`v` 1; `t` title ids, `w`
 /// `[wing, enchant]`, `p` `{pet: level}`, `g` `{board: {l: Insight level, s:
-/// [[slot 1-based, EStat, raw value]]}}` with the preset in use, `k` `[combat
+/// [[slot 1-based, EStat, raw value]]}}` with the preset in use, `c` the
+/// closet's Collection Effect points `{category name: points}`, `k` `[combat
 /// power, unix s]`), zlib, base64url without padding. A part not seen yet is
 /// left out; `None` with none at all. The format as its app writes it
 /// (2026-12-18): no checksum or signature, only `v`.
@@ -625,6 +723,10 @@ pub fn planner_code(sheet: &Sheet, now_ms: i64) -> Option<String> {
         w.sort_unstable();
         w.dedup_by_key(|x| x.0);
         m.insert("w".into(), Value::Array(w.into_iter().map(|(id, lv)| json!([id, lv])).collect()));
+    }
+    // The closet's Collection Effect points by category name (`c`).
+    if let Some(points) = &sheet.closet {
+        m.insert("c".into(), Value::Object(closet_json(points)));
     }
     if let Some(g) = &sheet.genus {
         if !g.pets.is_empty() {
@@ -718,11 +820,16 @@ mod tests {
             skills: crate::capture::skills::parse_levels(include_bytes!("capture/skill_levels_sample.bin")).unwrap(),
             specialities: crate::capture::skills::parse_specialities(include_bytes!("capture/skill_specialities_sample.bin")).unwrap(),
             skills_at: Some(4),
+            skill_bar: Vec::new(),
             titles: None,
             titles_worn: Vec::new(),
             titles_at: None,
             wings: None,
             wings_at: None,
+            closet: None,
+            closet_at: None,
+            pantheon: None,
+            pantheon_at: None,
         }
     }
 

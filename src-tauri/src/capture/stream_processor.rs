@@ -375,6 +375,10 @@ impl StreamProcessor {
         if let Some(levels) = crate::capture::skills::parse_levels(packet) {
             self.data_storage.note_skill_levels(levels);
         }
+        // One learnt, levelled or unlearnt between them (a Stigma's points).
+        if let Some(change) = crate::capture::skills::parse_change(packet) {
+            self.data_storage.note_skill_change(change);
+        }
         if let Some(chosen) = crate::capture::skills::parse_specialities(packet) {
             self.data_storage.note_specialities(chosen);
         }
