@@ -696,7 +696,7 @@ impl StreamProcessor {
         }
     }
 
-    // ===== KINAH TODAY AND ABYSS POINTS (A5 FF, A6 FF, A9 FF, AB FF) =====
+    // ===== KINAH TODAY AND ABYSS POINTS (A5-A7 FF, A9 FF, AB-AC FF) =====
 
     /// The Kinah gained today and the week's Abyss Points, for plugins. At a
     /// login or transfer the Abyss Points come just before the list and
@@ -716,8 +716,13 @@ impl StreamProcessor {
         match packet.get(offset..offset + 2) {
             // Kinah gained today, at login (`a5`) and each gain (`a6`):
             // `<kinah u64> <now u64 ms>`, at most the daily 1000000, the
-            // time between 2025 and 2028.
-            Some([op @ (0xA5 | 0xA6), 0xFF]) if body.len() == 16 => {
+            // time between 2025 and 2028. A December 2026 build moved this
+            // run of opcodes up by one: the gains come as `a7` (297, 583,
+            // 825 as picked up, 2026-12-19) and no `a6` or `a5` came in hours
+            // of play, so a login's is likely `a6` now. Taken as a gain, it
+            // still comes after the login's list (which clears the last
+            // character's) and goes to whoever the self record names.
+            Some([op @ (0xA5 | 0xA6 | 0xA7), 0xFF]) if body.len() == 16 => {
                 let kinah = u64::from_le_bytes(body[..8].try_into().unwrap());
                 let at = i64::from_le_bytes(body[8..].try_into().unwrap());
                 if kinah <= 1_000_000 && (1_735_689_600_000..1_861_920_000_000).contains(&at) {
@@ -738,7 +743,9 @@ impl StreamProcessor {
             // not `a9` (its `a9` is two bytes now): the same `<points u64>
             // <limit u64>`, at a login and with every gain (132456 of
             // 2500000, then 133369 for the 913 the game said, 2026-11-02).
-            Some([0xAB, 0xFF]) if body.len() == 16 => {
+            // `ac` since the December 2026 build (72549 of 6000000,
+            // 2026-12-19), with no 16-byte `ab` left.
+            Some([0xAB | 0xAC, 0xFF]) if body.len() == 16 => {
                 let points = u64::from_le_bytes(body[..8].try_into().unwrap());
                 let limit = u64::from_le_bytes(body[8..].try_into().unwrap());
                 if (1..=1_000_000_000).contains(&limit) && points <= limit {
@@ -5486,6 +5493,23 @@ mod tests {
         assert_eq!(storage.kinah_today_at(now), Some(1534));
         let list = storage.entry_list();
         assert_eq!((list.owner.as_deref(), list.kinah_today), (Some("Alt"), Some(1534)));
+    }
+
+    /// The December 2026 build's Kinah gains (`a7`) and Abyss Points (`ac`),
+    /// as captured on 2026-12-19.
+    #[test]
+    fn kinah_and_abyss_points_after_the_december_build() {
+        let (storage, mut p) = processor();
+        let now = 1_797_651_000_000; // 2026-12-19 03:30 UTC
+        p.set_override_timestamp(Some(now));
+        storage.set_local_identity_from_game(1030, Some("Main".into()));
+        p.parse_perfect_packet(&hex("13a7ff2901000000000000c33db98ba2010000"));
+        assert_eq!(storage.kinah_today_at(now), Some(297));
+        p.parse_perfect_packet(&hex("13a7ff4702000000000000d18eb98ba2010000"));
+        assert_eq!(storage.kinah_today_at(now), Some(583));
+        p.parse_perfect_packet(&hex("13acff851b010000000000808d5b0000000000"));
+        storage.set_local_identity_from_game(1030, Some("Main".into()));
+        assert_eq!(storage.abyss_points_at(now), Some((72_581, 6_000_000)));
     }
 
     /// The login list after the game's 2026-10-29 change: id 3 comes as two

@@ -959,7 +959,8 @@ struct Inner {
     craft_counts: std::collections::BTreeMap<u32, u32>,
     /// Kinah gained today with the game's time of it (unix ms), and Abyss
     /// Points this week with the week's limit and when seen (`a5 ff` /
-    /// `a6 ff`, `a9 ff`). A login's (`a9 ff` just before its list, `a5 ff`
+    /// `a6 ff`, `a9 ff`; `a7 ff` and `ac ff` since a December 2026 build). A
+    /// login's (`a9 ff` just before its list, `a5 ff`
     /// just after) wait in `login_kinah` / `login_abyss_points` for the self
     /// record, so they never show under the character before.
     kinah_today: Option<(u64, i64)>,
