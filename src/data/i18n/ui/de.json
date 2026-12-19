@@ -522,7 +522,13 @@
       "sourceLayout": "Gesamtes Layout (über das Spiel strecken)",
       "sourceFpPin": "Flugkraft-Pin",
       "sourceDamageNumbers": "Schwebende Zahlen",
-      "sourceWidget": "Widget: {name}"
+      "sourceWidget": "Widget: {name}",
+      "appTitle": "Handy-/Tablet-App",
+      "appHelp": "Scanne diesen Code mit der Kamera deines Handys oder Tablets (oder in der App AiDPS Companion für iPhone, iPad und Android), um das Meter dort zu sehen. Das Gerät muss im selben Netzwerk sein wie dieser Computer.",
+      "appHide": "Meter hier ausblenden, während die App verbunden ist",
+      "appConnected": "Verbundene Apps: {count}",
+      "appShowCode": "Kopplungscode anzeigen",
+      "appHideCode": "Kopplungscode ausblenden"
     },
     "version": "Version",
     "update": {

@@ -522,7 +522,13 @@
       "sourceLayout": "Diseño completo (estíralo sobre el juego)",
       "sourceFpPin": "Indicador de poder de vuelo",
       "sourceDamageNumbers": "Números flotantes",
-      "sourceWidget": "Widget: {name}"
+      "sourceWidget": "Widget: {name}",
+      "appTitle": "App para móvil / tableta",
+      "appHelp": "Escanea este código con la cámara de tu móvil o tableta (o en la app AiDPS Companion para iPhone, iPad y Android) para ver el medidor allí. El dispositivo debe estar en la misma red que este ordenador.",
+      "appHide": "Ocultar el medidor aquí mientras la app esté conectada",
+      "appConnected": "Apps conectadas: {count}",
+      "appShowCode": "Mostrar código de emparejamiento",
+      "appHideCode": "Ocultar código de emparejamiento"
     },
     "version": "Versión",
     "update": {

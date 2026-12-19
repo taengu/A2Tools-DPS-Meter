@@ -530,7 +530,13 @@
       "sourceLayout": "Tam düzen (oyun alanına sığdırın)",
       "sourceFpPin": "Sabit uçuş gücü göstergesi",
       "sourceDamageNumbers": "Uçan sayılar",
-      "sourceWidget": "Araç: {name}"
+      "sourceWidget": "Araç: {name}",
+      "appTitle": "Telefon / tablet uygulaması",
+      "appHelp": "Ölçeri orada görmek için bu kodu telefonunuzun veya tabletinizin kamerasıyla (ya da iPhone, iPad ve Android için AiDPS Companion uygulamasında) tarayın. Cihaz bu bilgisayarla aynı ağda olmalıdır.",
+      "appHide": "Uygulama bağlıyken ölçeri burada gizle",
+      "appConnected": "Bağlı uygulamalar: {count}",
+      "appShowCode": "Eşleştirme kodunu göster",
+      "appHideCode": "Eşleştirme kodunu gizle"
     },
     "version": "Sürüm",
     "update": {

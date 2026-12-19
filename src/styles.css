@@ -2333,6 +2333,44 @@ body:not(.noStatColours) .metricMenu:not(.targetMenu) .metricMenuItem.isShown .m
   line-height: 1.4;
   color: rgba(255, 255, 255, 0.5);
 }
+/* The companion app: its pairing QR code beside a line of help. */
+.settingsPanel .streamOverlayAppBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 0 4px;
+  min-width: 0;
+}
+.settingsPanel .streamOverlayAppPair {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.settingsPanel .streamOverlayAppQr {
+  flex: 0 0 auto;
+  width: 132px;
+  height: 132px;
+  border-radius: 6px;
+  background: #fff;
+  image-rendering: pixelated;
+}
+.settingsPanel .streamOverlayAppText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.settingsPanel .streamOverlayAppPairBtn {
+  align-self: flex-start;
+}
+.settingsPanel .streamOverlayAppConnected {
+  font-size: 11.5px;
+  color: var(--success-fill, #5bd18b);
+}
+.settingsPanel .streamOverlayAppConnected:empty {
+  display: none;
+}
 /* One URL for each other piece (the whole layout, the flight power pin, …). */
 .settingsPanel .streamOverlaySourcesBlock {
   display: flex;
