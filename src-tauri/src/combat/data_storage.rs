@@ -1976,7 +1976,8 @@ impl DataStorage {
         true
     }
 
-    /// The server's login record (`53 20`) named `entity_id` as you.
+    /// The server's login record (`53 20`; `17 D2` since the December 2026
+    /// build) named `entity_id` as you.
     ///
     /// It is sent once as you enter the world (login, character switch,
     /// server transfer), just before the map load: on 2026-11-12 (Global)

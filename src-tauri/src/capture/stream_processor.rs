@@ -2696,12 +2696,55 @@ fn login_start(packet: &[u8]) -> bool {
     packet.len() == 8 && packet.get(1..3) == Some(&[0x63, 0xE2])
 }
 
+/// The login record since the game's December 2026 build: `17 D2`, sent at
+/// the same moment (55 ms after the login's start, 2026-12-19, Global).
+///
+/// ```text
+/// <len> 17 D2 <6 bytes> <dbid i64> <372 bytes not read>
+///       <option data: varint length, <size u32> 78 9C ...> <entity varint>
+/// ```
+///
+/// The skill and customizing fields that followed the option data are gone:
+/// the entity (8008, the one the self record named 8 s later) ends the
+/// packet. The bytes before it are compressed, so the entity is not read
+/// back from the end: the option data is found by its zlib header, and must
+/// run up to a varint that ends the packet exactly.
+fn login_record_december(packet: &[u8], body: usize) -> Option<(u64, i32)> {
+    let dbid = u64::from_le_bytes(packet.get(body + 6..body + 14)?.try_into().ok()?);
+    let first = body + 14;
+    let mut from = first;
+    while let Some(i) = packet.get(from..)?.windows(2).position(|w| w == [0x78, 0x9C]) {
+        let zlib = from + i;
+        from = zlib + 1;
+        let Some(options) = zlib.checked_sub(4) else { continue };
+        for v_len in 1..=3usize {
+            let Some(v_at) = options.checked_sub(v_len).filter(|&v| v >= first) else { break };
+            let v = read_varint(packet, v_at);
+            if v.length != v_len as i32 || v.value < 0 {
+                continue;
+            }
+            let entity_at = options + v.value as usize;
+            if entity_at >= packet.len() {
+                continue;
+            }
+            let id = read_varint(packet, entity_at);
+            if id.length > 0 && entity_at + id.length as usize == packet.len() && (100..=9_999_999).contains(&id.value) {
+                return Some((dbid, id.value));
+            }
+        }
+    }
+    None
+}
+
 fn login_record(packet: &[u8]) -> Option<(u64, i32)> {
     let len = read_varint(packet, 0);
     if len.length <= 0 {
         return None;
     }
     let mut at = len.length as usize;
+    if packet.get(at..at + 2)? == [0x17, 0xD2] {
+        return login_record_december(packet, at + 2);
+    }
     if packet.get(at..at + 2)? != [0x53, 0x20] {
         return None;
     }
@@ -5951,6 +5994,36 @@ mod tests {
         let mut packet = vec![(len as u8) | 0x80, (len >> 7) as u8];
         packet.extend(body);
         packet
+    }
+
+    /// A login record shaped like the one of 2026-12-19 (`17 D2`): the
+    /// option data's 1,495 bytes (a size, then zlib) run up to entity 8008
+    /// (`c8 3e`), which ends the packet after a byte with its high bit set.
+    fn december_login_bytes(cut: usize) -> Vec<u8> {
+        let mut body = vec![0x17, 0xD2, 0xf0, 0x06, 0, 0, 0, 0];
+        body.extend(0x0518_0000_0003_9895u64.to_le_bytes());
+        body.extend([0x00, 0x01, 0xde, 0x02]);
+        body.extend(vec![0x64; 368]);
+        body.extend([0xd7, 0x0b, 0x4a, 0x1e, 0x00, 0x00, 0x78, 0x9c]);
+        body.extend(vec![0x55; 1495 - 7]);
+        body.push(0xb6);
+        body.extend([0xc8, 0x3e]);
+        body.truncate(body.len() - cut);
+        let len = body.len() as u32 + 2;
+        let mut packet = vec![(len as u8) | 0x80, (len >> 7) as u8];
+        packet.extend(body);
+        packet
+    }
+
+    #[test]
+    fn the_december_login_record_names_you() {
+        let p = december_login_bytes(0);
+        assert_eq!(p.len(), 1889, "as long as the one captured");
+        assert_eq!(login_record(&p), Some((0x0518_0000_0003_9895, 8008)));
+        assert_eq!(login_record(&december_login_bytes(1)), None, "cut short");
+        let mut other = p.clone();
+        other[3] = 0xD3;
+        assert_eq!(login_record(&other), None, "another opcode");
     }
 
     /// A Dimensional Invasion opening (2026-11-13 20:30 UTC+8): its 3-minute
