@@ -21,10 +21,17 @@
 //!                     18190000...): not known yet
 //! duration varint     0 for most skills; ms for some (600, 2600, 3550,
 //!                     20000): a cast or hold time, by the look of it
-//! charge_level u8     1-4, with `extras` bit 4 (Sorcerer 1335xxxx): a
-//!                     charged skill's level
-//! charge_ms varint    2100-13100, with `extras` bit 8: how long it was held
+//! charge_level u8     with `extras` bit 4: the charges left after this
+//!                     use, of a skill with charges (Skill AutoLoadType
+//!                     Time); bit 8 without bit 4: none left
+//! charge_ms varint    with `extras` bit 8: ms until its next charge is back
 //! ```
+//!
+//! The two charge fields come only on skills with charges (every one of
+//! 42,720 casts after the 2026-12-16 patch, the count never above the
+//! skill's AutoLoadCount): Judgment's five went 4/6500, 3/5900, 2/5350,
+//! 1/4750, then none/4150. Once read as a charged skill's level and a hold
+//! time. Your own are sent to plugins (`DataStorage::own_charges_since`).
 //!
 //! Every `02 38` in seven Global captures after the 2026-12-16 patch (46,511
 //! casts: two players' dev logs and the developer's own) reads to its last

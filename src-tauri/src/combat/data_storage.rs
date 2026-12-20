@@ -685,6 +685,9 @@ pub struct DataStorage {
     titles_wings: Mutex<(u64, Option<(Option<String>, OwnTitlesWings)>)>,
     /// Your blocks and evades, numbered, for plugins (`own_events_since`).
     own_events: Mutex<OwnEvents>,
+    /// Your skills' charges as your casts give them, numbered, for plugins
+    /// (`own_charges_since`).
+    own_charges: Mutex<OwnCharges>,
     /// Your quick-slot bar's slots (`capture::quick_slots`), with whose.
     skill_bar: Mutex<Option<(Option<String>, Vec<crate::capture::quick_slots::Slot>)>>,
     /// The character a meter started mid-game takes to be playing, with its
@@ -1195,6 +1198,7 @@ impl DataStorage {
             assumed: Mutex::new(None),
             skill_preset: Mutex::new(None),
             own_events: Mutex::new(OwnEvents::default()),
+            own_charges: Mutex::new(OwnCharges::default()),
             loot: Mutex::new(Default::default()),
             gathering: Mutex::new(Default::default()),
             power: Mutex::new(Default::default()),
@@ -3669,6 +3673,13 @@ impl DataStorage {
         (log.seq != seq).then(|| (log.seq, log.events.iter().filter(|(s, _, _)| *s > seq).map(|(_, at, k)| (*at, *k)).collect()))
     }
 
+    /// Your skills' charges since `seq` was read, as your casts gave them,
+    /// and the count to ask with next time; None when there are none.
+    pub fn own_charges_since(&self, seq: u64) -> Option<(u64, Vec<OwnCharge>)> {
+        let log = self.own_charges.lock();
+        (log.seq != seq).then(|| (log.seq, log.events.iter().filter(|e| e.seq > seq).cloned().collect()))
+    }
+
     /// The kills, assists and deaths counted since `seq` was read, and the
     /// count to ask with next time; None when there are none.
     pub fn kda_since(&self, seq: u64) -> Option<(u64, Vec<KdaEvent>)> {
@@ -4762,6 +4773,26 @@ impl DataStorage {
     /// A whole `02 38` as `capture::skill_cast` reads it, at `at_ms`: the
     /// latest RECENT_CASTS are kept (`recent_casts`).
     pub fn keep_cast(&self, at_ms: i64, cast: crate::capture::skill_cast::SkillCast) {
+        // One of yours with its charges: how many are left and when the next
+        // is back, as the game counts them (`skill_cast`'s charge fields).
+        if cast.extras & 0x0C != 0 && self.local_player_id() == Some(i64::from(cast.caster)) {
+            let mut log = self.own_charges.lock();
+            log.seq += 1;
+            let seq = log.seq;
+            if log.events.len() == 256 {
+                log.events.pop_front();
+            }
+            log.events.push_back(OwnCharge {
+                seq,
+                at: at_ms,
+                skill: cast.skill,
+                charges: cast.charge_level.unwrap_or(0),
+                next_ms: cast.charge_ms.unwrap_or(0),
+            });
+            drop(log);
+            // At once, as blocks and evades are.
+            crate::capture::frame_tap::wake();
+        }
         let mut casts = self.recent_casts.lock();
         if casts.len() == RECENT_CASTS {
             casts.pop_front();
@@ -5863,6 +5894,26 @@ struct OwnEvents {
     events: VecDeque<(u64, i64, &'static str)>,
 }
 
+/// Your skills' charges, numbered (`DataStorage::own_charges_since`).
+#[derive(Default)]
+struct OwnCharges {
+    seq: u64,
+    events: VecDeque<OwnCharge>,
+}
+
+/// One of your casts of a skill with charges: the charges left after it and
+/// the ms until the next is back (0 when all are), when (`at`, unix ms).
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OwnCharge {
+    #[serde(skip)]
+    pub seq: u64,
+    pub at: i64,
+    pub skill: i32,
+    pub charges: u8,
+    pub next_ms: u32,
+}
+
 /// Your titles and wings as last listed; `None` until a list came.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct OwnTitlesWings {
@@ -5992,6 +6043,33 @@ mod tests {
         assert!(s.own_events_since(seq).is_none());
         s.append_no_damage_hit(42, 900, 1_000_000, NoDamageHit::Miss);
         assert_eq!(s.own_events_since(seq).unwrap().1.len(), 1, "only the new one");
+    }
+
+    /// Your casts' charges go to plugins (Cooldowns), as the game counts them;
+    /// anyone else's and casts without charges don't.
+    #[test]
+    fn your_casts_charges_are_numbered_for_plugins() {
+        let s = DataStorage::new();
+        s.set_local_player_id(Some(0x2494));
+        let frame = |hex: &str| {
+            let body: Vec<u8> = hex.split_whitespace().map(|b| u8::from_str_radix(b, 16).unwrap()).collect();
+            let mut f = vec![(body.len() + 3 + 3) as u8, 0x02, 0x38];
+            f.extend(body);
+            crate::capture::skill_cast::parse(&f).unwrap()
+        };
+        s.keep_cast(1_000, frame("94 49 0c 5e 4e a9 00 e4 00 94 49 27 47 da 42 90 4e 01 00 01 e8 84 01"));
+        s.keep_cast(2_000, frame("94 49 08 5e 4e a9 00 e4 00 94 49 27 47 da 42 90 4e 01 00 d0 5a"));
+        s.keep_cast(3_000, frame("94 49 00 a8 f5 ae 00 02 00 94 49 04 b6 ba c0 e1 75 01 b8 8e 03"));
+        let (seq, events) = s.own_charges_since(0).unwrap();
+        assert_eq!(
+            events.iter().map(|e| (e.at, e.skill, e.charges, e.next_ms)).collect::<Vec<_>>(),
+            vec![(1_000, 11_095_646, 1, 17_000), (2_000, 11_095_646, 0, 11_600)],
+            "one left, then none; the cast without charges isn't one"
+        );
+        assert!(s.own_charges_since(seq).is_none());
+        s.set_local_player_id(Some(7));
+        s.keep_cast(4_000, frame("94 49 0c 5e 4e a9 00 e4 00 94 49 27 47 da 42 90 4e 01 00 01 e8 84 01"));
+        assert!(s.own_charges_since(seq).is_none(), "someone else's");
     }
 
     /// The plugin decoders' `"npc"` filter: a spawned monster, or an unnamed

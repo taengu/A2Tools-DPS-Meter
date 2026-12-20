@@ -876,6 +876,7 @@ impl PluginHost {
                 let mut market_seq = 0u64;
                 let mut kda_seq = 0u64;
                 let mut own_events_seq = 0u64;
+                let mut own_charges_seq = 0u64;
                 let mut target_seq = 0u64;
                 let mut stats_seq = 0u64;
                 let mut sheets_seq = 0u64;
@@ -1049,6 +1050,17 @@ impl PluginHost {
                             own_events_seq = next;
                             for (at, kind) in events {
                                 host.queue_permitted("events:character", "combatEvent", at, serde_json::json!({ "kind": kind }));
+                            }
+                        }
+                    }
+                    // Your skills' charges, as your casts give them (meter
+                    // 2.1.30 on): the game's own count, for Cooldowns.
+                    if let Some(state) = app.try_state::<AppState>() {
+                        if let Some((next, events)) = state.data_storage.own_charges_since(own_charges_seq) {
+                            own_charges_seq = next;
+                            for e in events {
+                                let data = serde_json::to_value(&e).unwrap_or_default();
+                                host.queue_permitted("events:character", "skillCharges", e.at, data);
                             }
                         }
                     }

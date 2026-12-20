@@ -116,6 +116,10 @@
 //                                              or perfect block) or that missed you ("evade"), as it
 //                                              comes (permission "events:character", meter 2.1.27 on):
 //                                              the game shortens some skills' cooldowns on these
+//   a2.on("skillCharges", (c) => ...)        one of your skills with charges used, as the game counts
+//                                              them (permission "events:character", meter 2.1.30 on):
+//                                              c = { skill, charges (left after this use), nextMs (until
+//                                              the next is back), at }
 //   a2.on("target", (t) => ...)               what you selected, as you select it (permission "events:target",
 //                                              meter 2.1.25 on): t = { entityId, player, name, class, level,
 //                                              gearScore, combatPower, legion, serverId, abyssGrade, side
