@@ -234,6 +234,12 @@ pub fn apply(app: &tauri::AppHandle) {
         return;
     }
     for label in list.drain(..) {
+        // A widget its plugin closed while the menu was open stays hidden:
+        // shown again, its plugin thought it closed and its X did nothing
+        // (Dice Rolls' card, Hirai, 2026-12-20).
+        if crate::plugins::widgets::is_closed(&label) {
+            continue;
+        }
         if let Some(window) = app.get_webview_window(&label) {
             if !crate::platform::window::reveal_in_place(&window) {
                 crate::platform::window::show_on_top_without_focus(&window);
