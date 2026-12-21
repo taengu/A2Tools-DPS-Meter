@@ -1275,6 +1275,15 @@ async fn stream_overlay_configure(
 }
 
 #[cfg(feature = "online")]
+/// The companion app's pairing code (a QR code, SVG) while the overlay runs:
+/// asked for by "Show pairing code" only, never part of the status.
+#[tauri::command]
+fn stream_overlay_pair_code(app: tauri::AppHandle) -> Option<String> {
+    let state = app.state::<AppState>();
+    state.stream_overlay.pair_code(&state.settings)
+}
+
+#[cfg(feature = "online")]
 /// A fresh overlay key: every URL handed out before stops working.
 #[tauri::command]
 async fn stream_overlay_new_key(app: tauri::AppHandle) -> Result<crate::stream_overlay::Status, String> {
@@ -2684,6 +2693,12 @@ fn stream_overlay_status() -> Result<serde_json::Value, String> {
 async fn stream_overlay_configure(enabled: bool, port: u16) -> Result<serde_json::Value, String> {
     let _ = (enabled, port);
     Err(NOT_IN_THIS_BUILD.into())
+}
+
+#[cfg(not(feature = "online"))]
+#[tauri::command]
+fn stream_overlay_pair_code() -> Option<String> {
+    None
 }
 
 #[cfg(not(feature = "online"))]
@@ -5637,6 +5652,7 @@ pub fn run() {
             stream_overlay_status,
             stream_overlay_configure,
             stream_overlay_new_key,
+            stream_overlay_pair_code,
             stream_overlay_look,
             account_begin_link,
             account_sign_out,

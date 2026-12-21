@@ -70,9 +70,6 @@ pub struct Status {
     pub error: Option<String>,
     /// Every Browser Source there is now, on the first address.
     pub sources: Vec<Source>,
-    /// The companion app's pairing link and its QR code (SVG), when running.
-    pub pair_url: Option<String>,
-    pub pair_qr: Option<String>,
     /// How many companion apps are reading the feed now.
     pub apps_connected: usize,
 }
@@ -189,6 +186,19 @@ impl Manager {
         }
     }
 
+    /// The companion app's pairing code, a QR code (SVG) of its pairing link,
+    /// while the feed runs: built only when Settings asks for it ("Show
+    /// pairing code"), as it holds the key.
+    pub fn pair_code(&self, settings: &Settings) -> Option<String> {
+        let port = self.running.lock().as_ref().map(|r| r.server.local_addr().port())?;
+        let token = settings.get(TOKEN_KEY).filter(|t| !t.is_empty())?;
+        let ips = lan_ipv4s();
+        if !enabled(settings) || ips.is_empty() {
+            return None;
+        }
+        discovery::qr_svg(&discovery::pair_url(&ips, port, &token))
+    }
+
     pub fn status(&self, settings: &Settings) -> Status {
         let enabled = enabled(settings);
         let running = self.running.lock();
@@ -196,9 +206,6 @@ impl Manager {
         let token = settings.get(TOKEN_KEY).unwrap_or_default();
         let ips = if enabled && !token.is_empty() { lan_ipv4s() } else { Vec::new() };
         let urls = ips.iter().map(|ip| overlay_url(*ip, port, &token)).collect();
-        let pair_url = (running.is_some() && !ips.is_empty())
-            .then(|| discovery::pair_url(&ips, port, &token, &discovery::computer_name()));
-        let pair_qr = pair_url.as_deref().and_then(discovery::qr_svg);
         Status {
             enabled,
             running: running.is_some(),
@@ -206,8 +213,6 @@ impl Manager {
             urls,
             error: if enabled { self.error.lock().clone() } else { None },
             sources: Vec::new(),
-            pair_url,
-            pair_qr,
             apps_connected: if running.is_some() { server::app_watchers() } else { 0 },
         }
     }

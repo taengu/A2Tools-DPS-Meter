@@ -8787,7 +8787,7 @@ class DpsApp {
     // The QR code holds the key: shown only when asked for (it could end up
     // on a stream otherwise), and hidden again when Settings goes away.
     let pairShown = false;
-    let lastQr = "";
+    let pairCode = "";
     if (!checkbox || !details || !portInput || !newKeyBtn || !urlsEl || !statusEl) return;
     const t = (key, fallback) => window.i18n?.t?.(key, fallback) ?? fallback;
     let lastPort = 18731;
@@ -8875,13 +8875,14 @@ class DpsApp {
       }
 
       // The companion app: how many apps read the feed now, and, when asked
-      // for, a QR code holding the pairing link (an SVG the backend draws).
-      if (appBlock && appQr) {
-        const qr = typeof status.pairQr === "string" ? status.pairQr : "";
-        lastQr = qr;
-        appBlock.style.display = enabled && qr ? "" : "none";
-        if (!enabled || !qr) pairShown = false;
-        showPair();
+      // for, a QR code holding the pairing link (showPair).
+      if (appBlock) {
+        const up = enabled && !!status.running;
+        appBlock.style.display = up ? "" : "none";
+        if (!up && pairShown) {
+          pairShown = false;
+          showPair();
+        }
         if (appConnected) {
           const count = Number(status.appsConnected) || 0;
           appConnected.textContent = count > 0
@@ -8972,13 +8973,19 @@ class DpsApp {
       });
     }
     newKeyBtn.addEventListener("click", () => {
+      // A shown pairing code holds the old key.
+      if (pairShown) {
+        pairShown = false;
+        showPair();
+      }
       request(() => bridge.streamOverlayNewKey(), { mutate: true });
     });
     // Off the game's screen while the app shows the meter; the meter reads
     // it every half second.
     function showPair() {
+      if (!pairShown) pairCode = "";
       if (!appPair || !appQr) return;
-      const src = pairShown && lastQr ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(lastQr)}` : "";
+      const src = pairShown && pairCode ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(pairCode)}` : "";
       if (appQr.getAttribute("src") !== src) {
         if (src) appQr.setAttribute("src", src);
         else appQr.removeAttribute("src");
@@ -8991,8 +8998,21 @@ class DpsApp {
         appPairBtn.setAttribute("data-i18n", key);
       }
     }
-    appPairBtn?.addEventListener("click", () => {
-      pairShown = !pairShown;
+    // The code is made when asked for, never sent with the status.
+    appPairBtn?.addEventListener("click", async () => {
+      if (pairShown) {
+        pairShown = false;
+        showPair();
+        return;
+      }
+      let code = null;
+      try {
+        code = await bridge.streamOverlayPairCode();
+      } catch {
+        code = null;
+      }
+      pairShown = typeof code === "string" && code.length > 0;
+      pairCode = pairShown ? code : "";
       showPair();
     });
     document.addEventListener("visibilitychange", () => {

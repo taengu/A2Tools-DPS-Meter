@@ -2,8 +2,10 @@
 //! finds the meter and pairs with it. The same on Windows, Linux and macOS.
 //!
 //! The app reads the same feed OBS does (`/overlay/events`), so it needs the
-//! address, the port and the key. Settings shows them as a QR code
-//! (`pair_url`, `qr_svg`); scanned once, the app keeps the key.
+//! address, the port and the key. Settings shows them as a QR code when
+//! asked for (`pair_url`, `qr_svg`); scanned once, the app keeps the key.
+//! Neither the code nor the announcement names the computer, which often
+//! names its owner: both use `instance_name` (the app can rename it).
 //!
 //! While the feed is on, the meter also announces it on the local network as
 //! a `_a2dps._tcp` service (mDNS / Bonjour, `Announcer`), so the app finds it
@@ -35,47 +37,15 @@ pub fn key_id(key: &str) -> String {
     digest.iter().take(6).map(|b| format!("{b:02x}")).collect()
 }
 
-/// This computer's name as people know it ("Jane's MacBook Pro",
-/// "GAMING-PC"), in the pairing link: the app names the meter it paired
-/// with by it. Only in the QR code, never announced. Falls back to "AiDPS".
-pub fn computer_name() -> String {
-    let name = platform_computer_name().map(|n| n.trim().to_string()).filter(|n| !n.is_empty());
-    let mut name = name.unwrap_or_else(|| "AiDPS".into());
-    // A DNS label holds 63 bytes; cut on a character boundary.
-    while name.len() > 63 {
-        name.pop();
-    }
-    name
-}
-
-#[cfg(windows)]
-fn platform_computer_name() -> Option<String> {
-    std::env::var("COMPUTERNAME").ok()
-}
-
-#[cfg(target_os = "macos")]
-fn platform_computer_name() -> Option<String> {
-    let out = std::process::Command::new("/usr/sbin/scutil").args(["--get", "ComputerName"]).output().ok()?;
-    out.status.success().then(|| String::from_utf8_lossy(&out.stdout).into_owned())
-}
-
-#[cfg(target_os = "linux")]
-fn platform_computer_name() -> Option<String> {
-    std::fs::read_to_string("/proc/sys/kernel/hostname").ok()
-}
-
-#[cfg(not(any(windows, target_os = "macos", target_os = "linux")))]
-fn platform_computer_name() -> Option<String> {
-    None
-}
-
-/// The link the QR code holds: `a2dps://pair?h=<ip>[,<ip>…]&p=<port>&k=<key>&n=<name>`.
-pub fn pair_url(ips: &[Ipv4Addr], port: u16, key: &str, name: &str) -> String {
+/// The link the QR code holds: `a2dps://pair?h=<ip>[,<ip>…]&p=<port>&k=<key>&n=<name>`,
+/// the name the one the meter is announced by.
+pub fn pair_url(ips: &[Ipv4Addr], port: u16, key: &str) -> String {
     let hosts: Vec<String> = ips.iter().map(|ip| ip.to_string()).collect();
+    let name = instance_name(&key_id(key));
     format!(
         "{PAIR_SCHEME}://pair?h={}&p={port}&k={key}&n={}",
         hosts.join(","),
-        urlencoding::encode(name)
+        urlencoding::encode(&name)
     )
 }
 
@@ -171,9 +141,10 @@ mod tests {
     }
 
     #[test]
-    fn the_pairing_link_carries_every_address_and_an_encoded_name() {
-        let url = pair_url(&[Ipv4Addr::new(192, 168, 1, 5), Ipv4Addr::new(10, 0, 0, 2)], 18731, "abc", "My PC");
-        assert_eq!(url, "a2dps://pair?h=192.168.1.5,10.0.0.2&p=18731&k=abc&n=My%20PC");
+    fn the_pairing_link_carries_every_address_and_the_neutral_name() {
+        let url = pair_url(&[Ipv4Addr::new(192, 168, 1, 5), Ipv4Addr::new(10, 0, 0, 2)], 18731, "abc");
+        let name = instance_name(&key_id("abc")).replace(' ', "%20");
+        assert_eq!(url, format!("a2dps://pair?h=192.168.1.5,10.0.0.2&p=18731&k=abc&n={name}"));
     }
 
     #[test]
