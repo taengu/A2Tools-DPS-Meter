@@ -196,8 +196,23 @@ pub fn configuration_focused(app: &tauri::AppHandle) -> bool {
 
 /// Whether window `label` is to stay hidden now: AION2 closed, and its
 /// plugins (all the dock's shown ones) set to hide then.
-fn window_game_hides(app: &tauri::AppHandle, label: &str) -> bool {
+pub(crate) fn window_game_hides(app: &tauri::AppHandle, label: &str) -> bool {
     !GAME_OPEN.load(std::sync::atomic::Ordering::Relaxed) && all_listed(&window_plugins(app, label), &hide_closed(app))
+}
+
+/// A panel or dock hidden while the focus rule held it must stay hidden.
+pub(crate) fn window_intentionally_hidden(app: &tauri::AppHandle, label: &str) -> bool {
+    if hotkey_hidden().lock().unwrap_or_else(|e| e.into_inner()).contains(label) {
+        return true;
+    }
+    if label == dock::LABEL {
+        return dock::shown_members(app).is_empty();
+    }
+    let Some(id) = label.strip_prefix("plugin-") else { return false };
+    app.try_state::<AppState>()
+        .and_then(|state| state.settings.get(WINDOWS_KEY))
+        .and_then(|json| serde_json::from_str::<Value>(&json).ok())
+        .is_some_and(|windows| windows.get(id).and_then(Value::as_str) == Some("hidden"))
 }
 
 /// Whether `id`'s windows are to stay hidden now: AION2 closed, and the
@@ -218,21 +233,23 @@ pub fn hold_for_game(window: &tauri::WebviewWindow) {
 pub fn sync_game_hiding(app: &tauri::AppHandle) {
     let open = GAME_OPEN.load(std::sync::atomic::Ordering::Relaxed);
     let opted = hide_closed(app);
-    let mut hidden = hidden_for_game().lock().unwrap_or_else(|p| p.into_inner());
     for (label, window) in app.webview_windows() {
         let ids = window_plugins(app, &label);
-        if ids.is_empty() && !hidden.contains(&label) {
-            continue;
-        }
         let hide = !open && all_listed(&ids, &opted);
         if hide {
             let shown = window.is_visible().unwrap_or(false) && !crate::platform::window::is_hidden_in_place(&window);
-            if shown && hidden.insert(label) {
+            if shown && hidden_for_game().lock().unwrap_or_else(|p| p.into_inner()).insert(label) {
                 crate::platform::window::hide_in_place(&window);
             }
-        } else if hidden.remove(&label) {
-            // Closed by its plugin meanwhile: it stays hidden.
-            if widgets::is_closed(&label) {
+            continue;
+        }
+        let was_hidden = hidden_for_game().lock().unwrap_or_else(|p| p.into_inner()).remove(&label);
+        if was_hidden {
+            if widgets::is_closed(&label) || window_intentionally_hidden(app, &label) {
+                continue;
+            }
+            if crate::app::plugin_surface_needs_focus_hold(app, &label) {
+                crate::app::hold_widget_for_focus(&window);
                 continue;
             }
             if !crate::platform::window::reveal_in_place(&window) {
