@@ -1924,8 +1924,12 @@ struct CloseWithGame {
 impl CloseWithGame {
     const CLOSE_AFTER_MS: i64 = 10_000;
 
-    /// Whether to quit now, the game open or not at `now_ms`.
-    fn due(&mut self, game_open: bool, enabled: bool, now_ms: i64) -> bool {
+    /// Whether to quit now. An unknown sample interrupts the close grace.
+    fn due(&mut self, game_open: Option<bool>, enabled: bool, now_ms: i64) -> bool {
+        let Some(game_open) = game_open else {
+            self.closed_since = None;
+            return false;
+        };
         if game_open {
             self.seen_open = true;
             self.closed_since = None;
@@ -5082,6 +5086,7 @@ pub fn run() {
                 // The meter hidden because AION2 is closed (Settings).
                 let mut hidden_closed = false;
                 // Hide while AION2 is closed or while solo, as last checked.
+                let mut game_open = true;
                 let mut closed_or_solo = false;
                 // Close with the game (Settings): whether it has been seen
                 // open this run, and since when it has been closed.
@@ -5173,8 +5178,11 @@ pub fn run() {
                         // hit; no keybind needed (#106, a headless stream).
                         let on = |key: &str| state.settings.get(key).as_deref() == Some("true");
                         if tick_count % 4 == 0 {
-                            let game_open = platform::window_detector::find_aion2_window();
-                            if close_with.due(game_open, on("dpsMeter.closeWithGame"), crate::clock::now_ms()) {
+                            let game_presence = platform::game_running_for_meter_visibility();
+                            if let Some(running) = game_presence {
+                                game_open = running;
+                            }
+                            if close_with.due(game_presence, on("dpsMeter.closeWithGame"), crate::clock::now_ms()) {
                                 tracing::info!("AION2 closed: closing the meter with it (Settings)");
                                 quit_app(handle.clone());
                                 return;
@@ -5716,20 +5724,22 @@ mod tests {
         let mut c = super::CloseWithGame::default();
         let after = super::CloseWithGame::CLOSE_AFTER_MS;
         // Started before the game: waits for it, however long.
-        assert!(!c.due(false, true, 0));
-        assert!(!c.due(false, true, 10 * after));
-        assert!(!c.due(true, true, 11 * after));
+        assert!(!c.due(Some(false), true, 0));
+        assert!(!c.due(Some(false), true, 10 * after));
+        assert!(!c.due(Some(true), true, 11 * after));
         // Closed, then back within the wait (a relaunch): stays.
-        assert!(!c.due(false, true, 12 * after));
-        assert!(!c.due(true, true, 12 * after + after / 2));
-        // Closed for the whole wait: quits.
-        assert!(!c.due(false, true, 13 * after));
-        assert!(!c.due(false, true, 14 * after - 1));
-        assert!(c.due(false, true, 14 * after));
+        assert!(!c.due(Some(false), true, 12 * after));
+        assert!(!c.due(Some(true), true, 12 * after + after / 2));
+        // Unknown interrupts the wait and never marks the game as closed.
+        assert!(!c.due(Some(false), true, 13 * after));
+        assert!(!c.due(None, true, 14 * after));
+        assert!(!c.due(Some(false), true, 15 * after));
+        assert!(!c.due(Some(false), true, 16 * after - 1));
+        assert!(c.due(Some(false), true, 16 * after));
         // The option off: never.
         let mut off = super::CloseWithGame::default();
-        assert!(!off.due(true, false, 0));
-        assert!(!off.due(false, false, 100 * after));
+        assert!(!off.due(Some(true), false, 0));
+        assert!(!off.due(Some(false), false, 100 * after));
     }
 
     // Updates are an online build's: the offline one has no updater.
