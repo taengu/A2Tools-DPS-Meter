@@ -183,7 +183,14 @@
       // (plugin widgets, #77; permission "widgets").
       "widgets.open": ([name, size]) => {
         if (!allowed("widgets")) throw new Error('the plugin lacks the "widgets" permission');
-        return call("plugin_widget_open", { name: String(name), width: Number(size?.width) || 64, height: Number(size?.height) || 64 });
+        const args = { name: String(name), width: Number(size?.width) || 64, height: Number(size?.height) || 64 };
+        if (typeof size?.displayName === "string") args.displayName = size.displayName;
+        return call("plugin_widget_open", args);
+      },
+      "widgets.setDisplayName": ([name, displayName]) => {
+        if (!allowed("widgets")) throw new Error('the plugin lacks the "widgets" permission');
+        if (typeof displayName !== "string") throw new Error("displayName must be a string");
+        return call("plugin_widget_set_display_name", { name: String(name), displayName });
       },
       "widgets.close": ([name]) => {
         if (!allowed("widgets")) throw new Error('the plugin lacks the "widgets" permission');

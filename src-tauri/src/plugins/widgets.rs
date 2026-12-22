@@ -18,6 +18,7 @@ use tauri::{Emitter, Manager};
 
 use super::{host, require, valid_id, window_plugin};
 use crate::app::AppState;
+use crate::config::settings::Settings;
 
 /// Most widgets one plugin may have open.
 const MAX_WIDGETS: usize = 16;
@@ -53,6 +54,53 @@ fn place_key(id: &str, name: &str) -> String {
 /// seconds): `width,height,when`, for its stand-in while the layout is edited.
 fn size_key(id: &str, name: &str) -> String {
     format!("dpsMeter.pluginWidgetSize.{id}.{name}")
+}
+
+fn display_name_key(id: &str, name: &str) -> String {
+    format!("dpsMeter.pluginWidgetDisplayName.{id}.{name}")
+}
+
+fn normalize_display_name(value: &str) -> String {
+    value.trim().chars()
+        .map(|c| if c.is_whitespace() { ' ' } else { c })
+        .filter(|c| !c.is_control())
+        .take(80)
+        .collect::<String>()
+        .trim()
+        .to_owned()
+}
+
+fn store_display_name(settings: &Settings, id: &str, name: &str, value: &str) -> bool {
+    let key = display_name_key(id, name);
+    if value.is_empty() {
+        if settings.get(&key).is_none() {
+            return false;
+        }
+        settings.remove(&key);
+        true
+    } else {
+        settings.set(&key, value)
+    }
+}
+
+// Pair the stored caption with its revision so a hello and a live event
+// can arrive in either order without restoring stale text.
+static CAPTION_REVISION: Mutex<u64> = Mutex::new(0);
+
+fn update_display_name(app: &tauri::AppHandle, id: &str, name: &str, value: &str) {
+    let Some(state) = app.try_state::<AppState>() else { return };
+    let value = normalize_display_name(value);
+    let revision = {
+        let mut revision = CAPTION_REVISION.lock().unwrap_or_else(|p| p.into_inner());
+        if !store_display_name(&state.settings, id, name, &value) {
+            return;
+        }
+        *revision += 1;
+        *revision
+    };
+    let event = serde_json::json!({ "plugin": id, "event": "widget-caption",
+                                    "data": { "displayName": value, "revision": revision } });
+    let _ = app.emit_to(label(id, name), "plugin-event", event);
 }
 
 fn is_locked(app: &tauri::AppHandle, id: &str) -> bool {
@@ -210,6 +258,7 @@ pub async fn plugin_widget_open(
     name: String,
     width: f64,
     height: f64,
+    display_name: Option<String>,
 ) -> Result<(), String> {
     let id = window_plugin(&window, plugin.as_deref())?;
     require(&app, &id, "widgets")?;
@@ -235,7 +284,32 @@ pub async fn plugin_widget_open(
     // first stayed on screen, frozen, which nothing could close (Roster's
     // tracker asked twice 55 ms apart at start, KDE VM, 2026-12-06; Catson).
     let _opening = Opening::claim(label(&id, &name)).await;
-    open(&app, &id, &name, width, height)
+    open(&app, &id, &name, width, height)?;
+    if let Some(value) = display_name {
+        update_display_name(&app, &id, &name, &value);
+    }
+    Ok(())
+}
+
+/// Change a widget's Edit Layout caption even when its window is closed.
+#[tauri::command]
+pub fn plugin_widget_set_display_name(
+    app: tauri::AppHandle,
+    window: tauri::WebviewWindow,
+    plugin: Option<String>,
+    name: String,
+    display_name: String,
+) -> Result<(), String> {
+    let id = window_plugin(&window, plugin.as_deref())?;
+    require(&app, &id, "widgets")?;
+    if super::disabled(&app).contains(&id) {
+        return Err("that plugin is turned off".into());
+    }
+    if !valid_name(&name) {
+        return Err("bad widget name".into());
+    }
+    update_display_name(&app, &id, &name, &display_name);
+    Ok(())
 }
 
 /// The widgets being opened now, by label (`plugin_widget_open`).
@@ -675,6 +749,7 @@ pub fn plugin_widget_forget(app: tauri::AppHandle, window: tauri::WebviewWindow,
         state.settings.remove(&place_key(&id, &name));
         state.settings.remove(&size_key(&id, &name));
     }
+    update_display_name(&app, &id, &name, "");
     tracing::debug!("Widgets: {id} forgets {name:?} (from {})", window.label());
     Ok(())
 }
@@ -779,7 +854,13 @@ pub fn plugin_widget_hello(app: tauri::AppHandle, window: tauri::WebviewWindow) 
     let plugin_name = host(&app).ok().and_then(|h| h.with(&id, |l| l.manifest.name.clone())).unwrap_or_else(|| id.clone());
     let last = last_sent().lock().unwrap_or_else(|p| p.into_inner()).get(window.label()).cloned();
     let (seq, data) = last.map_or((Value::Null, Value::Null), |(seq, data)| (seq.into(), data));
+    let (display_name, caption_revision) = {
+        let revision = CAPTION_REVISION.lock().unwrap_or_else(|p| p.into_inner());
+        let display_name = app.try_state::<AppState>().and_then(|s| s.settings.get(&display_name_key(&id, &name)));
+        (display_name, *revision)
+    };
     Ok(serde_json::json!({ "plugin": id, "name": name, "locked": locked, "language": language,
+                           "displayName": display_name, "captionRevision": caption_revision,
                            "layout": layout, "pluginName": plugin_name,
                            "clock": crate::server_clock::event(),
                            "gameMenu": crate::game_menus::for_plugins(),
@@ -929,7 +1010,52 @@ pub fn note_moved(app: &tauri::AppHandle, label: &str, at: tauri::PhysicalPositi
 
 #[cfg(test)]
 mod tests {
-    use super::{checked_area, AreaRect, MAX_AREA_RECTS};
+    use super::*;
+
+    #[test]
+    fn widget_display_name_is_bounded_plain_text() {
+        assert_eq!(normalize_display_name("  Raid\n Alerts\0  "), "Raid  Alerts");
+        assert_eq!(normalize_display_name(" \n\t "), "");
+        assert_eq!(normalize_display_name("<b>Échos</b>"), "<b>Échos</b>");
+        assert_eq!(normalize_display_name(&"界".repeat(100)), "界".repeat(80));
+    }
+
+    #[test]
+    fn widget_display_name_persists_by_owner_and_id_without_touching_layout() {
+        let dir = std::env::temp_dir().join(format!("a2t-widget-caption-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let settings = Settings::new(dir.clone());
+        let place = place_key("cooldowns", "bar-2");
+        let size = size_key("cooldowns", "bar-2");
+        let lock = locked_key("cooldowns");
+        let caption = display_name_key("cooldowns", "bar-2");
+
+        assert!(!store_display_name(&settings, "cooldowns", "bar-2", ""));
+        settings.set(&place, "-42,70");
+        settings.set(&size, "180,90,123");
+        settings.set(&lock, "true");
+        assert!(store_display_name(&settings, "cooldowns", "bar-2", "Raid buffs"));
+        assert!(!store_display_name(&settings, "cooldowns", "bar-2", "Raid buffs"));
+        assert!(store_display_name(&settings, "another", "bar-2", "Other"));
+        assert!(store_display_name(&settings, "cooldowns", "bar-3", "Spare"));
+        settings.flush().unwrap();
+
+        let settings = Settings::new(dir.clone());
+        assert_eq!(settings.get(&caption).as_deref(), Some("Raid buffs"));
+        assert_eq!(settings.get(&display_name_key("another", "bar-2")).as_deref(), Some("Other"));
+        assert_eq!(settings.get(&display_name_key("cooldowns", "bar-3")).as_deref(), Some("Spare"));
+        assert!(store_display_name(&settings, "cooldowns", "bar-2", ""));
+        assert!(!store_display_name(&settings, "cooldowns", "bar-2", ""));
+        settings.flush().unwrap();
+
+        let settings = Settings::new(dir.clone());
+        assert_eq!(settings.get(&caption), None);
+        assert_eq!(settings.get(&place).as_deref(), Some("-42,70"));
+        assert_eq!(settings.get(&size).as_deref(), Some("180,90,123"));
+        assert_eq!(settings.get(&lock).as_deref(), Some("true"));
+        std::fs::remove_file(dir.join("settings.json")).unwrap();
+        std::fs::remove_dir(dir).unwrap();
+    }
 
     fn rect(x: f64, y: f64, width: f64, height: f64) -> AreaRect {
         AreaRect { x, y, width, height }
@@ -948,8 +1074,6 @@ mod tests {
         let many: Vec<_> = (0..=MAX_AREA_RECTS).map(|i| rect(i as f64, 0.0, 1.0, 1.0)).collect();
         assert!(checked_area(&many, 1.0).is_err());
     }
-
-    use super::*;
 
     #[test]
     fn a_widget_label_reads_back_and_is_never_a_plugin_window() {
