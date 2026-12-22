@@ -1660,6 +1660,7 @@ class DpsApp {
     const previousTargetName = this.lastTargetName;
     const previousTargetMode = this.lastTargetMode;
     const previousTargetId = this.lastTargetId;
+    const previousBattleTimeMs = this._lastBattleTimeMs;
     const {
       rows,
       targetName,
@@ -1758,7 +1759,10 @@ class DpsApp {
 
       this.resetPending = false;
     }
-    const isOutOfCombat = this.isOutOfCombatState();
+    // A resumed fight's first update arrives while the timer still says
+    // the fight ended. Take its rows now, even if no further update changes.
+    const combatResumed = targetMode !== "trainTargets" && battleTimeMs > previousBattleTimeMs;
+    const isOutOfCombat = !combatResumed && this.isOutOfCombatState();
     // Someone joined or left, or the party ended: the rows kept from the last
     // fight name the old party, so they give way to what the backend sends.
     // An empty update then clears the meter (the party ended, its fights

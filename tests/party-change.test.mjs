@@ -4,10 +4,11 @@ import test from "node:test";
 import vm from "node:vm";
 
 const source = readFileSync(new URL("../public/src/js/core.js", import.meta.url), "utf8");
+const battleTimerSource = readFileSync(new URL("../public/src/js/battleTime.js", import.meta.url), "utf8");
 
 // The meter between fights: it keeps the last fight's rows, but a party
 // change (partyGeneration) replaces them.
-function meter() {
+function meter({ useBattleTimer = false } = {}) {
   const shown = [];
   let resets = 0;
   const context = vm.createContext({
@@ -31,16 +32,27 @@ function meter() {
   };
   app.battleTime = { setVisible() {}, update() {} };
   for (const method of ["applyLocalPlayerIdUpdate", "updateLocalPlayerIdentity", "updateConnectionStatusUi", "updateBossHpBar", "updateMeterTotalBar", "logDebug"]) app[method] = () => {};
-  app.isOutOfCombatState = () => true;
+  let now = 1000;
+  app.nowMs = () => now;
+  if (useBattleTimer) {
+    vm.runInContext(battleTimerSource, context);
+    app.battleTime = vm.runInContext(`createBattleTimeUI({
+      rootEl: { querySelector: () => null, classList: { add() {}, remove() {}, toggle() {} } },
+      graceArmMs: 1000,
+      graceMs: 2000,
+    })`, context);
+  } else {
+    app.isOutOfCombatState = () => true;
+  }
   app.getTargetLabel = () => "";
   app.getRowsSummary = () => ({ listSignature: "" });
-  const send = (names, partyGeneration) => {
+  const send = (names, partyGeneration, snapshot = {}) => {
     const map = Object.fromEntries(names.map((name, i) => [90000001 + i, { nickname: name, job: "Chanter", dps: 0, amount: 0 }]));
-    context.cachedDpsJson = JSON.stringify({ targetMode: "bossTargets", targetId: 0, battleTime: 0, map, partyGeneration });
+    context.cachedDpsJson = JSON.stringify({ targetMode: "bossTargets", targetId: 0, battleTime: 0, map, partyGeneration, ...snapshot });
     app.fetchDps();
     return shown.at(-1);
   };
-  return { send, resets: () => resets };
+  return { send, resets: () => resets, advance: (ms) => { now += ms; } };
 }
 
 test("someone joining between fights shows, and the same party resent changes nothing", () => {
@@ -59,4 +71,21 @@ test("the party ending clears the meter instead of keeping the old party", () =>
   // Kept that way while nothing new comes.
   m.send([], 2);
   assert.deepEqual(m.send(["Nullception"], 2), ["Nullception"]);
+});
+
+test("the first updated dungeon snapshot after combat resumes restores the party", () => {
+  const m = meter({ useBattleTimer: true });
+  const solo = ["Nullception"];
+  const party = ["Nullception", "Real"];
+  const map = { 7983: { nickname: "Nullception", job: "Chanter", dps: 100, amount: 100 } };
+  const fight = { targetId: 42, dungeonId: 600011, localPlayerId: 7983, battleTime: 1000, map };
+
+  assert.deepEqual(m.send(solo, 1, fight), solo);
+  m.advance(3000);
+  assert.deepEqual(m.send(solo, 1, fight), solo);
+
+  const resumedFight = { ...fight, battleTime: 1600, map: { ...map, 90000002: { nickname: "Real", job: "Unknown", dps: 0, amount: 0 } } };
+  assert.deepEqual(meter({ useBattleTimer: true }).send(party, 1, resumedFight), party);
+  assert.deepEqual(m.send(party, 1, resumedFight), party);
+  assert.deepEqual(m.send(party, 1, resumedFight), party);
 });
