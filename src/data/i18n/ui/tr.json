@@ -896,6 +896,8 @@
       "permLoot": "Ganimetlerinizi görme: aldığınız veya topladığınız eşyalar",
       "permBlackMarket": "Dükkânı açtığınızda Black Cloud Merchants stoklarını, eşyalarını ve fiyatlarını görme",
       "permKda": "Oyunculara karşı öldürme, asist ve ölüm sayılarını tutma, öldürdüğünüz veya öldürülmesine yardım ettiğiniz oyuncuların adlarını görme",
+      "permEncounterBoss": "Sayacın takip ettiği karşılaşma boss’unu HP ve Stagger göstergesiyle birlikte gör",
+      "chipEncounterBoss": "Karşılaşma boss’u",
       "permTarget": "Hedeflediğin oyuncuyu gör: adı, sınıfı, seviyesi, ekipman puanı, savaş gücü, lejyonu, sunucusu, Abyss rütbesi ve dost mu düşman mı olduğu",
       "permStats": "Karakterinizin bekleme süresi azaltma gibi istatistiklerini görme",
       "permParty": "Grup üyelerinizin adlarını ve sınıflarını görme",
