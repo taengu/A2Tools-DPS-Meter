@@ -896,6 +896,8 @@
       "permLoot": "See your loot: the items you pick up or receive, and what you gather",
       "permBlackMarket": "See the Black Cloud Merchants' stock when you open their shop: the items and their prices",
       "permKda": "Count your kills, assists and deaths against players, naming the players you kill or help kill",
+      "permEncounterBoss": "See the meter's tracked encounter boss, including its HP and stagger gauge",
+      "chipEncounterBoss": "Encounter boss",
       "permTarget": "See who you have targeted: a player's name, class, level, gear score, combat power, legion, server, Abyss rank and whether they are an ally or an enemy",
       "permStats": "See your character's stats, such as cooldown reduction",
       "permParty": "See your party members' names and classes",

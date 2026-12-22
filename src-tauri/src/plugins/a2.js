@@ -120,6 +120,16 @@
 //                                              them (permission "events:character", meter 2.1.30 on):
 //                                              c = { skill, charges (left after this use), nextMs (until
 //                                              the next is back), at }
+//   a2.on("encounterBoss", (boss) => ...)      permission "events:encounter-boss"; read-only snapshot of
+//                                              the meter's combat target when it is a known boss. The
+//                                              plugin page gets the latest state on startup, then changes
+//                                              only. Null clears the state on map load, reset, target loss, death
+//                                              or when the target is no longer a boss. A new boss replaces it.
+//                                              { entityId, npcCode, currentHp, maxHp, hpPercent, staggerPercent, at }
+//                                              HP fields are null until known. maxHp is spawn-confirmed.
+//                                              hpPercent needs both HP values and is null if they disagree.
+//                                              staggerPercent is gauge depletion (0 to 100), or null.
+//                                              at is the host sample time in Unix milliseconds.
 //   a2.on("target", (t) => ...)               what you selected, as you select it (permission "events:target",
 //                                              meter 2.1.25 on): t = { entityId, player, name, class, level,
 //                                              gearScore, combatPower, legion, serverId, abyssGrade, side
