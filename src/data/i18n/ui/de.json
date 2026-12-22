@@ -1176,6 +1176,15 @@
         "label": "Haftende Krits",
         "tip": "Krits erscheinen oben, bleiben stehen und verblassen, statt zu wandern."
       },
+      "stickyDuration": {
+        "label": "Dauer haftender kritischer Treffer",
+        "options": {
+          "auto": "Auto"
+        }
+      },
+      "stickySlots": {
+        "label": "Plätze für haftende kritische Treffer"
+      },
       "iconSide": {
         "label": "Symbolseite",
         "tip": "Auf welcher Seite der Zahl das Fertigkeitssymbol steht. Auto: danach, davor wenn die Zahlen rechts ausgerichtet sind.",

@@ -1176,6 +1176,15 @@
         "label": "Críticos fixos",
         "tip": "Os críticos aparecem no alto, ficam parados e somem, em vez de se deslocar."
       },
+      "stickyDuration": {
+        "label": "Duração dos críticos fixos",
+        "options": {
+          "auto": "Automático"
+        }
+      },
+      "stickySlots": {
+        "label": "Espaços para críticos fixos"
+      },
       "iconSide": {
         "label": "Lado do ícone",
         "tip": "De que lado do número fica o ícone da habilidade. Auto: depois, antes quando os números se alinham à direita.",

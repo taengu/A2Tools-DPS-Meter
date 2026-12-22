@@ -29,7 +29,6 @@
   const laneOf = (entry) => (entry?.incoming ? { ...o, side: mirrored(o.side) } : o);
   // Hits gathered for the merge window or a DoT's summary (Hold).
   const hold = new C.Hold();
-  const live = new Set();
   let single = null; // { el, family, at } in single mode
   const seen = new Map(); // family -> last seen (ms), for Settings' list
   let seenDirty = false;
@@ -248,11 +247,17 @@
 
   // The face's entrance: a pop sized by tier, smaller with "subtle"; a big
   // crit shakes and flashes with "full".
+  const popScale = (tier) => {
+    if (reduceMotion()) return 1;
+    if (tier === "big") return o.effects === "subtle" ? 1.6 : 2.6;
+    return o.effects === "subtle" ? 1.3 : 1.7;
+  };
+
   const pop = (parts, tier) => {
     if (reduceMotion()) return;
     const subtle = o.effects === "subtle";
     if (tier === "big") {
-      const k = subtle ? [1.6, 0.95, 1] : [2.6, 0.88, 1];
+      const k = [popScale(tier), subtle ? 0.95 : 0.88, 1];
       const frames = [
         { transform: `scale(${k[0]})`, offset: 0 },
         { transform: `scale(${k[1]})`, offset: 0.45 },
@@ -272,7 +277,7 @@
       return;
     }
     if (tier === "crit") {
-      const from = subtle ? 1.3 : 1.7;
+      const from = popScale(tier);
       parts.face.animate([{ transform: `scale(${from})` }, { transform: "scale(0.92)", offset: 0.65 }, { transform: "scale(1)" }],
         timing(240));
       return;
@@ -282,48 +287,113 @@
 
   // ---- showing ------------------------------------------------------------
 
-  const startOnPath = (item) => {
-    const { entry, tier } = item;
-    const at = origin(entry);
-    const lane = laneOf(entry);
-    const parts = build(entry, tier, tiersFor(entry).sizeOf(entry, tier, o), at);
-    body.appendChild(parts.el);
-    live.add(parts.el);
-    const life = o.duration * 1000 * (tier === "big" ? 1.3 : 1);
-    const shift = at.alignRight ? "translateX(-100%)" : "";
-    const place = (p) => `translate(${(at.x + p.x).toFixed(1)}px, ${(at.y + p.y).toFixed(1)}px) ${shift}`;
-    // Sticky crits: a crit pops near the top of the path and stays there,
-    // each next one a little lower or aside, then fades.
-    if (o.sticky && (tier === "crit" || tier === "big")) {
-      // Three spots a crit's height apart, per side; a new crit takes the
-      // oldest spot, its last one fading at once.
-      const spots = (stickySpots[entry.incoming ? 1 : 0] ||= { next: 0, els: [] });
-      const slot = spots.next;
-      spots.next = (slot + 1) % 3;
-      const old = spots.els[slot];
-      if (old && live.has(old)) {
-        if (reduceMotion()) finish(old);
-        else old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: "forwards" }).onfinish = () => finish(old);
+  const stickySpots = [{ next: 0, items: [] }, { next: 0, items: [] }];
+  const laneIndex = (entry) => entry.incoming ? 1 : 0;
+
+  const transformAt = (at, x, y) =>
+    `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)${at.alignRight ? " translateX(-100%)" : ""}`;
+
+  const intersects = (a, b) =>
+    a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+
+  const placeSticky = (item, replace) => {
+    const { entry, el, tier, scale, fullEffects } = item;
+    const index = laneIndex(entry);
+    const spots = stickySpots[index];
+    const viewport = { width: window.innerWidth, height: window.innerHeight };
+    const at = origin(entry, viewport);
+    el.classList.toggle("alignRight", !!at.alignRight);
+    const p = C.pathAt(0.12, laneOf(entry), entry);
+    const rect = el.getBoundingClientRect();
+    const { width, height } = rect;
+    const font = parseFloat(el.style.fontSize);
+    const ink = tier === "big" && el.querySelector(".burst") ? 0.35 * font * scale : 0;
+    const flash = fullEffects && tier === "big" ? 1.9 * font : 0;
+    const topPad = Math.max((scale - 1) * height / 2 + ink, flash - height * 0.4);
+    const bottomPad = Math.max((scale - 1) * height / 2 + ink, flash - height * 0.6);
+    const shake = fullEffects && tier === "big" ? 3 : 0;
+    const near = Math.max(ink, flash - width / 2, shake);
+    const far = Math.max((scale - 1) * width + ink, flash - width / 2, shake);
+    const leftPad = at.alignRight ? far : near;
+    const rightPad = at.alignRight ? near : far;
+    const anchor = at.alignRight ? width : 0;
+    const minX = leftPad + anchor;
+    const maxX = viewport.width - width - rightPad + anchor;
+    if (minX > maxX) return false;
+    const x = Math.min(maxX, Math.max(minX, at.x + p.x));
+    const step = (o.size * o.critSize) / 100 * 1.7;
+    const lastY = viewport.height - height - bottomPad;
+    // A path that starts low (especially Rise) can still use the room above it.
+    const y = Math.max(topPad, Math.min(at.y + p.y, lastY - (o.stickySlots - 1) * step));
+    const capacity = Math.min(o.stickySlots, 1 + Math.floor((lastY - y) / step));
+    if (capacity < 1) return false;
+
+    // Keep the old anchor when it fits. Nearby lanes reserve the full pop
+    // envelope, while crits on the same lane use the original vertical pitch.
+    for (let offset = 0; offset < capacity; offset++) {
+      const slot = (spots.next + offset) % capacity;
+      const old = spots.items[slot];
+      if (old && !replace) continue;
+      const top = y + slot * step;
+      const left = x - anchor;
+      const bounds = { left, right: left + width, top, bottom: top + height };
+      const envelope = {
+        left: bounds.left - leftPad, right: bounds.right + rightPad,
+        top: bounds.top - topPad, bottom: bounds.bottom + bottomPad,
+      };
+      if (spots.items.some(other => other !== old && intersects(bounds, other.bounds))
+        || stickySpots[1 - index].items.some(other => intersects(envelope, other.envelope))) continue;
+
+      if (old) {
+        clearTimeout(old.timer);
+        for (const animation of old.el.getAnimations({ subtree: true })) animation.cancel();
+        finish(old.el);
       }
-      spots.els[slot] = parts.el;
-      const step = (o.size * o.critSize) / 100 * 1.7;
-      const p = C.pathAt(0.12, lane, entry);
-      parts.el.style.transform = place({ x: p.x, y: p.y + slot * step });
-      if (reduceMotion()) {
-        setTimeout(() => finish(parts.el), life);
+      el.style.transform = transformAt(at, x, top);
+      Object.assign(item, { bounds, envelope });
+      spots.items[slot] = item;
+      spots.next = (slot + 1) % capacity;
+      return true;
+    }
+    return false;
+  };
+
+  const startOnPath = ({ entry, tier }) => {
+    const parts = build(entry, tier, tiersFor(entry).sizeOf(entry, tier, o), origin(entry));
+    body.appendChild(parts.el);
+    const life = o.duration * 1000 * (tier === "big" ? 1.3 : 1);
+    if (o.sticky && (tier === "crit" || tier === "big")) {
+      const auto = o.stickyDuration === "auto";
+      const stickyLife = auto ? life : o.stickyDuration * 1000;
+      const item = { entry, tier, el: parts.el, scale: popScale(tier),
+        fullEffects: o.effects === "full", expires: performance.now() + stickyLife };
+      if (placeSticky(item, auto)) {
+        if (reduceMotion()) {
+          item.timer = setTimeout(() => finish(item.el), stickyLife);
+        } else {
+          item.animation = item.el.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: 0.75 }, { opacity: 0, offset: 1 }],
+            { ...timing(stickyLife), fill: "forwards" });
+          item.animation.onfinish = () => finish(item.el);
+          pop(parts, tier);
+        }
         return;
       }
-      const anim = parts.el.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: 0.75 }, { opacity: 0, offset: 1 }],
-        { ...timing(life), fill: "forwards" });
-      anim.onfinish = () => finish(parts.el);
-      pop(parts, tier);
-      return;
     }
+    moveOnPath(parts.el, entry, life);
+    pop(parts, tier);
+  };
+
+  const moveOnPath = (el, entry, life, opacity = 1) => {
+    const at = origin(entry);
+    const lane = laneOf(entry);
+    el.classList.toggle("alignRight", !!at.alignRight);
+    const place = (p) => transformAt(at, at.x + p.x, at.y + p.y);
+    el.style.transform = "";
     if (reduceMotion()) {
       // Still: each number at a resting point along the path, in turn.
       const slot = (startOnPath.slot = ((startOnPath.slot || 0) + 1) % o.count);
-      parts.el.style.transform = place(C.pathAt((slot + 0.5) / o.count, lane, entry));
-      setTimeout(() => finish(parts.el), life);
+      el.style.transform = place(C.pathAt((slot + 0.5) / o.count, lane, entry));
+      setTimeout(() => finish(el), life);
       return;
     }
     // The motion eased ahead of time, keyframes at even times, then stepped:
@@ -332,18 +402,34 @@
     const frames = [];
     for (let i = 0; i <= steps; i++) {
       const k = i / steps;
-      frames.push({ transform: place(C.pathAt(EASE(k), lane, entry)), opacity: k <= 0.7 ? 1 : 1 - (k - 0.7) / 0.3, offset: k });
+      frames.push({ transform: place(C.pathAt(EASE(k), lane, entry)), opacity: opacity * (k <= 0.7 ? 1 : 1 - (k - 0.7) / 0.3), offset: k });
     }
-    const anim = parts.el.animate(frames, { ...timing(life), fill: "forwards" });
-    anim.onfinish = () => finish(parts.el);
-    pop(parts, tier);
+    const anim = el.animate(frames, { ...timing(life), fill: "forwards" });
+    anim.onfinish = () => finish(el);
   };
 
-  // Sticky crits' spots, yours [0] and those on you [1].
-  const stickySpots = [];
+  const reflowSticky = () => {
+    const active = stickySpots.flatMap(({ items }) => items.filter(Boolean));
+    for (const spots of stickySpots) {
+      spots.items = [];
+      spots.next = 0;
+    }
+    for (const item of active) {
+      if (placeSticky(item, false)) continue;
+      const opacity = Number(getComputedStyle(item.el).opacity);
+      const remaining = item.expires - performance.now();
+      clearTimeout(item.timer);
+      item.animation?.cancel();
+      if (remaining > 0) moveOnPath(item.el, item.entry, remaining, opacity);
+      else finish(item.el);
+    }
+  };
 
   const finish = (el) => {
-    live.delete(el);
+    for (const { items } of stickySpots) {
+      const slot = items.findIndex(item => item?.el === el);
+      if (slot !== -1) delete items[slot];
+    }
     el.remove();
   };
 
@@ -379,7 +465,6 @@
     const parts = build(entry, tier, tiers.sizeOf(entry, tier, o), at);
     parts.el.style.transform = `translate(${at.x}px, ${at.y}px) translate(-50%, -50%)`;
     body.appendChild(parts.el);
-    live.add(parts.el);
     if (!merged) pop(parts, tier);
     const life = o.duration * 1000 * (tier === "big" ? 1.3 : 1);
     const timer = setTimeout(() => {
@@ -657,7 +742,10 @@
       previewUntil = Date.now() + Math.min(60000, Number(event.payload?.ms) || 10000);
       maybeDemo();
     });
-    window.addEventListener("resize", () => drawGuides());
+    window.addEventListener("resize", () => {
+      reflowSticky();
+      drawGuides();
+    });
     listen?.("layout-editing", (event) => {
       body.classList.toggle("layoutEditing", !!event.payload);
       drawGuides();

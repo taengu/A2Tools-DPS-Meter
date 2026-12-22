@@ -53,6 +53,8 @@
     mergeWindow: ["Gather hits for", "Together: a skill's hits that land at once make one number. Longer: its hits within that time do too, so a multi-hit skill shows one total."],
     dotEvery: ["Over time, show every", "Each tick, or the ticks of a damage- or healing-over-time skill added up and shown every few seconds."],
     sticky: ["Sticky crits", "Crits pop near the top and stay in place, then fade, instead of travelling."],
+    stickyDuration: ["Sticky Crit Duration", ""],
+    stickySlots: ["Sticky Crit Slots", ""],
     iconSide: ["Icon side", "Which side of the number the skill icon is on. Auto: after it, before it when numbers line up on the right."],
     decimals: ["Decimals", "How many decimals short numbers have. Auto: as the game shows them."],
     opacity: ["Opacity", "How solid the numbers are: lower lets more of the game show through."],
@@ -96,7 +98,7 @@
   const TABS = {
     skills: ["#yours", "dot", "misses", "heals", "hots", "potions", "#onYou", "incoming", "incomingHits", "incomingDots", "incomingHeals", "incomingHots",
       "#combine", "merge", "mergeWindow", "dotEvery", "minDamage", "minHeal", "#shown", "hiddenList"],
-    display: ["#motion", "style", "motion", "side", "distance", "curve", "gap", "count", "duration", "sticky",
+    display: ["#motion", "style", "motion", "side", "distance", "curve", "gap", "count", "duration", "sticky", "stickyDuration", "stickySlots",
       "#onEach", "icon", "iconSide", "name", "tags", "position", "dps",
       "#format", "numbers", "decimals"],
     appearance: ["#theme", "look", "effects", "fps", "opacity",
@@ -127,6 +129,8 @@
     incomingHots: () => onYou(),
     incomingColor: () => o.incoming && o.style !== "single",
     sticky: () => o.style !== "single",
+    stickyDuration: () => appliesTo.sticky() && o.sticky,
+    stickySlots: () => appliesTo.stickyDuration(),
     iconSide: () => o.icon,
     decimals: () => o.numbers === "short",
     outlineWeight: () => o.outline,
@@ -186,7 +190,7 @@
     return row;
   };
   // Toggles other rows depend on (appliesTo).
-  const DEPENDS = new Set(["merge", "dot", "heals", "hots", "potions", "icon", "outline", "incoming", "incomingDots", "incomingHeals", "incomingHots"]);
+  const DEPENDS = new Set(["sticky", "merge", "dot", "heals", "hots", "potions", "icon", "outline", "incoming", "incomingDots", "incomingHeals", "incomingHots"]);
 
   const choiceRow = (key) => {
     const row = document.createElement("div");
@@ -467,10 +471,29 @@
     return box;
   };
 
+  const stickyDurationRow = () => {
+    const row = document.createElement("label");
+    row.className = "settingsRow dnRow";
+    const select = document.createElement("select");
+    select.add(new Option(t("stickyDuration.options.auto", "Auto"), "auto"));
+    for (let tenths = 5; tenths <= 50; tenths++) {
+      const seconds = tenths / 10;
+      select.add(new Option(`${seconds.toLocaleString(i18n?.getLanguage?.() || undefined)} s`, seconds));
+    }
+    select.value = String(o.stickyDuration);
+    select.addEventListener("change", () => {
+      o.stickyDuration = select.value === "auto" ? "auto" : Number(select.value);
+      save();
+    });
+    row.append(labelEl("stickyDuration"), select);
+    return row;
+  };
+
   const rowFor = (key) => {
     if (key === "hiddenList") return hiddenList();
     if (key === "colorGrid") return colorGrid();
     if (appliesTo[key] && !appliesTo[key]()) return null;
+    if (key === "stickyDuration") return stickyDurationRow();
     if (HEADINGS[key]) return headingRow(key);
     if (O.CHOICES[key]) {
       const row = choiceRow(key);

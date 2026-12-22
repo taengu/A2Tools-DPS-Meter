@@ -28,6 +28,23 @@ test("stored options are made safe: unknown keys gone, values in their range or 
   assert.deepEqual(options.normalize("not json"), options.normalize({}));
 });
 
+test("sticky crit settings default, round-trip and constrain stored values", () => {
+  const { options } = load();
+  const defaults = options.normalize({ sticky: true });
+  assert.equal(defaults.stickyDuration, "auto");
+  assert.equal(defaults.stickySlots, 3);
+  for (const stickyDuration of [0.5, 2.4, 5]) {
+    const saved = options.normalize(JSON.stringify({ sticky: true, stickyDuration, stickySlots: 8 }));
+    assert.equal(saved.stickyDuration, stickyDuration);
+    assert.equal(saved.stickySlots, 8);
+  }
+  for (const stickyDuration of [null, "2", 0.4, 5.1]) {
+    assert.equal(options.normalize({ stickyDuration }).stickyDuration, "auto");
+  }
+  assert.equal(options.normalize({ stickySlots: 99 }).stickySlots, 8);
+  assert.equal(options.normalize({ stickySlots: 4.6 }).stickySlots, 5);
+});
+
 test("damage reads short as the game's own numbers do, or in full", () => {
   const { options } = load();
   assert.equal(options.formatDamage(6012, "short"), "6.0K");

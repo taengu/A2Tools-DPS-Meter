@@ -1176,6 +1176,15 @@
         "label": "Kritik Hasar Sayılarını Sabitle",
         "tip": "Kritik vuruşlar üst tarafta belirir ve hareket etmeden yerinde solup kaybolur."
       },
+      "stickyDuration": {
+        "label": "Sabit kritik vuruş süresi",
+        "options": {
+          "auto": "Otomatik"
+        }
+      },
+      "stickySlots": {
+        "label": "Sabit kritik vuruş yuvası"
+      },
       "iconSide": {
         "label": "Simge konumu",
         "tip": "Yetenek simgesinin sayının hangi tarafında duracağı. Otomatik: Sayıdan sonra, sayılar sağa hizalıysa önce.",
