@@ -172,6 +172,12 @@ const PLUGIN_SURFACE_COMMANDS: &[&str] = &[
 /// meter's own windows anything, a plugin's window, the dock or a widget only
 /// `PLUGIN_SURFACE_COMMANDS`.
 pub fn allowed_from(label: &str, command: &str) -> bool {
+    if widgets::preview::is_preview(label) {
+        return command == "plugin_widget_hello";
+    }
+    if command == "plugin_widget_preview" {
+        return is_plugin_window(label);
+    }
     if command == "plugin_refresh" {
         return label == "main";
     }
@@ -216,6 +222,7 @@ pub fn hold_for_game(window: &tauri::WebviewWindow) {
 /// show again the ones hidden so: on the game opening or closing, and on
 /// the setting changing. Windows the player brings back meanwhile stay.
 pub fn sync_game_hiding(app: &tauri::AppHandle) {
+    widgets::preview::cancel_all(app);
     let open = GAME_OPEN.load(std::sync::atomic::Ordering::Relaxed);
     let opted = hide_closed(app);
     let mut hidden = hidden_for_game().lock().unwrap_or_else(|p| p.into_inner());
@@ -2753,6 +2760,9 @@ pub fn toggle_windows(app: &tauri::AppHandle, pins: bool) -> bool {
         hidden.insert(label);
     }
     PINS_HIDDEN.store(pins, std::sync::atomic::Ordering::Relaxed);
+    if pins {
+        widgets::preview::cancel_all(app);
+    }
     false
 }
 
@@ -2910,6 +2920,7 @@ pub fn plugin_close(app: tauri::AppHandle, window: tauri::WebviewWindow, plugin:
     dock::cancel_manual_open();
     remember_window(&app, &id, Some("hidden"));
     note_user_closed(&id, true);
+    widgets::preview::cancel_for_plugin(&app, &id);
     // Docked: its tab goes; the dock with the last one (dock::sync).
     if window.label() == dock::LABEL {
         dock::sync(&app, None);
@@ -2942,6 +2953,11 @@ pub fn plugin_hello(app: tauri::AppHandle, window: tauri::WebviewWindow, plugin:
     }
     let host = host(&app)?;
     let manifest = host.with(&id, |l| l.manifest.clone()).ok_or("plugin not loaded")?;
+    let preview_session = if fresh == Some(true) && manifest.permissions.iter().any(|p| p == "widgets") {
+        widgets::preview::register(&id, window.label())
+    } else {
+        None
+    };
     let replay: Vec<Value> = host
         .log
         .lock()
@@ -2955,6 +2971,7 @@ pub fn plugin_hello(app: tauri::AppHandle, window: tauri::WebviewWindow, plugin:
     let language = app.try_state::<AppState>().and_then(|s| s.settings.get("dpsMeter.language")).unwrap_or_else(|| "en".into());
     Ok(serde_json::json!({
         "manifest": manifest,
+        "previewSession": preview_session,
         "replay": replay,
         "run": host.run,
         "character": character,

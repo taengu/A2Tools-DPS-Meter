@@ -1,4 +1,10 @@
 {
+  "widgetPreview": {
+    "title": "Предпросмотр виджета",
+    "message": "Показать {name} на срок до 5 секунд?",
+    "cancel": "Отмена",
+    "approve": "Показать виджет"
+  },
   "header": {
     "title": "A2Tools DPS Meter",
     "pluginDock": "Док плагинов",

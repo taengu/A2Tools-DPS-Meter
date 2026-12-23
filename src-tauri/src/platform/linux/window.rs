@@ -1039,3 +1039,6 @@ pub fn diagnostics(window: &tauri::WebviewWindow) -> String {
         applied.unwrap_or_else(|| "never".into())
     )
 }
+
+/// Whether native read-only widget previews are supported.
+pub const WIDGET_PREVIEW_SUPPORTED: bool = false;

@@ -219,3 +219,13 @@ Recommendation: no plugin host at all in the offline build (it is behind the `on
 3. Pet souls: which packets carry soul drops, pickups and current counts? Needs a capture made while picking up souls and while logging in.
 4. Plugin panels: their own small windows (like Details), or docked into the main meter window? Windows are simpler and isolate better.
 5. Who else can approve: just you, or named reviewers with merge rights on the plugins repo?
+
+## Temporary widget previews
+
+With the existing `widgets` permission, a plugin page can call `a2.widgets.preview(name, { data })` from a player-initiated button click. The host asks for confirmation. On Windows it can show a click-through, non-activating preview at the widget's saved position and size for up to five seconds, even with AION2 closed. A preview changes neither the live widget nor its saved geometry. Starting another preview replaces the first.
+
+The result has a `status` of `started`, `cancelled`, `unavailable`, or `already-visible`. A started result includes `id` and `expiresAt` (epoch milliseconds). Listen for `widget-preview-ended` with that ID to stop any associated audio. The event can arrive before the result. The preview widget receives `widget-preview-start` with `{ at }` (epoch milliseconds), followed by the optional sample through its `widget` event. While a confirmation is open, another plugin in the same dock receives `cancelled` for a concurrent preview request.
+
+Linux returns `unavailable` without prompting or opening a preview. Older Meter builds may lack the method entirely. Feature-detect it and keep the sample in the plugin page when a native preview is unavailable.
+
+Windows native QA covered floating and docked settings, saved geometry, click-through and focus, confirmation cancellation, replacement and expiry, cleanup on hide, disable and reload, and preservation of the regular widget and saved settings. Linux native preview is unsupported.

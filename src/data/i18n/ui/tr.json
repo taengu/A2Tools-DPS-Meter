@@ -1,4 +1,10 @@
 {
+  "widgetPreview": {
+    "title": "Bileşen önizlemesi",
+    "message": "{name} en fazla 5 saniye önizlensin mi?",
+    "cancel": "İptal",
+    "approve": "Bileşeni önizle"
+  },
   "header": {
     "title": "A2Tools DPS Meter",
     "pluginDock": "Eklenti paneli",

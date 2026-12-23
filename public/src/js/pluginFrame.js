@@ -13,9 +13,13 @@
 (() => {
   const { invoke, convertFileSrc } = window.__TAURI__.core;
 
+  let previewDialog = null;
+
   window.createPluginFrame = ({ id, stage, docked = false, compact: folded = false, toast = () => {}, onFit = () => {} }) => {
     let frame = null;
     let manifest = null;
+    let previewSession = null;
+    let cancelPreviewPrompt = null;
     let ready = false;
     // Never ready: most likely a script error at start (see pluginWidget.js).
     setTimeout(() => {
@@ -26,6 +30,60 @@
     // The dock names the plugin each call is for; a plugin's own window is
     // its plugin's.
     const call = (name, args = {}) => invoke(name, docked ? { ...args, plugin: id } : args);
+
+    const defaultPreviewWords = { title: "Widget preview", message: "Preview {name} for up to 5 seconds?",
+      cancel: "Cancel", approve: "Preview widget" };
+    let previewWords = defaultPreviewWords;
+    const loadPreviewWords = async (language) => {
+      try {
+        const response = await fetch("/i18n/ui/" + encodeURIComponent(language) + ".json");
+        previewWords = (await response.json()).widgetPreview || defaultPreviewWords;
+      } catch {
+        previewWords = defaultPreviewWords;
+      }
+    };
+
+    const confirmPreview = (name) => {
+      if (previewDialog) return Promise.resolve(false);
+      // The host confirms which widget the plugin asked to show.
+      if (!navigator.userActivation?.isActive || !document.hasFocus() || document.activeElement !== frame) {
+        throw new Error("request a widget preview from a user action");
+      }
+      const dialog = document.createElement("dialog");
+      const words = previewWords;
+      dialog.className = "widgetPreviewDialog";
+      const text = document.createElement("p");
+      text.textContent = (manifest.name || id) + ": " + words.message.replace("{name}", () => name);
+      dialog.setAttribute("aria-label", words.title);
+      const cancel = document.createElement("button");
+      cancel.textContent = words.cancel;
+      cancel.autofocus = true;
+      const approve = document.createElement("button");
+      approve.textContent = words.approve;
+      dialog.append(text, cancel, approve);
+      document.body.appendChild(dialog);
+      previewDialog = dialog;
+      return new Promise((resolve) => {
+        const finish = (approved) => {
+          clearTimeout(timeout);
+          cancelPreviewPrompt = null;
+          previewDialog = null;
+          dialog.remove();
+          resolve(approved);
+        };
+        const timeout = setTimeout(() => finish(false), 5000);
+        cancelPreviewPrompt = () => finish(false);
+        dialog.addEventListener("cancel", (event) => {
+          event.preventDefault();
+          finish(false);
+        });
+        cancel.addEventListener("click", () => finish(false));
+        approve.addEventListener("click", (event) => {
+          if (event.isTrusted && document.hasFocus()) finish(true);
+        });
+        dialog.showModal();
+      });
+    };
 
     const allowed = (permission) => !!manifest?.permissions?.includes(permission);
     const send = (msg) => frame?.contentWindow?.postMessage({ a2: 1, ...msg }, "*");
@@ -192,6 +250,14 @@
         if (typeof displayName !== "string") throw new Error("displayName must be a string");
         return call("plugin_widget_set_display_name", { name: String(name), displayName });
       },
+      "widgets.preview": async ([name, data]) => {
+        if (!allowed("widgets")) throw new Error('the plugin lacks the "widgets" permission');
+        if (typeof name !== "string" || !/^[a-z0-9-]{1,32}$/.test(name)) throw new Error("invalid widget name");
+        if (!previewSession) return { status: "unavailable" };
+        const source = frame;
+        if (!await confirmPreview(name) || frame !== source) return { status: "cancelled" };
+        return call("plugin_widget_preview", { name, data: data ?? null, session: previewSession });
+      },
       "widgets.close": ([name]) => {
         if (!allowed("widgets")) throw new Error('the plugin lacks the "widgets" permission');
         return call("plugin_widget_close", { name: String(name) });
@@ -274,7 +340,8 @@
       }
       // Sent to this plugin's widgets, not to its window.
       if (payload.event === "widget" || payload.event === "locked") return;
-      if ((payload.event === "widget-message" || payload.event === "widget-moved") && !allowed("widgets")) return;
+      if (["widget-message", "widget-moved", "widget-preview-ended"].includes(payload.event) && !allowed("widgets")) return;
+      if (payload.event === "language" && previewSession != null) void loadPreviewWords(payload.data);
       if (typeof payload.seq !== "number") deliver(payload.event, payload.data);
       else if (early) early.push(payload);
       else deliverLogged(payload);
@@ -318,8 +385,10 @@
 
     const start = () =>
       // Fresh: the meter closes widgets an earlier run of the plugin left.
-      call("plugin_hello", { fresh: true }).then((hello) => {
+      call("plugin_hello", { fresh: true }).then(async (hello) => {
         manifest = hello.manifest;
+        previewSession = hello.previewSession;
+        if (previewSession != null) await loadPreviewWords(hello.language || "en");
         for (const [event, data] of startState(hello)) deliver(event, data);
         run = hello.run;
         try {
@@ -352,6 +421,7 @@
       },
       destroy() {
         window.removeEventListener("message", onMessage);
+        cancelPreviewPrompt?.();
         frame?.remove();
         frame = null;
       },

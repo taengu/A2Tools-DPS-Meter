@@ -1,4 +1,10 @@
 {
+  "widgetPreview": {
+    "title": "ウィジェットのプレビュー",
+    "message": "{name} を最大5秒間プレビューしますか？",
+    "cancel": "キャンセル",
+    "approve": "プレビュー"
+  },
   "header": {
     "title": "A2Tools DPS Meter",
     "pluginDock": "プラグインドック",

@@ -20,6 +20,8 @@ use super::{host, require, valid_id, window_plugin};
 use crate::app::AppState;
 use crate::config::settings::Settings;
 
+pub(crate) mod preview;
+
 /// Most widgets one plugin may have open.
 const MAX_WIDGETS: usize = 16;
 /// Most bytes of data a widget message may carry, either way.
@@ -310,6 +312,7 @@ pub async fn plugin_widget_open(
     if let Some(value) = display_name {
         update_display_name(&app, &id, &name, &value);
     }
+    preview::cancel_if_live(&app, &id, &name);
     Ok(())
 }
 
@@ -370,6 +373,51 @@ impl Drop for Opening {
     }
 }
 
+/// The native surface shared by live widgets and temporary previews.
+fn build_widget(
+    app: &tauri::AppHandle,
+    label: String,
+    title: String,
+    script: String,
+    width: f64,
+    height: f64,
+    initially_visible: bool,
+) -> Result<tauri::WebviewWindow, String> {
+    let widget = crate::platform::window::share_process(
+        tauri::WebviewWindowBuilder::new(app, label, tauri::WebviewUrl::App("plugin-widget.html".into())),
+        crate::platform::ProcessGroup::Plugins,
+    )
+        .initialization_script(script)
+        // Its own title, so KWin can keep it where it was left (#76).
+        .title(title)
+        .inner_size(width, height)
+        .decorations(false)
+        .transparent(true)
+        .shadow(false)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        // Resizable, its size then pinned (set_size below), as the meter's
+        // other windows are: GTK sizes a window that isn't resizable to what
+        // the page asks for, at least 200 x 200, so a 118 x 38 widget had a
+        // 200 x 200 window. Dropped near a screen's bottom edge, that window
+        // reached past it, and KWin moved it back up each time it opened
+        // (Ping, 2026-10-20: left at y 1316, back at 1032). Windows sizes it
+        // as asked either way.
+        .resizable(cfg!(target_os = "linux"))
+        .focused(false)
+        .visible(initially_visible)
+        // Never takes focus, from the start: clicks and drags still reach it.
+        // Focusable, tao turns a GTK window's focus back on after its first
+        // draw, and KWin gave a new icon the front at its alert (Hirai,
+        // CachyOS KDE, 2.0.71); on Windows it is WS_EX_NOACTIVATE from
+        // creation, before WebView2 can take the front.
+        .focusable(false)
+        .build()
+        .map_err(|e| e.to_string())?;
+    crate::platform::window::joined(&widget, crate::platform::ProcessGroup::Plugins);
+    Ok(widget)
+}
+
 /// Open widget `name` of plugin `id`, or show it again if it is open.
 fn open(app: &tauri::AppHandle, id: &str, name: &str, width: f64, height: f64) -> Result<(), String> {
     let (app, id, name) = (app.clone(), id.to_string(), name.to_string());
@@ -422,38 +470,7 @@ fn open(app: &tauri::AppHandle, id: &str, name: &str, width: f64, height: f64) -
     let initially_visible =
         !defer_initial_show && (!starts_focus_hidden || crate::platform::window::HIDE_AFTER_BUILD);
     let front = crate::platform::window::front_window();
-    let widget = crate::platform::window::share_process(
-        tauri::WebviewWindowBuilder::new(&app, label, tauri::WebviewUrl::App("plugin-widget.html".into())),
-        crate::platform::ProcessGroup::Plugins,
-    )
-        .initialization_script(script)
-        // Its own title, so KWin can keep it where it was left (#76).
-        .title(title)
-        .inner_size(width, height)
-        .decorations(false)
-        .transparent(true)
-        .shadow(false)
-        .always_on_top(true)
-        .skip_taskbar(true)
-        // Resizable, its size then pinned (set_size below), as the meter's
-        // other windows are: GTK sizes a window that isn't resizable to what
-        // the page asks for, at least 200 x 200, so a 118 x 38 widget had a
-        // 200 x 200 window. Dropped near a screen's bottom edge, that window
-        // reached past it, and KWin moved it back up each time it opened
-        // (Ping, 2026-10-20: left at y 1316, back at 1032). Windows sizes it
-        // as asked either way.
-        .resizable(cfg!(target_os = "linux"))
-        .focused(false)
-        .visible(initially_visible)
-        // Never takes focus, from the start: clicks and drags still reach it.
-        // Focusable, tao turns a GTK window's focus back on after its first
-        // draw, and KWin gave a new icon the front at its alert (Hirai,
-        // CachyOS KDE, 2.0.71); on Windows it is WS_EX_NOACTIVATE from
-        // creation, before WebView2 can take the front.
-        .focusable(false)
-        .build()
-        .map_err(|e| e.to_string())?;
-    crate::platform::window::joined(&widget, crate::platform::ProcessGroup::Plugins);
+    let widget = build_widget(&app, label, title, script, width, height, initially_visible)?;
     // Never in front of the game: an alert icon appearing must not tab the
     // player out of it.
     crate::platform::window::never_activate(&widget, front);
@@ -868,6 +885,9 @@ pub fn plugin_widgets_locked(app: tauri::AppHandle, window: tauri::WebviewWindow
 /// What a widget's host page needs to start, including its click-through state.
 #[tauri::command]
 pub fn plugin_widget_hello(app: tauri::AppHandle, window: tauri::WebviewWindow) -> Result<Value, String> {
+    if preview::is_preview(window.label()) {
+        return preview::hello(&app, window.label());
+    }
     let (id, name) = widget_of(&window)?;
     // Its page has loaded: if that took the front from the game, give it back.
     let before = fronts().lock().unwrap_or_else(|p| p.into_inner()).remove(window.label()).flatten();
@@ -1004,6 +1024,7 @@ pub fn hide_stand_ins(app: &tauri::AppHandle) {
 
 /// Close every widget of plugin `id`: its main window has gone.
 pub fn close_all(app: &tauri::AppHandle, id: &str) {
+    preview::forget(app, id);
     tracing::debug!("Widgets: {id}'s all closed (its window went)");
     for widget in all_widgets(app, id) {
         closed().lock().unwrap_or_else(|p| p.into_inner()).remove(widget.label());
