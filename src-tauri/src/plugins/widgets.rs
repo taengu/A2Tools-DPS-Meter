@@ -60,10 +60,17 @@ fn display_name_key(id: &str, name: &str) -> String {
     format!("dpsMeter.pluginWidgetDisplayName.{id}.{name}")
 }
 
+/// Invisible characters that reorder or hide text (bidi controls, zero-width
+/// marks): a caption is plain text after the plugin's name, so none of them.
+fn is_invisible_format(c: char) -> bool {
+    matches!(c, '\u{200B}'..='\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2060}'..='\u{2064}'
+        | '\u{2066}'..='\u{2069}' | '\u{FEFF}' | '\u{061C}')
+}
+
 fn normalize_display_name(value: &str) -> String {
     value.trim().chars()
         .map(|c| if c.is_whitespace() { ' ' } else { c })
-        .filter(|c| !c.is_control())
+        .filter(|c| !c.is_control() && !is_invisible_format(*c))
         .take(80)
         .collect::<String>()
         .trim()
@@ -83,6 +90,17 @@ fn store_display_name(settings: &Settings, id: &str, name: &str, value: &str) ->
     }
 }
 
+/// Whether `name` may get a caption: it has one already, or the plugin has
+/// fewer than MAX_WIDGETS. Any valid name can be given one, opened or not, so
+/// a plugin looping over names would otherwise grow settings.json without end.
+fn display_name_room(settings: &Settings, id: &str, name: &str) -> bool {
+    if settings.get(&display_name_key(id, name)).is_some() {
+        return true;
+    }
+    let prefix = display_name_key(id, "");
+    settings.get_all().keys().filter(|k| k.starts_with(&prefix)).count() < MAX_WIDGETS
+}
+
 // Pair the stored caption with its revision so a hello and a live event
 // can arrive in either order without restoring stale text.
 static CAPTION_REVISION: Mutex<u64> = Mutex::new(0);
@@ -90,6 +108,10 @@ static CAPTION_REVISION: Mutex<u64> = Mutex::new(0);
 fn update_display_name(app: &tauri::AppHandle, id: &str, name: &str, value: &str) {
     let Some(state) = app.try_state::<AppState>() else { return };
     let value = normalize_display_name(value);
+    if !value.is_empty() && !display_name_room(&state.settings, id, name) {
+        tracing::info!("Plugin {id}: widget caption for {name} not kept (at most {MAX_WIDGETS})");
+        return;
+    }
     let revision = {
         let mut revision = CAPTION_REVISION.lock().unwrap_or_else(|p| p.into_inner());
         if !store_display_name(&state.settings, id, name, &value) {
@@ -307,6 +329,12 @@ pub fn plugin_widget_set_display_name(
     }
     if !valid_name(&name) {
         return Err("bad widget name".into());
+    }
+    let full = app.try_state::<AppState>().is_some_and(|s| {
+        !normalize_display_name(&display_name).is_empty() && !display_name_room(&s.settings, &id, &name)
+    });
+    if full {
+        return Err(format!("at most {MAX_WIDGETS} widget captions"));
     }
     update_display_name(&app, &id, &name, &display_name);
     Ok(())
@@ -1018,6 +1046,7 @@ mod tests {
         assert_eq!(normalize_display_name(" \n\t "), "");
         assert_eq!(normalize_display_name("<b>Échos</b>"), "<b>Échos</b>");
         assert_eq!(normalize_display_name(&"界".repeat(100)), "界".repeat(80));
+        assert_eq!(normalize_display_name("Raid\u{202E}stluA\u{200B}"), "RaidstluA");
     }
 
     #[test]
@@ -1055,6 +1084,24 @@ mod tests {
         assert_eq!(settings.get(&lock).as_deref(), Some("true"));
         std::fs::remove_file(dir.join("settings.json")).unwrap();
         std::fs::remove_dir(dir).unwrap();
+    }
+
+    #[test]
+    fn a_plugin_keeps_at_most_max_widgets_captions() {
+        let dir = std::env::temp_dir().join(format!("a2t-widget-caption-cap-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let settings = Settings::new(dir.clone());
+        for i in 0..MAX_WIDGETS {
+            assert!(display_name_room(&settings, "cooldowns", &format!("bar-{i}")));
+            assert!(store_display_name(&settings, "cooldowns", &format!("bar-{i}"), "Bar"));
+        }
+        // Full: no new name, but the ones it has can still change.
+        assert!(!display_name_room(&settings, "cooldowns", "bar-99"));
+        assert!(display_name_room(&settings, "cooldowns", "bar-0"));
+        // Another plugin's count is its own.
+        assert!(display_name_room(&settings, "another", "bar-99"));
+        let _ = std::fs::remove_file(dir.join("settings.json"));
+        let _ = std::fs::remove_dir(dir);
     }
 
     fn rect(x: f64, y: f64, width: f64, height: f64) -> AreaRect {
