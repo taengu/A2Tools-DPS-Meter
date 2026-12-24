@@ -1178,6 +1178,16 @@
         "label": "Críticos fijos",
         "tip": "Los críticos aparecen arriba, se quedan quietos y se desvanecen, en lugar de desplazarse."
       },
+      "stickyDuration": {
+        "label": "Duración de críticos fijos",
+        "tip": "Cuando todos los espacios están ocupados, los críticos adicionales siguen su trayectoria.",
+        "options": {
+          "auto": "Automático"
+        }
+      },
+      "stickySlots": {
+        "label": "Espacios para críticos fijos"
+      },
       "iconSide": {
         "label": "Lado del icono",
         "tip": "A qué lado del número va el icono de la habilidad. Auto: detrás, delante cuando los números se alinean a la derecha.",

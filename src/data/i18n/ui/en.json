@@ -1178,6 +1178,16 @@
         "label": "Sticky crits",
         "tip": "Crits pop near the top and stay in place, then fade, instead of travelling."
       },
+      "stickyDuration": {
+        "label": "Sticky crit duration",
+        "tip": "When every slot is taken, more crits travel.",
+        "options": {
+          "auto": "Auto"
+        }
+      },
+      "stickySlots": {
+        "label": "Sticky crit slots"
+      },
       "iconSide": {
         "label": "Icon side",
         "tip": "Which side of the number the skill icon is on. Auto: after it, before it when numbers line up on the right.",

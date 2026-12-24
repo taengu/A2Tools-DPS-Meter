@@ -1178,6 +1178,16 @@
         "label": "Critiques fixes",
         "tip": "Les critiques apparaissent en haut, restent sur place puis s'estompent, au lieu de se déplacer."
       },
+      "stickyDuration": {
+        "label": "Durée des critiques fixes",
+        "tip": "Lorsque tous les emplacements sont occupés, les critiques suivants défilent.",
+        "options": {
+          "auto": "Auto"
+        }
+      },
+      "stickySlots": {
+        "label": "Emplacements des critiques fixes"
+      },
       "iconSide": {
         "label": "Côté de l'icône",
         "tip": "De quel côté du nombre se trouve l'icône de la compétence. Auto : après, avant quand les nombres s'alignent à droite.",

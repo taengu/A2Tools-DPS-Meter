@@ -295,29 +295,38 @@
     // Sticky crits: a crit pops near the top of the path and stays there,
     // each next one a little lower or aside, then fades.
     if (o.sticky && (tier === "crit" || tier === "big")) {
-      // Three spots a crit's height apart, per side; a new crit takes the
+      // Slots a crit's height apart, per side; a new crit takes the
       // oldest spot, its last one fading at once.
       const spots = (stickySpots[entry.incoming ? 1 : 0] ||= { next: 0, els: [] });
-      const slot = spots.next;
-      spots.next = (slot + 1) % 3;
-      const old = spots.els[slot];
-      if (old && live.has(old)) {
-        if (reduceMotion()) finish(old);
-        else old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: "forwards" }).onfinish = () => finish(old);
+      const auto = o.stickyDuration === "auto";
+      let slot = spots.next % o.stickySlots;
+      if (!auto) {
+        for (let i = 0; i < o.stickySlots && live.has(spots.els[slot]); i++) {
+          slot = (slot + 1) % o.stickySlots;
+        }
       }
-      spots.els[slot] = parts.el;
-      const step = (o.size * o.critSize) / 100 * 1.7;
-      const p = C.pathAt(0.12, lane, entry);
-      parts.el.style.transform = place({ x: p.x, y: p.y + slot * step });
-      if (reduceMotion()) {
-        setTimeout(() => finish(parts.el), life);
+      if (auto || !live.has(spots.els[slot])) {
+        spots.next = (slot + 1) % o.stickySlots;
+        const stickyLife = auto ? life : o.stickyDuration * 1000;
+        const old = spots.els[slot];
+        if (old && live.has(old)) {
+          if (reduceMotion()) finish(old);
+          else old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: "forwards" }).onfinish = () => finish(old);
+        }
+        spots.els[slot] = parts.el;
+        const step = (o.size * o.critSize) / 100 * 1.7;
+        const p = C.pathAt(0.12, lane, entry);
+        parts.el.style.transform = place({ x: p.x, y: p.y + slot * step });
+        if (reduceMotion()) {
+          setTimeout(() => finish(parts.el), stickyLife);
+          return;
+        }
+        const anim = parts.el.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: 0.75 }, { opacity: 0, offset: 1 }],
+          { ...timing(stickyLife), fill: "forwards" });
+        anim.onfinish = () => finish(parts.el);
+        pop(parts, tier);
         return;
       }
-      const anim = parts.el.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: 0.75 }, { opacity: 0, offset: 1 }],
-        { ...timing(life), fill: "forwards" });
-      anim.onfinish = () => finish(parts.el);
-      pop(parts, tier);
-      return;
     }
     if (reduceMotion()) {
       // Still: each number at a resting point along the path, in turn.

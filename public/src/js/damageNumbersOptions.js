@@ -53,6 +53,7 @@
     // Between the two arcs (yours and those on you), where they start.
     gap: [0, 300, 4],
     count: [3, 16, 1],
+    stickySlots: [3, 8, 1],
     duration: [0.5, 5, 0.1],
     size: [12, 64, 1],
     critSize: [100, 250, 5],
@@ -98,6 +99,8 @@
     // Crits pop and stay in one spot instead of travelling (as MSBT's
     // sticky crits).
     sticky: false,
+    stickyDuration: "auto",
+    stickySlots: 3,
     // Appearance
     look: "classic",
     size: 26,
@@ -165,10 +168,13 @@
     for (const [key, fallback] of Object.entries(DEFAULTS)) {
       const value = src[key];
       if (CHOICES[key]) out[key] = CHOICES[key].includes(value) ? value : fallback;
-      else if (RANGES[key]) {
+      else if (key === "stickyDuration") {
+        out[key] = typeof value === "number" && value >= 0.5 && value <= 5 ? Math.round(value * 10) / 10 : fallback;
+      } else if (RANGES[key]) {
         const [min, max] = RANGES[key];
         const n = Number(value);
         out[key] = Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+        if (key === "stickySlots") out[key] = Math.round(out[key]);
       } else if (typeof fallback === "boolean") out[key] = typeof value === "boolean" ? value : fallback;
       else if (key === "hidden") {
         out[key] = Array.isArray(value)
