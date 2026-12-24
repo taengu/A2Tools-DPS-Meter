@@ -44,6 +44,7 @@ online = [
     "dep:tokio-tungstenite",
     "dep:mdns-sd",
     "dep:qrcode",
+    "dep:socket2",
 ]
 desktop = [
     "dep:tauri",
@@ -161,6 +162,9 @@ zstd = { version = "0.14.3", default-features = false, optional = true }
 # same on every system) and shows a QR code to pair the app with.
 mdns-sd = { version = "0.22", default-features = false, optional = true }
 qrcode = { version = "0.15", default-features = false, features = ["std", "svg"], optional = true }
+# TCP keepalive on the companion app's feed, so a phone that slept or left the
+# network stops counting as connected within a minute (already in the tree via tokio).
+socket2 = { version = "0.6", optional = true }
 
 [target.'cfg(windows)'.dependencies]
 # WebView2's own interfaces (the ones Tauri uses), for asking a window's

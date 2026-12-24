@@ -176,10 +176,11 @@ impl Manager {
         let key = settings.get(TOKEN_KEY).unwrap_or_default();
         match listening {
             Some(port) if !self.bind_ip.is_loopback() && !key.is_empty() => {
-                if !announcer.as_ref().is_some_and(|a| a.matches(port, &key)) {
+                let ips = lan_ipv4s();
+                if !announcer.as_ref().is_some_and(|a| a.matches(port, &key, &ips)) {
                     // The old one goes first, so the two never answer at once.
                     *announcer = None;
-                    *announcer = discovery::Announcer::start(port, &key);
+                    *announcer = discovery::Announcer::start(port, &key, &ips);
                 }
             }
             _ => *announcer = None,
@@ -215,6 +216,15 @@ impl Manager {
             sources: Vec::new(),
             apps_connected: if running.is_some() { server::app_watchers() } else { 0 },
         }
+    }
+
+    /// Announce again if the PC's local network addresses changed (a new
+    /// address from the router, another Wi-Fi): the announcement is limited
+    /// to them, and finding the meter again after a change is its purpose.
+    /// Cheap when nothing changed (`lan_ipv4s` only asks the routing table).
+    pub fn reannounce(&self, settings: &Settings) {
+        let listening = self.local_addr().map(|a| a.port());
+        self.announce(listening, settings);
     }
 
     /// The address the server is listening on, if it is.
@@ -419,6 +429,16 @@ fn listen_once(app: &tauri::AppHandle) {
     use tauri::Listener as _;
     static DONE: std::sync::Once = std::sync::Once::new();
     DONE.call_once(|| {
+        // The announcement follows the PC's addresses (`reannounce`).
+        let handle = app.clone();
+        std::thread::Builder::new()
+            .name("stream-overlay-announce".into())
+            .spawn(move || loop {
+                std::thread::sleep(std::time::Duration::from_secs(30));
+                let state = handle.state::<AppState>();
+                state.stream_overlay.reannounce(&state.settings);
+            })
+            .ok();
         app.listen_any("flight-power", |event| bus::publish(None, "flight-power", event.payload(), true));
         app.listen_any("damage-hits", |event| bus::publish(None, "damage-hits", event.payload(), false));
         // Settings' Preview, so the OBS copy plays its sample hits too.
@@ -560,8 +580,10 @@ fn details_json(app: &tauri::AppHandle, name: &str, you: bool) -> Option<String>
     if targets.is_empty() && dps.target_id > 0 {
         targets.push(dps.target_id);
     }
-    targets.retain(|&t| t > 0);
-    targets.dedup();
+    // Each target once, in order (dedup() only drops neighbouring repeats,
+    // and a repeat would add its skills twice).
+    let mut seen = std::collections::HashSet::new();
+    targets.retain(|&t| t > 0 && seen.insert(t));
     let reader = crate::app::details_reader(&state);
     let per_target: Vec<_> = targets.iter().map(|&t| reader.get_target_details(t, Some(&[actor]))).collect();
     serde_json::to_string(&details::merge(actor, dps.battle_time, &per_target)).ok()

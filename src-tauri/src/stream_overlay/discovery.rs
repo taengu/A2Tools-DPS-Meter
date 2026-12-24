@@ -13,9 +13,9 @@
 //! with. The announcement never carries the key: only `id`, a short hash of
 //! it, by which the app tells its own meter from others on the network.
 
-use std::net::Ipv4Addr;
+use std::net::{IpAddr, Ipv4Addr};
 
-use mdns_sd::{ServiceDaemon, ServiceInfo};
+use mdns_sd::{IfKind, ServiceDaemon, ServiceInfo};
 use sha2::Digest;
 
 /// The service type the app browses for.
@@ -70,12 +70,21 @@ pub struct Announcer {
     fullname: String,
     port: u16,
     id: String,
+    /// The interfaces it answers on, by their addresses (`lan_ipv4s`).
+    ips: Vec<Ipv4Addr>,
 }
 
 impl Announcer {
-    /// Announce the feed on `port` for the key `key`. `None`, with a line in
-    /// the log, when the network does not allow it (the QR code still works).
-    pub fn start(port: u16, key: &str) -> Option<Self> {
+    /// Announce the feed on `port` for the key `key`, on the interfaces with
+    /// the addresses `ips` only (the home network, `lan_ipv4s`): not on VPN,
+    /// Hyper-V or WSL adapters, whose addresses it would otherwise publish.
+    /// `None`, with a line in the log, when the network does not allow it or
+    /// there is no such address (the QR code still works).
+    pub fn start(port: u16, key: &str, ips: &[Ipv4Addr]) -> Option<Self> {
+        if ips.is_empty() {
+            tracing::info!("Companion app: no local network address to announce on");
+            return None;
+        }
         let id = key_id(key);
         let daemon = match ServiceDaemon::new() {
             Ok(d) => d,
@@ -84,6 +93,12 @@ impl Announcer {
                 return None;
             }
         };
+        let only: Vec<IpAddr> = ips.iter().map(|&ip| IpAddr::V4(ip)).collect();
+        if let Err(e) = daemon.disable_interface(IfKind::All).and_then(|_| daemon.enable_interface(only)) {
+            tracing::warn!("Companion app: could not limit mDNS to the local network ({e}); not announcing");
+            let _ = daemon.shutdown();
+            return None;
+        }
         // A host name of our own: the computer's own `.local` name belongs to
         // the system's responder (Bonjour, Avahi, Windows), and answering for
         // it too would make the two argue.
@@ -104,12 +119,13 @@ impl Announcer {
             return None;
         }
         tracing::info!("Companion app: announced as {fullname} on port {port}");
-        Some(Self { daemon, fullname, port, id })
+        Some(Self { daemon, fullname, port, id, ips: ips.to_vec() })
     }
 
-    /// Whether this announcement is for `port` and `key` (else it is redone).
-    pub fn matches(&self, port: u16, key: &str) -> bool {
-        self.port == port && self.id == key_id(key)
+    /// Whether this announcement is for `port`, `key` and the addresses `ips`
+    /// (else it is redone: the PC moved to another network).
+    pub fn matches(&self, port: u16, key: &str, ips: &[Ipv4Addr]) -> bool {
+        self.port == port && self.id == key_id(key) && self.ips == ips
     }
 }
 

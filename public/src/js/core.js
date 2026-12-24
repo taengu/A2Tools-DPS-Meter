@@ -9021,12 +9021,22 @@ class DpsApp {
       pairCode = pairShown ? code : "";
       showPair();
     });
+    const hidePair = () => {
+      if (!pairShown) return;
+      pairShown = false;
+      showPair();
+    };
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden && pairShown) {
-        pairShown = false;
-        showPair();
-      }
+      if (document.hidden) hidePair();
     });
+    // Closing Settings, however it closes (its X, Esc, a hotkey), hides the
+    // code too, so it isn't up again on reopening while the meter window may
+    // be on a stream.
+    if (this.settingsPanel && typeof MutationObserver === "function") {
+      new MutationObserver(() => {
+        if (!this.settingsPanel.classList.contains("isOpen")) hidePair();
+      }).observe(this.settingsPanel, { attributes: true, attributeFilter: ["class"] });
+    }
 
     if (appHide) {
       appHide.checked = this.safeGetSetting("dpsMeter.streamOverlayHideForApp") === "true";

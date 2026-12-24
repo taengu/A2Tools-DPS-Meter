@@ -79,6 +79,20 @@ impl Drop for AppWatcher {
     }
 }
 
+/// TCP keepalive on an app's feed. A phone that sleeps or leaves the Wi-Fi
+/// sends no FIN, and the ": ping" writes only fail once the send buffer fills,
+/// which could take minutes, while "hide the meter while the app is
+/// connected" kept the meter hidden; with keepalive the OS ends the
+/// connection about a minute after the phone stops answering.
+fn keep_alive(stream: &TcpStream) {
+    let ka = socket2::TcpKeepalive::new()
+        .with_time(Duration::from_secs(15))
+        .with_interval(Duration::from_secs(5));
+    if let Err(e) = socket2::SockRef::from(stream).set_tcp_keepalive(&ka) {
+        tracing::debug!("Companion app: no TCP keepalive on its feed: {e}");
+    }
+}
+
 const PAGE: &str = include_str!("page.html");
 const LAYOUT_PAGE: &str = include_str!("layout.html");
 const SHIM: &str = include_str!("shim.js");
@@ -468,7 +482,11 @@ async fn handle(mut stream: TcpStream, shared: &Shared, stop: watch::Receiver<bo
             let _ = respond(&mut stream, 200, "application/json", &[], json.as_bytes()).await;
         }
         "/overlay/events" => {
-            let _watcher = (req.param("client") == Some("app")).then(AppWatcher::new);
+            let app = req.param("client") == Some("app");
+            if app {
+                keep_alive(&stream);
+            }
+            let _watcher = app.then(AppWatcher::new);
             events(stream, shared, given, stop).await
         }
         path => match file(shared, path, &given).await {
