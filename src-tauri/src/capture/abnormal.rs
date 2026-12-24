@@ -557,7 +557,9 @@ impl Timeline {
                     self.close(old, ms, End::Removed(0));
                 }
                 if let (Some(length), Some(end)) = (a.length_ms, a.end_ms) {
-                    self.lag_ms = (ms - (end - length)).clamp(0, 1_000);
+                    // Saturating: a record with a far end and length (seen in a
+                    // saved slice) overflowed here, a panic in a debug build.
+                    self.lag_ms = ms.saturating_sub(end.saturating_sub(length)).clamp(0, 1_000);
                 }
                 if let Some(&limit) = self.stack_limits.get(&a.abnormal) {
                     self.push_out(ms, a.entity, a.abnormal, limit);

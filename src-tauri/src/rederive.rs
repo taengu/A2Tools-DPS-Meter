@@ -247,6 +247,11 @@ pub struct SliceChecks {
     /// slice contradicted it. Written only when true.
     #[serde(default, skip_serializing_if = "is_false")]
     pub boss_named_by_client: bool,
+    /// The slice had no spawn for the boss, which was named by the boss's
+    /// own skills in its hits on players (`boss_from_skills`). Written only
+    /// when true.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub boss_named_by_skills: bool,
     /// The dungeon's clear (`00 61` state 3, sent as its final boss dies)
     /// came this many ms after the fight's last hit (negative: before), when
     /// one came within `CLEAR_WINDOW_MS` of it. `killed` is then true even
@@ -1049,6 +1054,16 @@ pub fn rules_revision() -> &'static str {
         eat(RAID_ROWS as i64);
         eat(CROWD_SUMMON_SKILLS as i64);
         eat(CROWD_SUMMON_ROWS as i64);
+        // The skill rule (`boss_from_skills`) and its table.
+        eat(SKILL_MIN_HITS as i64);
+        let mut bosses: Vec<_> = BOSS_SKILLS.iter().collect();
+        bosses.sort();
+        for (&boss, skills) in bosses {
+            eat(boss as i64);
+            for &skill in skills {
+                eat(skill as i64);
+            }
+        }
         for sign in BOSS_SIGNS {
             eat(sign.dungeon as i64);
             eat(sign.boss as i64);
@@ -1271,8 +1286,9 @@ pub fn derive_hits_claiming(
 ///    tried only without one, or when the zone changed in the slice (the
 ///    derive stops short of that, and the zone after may not be the fight's).
 /// 2. The boss named by the adds spawned during the fight (`boss_from_adds`).
-/// 3. The boss the uploader's meter saw, when it sent one (`claimed_boss`).
-/// 4. Else whether the fight was too short (`short_boss_fight`).
+/// 3. The boss named by its own skills (`boss_from_skills`).
+/// 4. The boss the uploader's meter saw, when it sent one (`claimed_boss`).
+/// 5. Else whether the fight was too short (`short_boss_fight`).
 fn when_nothing_derived(
     decoded: &Decoded,
     tables: &Tables,
@@ -1306,6 +1322,9 @@ fn when_nothing_derived(
     if let Some((entity, code)) = boss_from_adds(decoded, tables, &all) {
         return derive_fight_assuming(decoded, tables, true, true, collect_hits, Some((entity, code, Named::Adds)));
     }
+    if let Some((entity, code)) = boss_from_skills(decoded, tables, &all) {
+        return derive_fight_assuming(decoded, tables, true, true, collect_hits, Some((entity, code, Named::Skills)));
+    }
     if let Some((entity, code)) = claim.and_then(|c| claimed_boss(decoded, tables, &all, c)) {
         return derive_fight_assuming(decoded, tables, true, true, collect_hits, Some((entity, code, Named::Client)));
     }
@@ -1319,6 +1338,7 @@ fn when_nothing_derived(
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Named {
     Adds,
+    Skills,
     Client,
 }
 
@@ -1430,6 +1450,99 @@ fn replay_until(
 
 /// The least fight a boss fight is (`DpsCalculator::snapshot_boss_fights`).
 const BOSS_FIGHT_MIN_MS: i64 = 5_000;
+
+/// Each dungeon boss's own skills (NpcData ActiveSkillList), by boss code.
+static BOSS_SKILLS: std::sync::LazyLock<HashMap<i32, Vec<i32>>> = std::sync::LazyLock::new(|| {
+    #[derive(Deserialize)]
+    struct Table {
+        bosses: HashMap<String, Vec<i32>>,
+    }
+    crate::data_files::table::<Table>("boss_skills.json", include_str!("../../src/data/boss_skills.json"))
+        .map(|t| t.bosses.into_iter().filter_map(|(k, v)| Some((k.parse().ok()?, v))).collect())
+        .unwrap_or_default()
+});
+
+/// The hits of its own skills `boss_from_skills` needs before it names a boss.
+const SKILL_MIN_HITS: usize = 3;
+
+/// (entity, boss code) for a slice whose most damaged target has no spawn,
+/// in an instance, when the skills that target used (its hits on players,
+/// and the buffs and debuffs it cast, which the slice keeps with their skill)
+/// are those of exactly one of the instance's bosses (`BOSS_SKILLS`),
+/// SKILL_MIN_HITS of them at least, and none of another's. A skill two of
+/// its bosses share says nothing either way. A slice that starts after the
+/// pull has no spawn, and its max HP is only the highest HP seen, but the
+/// boss's own skills are in it: one Global account's Nasium, Nayatman, Veltiras and
+/// Valkan kills (~460 refused from 2026-11-28, from meters too old to send
+/// the boss they saw) are named so.
+pub fn boss_from_skills(decoded: &Decoded, tables: &Tables, all: &DataStorage) -> Option<(i32, i32)> {
+    let dungeon = all.current_dungeon_id();
+    if dungeon <= 0 {
+        return None;
+    }
+    let (target, _, _) = anonymous_top(all, BOSS_FIGHT_MIN_MS)?;
+    boss_named_by_skills(decoded, tables, dungeon, target).map(|boss| (target, boss))
+}
+
+/// The boss of `dungeon` that entity `target`'s skills name, as
+/// `boss_from_skills` says.
+fn boss_named_by_skills(decoded: &Decoded, tables: &Tables, dungeon: i32, target: i32) -> Option<i32> {
+    // Each skill of the instance's bosses, with the bosses that have it.
+    let mut owners: HashMap<i32, Vec<i32>> = HashMap::new();
+    for (&boss, skills) in BOSS_SKILLS.iter() {
+        if tables.npcs.dungeon_of(boss) == Some(dungeon) {
+            for &skill in skills {
+                owners.entry(skill).or_default().push(boss);
+            }
+        }
+    }
+    if owners.is_empty() {
+        return None;
+    }
+    // The target's own hits, as parsed: an NPC with no spawn hitting a
+    // player is no damage the storage keeps, so they are taken before it
+    // decides (`set_on_any_damage`).
+    let used: Arc<std::sync::Mutex<Vec<i32>>> = Arc::default();
+    let storage = Arc::new(DataStorage::new());
+    {
+        let used = used.clone();
+        storage.set_on_any_damage(move |p| {
+            if p.actor_id() == target {
+                used.lock().unwrap().push(p.skill_code());
+            }
+        });
+    }
+    let mut processor = StreamProcessor::new(storage.clone(), tables.skills.clone(), tables.npcs.clone());
+    if let Some(ids) = &tables.dot_ids {
+        processor.set_dot_skill_ids(ids.clone());
+    }
+    for (dt_ms, packet) in decoded.0.iter() {
+        processor.set_override_timestamp(Some(*dt_ms as i64));
+        processor.consume_stream(packet);
+    }
+    let mut used = used.lock().unwrap().clone();
+    // And the buffs and debuffs it put on itself or the party: the slice
+    // keeps those (`2A 38`), with the skill that applied each.
+    used.extend(
+        storage
+            .abnormal_instances(i64::MIN, i64::MAX)
+            .into_iter()
+            .filter(|i| i.caster == target)
+            .filter_map(|i| i.skill.and_then(|s| i32::try_from(s).ok())),
+    );
+    let mut hits: HashMap<i32, usize> = HashMap::new();
+    for &skill in used.iter() {
+        // A hit can name a variant of the listed skill (its last digit).
+        let Some(bosses) = owners.get(&skill).or_else(|| owners.get(&(skill - skill % 10))) else { continue };
+        if let [boss] = bosses.as_slice() {
+            *hits.entry(*boss).or_default() += 1;
+        }
+    }
+    match hits.into_iter().collect::<Vec<_>>().as_slice() {
+        [(boss, n)] if *n >= SKILL_MIN_HITS => Some(*boss),
+        _ => None,
+    }
+}
 
 /// Whether nothing derived because the boss fight was too short, and for no
 /// other reason: a boss the NPC table names took damage, for less than
@@ -1641,6 +1754,7 @@ fn derive_fight_assuming(
         killed: dead.contains(&record.target_id) || cleared_after_ms.is_some(),
         boss_named_by_adds: assume.is_some_and(|a| a.2 == Named::Adds),
         boss_named_by_client: assume.is_some_and(|a| a.2 == Named::Client),
+        boss_named_by_skills: assume.is_some_and(|a| a.2 == Named::Skills),
         cleared_after_ms,
         max_hp: record.details.max_hp as i64,
         damage: on_target,
@@ -1793,6 +1907,97 @@ mod tests {
         // on, so the site's recovery tries again what was refused under it.
         assert_ne!(r, "2.1.6.5+31f6adf0");
         println!("rules revision {r}");
+    }
+
+    /// How often the skills name a fight's boss right, on slices whose spawn
+    /// says which boss it was: each fight's boss as if its spawn were
+    /// missing. `A2_SKILLS_CHECK_DIR` = a folder of `.a2es[.gz]` slices (a
+    /// meter's own `slices`).
+    #[test]
+    #[ignore]
+    fn the_skills_name_known_bosses() {
+        let Ok(dir) = std::env::var("A2_SKILLS_CHECK_DIR") else { return };
+        let data = concat!(env!("CARGO_MANIFEST_DIR"), "/../src/data/");
+        let read = |f: &str| std::fs::read_to_string(format!("{data}{f}")).unwrap();
+        let tables = Tables::load(&read("i18n/npcs/en.json"), &read("i18n/skills/en.json"), &read("dot_skill_ids.json"));
+        let (mut right, mut wrong, mut unnamed) = (0, 0, 0);
+        let mut skipped: HashMap<&str, usize> = HashMap::new();
+        for entry in std::fs::read_dir(dir).unwrap().flatten() {
+            let path = entry.path();
+            if path.extension().is_some_and(|e| e == "json") {
+                continue;
+            }
+            let Ok(raw) = std::fs::read(&path) else { continue };
+            let raw = if raw.starts_with(&[0x28, 0xB5, 0x2F, 0xFD]) {
+                let mut out = Vec::new();
+                use std::io::Read;
+                let Ok(mut z) = zstd::stream::read::Decoder::new(&raw[..]) else { continue };
+                if z.read_to_end(&mut out).is_err() {
+                    continue;
+                }
+                out
+            } else if raw.starts_with(&[0x1f, 0x8b]) {
+                let mut out = Vec::new();
+                use std::io::Read;
+                if flate2::read::GzDecoder::new(&raw[..]).read_to_end(&mut out).is_err() {
+                    continue;
+                }
+                out
+            } else {
+                raw
+            };
+            let Some(decoded) = evidence_slice::decode(&raw) else {
+                *skipped.entry("not a slice").or_default() += 1;
+                continue;
+            };
+            let (all, _, _) = replay_until(&decoded, &tables, decoded.0.len(), None);
+            let dungeon = all.current_dungeon_id();
+            if dungeon <= 0 {
+                *skipped.entry("no dungeon").or_default() += 1;
+                continue;
+            }
+            let mobs = all.get_mob_data();
+            let combat = all.get_combat_snapshot_light();
+            let Some((&target, _)) = combat
+                .iter()
+                .filter(|(id, _)| mobs.get(id).is_some_and(|&c| tables.npcs.is_boss(c) && !tables.npcs.is_training_dummy(c)))
+                .max_by_key(|(_, t)| t.total_damage)
+            else {
+                *skipped.entry("no boss target").or_default() += 1;
+                continue;
+            };
+            let real = mobs[&target];
+            match boss_named_by_skills(&decoded, &tables, dungeon, target) {
+                Some(b) if b == real => right += 1,
+                Some(b) => {
+                    wrong += 1;
+                    eprintln!("WRONG {}: {real} named {b} (dungeon {dungeon})", path.display());
+                }
+                None => unnamed += 1,
+            }
+        }
+        eprintln!("skills naming: {right} right, {wrong} wrong, {unnamed} not named; skipped {skipped:?}");
+        assert_eq!(wrong, 0);
+    }
+
+    #[test]
+    fn boss_skills_are_dungeon_bosses_and_name_the_ones_refused_for_their_summons() {
+        let npcs = NpcLookup::new();
+        npcs.load_from_json(include_str!("../../src/data/i18n/npcs/en.json"));
+        assert!(BOSS_SKILLS.len() > 400, "{} bosses with skills", BOSS_SKILLS.len());
+        for &boss in BOSS_SKILLS.keys() {
+            assert!(npcs.is_boss(boss) && npcs.dungeon_of(boss).is_some(), "{boss} is no dungeon boss");
+        }
+        // Dying Dramata's Nest (Normal) and Cradle of Nihility (Normal): each
+        // boss has skills no other boss there has, as the one account's
+        // refused kills needed (Nasium and Valkan named by theirs).
+        for (dungeon, bosses) in [(600042, [2310507, 2310508, 2310509]), (600122, [2311301, 2311302, 2311303])] {
+            for boss in bosses {
+                let own = &BOSS_SKILLS[&boss];
+                let others: Vec<i32> = bosses.iter().filter(|&&b| b != boss).flat_map(|b| BOSS_SKILLS[b].clone()).collect();
+                assert!(own.iter().any(|s| !others.contains(s)), "{boss} of {dungeon} has no skill of its own");
+            }
+        }
     }
 
     #[test]

@@ -613,9 +613,14 @@ pub struct SliceMeta {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub refused: Option<String>,
     /// The fight was sent again once with the boss this meter saw
-    /// (`claim_sweep`), whatever the answer: it is never sent so again.
+    /// (`claim_sweep`), whatever the answer: not sent so again in the same
+    /// round (`claim_round`, `CLAIM_SWEEP_ROUND`).
     #[serde(default, skip_serializing_if = "is_false")]
     pub claim_swept: bool,
+    /// The sweep round it was last swept in; 0 with `claim_swept` from a
+    /// meter before rounds is round 1.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub claim_round: u32,
     /// Saved as over with the boss alive and not uploaded: it goes up as a
     /// wipe once `WIPE_AFTER_MS` has passed unhit (`wipes_waiting`). Kept
     /// here, not in memory, so a meter closed during the wait still sends it
@@ -626,6 +631,10 @@ pub struct SliceMeta {
 
 fn is_false(b: &bool) -> bool {
     !*b
+}
+
+fn is_zero(n: &u32) -> bool {
+    *n == 0
 }
 
 /// The real uploader name of each fight this PC uploaded, for a guest's
@@ -1264,7 +1273,7 @@ pub fn claim_sweep_candidates(
                 Some(code) => code == NO_FIGHT || code == TOO_LARGE,
                 None => meta.gave_up,
             };
-            if meta.url.is_some() || meta.claim_swept || !refused || !slice_path(app_data_dir, &id).exists() {
+            if meta.url.is_some() || swept_round(&meta) >= CLAIM_SWEEP_ROUND || !refused || !slice_path(app_data_dir, &id).exists() {
                 return None;
             }
             // A fight that does not qualify never will: marked so, so a start
@@ -1281,9 +1290,24 @@ pub fn claim_sweep_candidates(
         .collect()
 }
 
-/// The claim sweep sent `id` again (whatever the answer): never again.
+/// The claim sweep's round. Raised when the service's rules for naming a
+/// boss without a spawn change, so every refused fight still on disk is sent
+/// once more: 2 (2.1.31), as players' summons stopped vetoing a boss's name
+/// (one Global account's Nasium, Nayatman, Veltiras and Valkan kills, swept
+/// once on 2026-12-24 and refused again).
+pub const CLAIM_SWEEP_ROUND: u32 = 2;
+
+/// The round `meta` was last swept in (`CLAIM_SWEEP_ROUND`).
+fn swept_round(meta: &SliceMeta) -> u32 {
+    meta.claim_round.max(u32::from(meta.claim_swept))
+}
+
+/// The claim sweep sent `id` again (whatever the answer): not again this round.
 pub fn note_claim_swept(app_data_dir: &Path, id: &str) {
-    update_meta(app_data_dir, id, |meta| meta.claim_swept = true);
+    update_meta(app_data_dir, id, |meta| {
+        meta.claim_swept = true;
+        meta.claim_round = CLAIM_SWEEP_ROUND;
+    });
 }
 
 /// Standard base64. Small enough that a dependency is not worth having.
@@ -1422,6 +1446,13 @@ mod upload_tests {
         note_claim_swept(&dir, "f-old");
         note_claim_swept(&dir, "h-too-large");
         assert!(claim_sweep_candidates(&dir, record_of, is_boss).is_empty(), "once each");
+
+        // Swept by a meter before rounds (claim_swept only): once more now.
+        update_meta(&dir, "a-boss", |meta| meta.claim_round = 0);
+        assert_eq!(read_meta(&dir, "a-boss").claim_swept, true);
+        assert_eq!(claim_sweep_candidates(&dir, record_of, is_boss), vec![("a-boss".to_string(), claim)], "a new round sends it again");
+        note_claim_swept(&dir, "a-boss");
+        assert!(claim_sweep_candidates(&dir, record_of, is_boss).is_empty(), "once a round");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

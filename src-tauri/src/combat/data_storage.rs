@@ -682,6 +682,8 @@ pub struct DataStorage {
     before_reset: RwLock<Option<Arc<dyn Fn() + Send + Sync>>>,
     /// Sees every hit that counts as damage, see `set_on_hit`.
     on_hit: RwLock<Option<HitHook>>,
+    /// Sees every damage record as parsed, see `set_on_any_damage`.
+    on_any_damage: RwLock<Option<HitHook>>,
     /// Your own hits and your summons' since Damage Numbers last took them
     /// (`take_own_hits`), kept only while it is on (`want_own_hits`).
     own_hits: Mutex<Vec<OwnHit>>,
@@ -1232,6 +1234,7 @@ impl DataStorage {
             combat_reset_requested: AtomicBool::new(false),
             before_reset: RwLock::new(None),
             on_hit: RwLock::new(None),
+            on_any_damage: RwLock::new(None),
             own_hits: Mutex::new(Vec::new()),
             own_hits_wanted: AtomicBool::new(false),
             abnormals: Mutex::new(AbnormalLog { timeline: abnormal::Timeline::default(), pruned_ms: NEVER_MS }),
@@ -1529,6 +1532,14 @@ impl DataStorage {
     /// lock: copy what is needed and return, never call back in here.
     pub fn set_on_hit(&self, hook: impl Fn(&ParsedDamagePacket) + Send + Sync + 'static) {
         *self.on_hit.write() = Some(Arc::new(hook));
+    }
+
+    /// Called with every damage record as parsed, before anything decides
+    /// whether it counts: also an NPC's hit on a player whose spawn the
+    /// capture never had (`rederive::boss_from_skills` names a boss by its
+    /// own skills). Runs with no lock of ours held.
+    pub fn set_on_any_damage(&self, hook: impl Fn(&ParsedDamagePacket) + Send + Sync + 'static) {
+        *self.on_any_damage.write() = Some(Arc::new(hook));
     }
 
     /// Damage Numbers on or off: while off, no hit is kept for it.
@@ -3064,6 +3075,9 @@ impl DataStorage {
     }
 
     pub fn append_damage(&self, pdp: ParsedDamagePacket) {
+        if let Some(hook) = self.on_any_damage.read().as_ref() {
+            hook(&pdp);
+        }
         let mut inner = self.inner.write();
         let skill_code = pdp.skill_code();
         let actor_id = pdp.actor_id();

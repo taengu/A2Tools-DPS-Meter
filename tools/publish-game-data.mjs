@@ -41,6 +41,7 @@ const DATA = path.join(ROOT, "src", "data");
 // that the two lists agree).
 export const UPDATABLE_FILES = [
   "abnormals.json",
+  "boss_skills.json",
   "dot_skill_ids.json",
   "dungeon_bosses.json",
   "open_world_maps.json",

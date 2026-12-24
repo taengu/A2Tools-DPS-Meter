@@ -63,6 +63,7 @@ const TIMEOUT: std::time::Duration = std::time::Duration::from_secs(120);
 /// never the meter's own UI text, which goes with its code.
 const UPDATABLE_FILES: &[&str] = &[
     "abnormals.json",
+    "boss_skills.json",
     "dot_skill_ids.json",
     "dungeon_bosses.json",
     "open_world_maps.json",
