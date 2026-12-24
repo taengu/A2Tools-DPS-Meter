@@ -1047,6 +1047,11 @@
     streamOverlayNewKey() {
       return invoke("stream_overlay_new_key");
     },
+    // The companion app's pairing code (a QR code, SVG, holding the key), or
+    // null when the overlay isn't running. Only for "Show pairing code".
+    streamOverlayPairCode() {
+      return invoke("stream_overlay_pair_code");
+    },
     // How the meter window looks now, for the stream overlay to draw the same.
     streamOverlayLook(look) {
       return invoke("stream_overlay_look", { look });

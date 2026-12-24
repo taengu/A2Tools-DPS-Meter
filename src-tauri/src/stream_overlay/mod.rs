@@ -22,6 +22,8 @@
 //! allow it on private networks.
 
 pub mod bus;
+pub mod details;
+pub mod discovery;
 pub mod server;
 pub mod snapshot;
 
@@ -41,6 +43,15 @@ pub const ENABLED_KEY: &str = "dpsMeter.streamOverlay";
 pub const PORT_KEY: &str = "dpsMeter.streamOverlayPort";
 pub const TOKEN_KEY: &str = "dpsMeter.streamOverlayKey";
 pub const DEFAULT_PORT: u16 = 18731;
+/// Hide the meter window on this PC while the companion app (iPhone, iPad)
+/// shows it: the game's screen stays clear.
+pub const HIDE_FOR_APP_KEY: &str = "dpsMeter.streamOverlayHideForApp";
+
+/// Whether the meter window should be out of the way now: the feed is on,
+/// the player asked for it, and a companion app is reading the feed.
+pub fn hides_meter_for_app(settings: &Settings) -> bool {
+    enabled(settings) && settings.get(HIDE_FOR_APP_KEY).as_deref() == Some("true") && server::app_watchers() > 0
+}
 
 /// Languages the meter ships UI text for; anything else falls back to English.
 const LANGUAGES: [&str; 11] = ["de", "en", "es", "fr", "ja", "ko", "pt", "ru", "tr", "zh-Hans", "zh-Hant"];
@@ -59,6 +70,8 @@ pub struct Status {
     pub error: Option<String>,
     /// Every Browser Source there is now, on the first address.
     pub sources: Vec<Source>,
+    /// How many companion apps are reading the feed now.
+    pub apps_connected: usize,
 }
 
 /// One Browser Source: the meter, the whole layout, or one other piece.
@@ -84,6 +97,8 @@ pub struct Manager {
     error: Mutex<Option<String>>,
     /// How the meter window looks, as it last said (`stream_overlay_look`).
     look: Mutex<snapshot::MeterLook>,
+    /// The feed announced on the network for the companion app.
+    announcer: Mutex<Option<discovery::Announcer>>,
 }
 
 impl Default for Manager {
@@ -95,7 +110,13 @@ impl Default for Manager {
 impl Manager {
     /// `bind_ip` is every interface in the app; tests use loopback.
     pub fn new(bind_ip: IpAddr) -> Self {
-        Self { bind_ip, running: Mutex::new(None), error: Mutex::new(None), look: Mutex::new(Default::default()) }
+        Self {
+            bind_ip,
+            running: Mutex::new(None),
+            error: Mutex::new(None),
+            look: Mutex::new(Default::default()),
+            announcer: Mutex::new(None),
+        }
     }
 
     /// The meter window's look, kept for the overlay page.
@@ -141,8 +162,41 @@ impl Manager {
                 }
             }
         }
+        let listening = running.as_ref().map(|r| r.server.local_addr().port());
         drop(running);
+        self.announce(listening, settings);
         self.status(settings)
+    }
+
+    /// Announce the feed for the companion app while it runs, on its port and
+    /// key; withdraw it otherwise. Only when serving the network (tests bind
+    /// loopback and announce nothing).
+    fn announce(&self, listening: Option<u16>, settings: &Settings) {
+        let mut announcer = self.announcer.lock();
+        let key = settings.get(TOKEN_KEY).unwrap_or_default();
+        match listening {
+            Some(port) if !self.bind_ip.is_loopback() && !key.is_empty() => {
+                if !announcer.as_ref().is_some_and(|a| a.matches(port, &key)) {
+                    // The old one goes first, so the two never answer at once.
+                    *announcer = None;
+                    *announcer = discovery::Announcer::start(port, &key);
+                }
+            }
+            _ => *announcer = None,
+        }
+    }
+
+    /// The companion app's pairing code, a QR code (SVG) of its pairing link,
+    /// while the feed runs: built only when Settings asks for it ("Show
+    /// pairing code"), as it holds the key.
+    pub fn pair_code(&self, settings: &Settings) -> Option<String> {
+        let port = self.running.lock().as_ref().map(|r| r.server.local_addr().port())?;
+        let token = settings.get(TOKEN_KEY).filter(|t| !t.is_empty())?;
+        let ips = lan_ipv4s();
+        if !enabled(settings) || ips.is_empty() {
+            return None;
+        }
+        discovery::qr_svg(&discovery::pair_url(&ips, port, &token))
     }
 
     pub fn status(&self, settings: &Settings) -> Status {
@@ -150,11 +204,8 @@ impl Manager {
         let running = self.running.lock();
         let port = running.as_ref().map(|r| r.server.local_addr().port()).unwrap_or_else(|| port(settings));
         let token = settings.get(TOKEN_KEY).unwrap_or_default();
-        let urls = if enabled && !token.is_empty() {
-            lan_ipv4s().into_iter().map(|ip| overlay_url(ip, port, &token)).collect()
-        } else {
-            Vec::new()
-        };
+        let ips = if enabled && !token.is_empty() { lan_ipv4s() } else { Vec::new() };
+        let urls = ips.iter().map(|ip| overlay_url(*ip, port, &token)).collect();
         Status {
             enabled,
             running: running.is_some(),
@@ -162,6 +213,7 @@ impl Manager {
             urls,
             error: if enabled { self.error.lock().clone() } else { None },
             sources: Vec::new(),
+            apps_connected: if running.is_some() { server::app_watchers() } else { 0 },
         }
     }
 
@@ -459,6 +511,7 @@ fn plugin_file(app: &tauri::AppHandle, path: &str) -> Option<(Vec<u8>, String)> 
 fn hooks(app: tauri::AppHandle) -> Hooks {
     let for_snapshot = app.clone();
     let (for_asset, for_piece, for_layout, for_plugin) = (app.clone(), app.clone(), app.clone(), app.clone());
+    let for_details = app.clone();
     Hooks {
         snapshot: Arc::new(move || {
             let Some(state) = for_snapshot.try_state::<AppState>() else { return String::new() };
@@ -473,6 +526,7 @@ fn hooks(app: tauri::AppHandle) -> Hooks {
         piece: Arc::new(move |label| piece(&for_piece, label)),
         layout: Arc::new(move || layout_json(&for_layout)),
         plugin_file: Arc::new(move |path| plugin_file(&for_plugin, path)),
+        details: Arc::new(move |name, you| details_json(&for_details, name, you)),
         labels: Arc::new(move |requested| {
             let state = app.try_state::<AppState>();
             let meter_lang = state.as_ref().and_then(|s| s.settings.get("dpsMeter.language"));
@@ -485,6 +539,32 @@ fn hooks(app: tauri::AppHandle) -> Hooks {
             page_labels(data_dir.as_deref(), lang)
         }),
     }
+}
+
+/// A player's Details for the companion app: only one the overlay shows now
+/// (so nothing more reaches the network than the overlay already shows), on
+/// the targets the meter's Details would read.
+fn details_json(app: &tauri::AppHandle, name: &str, you: bool) -> Option<String> {
+    let state = app.try_state::<AppState>()?;
+    let dps = state.dps_calculator.lock().get_dps();
+    let look = state.stream_overlay.look();
+    let opts = snapshot::ViewOptions::from_settings(|k| state.settings.get(k)).with_look(&look);
+    let shown = snapshot::build(&dps, opts, &look);
+    let actor = shown
+        .rows
+        .iter()
+        .find(|r| !r.others && if you { r.you } else { r.name == name })
+        .map(|r| r.aid)
+        .filter(|&id| id > 0)?;
+    let mut targets = dps.detail_target_ids.clone();
+    if targets.is_empty() && dps.target_id > 0 {
+        targets.push(dps.target_id);
+    }
+    targets.retain(|&t| t > 0);
+    targets.dedup();
+    let reader = crate::app::details_reader(&state);
+    let per_target: Vec<_> = targets.iter().map(|&t| reader.get_target_details(t, Some(&[actor]))).collect();
+    serde_json::to_string(&details::merge(actor, dps.battle_time, &per_target)).ok()
 }
 
 /// Overlay class key, its `classes.*` key in the UI text, and English.

@@ -430,6 +430,18 @@ fn auto_hide_now(app: &tauri::AppHandle) {
 /// by itself when the rule no longer holds.
 static HIDDEN_BY_RULE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
+/// Settings → Streaming → hide the meter while the companion app (iPhone,
+/// iPad) is connected, and one is.
+#[cfg(feature = "online")]
+fn hidden_for_companion_app(state: &AppState) -> bool {
+    crate::stream_overlay::hides_meter_for_app(&state.settings)
+}
+
+#[cfg(not(feature = "online"))]
+fn hidden_for_companion_app(_state: &AppState) -> bool {
+    false
+}
+
 /// "Hide out of combat" (#106): seconds without combat before the meter
 /// hides; 0 is off.
 const HIDE_OUT_OF_COMBAT_KEY: &str = "dpsMeter.hideOutOfCombat";
@@ -590,7 +602,7 @@ fn get_app_version() -> &'static str {
 
 // Details read shared immutable lookups and storage snapshots, without taking
 // the mutable DPS calculator's mutex or copying its caches/target-selection state.
-fn details_reader(state: &AppState) -> DpsCalculator {
+pub(crate) fn details_reader(state: &AppState) -> DpsCalculator {
     DpsCalculator::new(state.data_storage.clone(), state.skill_lookup.clone(),
         state.npc_lookup.clone(), state.ping_tracker.clone())
 }
@@ -1260,6 +1272,15 @@ async fn stream_overlay_configure(
         state.settings.set(crate::stream_overlay::ENABLED_KEY, if enabled { "true" } else { "false" });
     }
     Ok(crate::stream_overlay::sync(&app))
+}
+
+#[cfg(feature = "online")]
+/// The companion app's pairing code (a QR code, SVG) while the overlay runs:
+/// asked for by "Show pairing code" only, never part of the status.
+#[tauri::command]
+fn stream_overlay_pair_code(app: tauri::AppHandle) -> Option<String> {
+    let state = app.state::<AppState>();
+    state.stream_overlay.pair_code(&state.settings)
 }
 
 #[cfg(feature = "online")]
@@ -2676,6 +2697,12 @@ fn stream_overlay_status() -> Result<serde_json::Value, String> {
 async fn stream_overlay_configure(enabled: bool, port: u16) -> Result<serde_json::Value, String> {
     let _ = (enabled, port);
     Err(NOT_IN_THIS_BUILD.into())
+}
+
+#[cfg(not(feature = "online"))]
+#[tauri::command]
+fn stream_overlay_pair_code() -> Option<String> {
+    None
 }
 
 #[cfg(not(feature = "online"))]
@@ -5213,7 +5240,10 @@ pub fn run() {
                         }
                         let last_combat = state.data_storage.last_damage_ms().unwrap_or(i64::MIN).max(combat_wait_from);
                         let idle = tick_count > 20 && out_of_combat(last_combat, now_ms, combat_secs);
-                        let want = wanted && (closed_or_solo || idle);
+                        // The companion app on a phone or tablet shows the
+                        // meter: off the game's screen while it does.
+                        let for_app = hidden_for_companion_app(&state);
+                        let want = wanted && (closed_or_solo || idle || for_app);
                         if want != hidden_closed {
                             if let Some(window) = &main {
                                 if want {
@@ -5632,6 +5662,7 @@ pub fn run() {
             stream_overlay_status,
             stream_overlay_configure,
             stream_overlay_new_key,
+            stream_overlay_pair_code,
             stream_overlay_look,
             account_begin_link,
             account_sign_out,
