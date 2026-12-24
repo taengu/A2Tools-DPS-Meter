@@ -273,7 +273,10 @@
 //   Widgets (permission "widgets", meter 2.0.68 on): small windows of the plugin's own, each
 //   showing its widget.html (?name=<name>), which the player can drag anywhere and lock in place.
 //   From the plugin's page:
-//   await a2.widgets.open("name", { width, height })  open one, or show it again; at most 16
+//   await a2.widgets.open("name", { width, height, displayName: "My widget" })
+//     Open or show a widget (at most 16). Omit displayName to keep the stored caption.
+//   await a2.widgets.setDisplayName("name", "New caption")  change its Edit Layout caption
+//     without touching the window. Pass "" to use the widget ID again.
 //   await a2.widgets.close("name")
 //   await a2.widgets.forget("name")            closed for good: its place and size go, and the layout
 //                                              editor stops showing it (a bar removed; meter 2.1.27 on)
@@ -443,6 +446,7 @@
     }),
     widgets: Object.freeze({
       open: (name, size) => call("widgets.open", [String(name), size || {}]),
+      setDisplayName: (name, displayName) => call("widgets.setDisplayName", [String(name), displayName]),
       close: (name) => call("widgets.close", [String(name)]),
       forget: (name) => call("widgets.forget", [String(name)]),
       send: (name, data) => call("widgets.send", [String(name), data]),

@@ -2,6 +2,26 @@
 
 Status: 2026-10-12. Built: developer mode, the plugin window and SDK, decoders, the signed catalog and install/update/remove in Settings, the plugins repo with CI. Not yet: the a2tools.app Plugins section.
 
+## Widget captions in Edit Layout
+
+Plugins with the `widgets` permission can provide a plain-text display name.
+Edit Layout shows `PluginName · Display Name` and falls back to `PluginName · widgetId`.
+Display names are trimmed, kept on one line, and limited to 80 Unicode characters.
+
+```js
+await a2.widgets.open("bar-2", { width: 180, height: 90, displayName: "Raid buffs" });
+
+// Feature-detect live renames when supporting older meter versions.
+if (typeof a2.widgets.setDisplayName === "function") {
+  await a2.widgets.setDisplayName("bar-2", "Party buffs");
+  await a2.widgets.setDisplayName("bar-2", ""); // Restore the widget ID caption.
+}
+```
+
+The display name is saved for this plugin and widget ID. Opening the widget
+without `displayName` preserves it, and `forget(id)` removes it. The live setter
+also works for a closed widget and preserves its position, size, and lock state.
+
 ## Why
 
 Players want features next to the damage meter: world boss timers, pet soul tracking, other timers. Built into the meter, each one widens what the core has to maintain and review, and the core's job is the damage meter. Plugins let those features exist, from us or from other developers, while the core stays the same size.

@@ -161,7 +161,7 @@ const PLUGIN_SURFACE_COMMANDS: &[&str] = &[
     "plugin_fps_admin", "plugin_fps_watch", "plugin_alive", "plugin_hello", "plugin_log", "plugin_screenshot", "plugin_set_docked", "plugin_storage_get",
     "plugin_storage_set", "plugin_widget_area", "plugin_widget_close", "plugin_widget_drag", "plugin_widget_forget",
     "plugin_widget_hello", "plugin_widget_open", "plugin_widget_place", "plugin_widget_post",
-    "plugin_widget_send", "plugin_widget_where", "plugin_widgets_lock", "plugin_widgets_locked", "plugin_game_screen",
+    "plugin_widget_send", "plugin_widget_set_display_name", "plugin_widget_where", "plugin_widgets_lock", "plugin_widgets_locked", "plugin_game_screen",
     // A widget's outline, double-clicked in the layout editor: its own
     // plugin's lock only, only while editing.
     "layout_toggle_widget_lock",
@@ -3718,6 +3718,7 @@ mod tests {
         for label in ["plugin-ping", "plugins-dock", "pw_ping_ping"] {
             assert!(allowed_from(label, "plugin_storage_get"), "{label}");
             assert!(allowed_from(label, "plugin_log"), "{label}");
+            assert!(allowed_from(label, "plugin_widget_set_display_name"), "{label}");
             assert!(allowed_from(label, "open_url"), "{label}");
             for cmd in ["show_update_window", "send_logs_to_dev", "plugin_add_folder", "plugin_install", "update_settings", "capture_screenshot", "set_run_as_admin"] {
                 assert!(!allowed_from(label, cmd), "{label} {cmd}");

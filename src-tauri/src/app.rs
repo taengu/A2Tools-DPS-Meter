@@ -5555,6 +5555,7 @@ pub fn run() {
             crate::plugins::dock::plugin_set_docked,
             crate::plugins::set_plugin_theme,
             crate::plugins::widgets::plugin_widget_open,
+            crate::plugins::widgets::plugin_widget_set_display_name,
             crate::plugins::widgets::plugin_widget_close,
             crate::plugins::widgets::plugin_widget_forget,
             crate::plugins::widgets::plugin_widget_send,
