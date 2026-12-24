@@ -208,7 +208,13 @@ pub(crate) fn window_intentionally_hidden(app: &tauri::AppHandle, label: &str) -
     if label == dock::LABEL {
         return dock::shown_members(app).is_empty();
     }
+    if let Some((id, _)) = widgets::parse_label(label) {
+        return disabled(app).contains(&id);
+    }
     let Some(id) = label.strip_prefix("plugin-") else { return false };
+    if disabled(app).iter().any(|plugin| plugin == id) {
+        return true;
+    }
     app.try_state::<AppState>()
         .and_then(|state| state.settings.get(WINDOWS_KEY))
         .and_then(|json| serde_json::from_str::<Value>(&json).ok())

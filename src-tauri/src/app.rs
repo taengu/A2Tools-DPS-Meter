@@ -233,12 +233,11 @@ fn show_meter_again(app: &tauri::AppHandle, window: &tauri::WebviewWindow) {
 
 fn meter_focus_surface(label: &str, tools: bool) -> bool {
     (tools && (TOOL_WINDOWS.contains(&label) || label.starts_with("details-")))
-        || crate::plugins::is_plugin_window(label)
-        || crate::plugins::widgets::parse_label(label).is_some()
+        || label == crate::plugins::dock::LABEL
 }
 
 /// The windows that hide when AION2 isn't in front: with the meter's "Hide
-/// when AION2 isn't focused" (`meter`), tool windows and plugin surfaces.
+/// when AION2 isn't focused", tool windows and the plugin dock.
 /// A plugin's own focus setting still works with the meter setting off.
 fn hides_with_meter(app: &tauri::AppHandle, label: &str, meter: bool, tools: bool) -> bool {
     (meter && meter_focus_surface(label, tools)) || crate::plugins::hides_unfocused(app, label)
@@ -279,20 +278,25 @@ fn hide_with_meter(app: &tauri::AppHandle, meter: bool, tools: bool, hidden: &mu
     }
 }
 
+fn focus_reveal_deferred(menu_hides: bool, focus_hides: bool) -> bool {
+    menu_hides || focus_hides
+}
+
 /// Restore focus-hidden windows whose focus rule no longer applies.
 fn show_with_meter(
     app: &tauri::AppHandle,
     hidden: &mut std::collections::HashSet<String>,
     keep_hidden: impl Fn(&str) -> bool,
 ) {
+    let menu_hides = crate::game_menus::hiding(app);
     hidden.retain(|label| {
         let Some(window) = app.get_webview_window(label) else { return false };
-        if keep_hidden(label) {
-            return true;
-        }
         // A widget its plugin closed meanwhile stays hidden.
         if crate::plugins::widgets::is_closed(label) || crate::plugins::window_intentionally_hidden(app, label) {
             return false;
+        }
+        if focus_reveal_deferred(menu_hides, keep_hidden(label)) {
+            return true;
         }
         if crate::plugins::window_game_hides(app, label) {
             crate::plugins::hold_for_game(&window);
@@ -5769,18 +5773,22 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn meter_focus_hide_covers_tools_and_plugin_surfaces() {
+    fn meter_focus_hide_covers_tools_and_dock() {
         for label in ["settings", "history", "details-2"] {
             assert!(!super::meter_focus_surface(label, false), "{label}");
             assert!(super::meter_focus_surface(label, true), "{label}");
         }
-        for label in ["plugin-example", "plugins-dock", "pw_example_pin"] {
-            assert!(super::meter_focus_surface(label, false), "{label}");
-            assert!(super::meter_focus_surface(label, true), "{label}");
-        }
-        for label in ["main", "overlay", "damage-numbers"] {
+        assert!(super::meter_focus_surface("plugins-dock", false));
+        for label in ["main", "overlay", "damage-numbers", "plugin-example", "pw_example_pin"] {
             assert!(!super::meter_focus_surface(label, true), "{label}");
         }
+    }
+
+    #[test]
+    fn focus_reveal_waits_for_menu_and_focus_rules() {
+        assert!(super::focus_reveal_deferred(true, false));
+        assert!(super::focus_reveal_deferred(false, true));
+        assert!(!super::focus_reveal_deferred(false, false));
     }
 
     #[test]
