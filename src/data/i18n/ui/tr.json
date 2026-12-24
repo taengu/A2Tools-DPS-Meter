@@ -1178,6 +1178,7 @@
       },
       "stickyDuration": {
         "label": "Sabit kritik vuruş süresi",
+        "tip": "Tüm yuvalar dolduğunda sonraki kritik vuruşlar yörüngede ilerler.",
         "options": {
           "auto": "Otomatik"
         }

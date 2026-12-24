@@ -1178,6 +1178,7 @@
       },
       "stickyDuration": {
         "label": "Duração dos críticos fixos",
+        "tip": "Quando todos os espaços estão ocupados, os próximos críticos seguem a trajetória.",
         "options": {
           "auto": "Automático"
         }

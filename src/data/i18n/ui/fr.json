@@ -1178,6 +1178,7 @@
       },
       "stickyDuration": {
         "label": "Durée des critiques fixes",
+        "tip": "Lorsque tous les emplacements sont occupés, les critiques suivants défilent.",
         "options": {
           "auto": "Auto"
         }

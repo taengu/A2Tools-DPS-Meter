@@ -1178,6 +1178,7 @@
       },
       "stickyDuration": {
         "label": "Dauer haftender kritischer Treffer",
+        "tip": "Sind alle Plätze belegt, bewegen sich weitere kritische Treffer entlang der Bahn.",
         "options": {
           "auto": "Auto"
         }

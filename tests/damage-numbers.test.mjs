@@ -269,3 +269,20 @@ test("a miss shows with its own number, apart from hits, whatever the minimum da
   assert.equal(tiers.median(), 0, "a miss does not count towards big crits");
   assert.equal(core.entriesOf(batch, options.normalize({ misses: false })).length, 1);
 });
+
+test("Auto sticky crits keep three spots with labels and fade the replaced crit", () => {
+  const source = readFileSync(new URL("../public/src/js/damageNumbers.js", import.meta.url), "utf8");
+  const start = source.slice(source.indexOf("  const startOnPath ="), source.indexOf("  const finish ="));
+  const elements = [];
+  const context = {
+    o: { sticky: true, stickyDuration: "auto", stickySlots: 3, duration: 2, size: 20, critSize: 100 },
+    origin: () => ({ x: 10, y: 10 }), laneOf: () => ({}), tiersFor: () => ({ sizeOf: () => 20 }),
+    C: { pathAt: () => ({ x: 0, y: 0 }) },
+    live: new Set(), body: { appendChild: (el) => elements.push(el) },
+    build: () => ({ el: { style: {}, animations: [], animate(_, options) { this.animations.push(options); return {}; } } }),
+    reduceMotion: () => false, timing: (duration) => ({ duration }), pop() {}, finish() {},
+  };
+  vm.runInNewContext(start + "for (let i = 0; i < 4; i++) startOnPath({ entry: { name: 'Skill' }, tier: 'crit' });", context);
+  assert.deepEqual(elements.map(el => parseFloat(el.style.transform.split(", ")[1])), [10, 44, 78, 10]);
+  assert.deepEqual(elements[0].animations.map(a => a.duration), [2000, 120]);
+});
