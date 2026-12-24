@@ -388,7 +388,7 @@ fn open(app: &tauri::AppHandle, id: &str, name: &str, width: f64, height: f64) -
         if super::game_hides(&app, &id) {
             super::hold_for_game(&widget);
         } else if !super::hold_for_hotkey(&widget) {
-            if crate::app::widget_needs_focus_hold(&app, widget.label()) {
+            if crate::app::plugin_surface_needs_focus_hold(&app, widget.label()) {
                 crate::app::hold_widget_for_focus(&widget);
             } else if !crate::platform::window::reveal_in_place(&widget) {
                 crate::platform::window::show_on_top_without_focus(&widget);
@@ -417,7 +417,7 @@ fn open(app: &tauri::AppHandle, id: &str, name: &str, width: f64, height: f64) -
     let title = format!("{plugin_name} · {name}");
     let label = label(&id, &name);
     crate::app::note_window_title(&title, &label);
-    let starts_focus_hidden = crate::app::widget_needs_focus_hold(&app, &label);
+    let starts_focus_hidden = crate::app::plugin_surface_needs_focus_hold(&app, &label);
     let defer_initial_show = crate::platform::window::widget_build_hidden();
     let initially_visible =
         !defer_initial_show && (!starts_focus_hidden || crate::platform::window::HIDE_AFTER_BUILD);
@@ -483,7 +483,7 @@ fn open(app: &tauri::AppHandle, id: &str, name: &str, width: f64, height: f64) -
     if super::game_hides(&app, &id) {
         super::hold_for_game(&widget);
     } else if !super::hold_for_hotkey(&widget) {
-        if starts_focus_hidden || crate::app::widget_needs_focus_hold(&app, widget.label()) {
+        if starts_focus_hidden || crate::app::plugin_surface_needs_focus_hold(&app, widget.label()) {
             crate::app::hold_widget_for_focus(&widget);
         } else if defer_initial_show {
             crate::platform::window::show_on_top_without_focus(&widget);
@@ -872,7 +872,7 @@ pub fn plugin_widget_hello(app: tauri::AppHandle, window: tauri::WebviewWindow) 
     // Its page has loaded: if that took the front from the game, give it back.
     let before = fronts().lock().unwrap_or_else(|p| p.into_inner()).remove(window.label()).flatten();
     crate::platform::window::give_front_back(&window, before);
-    if !is_closed(window.label()) && crate::app::widget_needs_focus_hold(&app, window.label()) {
+    if !is_closed(window.label()) && crate::app::plugin_surface_needs_focus_hold(&app, window.label()) {
         crate::app::hold_widget_for_focus(&window);
     }
     let locked = is_locked(&app, &id);
