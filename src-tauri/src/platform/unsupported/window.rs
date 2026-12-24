@@ -244,3 +244,6 @@ pub fn environment() -> String {
 pub fn diagnostics(_window: &tauri::WebviewWindow) -> String {
     String::new()
 }
+
+/// Whether native read-only widget previews are supported.
+pub const WIDGET_PREVIEW_SUPPORTED: bool = false;

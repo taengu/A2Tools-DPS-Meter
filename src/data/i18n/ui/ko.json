@@ -1,4 +1,10 @@
 {
+  "widgetPreview": {
+    "title": "위젯 미리보기",
+    "message": "{name}을(를) 최대 5초 동안 미리 보시겠습니까?",
+    "cancel": "취소",
+    "approve": "위젯 미리보기"
+  },
   "header": {
     "title": "A2Tools DPS Meter",
     "pluginDock": "플러그인 독",

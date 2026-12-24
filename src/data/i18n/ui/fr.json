@@ -1,4 +1,10 @@
 {
+  "widgetPreview": {
+    "title": "Aperçu du widget",
+    "message": "Afficher un aperçu de {name} pendant 5 secondes au maximum ?",
+    "cancel": "Annuler",
+    "approve": "Prévisualiser le widget"
+  },
   "header": {
     "title": "A2Tools DPS Meter",
     "pluginDock": "Dock des plugins",

@@ -4495,6 +4495,9 @@ pub fn run() {
             {
                 crate::plugins::widgets::note_moved(window.app_handle(), window.label(), *at);
             }
+            if let tauri::WindowEvent::Destroyed = event {
+                crate::plugins::widgets::preview::forget_owner(window.app_handle(), window.label());
+            }
             // The dock gone: its plugins' frames with it, so their widgets
             // and follows too, as a plugin window's below.
             if let tauri::WindowEvent::Destroyed = event
@@ -5615,6 +5618,7 @@ pub fn run() {
             crate::plugins::set_plugin_theme,
             crate::plugins::widgets::plugin_widget_open,
             crate::plugins::widgets::plugin_widget_set_display_name,
+            crate::plugins::widgets::preview::plugin_widget_preview,
             crate::plugins::widgets::plugin_widget_close,
             crate::plugins::widgets::plugin_widget_forget,
             crate::plugins::widgets::plugin_widget_send,

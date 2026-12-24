@@ -128,3 +128,32 @@ body.pluginFitted {
   background: rgba(30, 40, 60, 0.96);
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
+
+.widgetPreviewDialog {
+  box-sizing: border-box;
+  max-width: min(26rem, calc(100% - 1.5rem));
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(190, 208, 240, 0.28);
+  border-radius: 8px;
+  background: rgb(var(--theme-panel, 12, 22, 40));
+  color: inherit;
+  font: inherit;
+  text-align: end;
+  box-shadow: 0 10px 32px #0008;
+}
+
+.widgetPreviewDialog::backdrop { background: #0008; }
+.widgetPreviewDialog p { margin: 0 0 0.8rem; text-align: start; overflow-wrap: anywhere; }
+.widgetPreviewDialog button {
+  margin-inline-start: 0.4rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid #aabbd466;
+  border-radius: 5px;
+  background: #ffffff12;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.widgetPreviewDialog button:last-child { background: #38609a; }
+.widgetPreviewDialog button:hover { filter: brightness(1.25); }

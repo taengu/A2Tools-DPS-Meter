@@ -289,6 +289,15 @@
 //     Open or show a widget (at most 16). Omit displayName to keep the stored caption.
 //   await a2.widgets.setDisplayName("name", "New caption")  change its Edit Layout caption
 //     without touching the window. Pass "" to use the widget ID again.
+//   await a2.widgets.preview("name", { data })  ask the player to preview at the saved place for up
+//                                              to 5 seconds, including while AION2 is closed. Call
+//                                              from the plugin page's Preview button and feature-test
+//                                              on older meters. Returns { status: "started" |
+//                                              "cancelled" | "unavailable" | "already-visible" }.
+//                                              The optional data is sent to this preview as "widget".
+//                                              On start, id and expiresAt (epoch ms) identify the lease.
+//                                             "widget-preview-ended" ({ id }) can arrive before the result.
+//                                             Windows only. The player must have placed the widget.
 //   await a2.widgets.close("name")
 //   await a2.widgets.forget("name")            closed for good: its place and size go, and the layout
 //                                              editor stops showing it (a bar removed; meter 2.1.27 on)
@@ -459,6 +468,7 @@
     widgets: Object.freeze({
       open: (name, size) => call("widgets.open", [String(name), size || {}]),
       setDisplayName: (name, displayName) => call("widgets.setDisplayName", [String(name), displayName]),
+      preview: (name, options) => call("widgets.preview", [String(name), options?.data ?? null]),
       close: (name) => call("widgets.close", [String(name)]),
       forget: (name) => call("widgets.forget", [String(name)]),
       send: (name, data) => call("widgets.send", [String(name), data]),

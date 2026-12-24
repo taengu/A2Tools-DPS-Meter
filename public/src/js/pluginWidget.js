@@ -7,6 +7,7 @@
   const { invoke, convertFileSrc } = window.__TAURI__.core;
   const id = window.__A2_PLUGIN_ID__;
   const name = window.__A2_WIDGET__;
+  const preview = window.__A2_WIDGET_PREVIEW__ === true;
   let frame = null;
   let ready = false;
   let lastSeq = 0;
@@ -54,6 +55,7 @@
     if (!msg || msg.a2 !== 1 || !msg.id || typeof msg.call !== "string") return;
     const fn = calls[msg.call];
     try {
+      if (preview && msg.call !== "ready") throw new Error("widget preview is read-only");
       if (!fn) throw new Error(`unknown call ${msg.call}`);
       send({ id: msg.id, result: await fn(Array.isArray(msg.args) ? msg.args : []) });
     } catch (e) {
@@ -67,7 +69,7 @@
   const current = window.__TAURI__.webviewWindow.getCurrentWebviewWindow();
   const listening = current.listen("plugin-event", (event) => {
     const payload = event.payload || {};
-    if (payload.plugin !== id || typeof payload.event !== "string") return;
+    if (preview || payload.plugin !== id || typeof payload.event !== "string") return;
     // The plugin's messages are numbered: one already heard from hello
     // (below) isn't delivered twice, nor an older one after it.
     if (payload.event === "widget" && typeof payload.seq === "number") {
@@ -162,7 +164,10 @@
     // What the plugin sent before this page was listening (it sends straight
     // after opening the widget), unless a newer one came since.
     const last = hello.last;
-    if (typeof last?.seq === "number" && last.seq > lastSeq) {
+    if (preview) {
+      deliver("widget-preview-start", { at: hello.previewStartedAt });
+      deliver("widget", hello.data);
+    } else if (typeof last?.seq === "number" && last.seq > lastSeq) {
       lastSeq = last.seq;
       deliver("widget", last.data);
     }
@@ -174,7 +179,7 @@
     frame.setAttribute("referrerpolicy", "no-referrer");
     frame.setAttribute("allowtransparency", "true");
     const base = convertFileSrc("", "a2plugin").replace(/\/*$/, "/");
-    frame.src = `${base}${encodeURIComponent(id)}/widget.html?name=${encodeURIComponent(name)}`;
+    frame.src = `${base}${encodeURIComponent(id)}/widget.html?name=${encodeURIComponent(name)}${preview ? "&preview=1" : ""}`;
     document.body.appendChild(frame);
   }).catch(() => {});
 })();

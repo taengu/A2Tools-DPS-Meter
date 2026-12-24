@@ -1,4 +1,10 @@
 {
+  "widgetPreview": {
+    "title": "小组件预览",
+    "message": "预览 {name}，最长 5 秒？",
+    "cancel": "取消",
+    "approve": "预览组件"
+  },
   "header": {
     "title": "A2Tools DPS Meter",
     "pluginDock": "插件停靠栏",
