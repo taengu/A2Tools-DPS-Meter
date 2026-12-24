@@ -343,8 +343,8 @@ const BOSS_SIGNS: &[BossSign] = &[
         dungeon: 600083,
         boss: 2300290,
         adds: &[
-            2920654, 2920745, 2920746, 2920748, 2920750, 2920751, 2920752, 2920753, 2920754, 2920755, 2920757,
-            2920770, 2920771, 2920772, 2920793, 2920805, 2920806, 2920810, 2921505,
+            2920745, 2920746, 2920748, 2920750, 2920751, 2920752, 2920753, 2920754, 2920755, 2920757, 2920770,
+            2920771, 2920772, 2920793, 2920805, 2920806, 2920810, 2921505,
         ],
     },
     // Fanatical Urugugu Canyon, its three tiers (the Mau Totem spawns no adds of its own: never named)
@@ -387,7 +387,7 @@ const BOSS_SIGNS: &[BossSign] = &[
     // Every other dungeon whose bosses spawn adds of their own: learned the same way from 25 known
     // logs a boss (2026-11-13), kept only for dungeons with no fight named wrong.
     // Ultimate Berk
-    BossSign { dungeon: 600001, boss: 2300171, adds: &[2920249, 2920311, 2920337, 2920439, 2920503, 2920665] },
+    BossSign { dungeon: 600001, boss: 2300171, adds: &[2920249, 2920311, 2920337, 2920439, 2920665] },
     // Ultimate Berk
     BossSign { dungeon: 600002, boss: 2310171, adds: &[2920249, 2920311, 2920337, 2920665] },
     // Ultimate Berk
@@ -435,7 +435,7 @@ const BOSS_SIGNS: &[BossSign] = &[
     // Broodkeeper Nayatman
     BossSign { dungeon: 600042, boss: 2310508, adds: &[2920407, 2920408, 2920409] },
     // Decaying Durvati
-    BossSign { dungeon: 600042, boss: 2310509, adds: &[2920154, 2920356, 2920626, 2920650, 2920651, 2920931] },
+    BossSign { dungeon: 600042, boss: 2310509, adds: &[2920356, 2920931] },
     // Atiel
     BossSign {
         dungeon: 600053,
@@ -551,7 +551,7 @@ const BOSS_SIGNS: &[BossSign] = &[
     // Thamon
     BossSign { dungeon: 600073, boss: 2320811, adds: &[2300817, 2300818, 2920371, 2920474] },
     // Afflicted Bakarma
-    BossSign { dungeon: 600122, boss: 2311301, adds: &[2920190, 2920993, 2920994] },
+    BossSign { dungeon: 600122, boss: 2311301, adds: &[2920993, 2920994] },
     // Multiverse Veltiras
     BossSign { dungeon: 600122, boss: 2311302, adds: &[2920612, 2920614, 2920850] },
     // Glassvein
@@ -672,7 +672,7 @@ const BOSS_SIGNS: &[BossSign] = &[
         ],
     },
     // Submerged Emon
-    BossSign { dungeon: 610010, boss: 2301501, adds: &[2920650, 2920658, 2920740, 2920786, 2920787, 2920811] },
+    BossSign { dungeon: 610010, boss: 2301501, adds: &[2920786, 2920787, 2920811] },
     // Singing Ellyde
     BossSign { dungeon: 610010, boss: 2301503, adds: &[2920880, 2920881] },
     // Rotar
@@ -785,8 +785,7 @@ const BOSS_SIGNS: &[BossSign] = &[
         dungeon: 610110,
         boss: 2300792,
         adds: &[
-            2920737, 2920834, 2921594, 2921595, 2921596, 2921598, 2921600, 2921601, 2921603, 2921604, 2921605,
-            2921609, 2921781,
+            2921594, 2921595, 2921596, 2921598, 2921600, 2921601, 2921603, 2921604, 2921605, 2921609, 2921781,
         ],
     },
     // Tyrant Ulmar
@@ -1348,6 +1347,13 @@ fn fight_spawns(decoded: &Decoded, tables: &Tables, first: i64, last: i64) -> Op
             .into_iter()
             .filter(|(id, _)| !before.contains(id))
             .map(|(_, code)| code)
+            // A player's summon says who is in the party, not which boss:
+            // a Cleric's Divine Aura (2920650) spawns in every fight, and
+            // counted as another boss's add it vetoed every claim and add
+            // naming but Durvati's and Bakarma's (one Global account's Nasium,
+            // Nayatman, Veltiras and Valkan kills, ~460 refused since
+            // 2026-11-28 as "no boss fight").
+            .filter(|&code| !crate::i18n::lookup::is_player_summon(code))
             .collect(),
     )
 }
@@ -1797,6 +1803,11 @@ mod tests {
             assert!(npcs.is_boss(sign.boss), "{} is not a boss", sign.boss);
             assert_eq!(npcs.dungeon_of(sign.boss), Some(sign.dungeon), "{} is not of {}", sign.boss, sign.dungeon);
             assert!(sign.adds.len() >= SIGN_MIN_ADDS, "{} has too few adds to be named", sign.boss);
+            // fight_spawns drops players' summons, so one here could never
+            // count; it would only say who was in the party.
+            for &add in sign.adds {
+                assert!(!crate::i18n::lookup::is_player_summon(add), "{}'s add {add} is a player's summon", sign.boss);
+            }
             for other in BOSS_SIGNS.iter().filter(|o| o.dungeon == sign.dungeon && o.boss != sign.boss) {
                 assert!(
                     sign.adds.iter().all(|c| !other.adds.contains(c)),

@@ -145,6 +145,13 @@ static PLAYER_SUMMON_NPCS: std::sync::LazyLock<std::collections::HashSet<i32>> =
         .unwrap_or_default()
 });
 
+/// Whether `code` is an NPC a player's skill spawns (PC_Summon): a spirit,
+/// a Sorcerer's ground spell, a Cleric's Divine Aura. Its spawn says which
+/// classes are in the party, never which boss is being fought.
+pub fn is_player_summon(code: i32) -> bool {
+    PLAYER_SUMMON_NPCS.contains(&code)
+}
+
 /// Training scarecrows known before the NPC table flagged dummies, kept so a
 /// lookup with no table loaded still recognises them.
 const TRAINING_DUMMY_CODES: &[i32] = &[
