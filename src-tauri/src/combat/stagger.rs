@@ -130,6 +130,7 @@ impl Window {
 
 #[derive(Debug, Clone)]
 struct Gauge {
+    encounter: u64,
     max: u32,
     rest: u32,
     /// Broken and not yet refilled.
@@ -187,6 +188,7 @@ impl Pending {
 /// the windows.
 #[derive(Debug, Default)]
 pub struct StaggerLog {
+    encounter: u64,
     gauges: HashMap<i32, Gauge>,
     pending: HashMap<i32, Pending>,
     closed: Vec<Window>,
@@ -202,9 +204,10 @@ impl StaggerLog {
                 g.max = max;
                 g.rest = rest;
                 g.baseline = true;
+                g.encounter = self.encounter;
             }
             None => {
-                self.gauges.insert(entity, Gauge { max, rest, broken: false, baseline: true, open: None });
+                self.gauges.insert(entity, Gauge { encounter: self.encounter, max, rest, broken: false, baseline: true, open: None });
             }
         }
     }
@@ -258,13 +261,14 @@ impl StaggerLog {
         let Some(g) = self.gauges.get_mut(&entity) else {
             // No spawn seen: this sets the starting value. Below full, what
             // was taken before it is lost.
-            let mut g = Gauge { max, rest, broken: false, baseline: rest >= max, open: None };
+            let mut g = Gauge { encounter: self.encounter, max, rest, broken: false, baseline: rest >= max, open: None };
             if active || rest < max {
                 g.open = Some(open_window(entity, max, rest, ms, rest < max));
             }
             self.gauges.insert(entity, g);
             return;
         };
+        g.encounter = self.encounter;
         if max != g.max {
             g.max = max;
             g.rest = rest;
@@ -339,9 +343,15 @@ impl StaggerLog {
         }
     }
 
-    /// The fight ended: no batch carries over into the next.
+    /// The fight ended. Keep gauge history for attribution, but expire SDK readings.
     pub fn forget_pending(&mut self) {
         self.pending.clear();
+        self.encounter = self.encounter.wrapping_add(1);
+    }
+
+    pub fn encounter_gauge(&self, entity: i32) -> Option<(u32, u32)> {
+        let g = self.gauges.get(&entity)?;
+        (g.encounter == self.encounter).then_some((g.max, g.rest))
     }
 
     /// Everything, for a capture from another session.

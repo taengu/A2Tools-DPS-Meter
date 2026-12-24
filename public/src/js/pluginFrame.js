@@ -73,6 +73,7 @@
       if (event === "blackMarket" && !allowed("events:black-market")) return;
       if (event === "kda" && !allowed("events:kda")) return;
       if (event === "target" && !allowed("events:target")) return;
+      if (event === "encounterBoss" && !allowed("events:encounter-boss")) return;
       if (event === "stats" && !allowed("events:stats")) return;
       if (event === "party" && !allowed("events:party")) return;
       if (event === "ready" && !allowed("events:ready")) return;
@@ -95,6 +96,13 @@
     };
     // Events that arrive before the page knows the run and the manifest.
     let early = [];
+    let earlyBoss;
+    let bossRevision = -1;
+    const deliverBoss = (sample) => {
+      if (!allowed("events:encounter-boss") || !Number.isSafeInteger(sample?.revision) || sample.revision <= bossRevision) return;
+      bossRevision = sample.revision;
+      deliver("encounterBoss", sample.data);
+    };
 
     const calls = {
       ready: () => {
@@ -102,8 +110,10 @@
         // what it was told at start. Told again, as now: without it Ping
         // took the game for closed and kept its widget hidden.
         if (ready) {
+          bossRevision = -1;
           call("plugin_hello").then((hello) => {
             for (const [event, data] of startState(hello)) send({ event, data });
+            deliverBoss(hello.encounterBoss);
           }).catch(() => {});
           return true;
         }
@@ -267,6 +277,11 @@
     // A "plugin-event" for this plugin (the page has checked it is).
     const receive = (payload) => {
       if (typeof payload?.event !== "string") return;
+      if (payload.event === "encounterBoss") {
+        if (manifest) deliverBoss(payload.data);
+        else if (payload.data?.revision > (earlyBoss?.revision ?? -1)) earlyBoss = payload.data;
+        return;
+      }
       if (payload.event === "gameMenu") {
         const open = typeof payload.data?.open === "boolean" ? payload.data.open : null;
         if (open === gameMenu) return;
@@ -321,6 +336,9 @@
       call("plugin_hello", { fresh: true }).then((hello) => {
         manifest = hello.manifest;
         for (const [event, data] of startState(hello)) deliver(event, data);
+        const snapshot = hello.encounterBoss;
+        deliverBoss(earlyBoss?.revision > (snapshot?.revision ?? -1) ? earlyBoss : snapshot);
+        earlyBoss = undefined;
         run = hello.run;
         try {
           const cursor = JSON.parse(localStorage.getItem(CURSOR_KEY) || "null");
