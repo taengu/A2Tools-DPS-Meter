@@ -8,6 +8,12 @@ pub fn find_aion2_window() -> bool {
     false
 }
 
+/// Whether the game is open, for the meter's own "hide / close while AION2
+/// is closed": its window, as far as this platform can tell.
+pub fn game_running_for_meter_visibility() -> Option<bool> {
+    Some(find_aion2_window())
+}
+
 /// The game's screen: not known here.
 pub fn game_screen() -> Option<(i32, i32, u32, u32)> {
     None

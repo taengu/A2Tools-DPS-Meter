@@ -177,6 +177,14 @@ fn session_process_running(matches_executable: impl Fn(&str) -> bool) -> Option<
     }
 }
 
+/// Whether the game is open, for the meter's own "hide / close while AION2
+/// is closed": its process in this session, or else its window. Either one
+/// counts, so a client whose window passes the title check but whose process
+/// isn't `AION2.exe` (or can't be read) still keeps the meter (#230 review).
+pub fn game_running_for_meter_visibility() -> Option<bool> {
+    Some(game_process_running() == Some(true) || find_aion2_window())
+}
+
 /// Check if the AION 2 game window is currently running.
 pub fn find_aion2_window() -> bool {
     find_aion2_window_title().is_some()

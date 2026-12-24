@@ -45,20 +45,6 @@ pub use os::{
 
 pub use os::atomic_file;
 
-/// Visibility rules care whether the game is running, even if its window
-/// is being recreated. Other window consumers keep their existing lookup.
-pub fn game_running_for_meter_visibility() -> Option<bool> {
-    #[cfg(windows)]
-    {
-        window_detector::game_process_running()
-            .or_else(|| window_detector::find_aion2_window().then_some(true))
-    }
-    #[cfg(not(windows))]
-    {
-        Some(window_detector::find_aion2_window())
-    }
-}
-
 /// Which web process a window's page shares, where the OS gives each window
 /// its own unless told otherwise (Linux: `window::share_process`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

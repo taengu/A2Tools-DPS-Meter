@@ -5178,7 +5178,7 @@ pub fn run() {
                         // hit; no keybind needed (#106, a headless stream).
                         let on = |key: &str| state.settings.get(key).as_deref() == Some("true");
                         if tick_count % 4 == 0 {
-                            let game_presence = platform::game_running_for_meter_visibility();
+                            let game_presence = platform::window_detector::game_running_for_meter_visibility();
                             if let Some(running) = game_presence {
                                 game_open = running;
                             }
