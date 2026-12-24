@@ -187,6 +187,8 @@ windows = { version = "0.59", features = [
     "Win32_UI_Shell_Common",
     # The game's frame rate, from DXGI's Present events (platform/win32/fps.rs).
     "Win32_System_Diagnostics_Etw",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_RemoteDesktop",
     "Win32_System_Time",
 ] }
 

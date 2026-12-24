@@ -130,6 +130,53 @@ pub fn game_screen() -> Option<(i32, i32, u32, u32)> {
     Some((m.left, m.top, (m.right - m.left).max(0) as u32, (m.bottom - m.top).max(0) as u32))
 }
 
+/// Check for the game process in this Windows session. Windowed mode can
+/// leave no visible, titled game window while the process is still alive.
+pub(crate) fn game_process_running() -> Option<bool> {
+    session_process_running(is_game_exe)
+}
+
+fn session_process_running(matches_executable: impl Fn(&str) -> bool) -> Option<bool> {
+    use windows::Win32::System::Diagnostics::ToolHelp::{
+        CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS,
+    };
+    use windows::Win32::System::RemoteDesktop::ProcessIdToSessionId;
+    use windows::Win32::System::Threading::GetCurrentProcessId;
+
+    unsafe {
+        let mut session = 0;
+        ProcessIdToSessionId(GetCurrentProcessId(), &mut session).ok()?;
+        let snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0).ok()?;
+        let mut entry = PROCESSENTRY32W {
+            dwSize: std::mem::size_of::<PROCESSENTRY32W>() as u32,
+            ..Default::default()
+        };
+        let result = (|| {
+            Process32FirstW(snapshot, &mut entry).ok()?;
+            let mut session_unknown = false;
+            loop {
+                let end = entry.szExeFile.iter().position(|&c| c == 0).unwrap_or(entry.szExeFile.len());
+                let name = String::from_utf16_lossy(&entry.szExeFile[..end]);
+                let mut process_session = 0;
+                if matches_executable(&name) {
+                    if ProcessIdToSessionId(entry.th32ProcessID, &mut process_session).is_err() {
+                        session_unknown = true;
+                    } else if process_session == session {
+                        return Some(true);
+                    }
+                }
+                if let Err(error) = Process32NextW(snapshot, &mut entry) {
+                    use windows::Win32::Foundation::ERROR_NO_MORE_FILES;
+                    let complete = error.code() == windows::core::HRESULT::from_win32(ERROR_NO_MORE_FILES.0);
+                    return (complete && !session_unknown).then_some(false);
+                }
+            }
+        })();
+        let _ = CloseHandle(snapshot);
+        result
+    }
+}
+
 /// Check if the AION 2 game window is currently running.
 pub fn find_aion2_window() -> bool {
     find_aion2_window_title().is_some()
@@ -262,6 +309,14 @@ pub fn describe_candidates() -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn process_presence_does_not_require_a_game_window() {
+        let executable = std::env::current_exe().unwrap();
+        let name = executable.file_name().unwrap().to_str().unwrap();
+        assert_eq!(session_process_running(|candidate| candidate.eq_ignore_ascii_case(name)), Some(true));
+        assert_eq!(session_process_running(|_| false), Some(false));
+    }
 
     #[test]
     fn recognises_the_game_by_title_or_program() {
