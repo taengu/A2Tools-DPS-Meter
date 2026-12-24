@@ -134,7 +134,7 @@ fn allowed_now(app: &tauri::AppHandle, id: &str, name: &str, owner: &str) -> boo
     !plugins::PINS_HIDDEN.load(Ordering::Relaxed)
         && !crate::layout::editing()
         && !(global_focus_hide && !crate::platform::window::front_is_ours_or_game())
-        && !crate::app::widget_needs_focus_hold(app, &widget)
+        && !crate::app::plugin_surface_needs_focus_hold(app, &widget)
         && (!crate::game_menus::hiding(app) || plugins::shows_in_menus(app, &widget))
         && (owner != plugins::dock::LABEL || plugins::dock::shown_members(app).iter().any(|member| member == id))
         && !plugins::disabled(app).iter().any(|off| off == id)
