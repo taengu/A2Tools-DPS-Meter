@@ -674,6 +674,7 @@
     "meterSettings": "Ajustes del medidor",
     "keybinds": "Atajos de teclado",
     "keybind": {
+      "settings": "Abrir/cerrar ajustes",
       "reload": "Recargar datos",
       "toggle": "Mostrar/ocultar ventana",
       "pressKeys": "Pulsa las teclas...",
@@ -1499,7 +1500,7 @@
   },
   "layout": {
     "title": "Editar diseño",
-    "hint": "Arrastra cada pieza a su sitio. Cerca de un borde, se ajusta a él. Haz doble clic en la pieza de un plugin para bloquearla o desbloquearla.",
+    "hint": "Arrastra cada pieza a su sitio. Cerca de un borde, se ajusta a él. Haz doble clic en el medidor, los números flotantes o un widget de complemento para abrir su configuración.",
     "snap": "Ajustar",
     "gridOff": "Cuadrícula: no",
     "gridOn": "Cuadrícula: {px} px",

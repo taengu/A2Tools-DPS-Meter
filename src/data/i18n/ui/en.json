@@ -682,6 +682,7 @@
     "meterSettings": "Meter Settings",
     "keybinds": "Keybinds",
     "keybind": {
+      "settings": "Open/Close Settings",
       "reload": "Reload data",
       "toggle": "Show/Hide window",
       "pressKeys": "Press keys...",
@@ -1499,7 +1500,7 @@
   },
   "layout": {
     "title": "Edit layout",
-    "hint": "Drag any piece into place. Dropped near an edge, it snaps to it. Double-click a plugin's piece to lock or unlock it.",
+    "hint": "Drag any piece into place. Dropped near an edge, it snaps to it. Double-click the meter, Floating Numbers or a plugin widget to open its settings.",
     "snap": "Snap",
     "gridOff": "Grid: off",
     "gridOn": "Grid: {px} px",

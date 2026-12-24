@@ -843,20 +843,6 @@ pub(crate) fn plugin_locked(app: &tauri::AppHandle, id: &str) -> bool {
     is_locked(app, id)
 }
 
-/// While the layout is edited, a double-click on a widget's outline locks or
-/// unlocks its plugin's widgets; the new state back. Only the calling
-/// widget's own plugin, and only while editing.
-#[tauri::command]
-pub fn layout_toggle_widget_lock(app: tauri::AppHandle, window: tauri::WebviewWindow) -> Result<bool, String> {
-    if !crate::layout::editing() {
-        return Err("the layout isn't being edited".into());
-    }
-    let (id, _) = widget_of(&window)?;
-    let locked = !is_locked(&app, &id);
-    set_plugin_lock(&app, &id, locked);
-    Ok(locked)
-}
-
 /// Whether the calling plugin's widgets are locked.
 #[tauri::command]
 pub fn plugin_widgets_locked(app: tauri::AppHandle, window: tauri::WebviewWindow, plugin: Option<String>) -> Result<bool, String> {

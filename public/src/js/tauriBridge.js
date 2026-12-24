@@ -811,17 +811,24 @@
       const label = this._buildHotkeyLabel(mods, vk);
       if (label) this.setSetting("dpsMeter.layoutHotkey", label);
     },
-    // Every keybind back to its default (app.rs, HOTKEY_DEFAULTS).
+    getCurrentSettingsHotkey() {
+      return this.getSetting("dpsMeter.settingsHotkey") ?? "Ctrl+Alt+S";
+    },
+    setSettingsHotkey(mods, vk) {
+      this.setSetting("dpsMeter.settingsHotkey", vk ? this._buildHotkeyLabel(mods, vk) : "");
+    },
     // Linux: the desktop's own shortcut settings (KDE, GNOME, or the portal's).
     openDesktopShortcuts() {
       return invoke("open_desktop_shortcuts");
     },
+    // Every keybind back to its default (app.rs, HOTKEY_DEFAULTS).
     restoreDefaultHotkeys() {
       this.setSetting("dpsMeter.hotkey", "Ctrl+Alt+R");
       this.setSetting("dpsMeter.toggleWindowHotkey", "Ctrl+Alt+Up");
       this.setSetting("dpsMeter.lockHotkey", "Ctrl+Alt+L");
       this.setSetting("dpsMeter.pluginWindowsHotkey", "");
       this.setSetting("dpsMeter.layoutHotkey", "");
+      this.setSetting("dpsMeter.settingsHotkey", "Ctrl+Alt+S");
     },
     // The plugins' hotkeys (plugins/hotkeys.rs): [{ plugin, pluginName, id,
     // label, key ("" none), default }], of the plugins that are on.
@@ -1555,53 +1562,24 @@
   // 1. Start native drag on header/footer/empty meter areas
   // 2. Block core.js's JS drag system everywhere (it doesn't work in Tauri)
   // 3. Let clicks on interactive elements (.item, buttons, panels) pass through
-  document.addEventListener("mousedown", (e) => {
-    if (e.button !== 0) return;
+  const meterDragTarget = (e) => {
     const target = e.target?.nodeType === Node.TEXT_NODE ? e.target.parentElement : e.target;
     // Let interactive elements handle their own clicks normally
-    if (target?.closest?.("button, input, select, textarea, a, [data-no-drag]")) return;
-    if (target?.closest?.(".headerBtn, .footerBtn, .bossIcon, .resizeHandle")) return;
+    if (target?.closest?.("button, input, select, textarea, a, [data-no-drag]")) return false;
+    if (target?.closest?.(".headerBtn, .footerBtn, .bossIcon, .resizeHandle")) return false;
     // Let panel internals work (close buttons, dropdowns, etc.)
-    if (target?.closest?.(".settingsPanel, .historyPanel, .detailsBody, .detailsHeader, .detailsSettingsMenu")) return;
+    if (target?.closest?.(".settingsPanel, .historyPanel, .detailsBody, .detailsHeader, .detailsSettingsMenu")) return false;
     // Let meter bar item clicks pass through for details/hover
-    if (target?.closest?.(".item")) return;
-    // Everything else in .meter: native drag. While the layout is edited, a
-    // press drags only once the pointer moves, so a double-click gets
-    // through: it locks or unlocks the meter, as on a widget's outline (a
-    // native drag at the press took the clicks).
-    if (target?.closest?.(".meter")) {
-      e.stopImmediatePropagation();
-      if (document.body.classList.contains("layoutEditing")) {
-        layoutPress = { x: e.screenX, y: e.screenY };
-        return;
-      }
-      invoke("start_drag");
-    }
-  }, { capture: true });
-  let layoutPress = null;
-  let layoutLastClick = 0;
-  document.addEventListener("mousemove", (e) => {
-    if (!layoutPress) return;
-    if (!(e.buttons & 1)) {
-      layoutPress = null;
-      return;
-    }
-    if (Math.abs(e.screenX - layoutPress.x) + Math.abs(e.screenY - layoutPress.y) >= 4) {
-      layoutPress = null;
-      layoutLastClick = 0;
-      invoke("start_drag");
-    }
-  }, { capture: true });
-  document.addEventListener("mouseup", (e) => {
-    if (e.button !== 0 || !layoutPress) return;
-    layoutPress = null;
-    const now = Date.now();
-    if (now - layoutLastClick <= 400) {
-      layoutLastClick = 0;
-      window._dpsApp?.toggleLockFromLayout?.();
-    } else {
-      layoutLastClick = now;
-    }
+    if (target?.closest?.(".item")) return false;
+    return !!target?.closest?.(".meter");
+  };
+  if (viewMode === "main") {
+    window.bindLayoutGesture?.(meterDragTarget, () => invoke("start_drag").catch(() => {}));
+  }
+  document.addEventListener("mousedown", (e) => {
+    if (e.button !== 0 || !meterDragTarget(e)) return;
+    e.stopImmediatePropagation();
+    if (!document.body.classList.contains("layoutEditing")) invoke("start_drag");
   }, { capture: true });
 
   // ===== Tool windows: drag by the header; on Linux, resize from the edges =====

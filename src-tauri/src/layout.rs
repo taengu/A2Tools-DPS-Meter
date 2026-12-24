@@ -173,6 +173,23 @@ fn from_meter(window: &tauri::WebviewWindow) -> Result<(), String> {
     }
 }
 
+/// Open the settings for the piece that received the double-click.
+#[tauri::command]
+pub async fn layout_open_piece_settings(app: tauri::AppHandle, window: tauri::WebviewWindow) -> Result<(), String> {
+    if !editing() {
+        return Err("the layout isn't being edited".into());
+    }
+    let (section, plugin) = match window.label() {
+        "main" => ("meter", None),
+        crate::damage_numbers::LABEL => ("damageNumbers", None),
+        label => {
+            let (id, _) = crate::plugins::widgets::parse_label(label).ok_or("not a layout widget")?;
+            ("plugins", Some(id))
+        }
+    };
+    crate::app::navigate_settings(app, section, plugin).await
+}
+
 /// Start editing the layout.
 #[tauri::command]
 pub async fn layout_edit_start(app: tauri::AppHandle, window: tauri::WebviewWindow) -> Result<(), String> {

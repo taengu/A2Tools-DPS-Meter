@@ -674,6 +674,7 @@
     "meterSettings": "Paramètres du meter",
     "keybinds": "Raccourcis",
     "keybind": {
+      "settings": "Ouvrir/fermer les paramètres",
       "reload": "Recharger les données",
       "toggle": "Afficher/masquer la fenêtre",
       "pressKeys": "Appuyez sur des touches...",
@@ -1499,7 +1500,7 @@
   },
   "layout": {
     "title": "Modifier la disposition",
-    "hint": "Faites glisser chaque élément à sa place. Près d'un bord, il s'y aligne. Double-cliquez sur l'élément d'un plugin pour le verrouiller ou le déverrouiller.",
+    "hint": "Faites glisser chaque élément à sa place. Près d'un bord, il s'y aligne. Double-cliquez sur le compteur, les nombres flottants ou un widget de plugin pour ouvrir ses paramètres.",
     "snap": "Aimanter",
     "gridOff": "Grille : non",
     "gridOn": "Grille : {px} px",

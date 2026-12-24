@@ -663,9 +663,7 @@
       drawGuides();
       maybeDemo();
     });
-    document.addEventListener("mousedown", (event) => {
-      if (event.button === 0) invoke?.("damage_numbers_drag").catch(() => {});
-    });
+    window.bindLayoutGesture?.(() => true, () => invoke?.("damage_numbers_drag").catch(() => {}));
     maybeDemo();
   };
 

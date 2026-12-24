@@ -5527,7 +5527,7 @@ body.layoutEditing .meter {
   outline-offset: -2px;
   border-radius: 8px;
 }
-/* Locked (a double-click on it, or Lock all): a lock on the outline. */
+/* Show the current lock on the outline. */
 .layoutLockMark { display: none; }
 body.layoutEditing.overlayLocked .layoutLockMark {
   display: flex;

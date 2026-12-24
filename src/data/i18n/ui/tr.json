@@ -682,6 +682,7 @@
     "meterSettings": "Sayaç Ayarları",
     "keybinds": "Klavye Kısayolları",
     "keybind": {
+      "settings": "Ayarları aç/kapat",
       "reload": "Verileri yeniden yükle",
       "toggle": "Pencereyi göster/gizle",
       "pressKeys": "Tuşlara basın...",
@@ -1499,7 +1500,7 @@
   },
   "layout": {
     "title": "Düzeni değiştir",
-    "hint": "Öğeleri sürükleyerek yerleştirin. Kenara yakın bırakılan öğeler kenara hizalanır. Bir eklenti öğesini kilitlemek veya kilidini açmak için çift tıklayın.",
+    "hint": "Öğeleri sürükleyerek yerleştirin. Kenara yakın bırakılan öğeler kenara hizalanır. Ayarlarını açmak için sayaca, kayan sayılara veya bir eklenti aracına çift tıklayın.",
     "snap": "Hizala",
     "gridOff": "Izgara: kapalı",
     "gridOn": "Izgara: {px} px",

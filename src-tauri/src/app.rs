@@ -1354,12 +1354,13 @@ struct Hotkeys {
 }
 
 /// The keybind settings: changing one registers the keys again.
-const HOTKEY_KEYS: [&str; 5] = [
+const HOTKEY_KEYS: [&str; 6] = [
     "dpsMeter.hotkey",
     "dpsMeter.toggleWindowHotkey",
     "dpsMeter.lockHotkey",
     "dpsMeter.pluginWindowsHotkey",
     "dpsMeter.layoutHotkey",
+    "dpsMeter.settingsHotkey",
 ];
 
 /// Open the desktop's own shortcut settings, where the keys are set on
@@ -1428,12 +1429,13 @@ fn restart_global_hotkeys(app: &tauri::AppHandle) {
 
 /// The keybind settings and their defaults, as Settings shows them: the
 /// plugin windows and layout keys have none (`""`), so they are off until set.
-pub const HOTKEY_DEFAULTS: [(&str, &str); 5] = [
+pub const HOTKEY_DEFAULTS: [(&str, &str); 6] = [
     ("dpsMeter.hotkey", "Ctrl+Alt+R"),
     ("dpsMeter.toggleWindowHotkey", "Ctrl+Alt+Up"),
     ("dpsMeter.lockHotkey", "Ctrl+Alt+L"),
     ("dpsMeter.pluginWindowsHotkey", ""),
     ("dpsMeter.layoutHotkey", ""),
+    ("dpsMeter.settingsHotkey", "Ctrl+Alt+S"),
 ];
 
 /// A keybind setting's key: what is saved, else (unset or unreadable) its
@@ -1441,6 +1443,9 @@ pub const HOTKEY_DEFAULTS: [(&str, &str); 5] = [
 fn hotkey_of(settings: &Settings, key: &str) -> (u32, u32) {
     let default = HOTKEY_DEFAULTS.iter().find(|(k, _)| *k == key).map(|(_, d)| *d).unwrap_or("");
     let label = settings.get(key).unwrap_or_else(|| default.to_string());
+    if label.trim().is_empty() && key == "dpsMeter.settingsHotkey" {
+        return (0, 0);
+    }
     platform::hotkeys::parse_hotkey_label(&label)
         .or_else(|| platform::hotkeys::parse_hotkey_label(default))
         .unwrap_or((0, 0))
@@ -1541,9 +1546,19 @@ fn start_hotkeys(app: &tauri::AppHandle, settings: &Settings) {
         crate::layout::toggle(&h);
     }));
 
+    let h = app.clone();
+    let settings = binding("settings", "dpsMeter.settingsHotkey", Box::new(move || {
+        let app = h.clone();
+        tauri::async_runtime::spawn(async move {
+            if let Err(e) = toggle_settings_window(app).await {
+                tracing::warn!("Settings shortcut: {e}");
+            }
+        });
+    }));
+
     // The plugins' keys after the meter's own: one the meter or an earlier
     // plugin already uses is left out and shows as taken.
-    let mut bindings = vec![reload, toggle, lock, plugins, layout];
+    let mut bindings = vec![reload, toggle, lock, plugins, layout, settings];
     let meter_keys: Vec<(u32, u32)> = bindings.iter().map(|b| (b.mods, b.vk)).collect();
     let plugin_keys = crate::plugins::hotkeys::active(app);
     let admitted = crate::plugins::hotkeys::admitted(
@@ -3387,36 +3402,64 @@ fn restore_window_geometry(app: &tauri::AppHandle, window: &tauri::WebviewWindow
 /// through `run_on_main_thread` makes it worse, not better. An `async` command
 /// runs off the main thread, so the loop stays free to complete the callback.
 /// See <https://docs.rs/tauri/latest/tauri/webview/struct.WebviewWindowBuilder.html>.
-/// The Settings section a window opened on its behalf is to show first
-/// (`open_settings_at`), until its page asks (`take_settings_section`).
-fn pending_settings_section() -> &'static Mutex<Option<String>> {
-    static PENDING: std::sync::OnceLock<Mutex<Option<String>>> = std::sync::OnceLock::new();
-    PENDING.get_or_init(Mutex::default)
+#[derive(serde::Serialize)]
+struct SettingsDestination {
+    section: String,
+    plugin: Option<String>,
 }
 
-/// Open Settings on one section (the plugin dock's button: Plugins). An
-/// open Settings window switches to it; a new one shows it first.
+static PENDING_SETTINGS_SECTION: Mutex<Option<SettingsDestination>> = Mutex::new(None);
+static SETTINGS_WINDOW_ACTION: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+/// Open Settings on a section, including when its page is still loading.
 #[tauri::command]
 async fn open_settings_at(app: tauri::AppHandle, section: String) -> Result<(), String> {
     if section.is_empty() || section.len() > 24 || !section.chars().all(|c| c.is_ascii_lowercase() || c == '-') {
         return Err("not a section".into());
     }
-    if app.get_webview_window("settings").is_some() {
-        let _ = app.emit_to("settings", "settings-section", &section);
-    } else {
-        *pending_settings_section().lock() = Some(section);
-    }
-    open_settings_window(app).await
+    navigate_settings(app, &section, None).await
 }
 
-/// The section a new Settings window opens on, once (`open_settings_at`).
+pub(crate) async fn navigate_settings(
+    app: tauri::AppHandle,
+    section: &str,
+    plugin: Option<String>,
+) -> Result<(), String> {
+    let _action = SETTINGS_WINDOW_ACTION.lock().await;
+    *PENDING_SETTINGS_SECTION.lock() = Some(SettingsDestination { section: section.into(), plugin });
+    let _ = app.emit_to("settings", "settings-section", ());
+    show_settings_window(&app)
+}
+
 #[tauri::command]
-fn take_settings_section() -> Option<String> {
-    pending_settings_section().lock().take()
+fn take_settings_section(window: tauri::WebviewWindow) -> Option<SettingsDestination> {
+    if window.label() != "settings" {
+        return None;
+    }
+    PENDING_SETTINGS_SECTION.lock().take()
+}
+
+async fn toggle_settings_window(app: tauri::AppHandle) -> Result<(), String> {
+    let _action = SETTINGS_WINDOW_ACTION.lock().await;
+    if let Some(window) = app.get_webview_window("settings") {
+        if !window.is_minimized().unwrap_or(false)
+            && (window.is_visible().unwrap_or(false) || platform::window_startup::settings_open_requested())
+        {
+            let _ = app.emit_to("settings", "settings-hidden", ());
+            close_settings_window(app);
+            return Ok(());
+        }
+    }
+    show_settings_window(&app)
 }
 
 #[tauri::command]
 pub(crate) async fn open_settings_window(app: tauri::AppHandle) -> Result<(), String> {
+    let _action = SETTINGS_WINDOW_ACTION.lock().await;
+    show_settings_window(&app)
+}
+
+fn show_settings_window(app: &tauri::AppHandle) -> Result<(), String> {
     let ready = platform::window_startup::request_settings_open();
     if let Some(existing) = app.get_webview_window("settings") {
         if !ready {
@@ -3425,14 +3468,14 @@ pub(crate) async fn open_settings_window(app: tauri::AppHandle) -> Result<(), St
         // In front of everything, even where focus is refused (Windows, from
         // the overlay), then asked for the keyboard for its fields.
         platform::window::bring_forward(&existing);
-        unpin_when_left(&app, "settings");
+        unpin_when_left(app, "settings");
         let _ = existing.set_focus();
         // Already open (perhaps behind the game): check the account again.
         // A hidden one also resumes its form, without repeating page startup.
         let _ = app.emit_to("settings", "settings-shown", ());
         return Ok(());
     }
-    build_settings_window(&app)
+    build_settings_window(app)
 }
 
 /// Runs in the Settings window before the page. Besides naming the view, it
@@ -3508,6 +3551,7 @@ fn build_settings_window(app: &tauri::AppHandle) -> Result<(), String> {
 
 #[tauri::command]
 fn close_settings_window(app: tauri::AppHandle) {
+    *PENDING_SETTINGS_SECTION.lock() = None;
     if let Some(window) = app.get_webview_window("settings") {
         if platform::window_startup::reuses_settings() {
             // The page already announced `settings-hidden`.
@@ -5617,7 +5661,7 @@ pub fn run() {
             crate::layout::layout_bar_drag,
             crate::layout::layout_all_locked,
             crate::layout::layout_lock_all,
-            crate::plugins::widgets::layout_toggle_widget_lock,
+            crate::layout::layout_open_piece_settings,
             crate::plugins::boss_live::plugin_boss_follow,
             crate::plugins::fps::plugin_fps_watch,
             set_run_as_admin,

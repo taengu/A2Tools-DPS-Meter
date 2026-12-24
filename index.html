@@ -1279,6 +1279,15 @@
                       <span class="keybindText">Not set</span>
                     </button>
                   </div>
+                  <div class="settingsRow settingsRowKeybind">
+                    <div class="settingsInfo">
+                      <div class="settingsLabel" data-i18n="settings.keybind.settings">Open/Close Settings</div>
+                    </div>
+                    <button class="keybindBtn settingsKeybindBtn" type="button" data-keybind="settings">
+                      <span class="keybindText">Ctrl+Alt+S</span>
+                    </button>
+                    <button class="settingsAction keybindClearBtn settingsKeybindClear" type="button" data-i18n="settings.keybind.clear">Clear</button>
+                  </div>
                   <label class="settingsToggle">
                     <span class="settingsToggleLabel settingsLabel" data-i18n="settings.keybind.hidePins" title="The keybind above hides the plugin icons and pins as well as the plugin windows and dock. New ones stay hidden until the next press." data-i18n-title="settings.tips.hidePins">Hide plugin pins too</span>
                     <span class="settingsToggleControl">
@@ -2022,6 +2031,7 @@
         </a>
       </div>
     </div>
+    <script src="/src/js/layoutGesture.js"></script>
     <script src="/src/js/tauriBridge.js?v=202b2"></script>
     <script src="/src/js/battleTime.js"></script>
     <script src="/src/js/fpTime.js"></script>

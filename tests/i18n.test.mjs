@@ -10,7 +10,10 @@ const readDictionary = (kind, language) => JSON.parse(new TextDecoder("utf-8", {
 test("the shortcut labels and tooltips are defined in all UI dictionaries", () => {
   for (const locale of ["de", "en", "es", "fr", "ja", "ko", "pt", "ru", "tr", "zh-Hans", "zh-Hant"]) {
     const { header, settings } = readDictionary("ui", locale);
-    for (const value of [header.refreshPlugins, settings.editLayoutBtn, settings.showRefreshPluginsBtn, settings.showEditLayoutBtn]) {
+    for (const value of [
+      header.refreshPlugins, settings.editLayoutBtn, settings.showRefreshPluginsBtn,
+      settings.showEditLayoutBtn, settings.keybind.settings,
+    ]) {
       assert.ok(typeof value === "string" && value.trim(), locale);
     }
   }

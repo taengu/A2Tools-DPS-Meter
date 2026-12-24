@@ -51,6 +51,7 @@ const TOGGLE: &str = "toggle";
 const LOCK: &str = "lock";
 const PLUGINS: &str = "plugins";
 const LAYOUT: &str = "layout";
+const SETTINGS: &str = "settings";
 
 /// A binding's shortcut id and the description the desktop shows. A
 /// plugin's hotkey (`plugin:<plugin>:<id>`) is filed as `plugin.<plugin>.<id>`,
@@ -62,6 +63,7 @@ fn shortcut_of(binding: &crate::platform::hotkeys::Binding) -> Option<(String, S
         "lock" => (LOCK, "Turn the click-through lock on or off"),
         "plugins" => (PLUGINS, "Bring back the open plugin windows"),
         "layout" => (LAYOUT, "Edit the layout of the meter and plugin widgets"),
+        "settings" => (SETTINGS, "Open or close Settings"),
         name => {
             let id = plugin_shortcut_id(name)?;
             let description = binding.description.clone().unwrap_or_else(|| id.clone());
@@ -249,7 +251,7 @@ pub fn run_helper() -> i32 {
         // Known ids only (the meter's, and plugins' in their own form): they
         // are what the portal and Hyprland are told. The layout key was left
         // out here before, so it never reached the desktop.
-        let id: &'static str = match [RELOAD, TOGGLE, LOCK, PLUGINS, LAYOUT].into_iter().find(|known| *known == id) {
+        let id: &'static str = match [RELOAD, TOGGLE, LOCK, PLUGINS, LAYOUT, SETTINGS].into_iter().find(|known| *known == id) {
             Some(known) => known,
             None if plugin_shortcut_ok(id) => Box::leak(id.to_string().into_boxed_str()),
             None => continue,

@@ -577,6 +577,7 @@
       toggle.checked = !!view.devMode;
       devRow.hidden = !view.devMode;
       list.replaceChildren();
+      let requestedItem;
       noteSeen(view.plugins || []);
       // The first plugin updated since Settings was last open shows its
       // notes without a click.
@@ -680,11 +681,25 @@
         if (wasUpdated) item.classList.add("pluginUpdated");
         if (!p.error && !on) item.classList.add("pluginOff");
         list.append(item);
+        if (requestedId === p.id) requestedItem = item;
       }
       empty.hidden = list.childElementCount > 0 || !!query;
       window.lucide?.createIcons?.({ root: list });
       refreshBar();
+      if (requestedItem) {
+        requestedId = null;
+        requestedItem.scrollIntoView({ block: "nearest" });
+      }
     };
+
+    let requestedId = null;
+    document.addEventListener("pluginSettingsRequested", (event) => {
+      requestedId = openId = event.detail;
+      query = "";
+      if (searchInput) searchInput.value = "";
+      showTab("installed");
+      if (listed) render();
+    });
 
     // The list comes with whether developer mode is on.
     let listed = false;

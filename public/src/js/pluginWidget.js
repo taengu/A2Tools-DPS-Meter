@@ -104,23 +104,10 @@
   layoutFrame.className = "layoutFrame";
   const layoutName = document.createElement("span");
   layoutFrame.appendChild(layoutName);
-  // A press drags once the pointer moves, so a double-click gets through:
-  // it locks or unlocks this plugin's widgets (layout_toggle_widget_lock).
-  let framePress = null;
-  layoutFrame.addEventListener("mousedown", (event) => {
-    if (event.button === 0) framePress = { x: event.screenX, y: event.screenY };
-  });
-  layoutFrame.addEventListener("mousemove", (event) => {
-    if (!framePress || !(event.buttons & 1)) return;
-    if (Math.abs(event.screenX - framePress.x) + Math.abs(event.screenY - framePress.y) >= 4) {
-      framePress = null;
-      invoke("plugin_widget_drag").catch(() => {});
-    }
-  });
-  layoutFrame.addEventListener("mouseup", () => { framePress = null; });
-  layoutFrame.addEventListener("dblclick", () => {
-    invoke("layout_toggle_widget_lock").then((on) => showLocked(!!on)).catch(() => {});
-  });
+  window.bindLayoutGesture(
+    (event) => layoutFrame.contains(event.target),
+    () => invoke("plugin_widget_drag").catch(() => {}),
+  );
   let pluginName = id;
   let displayName = "";
   let captionRevision = -1;

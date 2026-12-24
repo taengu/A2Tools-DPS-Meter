@@ -16,6 +16,10 @@ pub fn request_settings_open() -> bool {
     true
 }
 
+pub fn settings_open_requested() -> bool {
+    false
+}
+
 pub fn settings_ready() -> bool {
     true
 }

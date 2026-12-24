@@ -42,7 +42,7 @@
   lockBtn.addEventListener("click", () => {
     invoke?.("layout_lock_all", { locked: !allLocked }).then(readLocks).catch(() => {});
   });
-  // A widget locked or unlocked by a double-click changes what this says.
+  // Refresh if the meter or a plugin changes its lock.
   setInterval(readLocks, 1500);
   readLocks();
   document.querySelector(".cancel").addEventListener("click", () => stop(false));

@@ -162,9 +162,7 @@ const PLUGIN_SURFACE_COMMANDS: &[&str] = &[
     "plugin_storage_set", "plugin_widget_area", "plugin_widget_close", "plugin_widget_drag", "plugin_widget_forget",
     "plugin_widget_hello", "plugin_widget_open", "plugin_widget_place", "plugin_widget_post",
     "plugin_widget_send", "plugin_widget_set_display_name", "plugin_widget_where", "plugin_widgets_lock", "plugin_widgets_locked", "plugin_game_screen",
-    // A widget's outline, double-clicked in the layout editor: its own
-    // plugin's lock only, only while editing.
-    "layout_toggle_widget_lock",
+    "layout_open_piece_settings",
     "plugin_window", "plugin_window_fit", "set_meter_shown", "start_tool_drag",
 ];
 

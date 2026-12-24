@@ -38,6 +38,10 @@ pub fn request_settings_open() -> bool {
     SETTINGS_READY.load(Ordering::SeqCst)
 }
 
+pub fn settings_open_requested() -> bool {
+    SETTINGS_OPEN_REQUESTED.load(Ordering::SeqCst)
+}
+
 /// The page is ready. Whether it should be shown: not after a Close.
 pub fn settings_ready() -> bool {
     SETTINGS_READY.store(true, Ordering::SeqCst);

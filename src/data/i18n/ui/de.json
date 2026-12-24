@@ -674,6 +674,7 @@
     "meterSettings": "Meter-Einstellungen",
     "keybinds": "Tastenbelegung",
     "keybind": {
+      "settings": "Einstellungen öffnen/schließen",
       "reload": "Daten neu laden",
       "toggle": "Fenster ein-/ausblenden",
       "pressKeys": "Tasten drücken...",
@@ -1499,7 +1500,7 @@
   },
   "layout": {
     "title": "Layout bearbeiten",
-    "hint": "Zieh jedes Teil an seinen Platz. Nahe einer Kante rastet es dort ein. Doppelklick auf ein Plugin-Teil sperrt oder entsperrt es.",
+    "hint": "Zieh jedes Teil an seinen Platz. Nahe einer Kante rastet es dort ein. Doppelklicke auf das Meter, die schwebenden Zahlen oder ein Plugin-Widget, um die zugehörigen Einstellungen zu öffnen.",
     "snap": "Einrasten",
     "gridOff": "Raster: aus",
     "gridOn": "Raster: {px} px",

@@ -2255,12 +2255,19 @@ class DpsApp {
         if (next) show(next.dataset.section, { focus: true });
       });
     }
-    // Opened on one section (the plugin dock's Settings button), or told to
-    // switch to it while open.
+    // The meter shares this markup, but only Settings consumes navigation.
+    if (window.A2_VIEW !== "settings") return;
     const known = (key) => typeof key === "string" && items.some((item) => item.dataset.section === key);
     const invoke = window.__TAURI__?.core?.invoke;
-    invoke?.("take_settings_section").then((key) => { if (known(key)) show(key); }).catch(() => {});
-    window.__TAURI__?.event?.listen?.("settings-section", (event) => { if (known(event.payload)) show(event.payload); });
+    const navigate = () => invoke?.("take_settings_section").then((target) => {
+      if (!known(target?.section)) return;
+      show(target.section);
+      if (target.plugin && target.section === "plugins") {
+        document.dispatchEvent(new CustomEvent("pluginSettingsRequested", { detail: target.plugin }));
+      }
+    }).catch(() => {});
+    const current = window.__TAURI__?.webviewWindow?.getCurrentWebviewWindow?.();
+    Promise.resolve(current?.listen("settings-section", navigate)).then(navigate, navigate);
   }
 
   normalizeBarGap(value) {
@@ -5554,6 +5561,8 @@ class DpsApp {
     const lockKeyBtn = document.querySelector(".lockKeybindBtn");
     const pluginsKeyBtn = document.querySelector(".pluginsKeybindBtn");
     const layoutKeyBtn = document.querySelector(".layoutKeybindBtn");
+    const settingsKeyBtn = document.querySelector(".settingsKeybindBtn");
+    const settingsClearBtn = document.querySelector(".settingsKeybindClear");
     const notSet = () => this.i18n?.t?.("settings.keybind.notSet", "Not set") ?? "Not set";
 
     // The plugins' hotkeys (permission "hotkeys"): a row each, "<plugin>:
@@ -5647,6 +5656,12 @@ class DpsApp {
         layoutKeyBtn.querySelector(".keybindText").textContent = label || notSet();
         layoutKeyBtn.classList.toggle("isUnset", !label);
       }
+      if (settingsKeyBtn) {
+        const label = window.javaBridge?.getCurrentSettingsHotkey?.() ?? "Ctrl+Alt+S";
+        settingsKeyBtn.querySelector(".keybindText").textContent = label || notSet();
+        settingsKeyBtn.classList.toggle("isUnset", !label);
+        if (settingsClearBtn) settingsClearBtn.disabled = !label;
+      }
     };
     this.refreshKeybindLabels();
 
@@ -5657,7 +5672,7 @@ class DpsApp {
     let lastHotkeyStatus = {};
     this.applyHotkeyStatus = (status) => {
       lastHotkeyStatus = status && typeof status === "object" ? status : {};
-      const meterRows = [[reloadBtn, "reload"], [toggleBtn, "toggle"], [lockKeyBtn, "lock"], [pluginsKeyBtn, "plugins"], [layoutKeyBtn, "layout"]]
+      const meterRows = [[reloadBtn, "reload"], [toggleBtn, "toggle"], [lockKeyBtn, "lock"], [pluginsKeyBtn, "plugins"], [layoutKeyBtn, "layout"], [settingsKeyBtn, "settings"]]
         .filter(([btn]) => btn && btn.closest?.(".settingsRowKeybind")?.style?.display !== "none")
         .filter(([btn]) => !btn.classList?.contains?.("isUnset"));
       // A plugin's key after the meter's: the meter's own wins a shared key,
@@ -5665,17 +5680,19 @@ class DpsApp {
       const plugins = pluginRows.map(({ btn, key }) => [btn, key])
         .filter(([btn]) => !btn.classList?.contains?.("isUnset"));
       const rows = [...meterRows, ...plugins];
+      if (settingsKeyBtn?.classList.contains("isUnset")) rows.push([settingsKeyBtn, "settings"]);
       const labelOf = (btn) => (btn.querySelector?.(".keybindText")?.textContent || "").trim().toLowerCase();
       for (const [btn, key] of rows) {
         const before = meterRows.some(([b]) => b === btn)
           ? meterRows
           : [...meterRows, ...plugins.slice(0, plugins.findIndex(([b]) => b === btn))];
-        const shared = before.some(([other]) => other !== btn && labelOf(other) === labelOf(btn));
-        const taken = lastHotkeyStatus[key] === "taken";
-        const unset = !shared && lastHotkeyStatus[key] === "unset";
+        const cleared = key === "settings" && btn.classList.contains("isUnset");
+        const shared = !cleared && before.some(([other]) => other !== btn && labelOf(other) === labelOf(btn));
+        const taken = !cleared && lastHotkeyStatus[key] === "taken";
+        const unset = !cleared && !shared && lastHotkeyStatus[key] === "unset";
         // The key the desktop gave it, when that differs from ours (KDE
         // keeps the one it stored first).
-        const assigned = String(lastHotkeyStatus[`${key}.assigned`] || "").trim();
+        const assigned = cleared ? "" : String(lastHotkeyStatus[`${key}.assigned`] || "").trim();
         const squash = (s) => s.toLowerCase().replace(/\s+/g, "");
         const otherKey = !shared && !taken && assigned && squash(assigned) !== squash(labelOf(btn));
         btn.classList?.toggle?.("isTaken", shared || taken);
@@ -5761,6 +5778,12 @@ class DpsApp {
     lockKeyBtn?.addEventListener("click", () => handleKeybindClick(lockKeyBtn, "lock"));
     pluginsKeyBtn?.addEventListener("click", () => handleKeybindClick(pluginsKeyBtn, "plugins"));
     layoutKeyBtn?.addEventListener("click", () => handleKeybindClick(layoutKeyBtn, "layout"));
+    settingsKeyBtn?.addEventListener("click", () => handleKeybindClick(settingsKeyBtn, "settings"));
+    settingsClearBtn?.addEventListener("click", () => {
+      stopRecording();
+      window.javaBridge?.setSettingsHotkey?.(0, 0);
+      this.refreshKeybindLabels();
+    });
     document.querySelector(".keybindDesktopBtn")?.addEventListener("click", () => {
       Promise.resolve(window.javaBridge?.openDesktopShortcuts?.()).catch(() => {});
     });
@@ -5852,6 +5875,8 @@ class DpsApp {
         window.javaBridge?.setPluginWindowsHotkey?.(mods, vk);
       } else if (type === "layout") {
         window.javaBridge?.setLayoutHotkey?.(mods, vk);
+      } else if (type === "settings") {
+        window.javaBridge?.setSettingsHotkey?.(mods, vk);
       } else if (type === "plugin") {
         const row = pluginRows.find((r) => r.row.plugin === plugin && r.row.id === id);
         if (row) {
@@ -8706,8 +8731,7 @@ class DpsApp {
       window.lucide?.createIcons?.({ root: mark });
     }
     // The meter takes the mouse while editing, locked or not (the backend:
-    // sync_click_through); its lock stays as set, by Lock all or a
-    // double-click here, and holds again once editing ends.
+    // sync_click_through); its lock holds again once editing ends.
     if (on) {
       this.setMetricMenuOpen?.(false);
       this.setTargetMenuOpen?.(false);
@@ -8715,14 +8739,6 @@ class DpsApp {
     } else {
       this._sendLockBtnRect();
     }
-  }
-
-  // A double-click on the meter while the layout is edited (tauriBridge.js):
-  // its lock on or off, as a plugin widget's outline does.
-  toggleLockFromLayout() {
-    if (window.A2_VIEW !== "main" || !this._lockSupported) return;
-    if (!document.body.classList.contains("layoutEditing")) return;
-    this._setOverlayLocked(!this._overlayLocked);
   }
 
   _applyDockBtnVisibility(show) {
