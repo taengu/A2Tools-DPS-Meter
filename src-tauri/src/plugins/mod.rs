@@ -965,7 +965,11 @@ impl PluginHost {
                         hp_told = Some(hp);
                         host.tell_permitted(&app, "events:character", "hp", hp.map_or_else(|| serde_json::json!({ "hp": null, "max": null }), hp_event));
                     }
-                    if let Some((revision, boss)) = host.sample_encounter_boss(&app, Some(boss_told)) {
+                    // The boss being fought, to plugins with
+                    // events:encounter-boss, as it changes. Not read at all
+                    // while no plugin that is on has the permission.
+                    let boss_wanted = !host.on_ids(|l| l.manifest.permissions.iter().any(|p| p == "events:encounter-boss")).is_empty();
+                    if boss_wanted && let Some((revision, boss)) = host.sample_encounter_boss(&app, Some(boss_told)) {
                         host.tell_permitted(&app, "events:encounter-boss", "encounterBoss", boss);
                         boss_told = revision;
                     }
@@ -1914,7 +1918,7 @@ fn prompt_texts(data_dir: Option<&Path>, lang: &str) -> PromptTexts {
         perm_black_market: perm("permBlackMarket", "See the Black Cloud Merchants' stock when you open their shop: the items and their prices"),
         perm_kda: perm("permKda", "Count your kills, assists and deaths against players, naming the players you kill or help kill"),
         perm_target: perm("permTarget", "See who you have targeted: a player's name, class, level, gear score, combat power, legion, server, Abyss rank and whether they are an ally or an enemy"),
-        perm_encounter_boss: perm("permEncounterBoss", "See the meter's tracked encounter boss, including its HP and stagger gauge"),
+        perm_encounter_boss: perm("permEncounterBoss", "See the boss you're fighting: its HP and stagger gauge"),
         perm_stats: perm("permStats", "See your character's stats, such as cooldown reduction"),
         perm_party: perm("permParty", "See your party members' names and classes"),
         perm_ready: perm("permReady", "See how many of your party have marked Ready, not who"),
@@ -3191,9 +3195,19 @@ fn encounter_boss_publication_keeps_timestamp_until_state_changes() {
     assert_eq!(publication.revision, 1);
     assert_eq!(publication.data["at"], at);
 
+    // Its spawn record sent again (back in view): the same boss.
     storage.note_summon_spawn(501);
     storage.append_mob(501, 2_980_040);
     storage.register_boss(501);
+    publication.update(storage.encounter_boss_state());
+    assert_eq!(publication.revision, 1, "a re-sent spawn record is the same boss");
+
+    // Gone and spawned again at the same id: an identical-looking new boss.
+    storage.note_despawn(501);
+    storage.note_summon_spawn(501);
+    storage.append_mob(501, 2_980_040);
+    storage.register_boss(501);
+    storage.set_current_target(501);
     publication.update(storage.encounter_boss_state());
     assert_eq!(publication.revision, 2, "an identical-looking respawn is a new boss");
 

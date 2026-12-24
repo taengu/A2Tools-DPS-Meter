@@ -130,6 +130,7 @@ impl Window {
 
 #[derive(Debug, Clone)]
 struct Gauge {
+    /// The fight (`StaggerLog::encounter`) it last moved in.
     encounter: u64,
     max: u32,
     rest: u32,
@@ -188,6 +189,7 @@ impl Pending {
 /// the windows.
 #[derive(Debug, Default)]
 pub struct StaggerLog {
+    /// Counts fights ended (`forget_pending`), for plugins' readings.
     encounter: u64,
     gauges: HashMap<i32, Gauge>,
     pending: HashMap<i32, Pending>,
@@ -328,6 +330,7 @@ impl StaggerLog {
         close(&mut w, ms, End::Break, 0);
         g.rest = 0;
         g.broken = true;
+        g.encounter = self.encounter;
         self.push_closed(w, ms);
     }
 
@@ -343,15 +346,19 @@ impl StaggerLog {
         }
     }
 
-    /// The fight ended. Keep gauge history for attribution, but expire SDK readings.
+    /// The fight ended: no batch carries over into the next. The gauges stay
+    /// (for who broke them), but plugins get none until it moves again
+    /// (`encounter_gauge`).
     pub fn forget_pending(&mut self) {
         self.pending.clear();
         self.encounter = self.encounter.wrapping_add(1);
     }
 
-    pub fn encounter_gauge(&self, entity: i32) -> Option<(u32, u32)> {
+    /// The gauge's (max, rest, broken) as seen since the last fight ended,
+    /// for plugins (`DataStorage::encounter_boss_state`).
+    pub fn encounter_gauge(&self, entity: i32) -> Option<(u32, u32, bool)> {
         let g = self.gauges.get(&entity)?;
-        (g.encounter == self.encounter).then_some((g.max, g.rest))
+        (g.encounter == self.encounter).then_some((g.max, g.rest, g.broken))
     }
 
     /// Everything, for a capture from another session.

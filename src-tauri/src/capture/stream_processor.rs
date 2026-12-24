@@ -1478,8 +1478,6 @@ impl StreamProcessor {
         if packet[offset] != 0x40 && packet[offset] != 0x41 {
             return false;
         }
-        let is_summon = self.parse_summon_spawn_at(packet, offset + 2);
-        // Register the new entity before attaching its gauge to a reused ID.
         if packet[offset] == 0x41
             && let Some((max, rest)) = spawn_stagger_gauge(packet)
         {
@@ -1488,7 +1486,7 @@ impl StreamProcessor {
                 self.data_storage.note_stagger_spawn(entity.value, max, rest);
             }
         }
-        is_summon
+        self.parse_summon_spawn_at(packet, offset + 2)
     }
 
     /// Parse a `41 36` spawn record (NPCs, summons/pets and transient
