@@ -474,6 +474,7 @@ pub struct PluginHost {
     /// The character as last put on a numbered event, by plugin (a hash of
     /// its JSON): an event carries it only when it changed since (see `flush`).
     character_told: Mutex<HashMap<String, u64>>,
+    encounter_boss: Mutex<EncounterBossPublication>,
     run: String,
     flusher: AtomicBool,
     /// Plugins closed with their window's ×, this run: a reload (an install,
@@ -502,6 +503,7 @@ impl Default for PluginHost {
             off: RwLock::default(),
             seq: Mutex::new(0),
             character_told: Mutex::default(),
+            encounter_boss: Mutex::default(),
             run,
             flusher: AtomicBool::new(false),
             closed: Mutex::default(),
@@ -884,6 +886,7 @@ impl PluginHost {
                 let mut hp_told: Option<Option<(i32, Option<i32>)>> = None;
                 let mut party_told: Option<Value> = None;
                 let mut ready_told: Option<Value> = None;
+                let mut boss_told = 0;
                 use crate::logging::watchdog as wd;
                 loop {
                     wd::plugins_round();
@@ -961,6 +964,14 @@ impl PluginHost {
                     if hp_told != Some(hp) {
                         hp_told = Some(hp);
                         host.tell_permitted(&app, "events:character", "hp", hp.map_or_else(|| serde_json::json!({ "hp": null, "max": null }), hp_event));
+                    }
+                    // The boss being fought, to plugins with
+                    // events:encounter-boss, as it changes. Not read at all
+                    // while no plugin that is on has the permission.
+                    let boss_wanted = !host.on_ids(|l| l.manifest.permissions.iter().any(|p| p == "events:encounter-boss")).is_empty();
+                    if boss_wanted && let Some((revision, boss)) = host.sample_encounter_boss(&app, Some(boss_told)) {
+                        host.tell_permitted(&app, "events:encounter-boss", "encounterBoss", boss);
+                        boss_told = revision;
                     }
                     // The party members whose HP the game sends: names and
                     // classes, to plugins with events:party, as they change.
@@ -1355,6 +1366,13 @@ impl PluginHost {
             });
         }
         self.queued.notify_one();
+    }
+
+    fn sample_encounter_boss(&self, app: &tauri::AppHandle, after: Option<u64>) -> Option<(u64, Value)> {
+        let mut publication = self.encounter_boss.lock().unwrap_or_else(|p| p.into_inner());
+        let state = app.try_state::<AppState>().and_then(|s| s.data_storage.encounter_boss_state());
+        publication.update(state);
+        (after != Some(publication.revision)).then(|| (publication.revision, publication.event()))
     }
 
     /// An unnumbered event to the plugins with a permission.
@@ -1822,6 +1840,7 @@ struct PromptTexts {
     perm_black_market: String,
     perm_kda: String,
     perm_target: String,
+    perm_encounter_boss: String,
     perm_stats: String,
     perm_party: String,
     perm_ready: String,
@@ -1899,6 +1918,7 @@ fn prompt_texts(data_dir: Option<&Path>, lang: &str) -> PromptTexts {
         perm_black_market: perm("permBlackMarket", "See the Black Cloud Merchants' stock when you open their shop: the items and their prices"),
         perm_kda: perm("permKda", "Count your kills, assists and deaths against players, naming the players you kill or help kill"),
         perm_target: perm("permTarget", "See who you have targeted: a player's name, class, level, gear score, combat power, legion, server, Abyss rank and whether they are an ally or an enemy"),
+        perm_encounter_boss: perm("permEncounterBoss", "See the boss you're fighting: its HP and stagger gauge"),
         perm_stats: perm("permStats", "See your character's stats, such as cooldown reduction"),
         perm_party: perm("permParty", "See your party members' names and classes"),
         perm_ready: perm("permReady", "See how many of your party have marked Ready, not who"),
@@ -1970,6 +1990,7 @@ fn describe_permission(t: &PromptTexts, permission: &str) -> String {
         "events:black-market" => t.perm_black_market.clone(),
         "events:kda" => t.perm_kda.clone(),
         "events:target" => t.perm_target.clone(),
+        "events:encounter-boss" => t.perm_encounter_boss.clone(),
         "events:stats" => t.perm_stats.clone(),
         "events:party" => t.perm_party.clone(),
         "events:ready" => t.perm_ready.clone(),
@@ -2970,6 +2991,11 @@ pub fn plugin_hello(app: tauri::AppHandle, window: tauri::WebviewWindow, plugin:
         } else {
             None
         },
+        "encounterBoss": if manifest.permissions.iter().any(|p| p == "events:encounter-boss") {
+            host.sample_encounter_boss(&app, None).map(|(_, sample)| sample)
+        } else {
+            None
+        },
         // Your party: each member's id (as `1b 92` names it), name and class
         // (meter 2.1.18 on), with events:party.
         "party": if manifest.permissions.iter().any(|p| p == "events:party") {
@@ -3122,6 +3148,72 @@ pub fn tell_game_menu(app: &tauri::AppHandle, open: Option<bool>) {
             let _ = app.emit_to(label.as_str(), "plugin-event", event);
         }
     }
+}
+
+/// The hello response and live event share a revision, including clears.
+#[derive(Default)]
+struct EncounterBossPublication {
+    revision: u64,
+    state: Option<crate::combat::data_storage::EncounterBossState>,
+    data: Value,
+}
+
+impl EncounterBossPublication {
+    fn update(&mut self, state: Option<crate::combat::data_storage::EncounterBossState>) {
+        if state == self.state {
+            return;
+        }
+        self.state = state;
+        self.revision += 1;
+        self.data = serde_json::json!(self.state);
+        if let Some(sample) = self.data.as_object_mut() {
+            sample.insert("at".into(), crate::clock::now_ms().into());
+        }
+    }
+
+    fn event(&self) -> Value {
+        serde_json::json!({ "revision": self.revision, "data": self.data })
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn encounter_boss_publication_keeps_timestamp_until_state_changes() {
+    let storage = crate::combat::data_storage::DataStorage::new();
+    storage.append_mob(501, 2_980_040);
+    storage.register_boss(501);
+    storage.set_current_target(501);
+
+    let mut publication = EncounterBossPublication::default();
+    assert_eq!(publication.event(), serde_json::json!({ "revision": 0, "data": null }));
+    let at = 1_700_000_000_000_i64;
+    crate::clock::set_override(Some(at));
+    publication.update(storage.encounter_boss_state());
+    crate::clock::set_override(Some(at + 1));
+    publication.update(storage.encounter_boss_state());
+    crate::clock::set_override(None);
+    assert_eq!(publication.revision, 1);
+    assert_eq!(publication.data["at"], at);
+
+    // Its spawn record sent again (back in view): the same boss.
+    storage.note_summon_spawn(501);
+    storage.append_mob(501, 2_980_040);
+    storage.register_boss(501);
+    publication.update(storage.encounter_boss_state());
+    assert_eq!(publication.revision, 1, "a re-sent spawn record is the same boss");
+
+    // Gone and spawned again at the same id: an identical-looking new boss.
+    storage.note_despawn(501);
+    storage.note_summon_spawn(501);
+    storage.append_mob(501, 2_980_040);
+    storage.register_boss(501);
+    storage.set_current_target(501);
+    publication.update(storage.encounter_boss_state());
+    assert_eq!(publication.revision, 2, "an identical-looking respawn is a new boss");
+
+    storage.note_map_load(600_012);
+    publication.update(storage.encounter_boss_state());
+    assert_eq!(publication.event(), serde_json::json!({ "revision": 3, "data": null }));
 }
 
 /// Your HP and its maximum for plugins: `{ hp, max }`, max null until the

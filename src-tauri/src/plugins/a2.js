@@ -120,6 +120,18 @@
 //                                              them (permission "events:character", meter 2.1.30 on):
 //                                              c = { skill, charges (left after this use), nextMs (until
 //                                              the next is back), at }
+//   a2.on("encounterBoss", (boss) => ...)      the boss the meter is fighting, read only (permission
+//                                              "events:encounter-boss", meter 2.1.31 on): the latest on start,
+//                                              then each change. null on a map load, a reset, once it dies, or
+//                                              when the meter is on no boss. boss = { encounterId, entityId,
+//                                              npcCode, currentHp, maxHp, hpPercent, staggerPercent,
+//                                              staggerBroken, at }. encounterId is new for each boss spawn (a
+//                                              boss at a reused entityId too); HP fields are null until the game
+//                                              sends them, maxHp from the boss's spawn only, hpPercent null
+//                                              unless both are known; staggerPercent how far the gauge is worn
+//                                              down (0 to 100) and staggerBroken whether it is broken, null with
+//                                              no gauge reading since the last reset; at the time of the change
+//                                              (Unix ms)
 //   a2.on("target", (t) => ...)               what you selected, as you select it (permission "events:target",
 //                                              meter 2.1.25 on): t = { entityId, player, name, class, level,
 //                                              gearScore, combatPower, legion, serverId, abyssGrade, side

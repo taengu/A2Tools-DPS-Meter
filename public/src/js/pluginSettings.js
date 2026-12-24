@@ -122,6 +122,7 @@
       "events:loot-rolls": ["permLootRolls", "See Dice Roll loot: the item, who rolled what, and who won it", "chipLootRolls", "Dice rolls", "sees"],
       "events:black-market": ["permBlackMarket", "See the Black Cloud Merchants' stock when you open their shop: the items and their prices", "chipBlackMarket", "Black Cloud Merchants", "sees"],
       "events:kda": ["permKda", "Count your kills, assists and deaths against players, naming the players you kill or help kill", "chipKda", "PvP kills and deaths", "sees"],
+      "events:encounter-boss": ["permEncounterBoss", "See the boss you're fighting: its HP and stagger gauge", "chipEncounterBoss", "Boss HP and stagger", "sees"],
       "events:target": ["permTarget", "See who you have targeted: a player's name, class, level, gear score, combat power, legion, server, Abyss rank and whether they are an ally or an enemy", "chipTarget", "Your target", "sees"],
       "events:death-recap": ["permDeathRecap", "After a player kills you: who they were and the damage they did to you", "chipDeathRecap", "Who killed you", "sees"],
       "feed:boss-timers": ["permBossTimers", "Read the field boss timers players share through a2tools.app", "chipBossTimers", "Boss timers", "sees"],

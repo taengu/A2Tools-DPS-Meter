@@ -599,6 +599,44 @@ const PASSIVE_REGEN_SKILL: i32 = 1_900_001;
 /// the site takes a repeat as "still being fought" once a minute and ignores
 /// the rest. A change goes on the next pass (every 3 s), as always.
 const BOSS_HP_KEEP_ALIVE_MS: i64 = 60_000;
+
+/// The boss the meter is fighting, for plugins with `events:encounter-boss`
+/// (`DataStorage::encounter_boss_state`). Read-only, and only what the game
+/// shows: its HP and its stagger gauge.
+#[derive(Debug, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EncounterBossState {
+    /// This boss's spawn, numbered this run: a new boss, at the same entity
+    /// id or not, gets a new one.
+    pub encounter_id: u64,
+    pub entity_id: i32,
+    pub npc_code: i32,
+    pub current_hp: Option<i64>,
+    pub max_hp: Option<i64>,
+    pub hp_percent: Option<f64>,
+    pub stagger_percent: Option<f64>,
+    /// Broken and not yet refilled; `None` without a gauge.
+    pub stagger_broken: Option<bool>,
+}
+
+/// A boss entity as plugins see it (`Inner::encounter_bosses`), kept apart
+/// from the meter's own sets: resets and re-sent spawn records must not move
+/// what the meter counts.
+#[derive(Debug, Clone, Copy)]
+struct EncounterTrack {
+    encounter_id: u64,
+    npc_code: i32,
+    /// Died, and no live spawn record since.
+    dead: bool,
+    /// The max HP its spawn record gave, and the fight
+    /// (`Inner::encounter_generation`) it came in: a reset clears the meter's
+    /// HP readings, and plugins lose this with them.
+    max_hp: Option<(i64, u64)>,
+}
+
+fn stagger_percent(max: u32, rest: u32) -> Option<f64> {
+    (max > 0).then(|| f64::from(max.saturating_sub(rest)) * 100.0 / f64::from(max))
+}
 /// A field boss's HP back up by this many points or more has reset (kited
 /// out of range, or left alone until it recovered).
 const RESET_RISE: u8 = 5;
@@ -861,6 +899,14 @@ struct Inner {
     /// Entities whose max HP came from their spawn record, so a percentage of
     /// it can be trusted (a peak seen later may be below the real max).
     spawn_hp_ids: HashSet<i32>,
+    /// Plugin SDK only (`encounter_boss_state`): each boss entity's spawn as
+    /// plugins see it. Nothing the meter counts reads it.
+    encounter_bosses: HashMap<i32, EncounterTrack>,
+    /// The last `EncounterTrack::encounter_id` handed out.
+    encounter_serial: u64,
+    /// Counts resets (`flush`, `flush_combat_only`), for
+    /// `EncounterTrack::max_hp`.
+    encounter_generation: u64,
     /// A field boss's HP now (NPC code, whole percent, when it last changed),
     /// per entity, and the percent last handed to the sender (`take_boss_hp`).
     boss_hp_now: HashMap<i32, (i32, u8, i64)>,
@@ -1122,6 +1168,9 @@ impl DataStorage {
                 supply_requests_seq: 0,
                 rankings: Vec::new(),
                 spawn_hp_ids: HashSet::new(),
+                encounter_bosses: HashMap::new(),
+                encounter_serial: 0,
+                encounter_generation: 0,
                 boss_hp_now: HashMap::new(),
                 boss_hp_sent: HashMap::new(),
                 boss_events: VecDeque::new(),
@@ -1348,7 +1397,7 @@ impl DataStorage {
     /// How far `entity`'s stagger gauge is worn down, 0-100, if it has one.
     pub fn stagger_pct(&self, entity: i32) -> Option<f64> {
         let (max, rest) = self.stagger.lock().gauge(entity)?;
-        (max > 0).then(|| f64::from(max.saturating_sub(rest)) * 100.0 / f64::from(max))
+        stagger_percent(max, rest)
     }
 
     /// A gauge update (`05 E0 .. 03 01`), at the current time.
@@ -3320,6 +3369,18 @@ impl DataStorage {
             inner.spawn_hp_ids.insert(mid);
             inner.boss_hp_now.remove(&mid);
             inner.boss_hp_sent.remove(&mid);
+            // For plugins: a boss's spawn record with HP left is a live boss.
+            // One that had died is a new boss at a reused id (a corpse's
+            // record has no HP left, and never gets here).
+            if let Some(t) = inner.encounter_bosses.get(&mid).copied() {
+                if t.dead {
+                    new_encounter(&mut inner, mid, t.npc_code, false);
+                }
+                let generation = inner.encounter_generation;
+                if let Some(t) = inner.encounter_bosses.get_mut(&mid) {
+                    t.max_hp = Some((hp, generation));
+                }
+            }
         }
     }
 
@@ -3365,6 +3426,9 @@ impl DataStorage {
 
     pub fn mark_entity_dead(&self, entity_id: i32) {
         let mut inner = self.inner.write();
+        if let Some(t) = inner.encounter_bosses.get_mut(&entity_id) {
+            t.dead = true;
+        }
         // A field boss killed in the open world: its exact time, to share
         // (online builds only: boss_report.rs sends it).
         #[cfg(feature = "online")]
@@ -3922,6 +3986,7 @@ impl DataStorage {
         // Gone from the world: no longer anything you have selected.
         self.note_left_view(id);
         let mut inner = self.inner.write();
+        inner.encounter_bosses.remove(&id);
         if inner.summon_storage.contains_key(&id) {
             inner.despawned_summon_ids.insert(id);
         }
@@ -3941,7 +4006,17 @@ impl DataStorage {
     }
 
     pub fn register_boss(&self, entity_id: i32) {
-        self.inner.write().boss_entity_ids.insert(entity_id);
+        let mut inner = self.inner.write();
+        inner.boss_entity_ids.insert(entity_id);
+        // For plugins: a boss not seen at this id, or another NPC there. The
+        // same boss's record sent again (back in view, or its corpse) is the
+        // same spawn; a live one after a death is `append_mob_hp`'s.
+        let Some(&code) = inner.mob_storage.get(&entity_id) else { return };
+        if inner.encounter_bosses.get(&entity_id).is_none_or(|t| t.npc_code != code) {
+            // A corpse back in view after it left is still dead.
+            let dead = inner.dead_entity_ids.contains(&entity_id);
+            new_encounter(&mut inner, entity_id, code, dead);
+        }
     }
 
     /// An entity the NPC table calls a training dummy. See `held_dot_ticks`.
@@ -4059,7 +4134,9 @@ impl DataStorage {
 
     /// A `44/45 36` player spawn for `id`: a player, not anyone's summon.
     pub fn note_player_spawn(&self, id: i32) {
-        forget_entity(&mut self.inner.write(), id);
+        let mut inner = self.inner.write();
+        inner.encounter_bosses.remove(&id);
+        forget_entity(&mut inner, id);
     }
 
     pub fn get_summon_spawn_ids(&self) -> HashSet<i32> {
@@ -4381,6 +4458,7 @@ impl DataStorage {
         // A load hands out new entity ids: counts of the old ones would name
         // an entity that is gone.
         inner.loot_identity.scope_counts.clear();
+        inner.encounter_bosses.clear();
         let from = inner.current_map_id.replace(map_id);
         self.kda.lock().map_loaded(map_id, crate::clock::now_ms());
         inner.zone_generation += 1;
@@ -4877,6 +4955,40 @@ impl DataStorage {
         self.inner.read().current_target
     }
 
+    /// The boss the meter's combat display is on (`current_target`), for
+    /// plugins with `events:encounter-boss`: `None` when that is no boss, a
+    /// training dummy, or dead. It only reads.
+    pub fn encounter_boss_state(&self) -> Option<EncounterBossState> {
+        let (entity_id, track, max_hp, current_hp) = {
+            let inner = self.inner.read();
+            let entity_id = inner.current_target;
+            let track = *inner.encounter_bosses.get(&entity_id)?;
+            if track.dead
+                || inner.training_dummy_ids.contains(&entity_id)
+                || inner.mob_storage.get(&entity_id) != Some(&track.npc_code)
+            {
+                return None;
+            }
+            let max_hp = track.max_hp.filter(|m| m.1 == inner.encounter_generation).map(|m| m.0);
+            (entity_id, track, max_hp, inner.mob_current_hp.get(&entity_id).copied())
+        };
+        let hp_percent = current_hp
+            .zip(max_hp)
+            .filter(|&(hp, max)| max > 0 && hp <= max)
+            .map(|(hp, max)| hp as f64 * 100.0 / max as f64);
+        let gauge = self.stagger.lock().encounter_gauge(entity_id);
+        Some(EncounterBossState {
+            encounter_id: track.encounter_id,
+            entity_id,
+            npc_code: track.npc_code,
+            current_hp,
+            max_hp,
+            hp_percent,
+            stagger_percent: gauge.and_then(|(max, rest, _)| stagger_percent(max, rest)),
+            stagger_broken: gauge.map(|g| g.2),
+        })
+    }
+
     /// Get a snapshot of all target combat aggregates.
     /// This is cheap: clones a small map of aggregates, not raw packets.
     pub fn get_combat_snapshot(&self) -> HashMap<i32, TargetCombatData> {
@@ -4929,6 +5041,7 @@ impl DataStorage {
     pub fn flush(&self) {
         self.stagger.lock().forget_pending();
         let mut inner = self.inner.write();
+        inner.encounter_generation += 1;
         inner.target_combat.clear();
         inner.last_target.clear();
         inner.held_dot_ticks.clear();
@@ -4953,6 +5066,7 @@ impl DataStorage {
     pub fn flush_combat_only(&self) {
         self.stagger.lock().forget_pending();
         let mut inner = self.inner.write();
+        inner.encounter_generation += 1;
         inner.target_combat.clear();
         inner.last_target.clear();
         inner.held_dot_ticks.clear();
@@ -5352,6 +5466,13 @@ fn link_summon(inner: &mut Inner, summon: i32, owner: i32) -> bool {
 /// A new entity under `id`: drop the old one's owner link and summon marks.
 /// What a linked summon did moves onto its owner, where it was shown anyway,
 /// so the new entity's owner does not inherit it.
+/// A new boss spawn at `id`, for plugins (`Inner::encounter_bosses`).
+fn new_encounter(inner: &mut Inner, id: i32, npc_code: i32, dead: bool) {
+    inner.encounter_serial += 1;
+    let encounter_id = inner.encounter_serial;
+    inner.encounter_bosses.insert(id, EncounterTrack { encounter_id, npc_code, dead, max_hp: None });
+}
+
 fn forget_entity(inner: &mut Inner, id: i32) {
     inner.despawned_summon_ids.remove(&id);
     inner.confirmed_summon_ids.remove(&id);
@@ -5938,6 +6059,157 @@ pub struct OwnSkills {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A boss at `id` as its spawn record makes it: NPC code, boss, max HP.
+    fn spawn_boss(s: &DataStorage, id: i32, code: i32, max_hp: Option<i64>) {
+        s.note_summon_spawn(id);
+        s.append_mob(id, code);
+        s.register_boss(id);
+        if let Some(hp) = max_hp {
+            s.append_mob_hp(id, hp);
+        }
+    }
+
+    #[test]
+    fn encounter_boss_state_reads_hp_and_stagger_and_keeps_unknowns_null() {
+        let s = DataStorage::new();
+        spawn_boss(&s, 501, 2_980_040, None);
+        s.set_current_target(501);
+        let sample = || s.encounter_boss_state().unwrap();
+        assert_eq!((sample().current_hp, sample().max_hp, sample().stagger_percent), (None, None, None));
+        s.set_mob_current_hp(501, 800);
+        assert_eq!((sample().current_hp, sample().hp_percent), (Some(800), None));
+
+        s.append_mob_hp(501, 1000);
+        s.set_mob_current_hp(501, 1200);
+        assert_eq!((sample().max_hp, sample().hp_percent), (Some(1000), None), "HP above the max: no percent");
+        s.set_mob_current_hp(501, 250);
+        s.note_stagger_spawn(501, 100, 75);
+        let id = sample().encounter_id;
+        assert_eq!(serde_json::to_value(sample()).unwrap(), serde_json::json!({
+            "encounterId": id, "entityId": 501, "npcCode": 2_980_040, "currentHp": 250,
+            "maxHp": 1000, "hpPercent": 25.0, "staggerPercent": 25.0, "staggerBroken": false
+        }));
+        s.note_stagger_break(501);
+        assert_eq!((sample().stagger_percent, sample().stagger_broken), (Some(100.0), Some(true)));
+
+        // Not a boss, a training dummy, or dead: nothing.
+        s.append_mob(600, 1);
+        s.set_current_target(600);
+        assert_eq!(s.encounter_boss_state(), None);
+        s.register_training_dummy(501);
+        s.set_current_target(501);
+        assert_eq!(s.encounter_boss_state(), None);
+    }
+
+    /// A reset with the boss alive (a manual reset, a party change, an
+    /// in-instance teleport) leaves the meter's spawn-HP set as it was: the
+    /// live-HP bound, the field boss feed and saved fights' max_hp_from_spawn
+    /// read it. Only plugins lose the max HP, until a spawn record gives it.
+    #[test]
+    fn a_reset_with_the_boss_alive_keeps_the_meter_hp_bound() {
+        let s = DataStorage::new();
+        spawn_boss(&s, 25_839, 2_980_040, Some(810_000_000));
+        s.set_current_target(25_839);
+        assert_eq!(s.spawn_max_hp(25_839), Some(810_000_000));
+        let before = s.encounter_boss_state().unwrap().encounter_id;
+        for reset in [DataStorage::flush_combat_only as fn(&DataStorage), DataStorage::flush] {
+            s.append_mob_hp(25_839, 810_000_000);
+            s.note_stagger_spawn(25_839, 100, 50);
+            reset(&s);
+            // The meter's HP readings go with a reset (as before); the next
+            // live reading is a max the spawn set still vouches for.
+            s.set_mob_current_hp(25_839, 90_000_000);
+            assert_eq!(s.spawn_max_hp(25_839), Some(90_000_000));
+            assert!(s.inner.read().spawn_hp_ids.contains(&25_839));
+            s.set_current_target(25_839);
+            let boss = s.encounter_boss_state().unwrap();
+            assert_eq!(boss.encounter_id, before, "the same boss");
+            assert_eq!((boss.current_hp, boss.max_hp, boss.hp_percent), (Some(90_000_000), None, None));
+            assert_eq!(boss.stagger_percent, None, "the gauge comes back when it moves");
+            s.note_stagger_gauge(25_839, 100, 40, 2);
+            assert_eq!(s.encounter_boss_state().unwrap().stagger_percent, Some(60.0));
+        }
+        s.append_mob_hp(25_839, 810_000_000);
+        assert_eq!(s.encounter_boss_state().unwrap().hp_percent, Some(90_000_000.0 * 100.0 / 810_000_000.0));
+    }
+
+    /// A boss's spawn record sent again (back in view, its corpse) moves
+    /// nothing the meter knows of it: dead stays dead, its HP stays.
+    #[test]
+    fn a_resent_spawn_record_keeps_the_dead_flag_and_hp() {
+        let s = DataStorage::new();
+        spawn_boss(&s, 501, 2_980_040, Some(1000));
+        s.set_mob_current_hp(501, 400);
+        s.set_current_target(501);
+        let id = s.encounter_boss_state().unwrap().encounter_id;
+        // Alive: a record with no HP read leaves its HP and its spawn.
+        spawn_boss(&s, 501, 2_980_040, None);
+        assert_eq!(s.spawn_max_hp(501), Some(1000));
+        assert_eq!(s.get_mob_current_hp(501), Some(400));
+        assert_eq!(s.encounter_boss_state().unwrap().encounter_id, id);
+        assert_eq!(s.encounter_boss_state().unwrap().hp_percent, Some(40.0));
+
+        s.mark_entity_dead(501);
+        assert_eq!(s.encounter_boss_state(), None);
+        // Its corpse's record: no HP left in it.
+        spawn_boss(&s, 501, 2_980_040, None);
+        assert!(s.is_dead(501));
+        assert!(s.inner.read().boss_entity_ids.contains(&501));
+        assert_eq!(s.spawn_max_hp(501), Some(1000));
+        assert_eq!(s.encounter_boss_state(), None);
+        // Gone from view and back: still dead.
+        s.note_despawn(501);
+        spawn_boss(&s, 501, 2_980_040, None);
+        s.set_current_target(501);
+        assert!(s.is_dead(501));
+        assert_eq!(s.encounter_boss_state(), None);
+    }
+
+    /// Plugins get a new encounter for a new boss: at a reused id after a
+    /// death, after it left, another NPC at its id, or a new map.
+    #[test]
+    fn the_encounter_boss_resets_on_a_new_boss() {
+        let s = DataStorage::new();
+        spawn_boss(&s, 501, 2_980_040, Some(1000));
+        s.set_current_target(501);
+        s.set_mob_current_hp(501, 0);
+        s.note_stagger_spawn(501, 100, 50);
+        let first = s.encounter_boss_state().unwrap().encounter_id;
+        s.mark_entity_dead(501);
+        assert_eq!(s.encounter_boss_state(), None);
+
+        // A live boss at the dead one's id: new, with its own readings.
+        s.set_mob_current_hp(501, 2000);
+        spawn_boss(&s, 501, 2_980_040, Some(2000));
+        let second = s.encounter_boss_state().unwrap();
+        assert_ne!(second.encounter_id, first);
+        assert_eq!((second.max_hp, second.hp_percent, second.stagger_percent), (Some(2000), Some(100.0), None));
+        // The meter's own dead set is left as it was (cleared by its resets).
+        assert!(s.is_dead(501));
+
+        // Another boss at the id.
+        spawn_boss(&s, 501, 2_920_174, Some(3000));
+        let third = s.encounter_boss_state().unwrap();
+        assert_ne!(third.encounter_id, second.encounter_id);
+        assert_eq!(third.npc_code, 2_920_174);
+
+        // Gone, then the same boss spawned again.
+        s.note_despawn(501);
+        spawn_boss(&s, 501, 2_920_174, Some(3000));
+        s.set_current_target(501);
+        let fourth = s.encounter_boss_state().unwrap();
+        assert_ne!(fourth.encounter_id, third.encounter_id);
+
+        // A map load hands out new ids: nothing until the boss spawns again.
+        s.note_map_load(600_012);
+        assert_eq!(s.encounter_boss_state(), None);
+        spawn_boss(&s, 501, 2_920_174, Some(3000));
+        assert_ne!(s.encounter_boss_state().unwrap().encounter_id, fourth.encounter_id);
+        // A player at the id.
+        s.note_player_spawn(501);
+        assert_eq!(s.encounter_boss_state(), None);
+    }
 
     /// The bar plugins see: the quick-slot bar's skills the skill list has.
     /// A preset's record (`93 e2`) leaves it (Catson); a Stigma unlearned in
