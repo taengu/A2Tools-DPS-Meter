@@ -11554,84 +11554,84 @@
   "2300436": {
     "name": "Askran",
     "isBoss": true,
-    "category": "Transcendence",
+    "category": "Transcendência",
     "tier": "Etapa 1",
     "dungeonId": 610030
   },
   "2300437": {
     "name": "Incomplete Braunt",
     "isBoss": true,
-    "category": "Transcendence",
+    "category": "Transcendência",
     "tier": "Etapa 1",
     "dungeonId": 610030
   },
   "2300438": {
     "name": "Mad Klominster",
     "isBoss": true,
-    "category": "Transcendence",
+    "category": "Transcendência",
     "tier": "Etapa 1",
     "dungeonId": 610030
   },
   "2300439": {
     "name": "Askran",
     "isBoss": true,
-    "category": "Transcendence",
+    "category": "Transcendência",
     "tier": "Etapa 2",
     "dungeonId": 610031
   },
   "2300440": {
     "name": "Incomplete Braunt",
     "isBoss": true,
-    "category": "Transcendence",
+    "category": "Transcendência",
     "tier": "Etapa 2",
     "dungeonId": 610031
   },
   "2300441": {
     "name": "Mad Klominster",
     "isBoss": true,
-    "category": "Transcendence",
+    "category": "Transcendência",
     "tier": "Etapa 2",
     "dungeonId": 610031
   },
   "2300442": {
     "name": "Askran",
     "isBoss": true,
-    "category": "Transcendence",
+    "category": "Transcendência",
     "tier": "Etapa 2",
     "dungeonId": 610032
   },
   "2300443": {
     "name": "Incomplete Braunt",
     "isBoss": true,
-    "category": "Transcendence",
+    "category": "Transcendência",
     "tier": "Etapa 2",
     "dungeonId": 610032
   },
   "2300444": {
     "name": "Mad Klominster",
     "isBoss": true,
-    "category": "Transcendence",
+    "category": "Transcendência",
     "tier": "Etapa 2",
     "dungeonId": 610032
   },
   "2300445": {
     "name": "Askran",
     "isBoss": true,
-    "category": "Transcendence",
+    "category": "Transcendência",
     "tier": "Etapa 3",
     "dungeonId": 610033
   },
   "2300446": {
     "name": "Incomplete Braunt",
     "isBoss": true,
-    "category": "Transcendence",
+    "category": "Transcendência",
     "tier": "Etapa 3",
     "dungeonId": 610033
   },
   "2300447": {
     "name": "Mad Klominster",
     "isBoss": true,
-    "category": "Transcendence",
+    "category": "Transcendência",
     "tier": "Etapa 3",
     "dungeonId": 610033
   },
@@ -15940,7 +15940,10 @@
   },
   "2320502": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600043,
+    "tier": "Etapa 1"
   },
   "2320503": {
     "name": "Ovo de Dratona",
@@ -15960,15 +15963,24 @@
   },
   "2320507": {
     "name": "Gestor Nasium",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600043,
+    "tier": "Etapa 1"
   },
   "2320508": {
     "name": "Nayatman da Eclosão",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600043,
+    "tier": "Etapa 1"
   },
   "2320509": {
     "name": "Durvati Putrefata",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600043,
+    "tier": "Etapa 1"
   },
   "2320510": {
     "name": "Papis da Caverna",
@@ -15992,7 +16004,10 @@
   },
   "2320515": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600043,
+    "tier": "Etapa 1"
   },
   "2320516": {
     "name": "Durvati Putrefata (Amostra)",
@@ -16000,7 +16015,10 @@
   },
   "2320517": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600043,
+    "tier": "Etapa 1"
   },
   "2320518": {
     "name": "Skyray Aquático Jovem",
@@ -16450,7 +16468,10 @@
   },
   "2321502": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600044,
+    "tier": "Etapa 2"
   },
   "2321503": {
     "name": "Ovo de Dratona",
@@ -16470,15 +16491,24 @@
   },
   "2321507": {
     "name": "Gestor Nasium",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600044,
+    "tier": "Etapa 2"
   },
   "2321508": {
     "name": "Nayatman da Eclosão",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600044,
+    "tier": "Etapa 2"
   },
   "2321509": {
     "name": "Durvati Putrefata",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600044,
+    "tier": "Etapa 2"
   },
   "2321510": {
     "name": "Papis da Caverna",
@@ -16502,7 +16532,10 @@
   },
   "2321515": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600044,
+    "tier": "Etapa 2"
   },
   "2321516": {
     "name": "Durvati Putrefata (Amostra)",
@@ -16510,7 +16543,10 @@
   },
   "2321517": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600044,
+    "tier": "Etapa 2"
   },
   "2321518": {
     "name": "Skyray Aquático Jovem",
@@ -16530,7 +16566,10 @@
   },
   "2322502": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600045,
+    "tier": "Etapa 3"
   },
   "2322503": {
     "name": "Ovo de Dratona",
@@ -16550,15 +16589,24 @@
   },
   "2322507": {
     "name": "Gestor Nasium",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600045,
+    "tier": "Etapa 3"
   },
   "2322508": {
     "name": "Nayatman da Eclosão",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600045,
+    "tier": "Etapa 3"
   },
   "2322509": {
     "name": "Durvati Putrefata",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600045,
+    "tier": "Etapa 3"
   },
   "2322510": {
     "name": "Papis da Caverna",
@@ -16582,7 +16630,10 @@
   },
   "2322515": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600045,
+    "tier": "Etapa 3"
   },
   "2322516": {
     "name": "Durvati Putrefata (Amostra)",
@@ -16590,7 +16641,10 @@
   },
   "2322517": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600045,
+    "tier": "Etapa 3"
   },
   "2322518": {
     "name": "Skyray Aquático Jovem",
@@ -16610,7 +16664,10 @@
   },
   "2323502": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600046,
+    "tier": "Etapa 4"
   },
   "2323503": {
     "name": "Ovo de Dratona",
@@ -16630,15 +16687,24 @@
   },
   "2323507": {
     "name": "Gestor Nasium",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600046,
+    "tier": "Etapa 4"
   },
   "2323508": {
     "name": "Nayatman da Eclosão",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600046,
+    "tier": "Etapa 4"
   },
   "2323509": {
     "name": "Durvati Putrefata",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600046,
+    "tier": "Etapa 4"
   },
   "2323510": {
     "name": "Papis da Caverna",
@@ -16662,7 +16728,10 @@
   },
   "2323515": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600046,
+    "tier": "Etapa 4"
   },
   "2323516": {
     "name": "Durvati Putrefata (Amostra)",
@@ -16670,7 +16739,10 @@
   },
   "2323517": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600046,
+    "tier": "Etapa 4"
   },
   "2323518": {
     "name": "Skyray Aquático Jovem",
@@ -16694,7 +16766,10 @@
   },
   "2324502": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600047,
+    "tier": "Etapa 5"
   },
   "2324503": {
     "name": "Ovo de Dratona",
@@ -16714,15 +16789,24 @@
   },
   "2324507": {
     "name": "Gestor Nasium",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600047,
+    "tier": "Etapa 5"
   },
   "2324508": {
     "name": "Nayatman da Eclosão",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600047,
+    "tier": "Etapa 5"
   },
   "2324509": {
     "name": "Durvati Putrefata",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600047,
+    "tier": "Etapa 5"
   },
   "2324510": {
     "name": "Papis da Caverna",
@@ -16746,7 +16830,10 @@
   },
   "2324515": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600047,
+    "tier": "Etapa 5"
   },
   "2324516": {
     "name": "Durvati Putrefata (Amostra)",
@@ -16754,7 +16841,10 @@
   },
   "2324517": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600047,
+    "tier": "Etapa 5"
   },
   "2324518": {
     "name": "Skyray Aquático Jovem",
@@ -16778,7 +16868,10 @@
   },
   "2325502": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600048,
+    "tier": "Etapa 6"
   },
   "2325503": {
     "name": "Ovo de Dratona",
@@ -16798,15 +16891,24 @@
   },
   "2325507": {
     "name": "Gestor Nasium",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600048,
+    "tier": "Etapa 6"
   },
   "2325508": {
     "name": "Nayatman da Eclosão",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600048,
+    "tier": "Etapa 6"
   },
   "2325509": {
     "name": "Durvati Putrefata",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600048,
+    "tier": "Etapa 6"
   },
   "2325510": {
     "name": "Papis da Caverna",
@@ -16830,7 +16932,10 @@
   },
   "2325515": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600048,
+    "tier": "Etapa 6"
   },
   "2325516": {
     "name": "Durvati Putrefata (Amostra)",
@@ -16838,7 +16943,10 @@
   },
   "2325517": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600048,
+    "tier": "Etapa 6"
   },
   "2325518": {
     "name": "Skyray Aquático Jovem",
@@ -16862,7 +16970,10 @@
   },
   "2326502": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600049,
+    "tier": "Etapa 7"
   },
   "2326503": {
     "name": "Ovo de Dratona",
@@ -16882,15 +16993,24 @@
   },
   "2326507": {
     "name": "Gestor Nasium",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600049,
+    "tier": "Etapa 7"
   },
   "2326508": {
     "name": "Nayatman da Eclosão",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600049,
+    "tier": "Etapa 7"
   },
   "2326509": {
     "name": "Durvati Putrefata",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600049,
+    "tier": "Etapa 7"
   },
   "2326510": {
     "name": "Papis da Caverna",
@@ -16914,7 +17034,10 @@
   },
   "2326515": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600049,
+    "tier": "Etapa 7"
   },
   "2326516": {
     "name": "Durvati Putrefata (Amostra)",
@@ -16922,7 +17045,10 @@
   },
   "2326517": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 600049,
+    "tier": "Etapa 7"
   },
   "2326518": {
     "name": "Skyray Aquático Jovem",
@@ -16950,7 +17076,10 @@
   },
   "2327502": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 610041,
+    "tier": "Etapa 8"
   },
   "2327503": {
     "name": "Ovo de Dratona",
@@ -16970,15 +17099,24 @@
   },
   "2327507": {
     "name": "Gestor Nasium",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 610041,
+    "tier": "Etapa 8"
   },
   "2327508": {
     "name": "Nayatman da Eclosão",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 610041,
+    "tier": "Etapa 8"
   },
   "2327509": {
     "name": "Durvati Putrefata",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 610041,
+    "tier": "Etapa 8"
   },
   "2327510": {
     "name": "Papis da Caverna",
@@ -17002,7 +17140,10 @@
   },
   "2327515": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 610041,
+    "tier": "Etapa 8"
   },
   "2327516": {
     "name": "Durvati Putrefata (Amostra)",
@@ -17010,7 +17151,10 @@
   },
   "2327517": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 610041,
+    "tier": "Etapa 8"
   },
   "2327518": {
     "name": "Skyray Aquático Jovem",
@@ -17038,7 +17182,10 @@
   },
   "2328502": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 610042,
+    "tier": "Etapa 9"
   },
   "2328503": {
     "name": "Ovo de Dratona",
@@ -17058,15 +17205,24 @@
   },
   "2328507": {
     "name": "Gestor Nasium",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 610042,
+    "tier": "Etapa 9"
   },
   "2328508": {
     "name": "Nayatman da Eclosão",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 610042,
+    "tier": "Etapa 9"
   },
   "2328509": {
     "name": "Durvati Putrefata",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 610042,
+    "tier": "Etapa 9"
   },
   "2328510": {
     "name": "Papis da Caverna",
@@ -17090,7 +17246,10 @@
   },
   "2328515": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 610042,
+    "tier": "Etapa 9"
   },
   "2328516": {
     "name": "Durvati Putrefata (Amostra)",
@@ -17098,7 +17257,10 @@
   },
   "2328517": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 610042,
+    "tier": "Etapa 9"
   },
   "2328518": {
     "name": "Skyray Aquático Jovem",
@@ -17126,7 +17288,10 @@
   },
   "2329502": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 610043,
+    "tier": "Etapa 10"
   },
   "2329503": {
     "name": "Ovo de Dratona",
@@ -17146,15 +17311,24 @@
   },
   "2329507": {
     "name": "Gestor Nasium",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 610043,
+    "tier": "Etapa 10"
   },
   "2329508": {
     "name": "Nayatman da Eclosão",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 610043,
+    "tier": "Etapa 10"
   },
   "2329509": {
     "name": "Durvati Putrefata",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 610043,
+    "tier": "Etapa 10"
   },
   "2329510": {
     "name": "Papis da Caverna",
@@ -17178,7 +17352,10 @@
   },
   "2329515": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 610043,
+    "tier": "Etapa 10"
   },
   "2329516": {
     "name": "Durvati Putrefata (Amostra)",
@@ -17186,7 +17363,10 @@
   },
   "2329517": {
     "name": "Durvati Putrefata (Amostra)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendência",
+    "dungeonId": 610043,
+    "tier": "Etapa 10"
   },
   "2329518": {
     "name": "Skyray Aquático Jovem",

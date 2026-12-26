@@ -265,6 +265,12 @@ def stage_levels():
 
 
 STAGE_LEVELS = stage_levels()
+# Transcendence instances by name: the TW client's, then those only Global
+# lists in a stage group (DeadDramataNest_G_01-10, Global's ten-stage Dying
+# Dramata's Nest, 600043-600049 and 610041-610043).
+stage_dungeon_by_name = {r["Name"]: r for r in global_table("Dungeon") if r["ID"]["Value"] in STAGE_LEVELS} | dungeon_by_name
+# Maps an internal name shortens: M_PD_DDN_Durbati_01_Grade1 is DeadDramataNest_G_01's.
+MAP_ALIASES = {"DDN": "DeadDramataNest"}
 
 
 def link(name):
@@ -274,8 +280,9 @@ def link(name):
         return 200003, "Nightmare", f"Level {int(m.group(1))}"
     m = re.match(r"M_PD_([A-Za-z]+)_.*?_Grade(\d+)$", name)
     if m:
-        for dname, r in dungeon_by_name.items():
-            if dname.startswith(m.group(1)) and dname.endswith(f"_G_{int(m.group(2)):02d}"):
+        prefix = MAP_ALIASES.get(m.group(1), m.group(1))
+        for dname, r in stage_dungeon_by_name.items():
+            if dname.startswith(prefix) and dname.endswith(f"_G_{int(m.group(2)):02d}"):
                 return r["ID"]["Value"], "Transcendence", f"Stage {int(m.group(2))}"
     # A mode named after the dungeon (M_PD_ReforgedAbyss_Easy_...: Ludra's
     # Easy, 2026-11-18); a raid's bosses are Sanctuary bosses, as the listed are.
@@ -416,7 +423,18 @@ KNOWN_LEVELS = {600083: "Hard"}
 dungeon_by_id = {r["ID"]["Value"]: r for r in dungeons}
 npc_rows = {r["ID"]["Value"]: r for r in table("NpcData")}
 npc_files = {lang: load(I18N / "npcs" / f"{lang}.json") for lang in LANGS}
-retiered = 0
+# Transcendence in each language as most of its bosses have it: some were
+# listed with the English word where the Global client had no text for them
+# (Noiran's Hidden Legacy, Korea and Taiwan only).
+category_word = {}
+for lang in LANGS:
+    counts = {}
+    for nid, e in npc_files["en"][0].items():
+        word = (npc_files[lang][0].get(nid) or {}).get("category")
+        if e.get("category") == "Transcendence" and word and (lang == "en" or word != "Transcendence"):
+            counts[word] = counts.get(word, 0) + 1
+    category_word[lang] = max(counts, key=counts.get) if counts else "Transcendence"
+retiered = recategorised = 0
 for nid, e in npc_files["en"][0].items():
     category, did = e.get("category"), e.get("dungeonId")
     if category not in ("Transcendence", "Sanctuary") or not did:
@@ -446,6 +464,10 @@ for nid, e in npc_files["en"][0].items():
         if entry.get("tier") != word:
             entry["tier"] = word
             retiered += lang == "en"
+        if category == "Transcendence" and entry.get("category") != category_word[lang]:
+            entry["category"] = category_word[lang]
+            recategorised += lang == "de"
 for lang, (d, nl, tr) in npc_files.items():
     save(I18N / "npcs" / f"{lang}.json", d, nl, tr)
-print(f"Transcendence and Sanctuary tiers set on {retiered} bosses ({late_stage_links} listed bosses linked to their stage)")
+print(f"Transcendence and Sanctuary tiers set on {retiered} bosses ({late_stage_links} listed bosses linked to their stage,"
+      f" {recategorised} given their category's word)")

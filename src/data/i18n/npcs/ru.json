@@ -11554,84 +11554,84 @@
   "2300436": {
     "name": "Askran",
     "isBoss": true,
-    "category": "Transcendence",
+    "category": "Возвышение",
     "tier": "Этап 1",
     "dungeonId": 610030
   },
   "2300437": {
     "name": "Incomplete Braunt",
     "isBoss": true,
-    "category": "Transcendence",
+    "category": "Возвышение",
     "tier": "Этап 1",
     "dungeonId": 610030
   },
   "2300438": {
     "name": "Mad Klominster",
     "isBoss": true,
-    "category": "Transcendence",
+    "category": "Возвышение",
     "tier": "Этап 1",
     "dungeonId": 610030
   },
   "2300439": {
     "name": "Askran",
     "isBoss": true,
-    "category": "Transcendence",
+    "category": "Возвышение",
     "tier": "Этап 2",
     "dungeonId": 610031
   },
   "2300440": {
     "name": "Incomplete Braunt",
     "isBoss": true,
-    "category": "Transcendence",
+    "category": "Возвышение",
     "tier": "Этап 2",
     "dungeonId": 610031
   },
   "2300441": {
     "name": "Mad Klominster",
     "isBoss": true,
-    "category": "Transcendence",
+    "category": "Возвышение",
     "tier": "Этап 2",
     "dungeonId": 610031
   },
   "2300442": {
     "name": "Askran",
     "isBoss": true,
-    "category": "Transcendence",
+    "category": "Возвышение",
     "tier": "Этап 2",
     "dungeonId": 610032
   },
   "2300443": {
     "name": "Incomplete Braunt",
     "isBoss": true,
-    "category": "Transcendence",
+    "category": "Возвышение",
     "tier": "Этап 2",
     "dungeonId": 610032
   },
   "2300444": {
     "name": "Mad Klominster",
     "isBoss": true,
-    "category": "Transcendence",
+    "category": "Возвышение",
     "tier": "Этап 2",
     "dungeonId": 610032
   },
   "2300445": {
     "name": "Askran",
     "isBoss": true,
-    "category": "Transcendence",
+    "category": "Возвышение",
     "tier": "Этап 3",
     "dungeonId": 610033
   },
   "2300446": {
     "name": "Incomplete Braunt",
     "isBoss": true,
-    "category": "Transcendence",
+    "category": "Возвышение",
     "tier": "Этап 3",
     "dungeonId": 610033
   },
   "2300447": {
     "name": "Mad Klominster",
     "isBoss": true,
-    "category": "Transcendence",
+    "category": "Возвышение",
     "tier": "Этап 3",
     "dungeonId": 610033
   },
@@ -15940,7 +15940,10 @@
   },
   "2320502": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600043,
+    "tier": "Этап 1"
   },
   "2320503": {
     "name": "Яйцо дратона",
@@ -15960,15 +15963,24 @@
   },
   "2320507": {
     "name": "Управляющий Назиум",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600043,
+    "tier": "Этап 1"
   },
   "2320508": {
     "name": "Наятман инкубации",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600043,
+    "tier": "Этап 1"
   },
   "2320509": {
     "name": "Гнилой Дурбати",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600043,
+    "tier": "Этап 1"
   },
   "2320510": {
     "name": "Пещерный папис",
@@ -15992,7 +16004,10 @@
   },
   "2320515": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600043,
+    "tier": "Этап 1"
   },
   "2320516": {
     "name": "Гнилой Дурбати (образец)",
@@ -16000,7 +16015,10 @@
   },
   "2320517": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600043,
+    "tier": "Этап 1"
   },
   "2320518": {
     "name": "Малый водный тритон",
@@ -16450,7 +16468,10 @@
   },
   "2321502": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600044,
+    "tier": "Этап 2"
   },
   "2321503": {
     "name": "Яйцо дратона",
@@ -16470,15 +16491,24 @@
   },
   "2321507": {
     "name": "Управляющий Назиум",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600044,
+    "tier": "Этап 2"
   },
   "2321508": {
     "name": "Наятман инкубации",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600044,
+    "tier": "Этап 2"
   },
   "2321509": {
     "name": "Гнилой Дурбати",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600044,
+    "tier": "Этап 2"
   },
   "2321510": {
     "name": "Пещерный папис",
@@ -16502,7 +16532,10 @@
   },
   "2321515": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600044,
+    "tier": "Этап 2"
   },
   "2321516": {
     "name": "Гнилой Дурбати (образец)",
@@ -16510,7 +16543,10 @@
   },
   "2321517": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600044,
+    "tier": "Этап 2"
   },
   "2321518": {
     "name": "Малый водный тритон",
@@ -16530,7 +16566,10 @@
   },
   "2322502": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600045,
+    "tier": "Этап 3"
   },
   "2322503": {
     "name": "Яйцо дратона",
@@ -16550,15 +16589,24 @@
   },
   "2322507": {
     "name": "Управляющий Назиум",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600045,
+    "tier": "Этап 3"
   },
   "2322508": {
     "name": "Наятман инкубации",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600045,
+    "tier": "Этап 3"
   },
   "2322509": {
     "name": "Гнилой Дурбати",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600045,
+    "tier": "Этап 3"
   },
   "2322510": {
     "name": "Пещерный папис",
@@ -16582,7 +16630,10 @@
   },
   "2322515": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600045,
+    "tier": "Этап 3"
   },
   "2322516": {
     "name": "Гнилой Дурбати (образец)",
@@ -16590,7 +16641,10 @@
   },
   "2322517": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600045,
+    "tier": "Этап 3"
   },
   "2322518": {
     "name": "Малый водный тритон",
@@ -16610,7 +16664,10 @@
   },
   "2323502": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600046,
+    "tier": "Этап 4"
   },
   "2323503": {
     "name": "Яйцо дратона",
@@ -16630,15 +16687,24 @@
   },
   "2323507": {
     "name": "Управляющий Назиум",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600046,
+    "tier": "Этап 4"
   },
   "2323508": {
     "name": "Наятман инкубации",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600046,
+    "tier": "Этап 4"
   },
   "2323509": {
     "name": "Гнилой Дурбати",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600046,
+    "tier": "Этап 4"
   },
   "2323510": {
     "name": "Пещерный папис",
@@ -16662,7 +16728,10 @@
   },
   "2323515": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600046,
+    "tier": "Этап 4"
   },
   "2323516": {
     "name": "Гнилой Дурбати (образец)",
@@ -16670,7 +16739,10 @@
   },
   "2323517": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600046,
+    "tier": "Этап 4"
   },
   "2323518": {
     "name": "Малый водный тритон",
@@ -16694,7 +16766,10 @@
   },
   "2324502": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600047,
+    "tier": "Этап 5"
   },
   "2324503": {
     "name": "Яйцо дратона",
@@ -16714,15 +16789,24 @@
   },
   "2324507": {
     "name": "Управляющий Назиум",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600047,
+    "tier": "Этап 5"
   },
   "2324508": {
     "name": "Наятман инкубации",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600047,
+    "tier": "Этап 5"
   },
   "2324509": {
     "name": "Гнилой Дурбати",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600047,
+    "tier": "Этап 5"
   },
   "2324510": {
     "name": "Пещерный папис",
@@ -16746,7 +16830,10 @@
   },
   "2324515": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600047,
+    "tier": "Этап 5"
   },
   "2324516": {
     "name": "Гнилой Дурбати (образец)",
@@ -16754,7 +16841,10 @@
   },
   "2324517": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600047,
+    "tier": "Этап 5"
   },
   "2324518": {
     "name": "Малый водный тритон",
@@ -16778,7 +16868,10 @@
   },
   "2325502": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600048,
+    "tier": "Этап 6"
   },
   "2325503": {
     "name": "Яйцо дратона",
@@ -16798,15 +16891,24 @@
   },
   "2325507": {
     "name": "Управляющий Назиум",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600048,
+    "tier": "Этап 6"
   },
   "2325508": {
     "name": "Наятман инкубации",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600048,
+    "tier": "Этап 6"
   },
   "2325509": {
     "name": "Гнилой Дурбати",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600048,
+    "tier": "Этап 6"
   },
   "2325510": {
     "name": "Пещерный папис",
@@ -16830,7 +16932,10 @@
   },
   "2325515": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600048,
+    "tier": "Этап 6"
   },
   "2325516": {
     "name": "Гнилой Дурбати (образец)",
@@ -16838,7 +16943,10 @@
   },
   "2325517": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600048,
+    "tier": "Этап 6"
   },
   "2325518": {
     "name": "Малый водный тритон",
@@ -16862,7 +16970,10 @@
   },
   "2326502": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600049,
+    "tier": "Этап 7"
   },
   "2326503": {
     "name": "Яйцо дратона",
@@ -16882,15 +16993,24 @@
   },
   "2326507": {
     "name": "Управляющий Назиум",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600049,
+    "tier": "Этап 7"
   },
   "2326508": {
     "name": "Наятман инкубации",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600049,
+    "tier": "Этап 7"
   },
   "2326509": {
     "name": "Гнилой Дурбати",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600049,
+    "tier": "Этап 7"
   },
   "2326510": {
     "name": "Пещерный папис",
@@ -16914,7 +17034,10 @@
   },
   "2326515": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600049,
+    "tier": "Этап 7"
   },
   "2326516": {
     "name": "Гнилой Дурбати (образец)",
@@ -16922,7 +17045,10 @@
   },
   "2326517": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 600049,
+    "tier": "Этап 7"
   },
   "2326518": {
     "name": "Малый водный тритон",
@@ -16950,7 +17076,10 @@
   },
   "2327502": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 610041,
+    "tier": "Этап 8"
   },
   "2327503": {
     "name": "Яйцо дратона",
@@ -16970,15 +17099,24 @@
   },
   "2327507": {
     "name": "Управляющий Назиум",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 610041,
+    "tier": "Этап 8"
   },
   "2327508": {
     "name": "Наятман инкубации",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 610041,
+    "tier": "Этап 8"
   },
   "2327509": {
     "name": "Гнилой Дурбати",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 610041,
+    "tier": "Этап 8"
   },
   "2327510": {
     "name": "Пещерный папис",
@@ -17002,7 +17140,10 @@
   },
   "2327515": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 610041,
+    "tier": "Этап 8"
   },
   "2327516": {
     "name": "Гнилой Дурбати (образец)",
@@ -17010,7 +17151,10 @@
   },
   "2327517": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 610041,
+    "tier": "Этап 8"
   },
   "2327518": {
     "name": "Малый водный тритон",
@@ -17038,7 +17182,10 @@
   },
   "2328502": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 610042,
+    "tier": "Этап 9"
   },
   "2328503": {
     "name": "Яйцо дратона",
@@ -17058,15 +17205,24 @@
   },
   "2328507": {
     "name": "Управляющий Назиум",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 610042,
+    "tier": "Этап 9"
   },
   "2328508": {
     "name": "Наятман инкубации",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 610042,
+    "tier": "Этап 9"
   },
   "2328509": {
     "name": "Гнилой Дурбати",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 610042,
+    "tier": "Этап 9"
   },
   "2328510": {
     "name": "Пещерный папис",
@@ -17090,7 +17246,10 @@
   },
   "2328515": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 610042,
+    "tier": "Этап 9"
   },
   "2328516": {
     "name": "Гнилой Дурбати (образец)",
@@ -17098,7 +17257,10 @@
   },
   "2328517": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 610042,
+    "tier": "Этап 9"
   },
   "2328518": {
     "name": "Малый водный тритон",
@@ -17126,7 +17288,10 @@
   },
   "2329502": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 610043,
+    "tier": "Этап 10"
   },
   "2329503": {
     "name": "Яйцо дратона",
@@ -17146,15 +17311,24 @@
   },
   "2329507": {
     "name": "Управляющий Назиум",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 610043,
+    "tier": "Этап 10"
   },
   "2329508": {
     "name": "Наятман инкубации",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 610043,
+    "tier": "Этап 10"
   },
   "2329509": {
     "name": "Гнилой Дурбати",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 610043,
+    "tier": "Этап 10"
   },
   "2329510": {
     "name": "Пещерный папис",
@@ -17178,7 +17352,10 @@
   },
   "2329515": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 610043,
+    "tier": "Этап 10"
   },
   "2329516": {
     "name": "Гнилой Дурбати (образец)",
@@ -17186,7 +17363,10 @@
   },
   "2329517": {
     "name": "Гнилой Дурбати (образец)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Возвышение",
+    "dungeonId": 610043,
+    "tier": "Этап 10"
   },
   "2329518": {
     "name": "Малый водный тритон",

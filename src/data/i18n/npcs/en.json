@@ -15940,7 +15940,10 @@
   },
   "2320502": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600043,
+    "tier": "Stage 1"
   },
   "2320503": {
     "name": "Dratona Egg",
@@ -15960,15 +15963,24 @@
   },
   "2320507": {
     "name": "Manager Nasium",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600043,
+    "tier": "Stage 1"
   },
   "2320508": {
     "name": "Broodkeeper Nayatman",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600043,
+    "tier": "Stage 1"
   },
   "2320509": {
     "name": "Decaying Durvati",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600043,
+    "tier": "Stage 1"
   },
   "2320510": {
     "name": "Cave Papis",
@@ -15992,7 +16004,10 @@
   },
   "2320515": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600043,
+    "tier": "Stage 1"
   },
   "2320516": {
     "name": "Decaying Durvati (Specimen)",
@@ -16000,7 +16015,10 @@
   },
   "2320517": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600043,
+    "tier": "Stage 1"
   },
   "2320518": {
     "name": "Young Aquatic Skyray",
@@ -16450,7 +16468,10 @@
   },
   "2321502": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600044,
+    "tier": "Stage 2"
   },
   "2321503": {
     "name": "Dratona Egg",
@@ -16470,15 +16491,24 @@
   },
   "2321507": {
     "name": "Manager Nasium",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600044,
+    "tier": "Stage 2"
   },
   "2321508": {
     "name": "Broodkeeper Nayatman",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600044,
+    "tier": "Stage 2"
   },
   "2321509": {
     "name": "Decaying Durvati",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600044,
+    "tier": "Stage 2"
   },
   "2321510": {
     "name": "Cave Papis",
@@ -16502,7 +16532,10 @@
   },
   "2321515": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600044,
+    "tier": "Stage 2"
   },
   "2321516": {
     "name": "Decaying Durvati (Specimen)",
@@ -16510,7 +16543,10 @@
   },
   "2321517": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600044,
+    "tier": "Stage 2"
   },
   "2321518": {
     "name": "Young Aquatic Skyray",
@@ -16530,7 +16566,10 @@
   },
   "2322502": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600045,
+    "tier": "Stage 3"
   },
   "2322503": {
     "name": "Dratona Egg",
@@ -16550,15 +16589,24 @@
   },
   "2322507": {
     "name": "Manager Nasium",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600045,
+    "tier": "Stage 3"
   },
   "2322508": {
     "name": "Broodkeeper Nayatman",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600045,
+    "tier": "Stage 3"
   },
   "2322509": {
     "name": "Decaying Durvati",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600045,
+    "tier": "Stage 3"
   },
   "2322510": {
     "name": "Cave Papis",
@@ -16582,7 +16630,10 @@
   },
   "2322515": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600045,
+    "tier": "Stage 3"
   },
   "2322516": {
     "name": "Decaying Durvati (Specimen)",
@@ -16590,7 +16641,10 @@
   },
   "2322517": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600045,
+    "tier": "Stage 3"
   },
   "2322518": {
     "name": "Young Aquatic Skyray",
@@ -16610,7 +16664,10 @@
   },
   "2323502": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600046,
+    "tier": "Stage 4"
   },
   "2323503": {
     "name": "Dratona Egg",
@@ -16630,15 +16687,24 @@
   },
   "2323507": {
     "name": "Manager Nasium",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600046,
+    "tier": "Stage 4"
   },
   "2323508": {
     "name": "Broodkeeper Nayatman",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600046,
+    "tier": "Stage 4"
   },
   "2323509": {
     "name": "Decaying Durvati",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600046,
+    "tier": "Stage 4"
   },
   "2323510": {
     "name": "Cave Papis",
@@ -16662,7 +16728,10 @@
   },
   "2323515": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600046,
+    "tier": "Stage 4"
   },
   "2323516": {
     "name": "Decaying Durvati (Specimen)",
@@ -16670,7 +16739,10 @@
   },
   "2323517": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600046,
+    "tier": "Stage 4"
   },
   "2323518": {
     "name": "Young Aquatic Skyray",
@@ -16694,7 +16766,10 @@
   },
   "2324502": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600047,
+    "tier": "Stage 5"
   },
   "2324503": {
     "name": "Dratona Egg",
@@ -16714,15 +16789,24 @@
   },
   "2324507": {
     "name": "Manager Nasium",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600047,
+    "tier": "Stage 5"
   },
   "2324508": {
     "name": "Broodkeeper Nayatman",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600047,
+    "tier": "Stage 5"
   },
   "2324509": {
     "name": "Decaying Durvati",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600047,
+    "tier": "Stage 5"
   },
   "2324510": {
     "name": "Cave Papis",
@@ -16746,7 +16830,10 @@
   },
   "2324515": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600047,
+    "tier": "Stage 5"
   },
   "2324516": {
     "name": "Decaying Durvati (Specimen)",
@@ -16754,7 +16841,10 @@
   },
   "2324517": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600047,
+    "tier": "Stage 5"
   },
   "2324518": {
     "name": "Young Aquatic Skyray",
@@ -16778,7 +16868,10 @@
   },
   "2325502": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600048,
+    "tier": "Stage 6"
   },
   "2325503": {
     "name": "Dratona Egg",
@@ -16798,15 +16891,24 @@
   },
   "2325507": {
     "name": "Manager Nasium",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600048,
+    "tier": "Stage 6"
   },
   "2325508": {
     "name": "Broodkeeper Nayatman",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600048,
+    "tier": "Stage 6"
   },
   "2325509": {
     "name": "Decaying Durvati",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600048,
+    "tier": "Stage 6"
   },
   "2325510": {
     "name": "Cave Papis",
@@ -16830,7 +16932,10 @@
   },
   "2325515": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600048,
+    "tier": "Stage 6"
   },
   "2325516": {
     "name": "Decaying Durvati (Specimen)",
@@ -16838,7 +16943,10 @@
   },
   "2325517": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600048,
+    "tier": "Stage 6"
   },
   "2325518": {
     "name": "Young Aquatic Skyray",
@@ -16862,7 +16970,10 @@
   },
   "2326502": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600049,
+    "tier": "Stage 7"
   },
   "2326503": {
     "name": "Dratona Egg",
@@ -16882,15 +16993,24 @@
   },
   "2326507": {
     "name": "Manager Nasium",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600049,
+    "tier": "Stage 7"
   },
   "2326508": {
     "name": "Broodkeeper Nayatman",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600049,
+    "tier": "Stage 7"
   },
   "2326509": {
     "name": "Decaying Durvati",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600049,
+    "tier": "Stage 7"
   },
   "2326510": {
     "name": "Cave Papis",
@@ -16914,7 +17034,10 @@
   },
   "2326515": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600049,
+    "tier": "Stage 7"
   },
   "2326516": {
     "name": "Decaying Durvati (Specimen)",
@@ -16922,7 +17045,10 @@
   },
   "2326517": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 600049,
+    "tier": "Stage 7"
   },
   "2326518": {
     "name": "Young Aquatic Skyray",
@@ -16950,7 +17076,10 @@
   },
   "2327502": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 610041,
+    "tier": "Stage 8"
   },
   "2327503": {
     "name": "Dratona Egg",
@@ -16970,15 +17099,24 @@
   },
   "2327507": {
     "name": "Manager Nasium",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 610041,
+    "tier": "Stage 8"
   },
   "2327508": {
     "name": "Broodkeeper Nayatman",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 610041,
+    "tier": "Stage 8"
   },
   "2327509": {
     "name": "Decaying Durvati",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 610041,
+    "tier": "Stage 8"
   },
   "2327510": {
     "name": "Cave Papis",
@@ -17002,7 +17140,10 @@
   },
   "2327515": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 610041,
+    "tier": "Stage 8"
   },
   "2327516": {
     "name": "Decaying Durvati (Specimen)",
@@ -17010,7 +17151,10 @@
   },
   "2327517": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 610041,
+    "tier": "Stage 8"
   },
   "2327518": {
     "name": "Young Aquatic Skyray",
@@ -17038,7 +17182,10 @@
   },
   "2328502": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 610042,
+    "tier": "Stage 9"
   },
   "2328503": {
     "name": "Dratona Egg",
@@ -17058,15 +17205,24 @@
   },
   "2328507": {
     "name": "Manager Nasium",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 610042,
+    "tier": "Stage 9"
   },
   "2328508": {
     "name": "Broodkeeper Nayatman",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 610042,
+    "tier": "Stage 9"
   },
   "2328509": {
     "name": "Decaying Durvati",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 610042,
+    "tier": "Stage 9"
   },
   "2328510": {
     "name": "Cave Papis",
@@ -17090,7 +17246,10 @@
   },
   "2328515": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 610042,
+    "tier": "Stage 9"
   },
   "2328516": {
     "name": "Decaying Durvati (Specimen)",
@@ -17098,7 +17257,10 @@
   },
   "2328517": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 610042,
+    "tier": "Stage 9"
   },
   "2328518": {
     "name": "Young Aquatic Skyray",
@@ -17126,7 +17288,10 @@
   },
   "2329502": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 610043,
+    "tier": "Stage 10"
   },
   "2329503": {
     "name": "Dratona Egg",
@@ -17146,15 +17311,24 @@
   },
   "2329507": {
     "name": "Manager Nasium",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 610043,
+    "tier": "Stage 10"
   },
   "2329508": {
     "name": "Broodkeeper Nayatman",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 610043,
+    "tier": "Stage 10"
   },
   "2329509": {
     "name": "Decaying Durvati",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 610043,
+    "tier": "Stage 10"
   },
   "2329510": {
     "name": "Cave Papis",
@@ -17178,7 +17352,10 @@
   },
   "2329515": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 610043,
+    "tier": "Stage 10"
   },
   "2329516": {
     "name": "Decaying Durvati (Specimen)",
@@ -17186,7 +17363,10 @@
   },
   "2329517": {
     "name": "Decaying Durvati (Specimen)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendence",
+    "dungeonId": 610043,
+    "tier": "Stage 10"
   },
   "2329518": {
     "name": "Young Aquatic Skyray",

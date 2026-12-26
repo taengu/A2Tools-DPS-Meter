@@ -15940,7 +15940,10 @@
   },
   "2320502": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600043,
+    "tier": "第1阶段"
   },
   "2320503": {
     "name": "德拉多纳卵",
@@ -15960,15 +15963,24 @@
   },
   "2320507": {
     "name": "管理者纳吉温",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600043,
+    "tier": "第1阶段"
   },
   "2320508": {
     "name": "孵化那亚特曼",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600043,
+    "tier": "第1阶段"
   },
   "2320509": {
     "name": "腐败的杜勒巴提",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600043,
+    "tier": "第1阶段"
   },
   "2320510": {
     "name": "洞穴帕皮斯",
@@ -15992,7 +16004,10 @@
   },
   "2320515": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600043,
+    "tier": "第1阶段"
   },
   "2320516": {
     "name": "腐败的杜勒巴提(样本)",
@@ -16000,7 +16015,10 @@
   },
   "2320517": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600043,
+    "tier": "第1阶段"
   },
   "2320518": {
     "name": "年幼的水生德利顿",
@@ -16450,7 +16468,10 @@
   },
   "2321502": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600044,
+    "tier": "第2阶段"
   },
   "2321503": {
     "name": "德拉多纳卵",
@@ -16470,15 +16491,24 @@
   },
   "2321507": {
     "name": "管理者纳吉温",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600044,
+    "tier": "第2阶段"
   },
   "2321508": {
     "name": "孵化那亚特曼",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600044,
+    "tier": "第2阶段"
   },
   "2321509": {
     "name": "腐败的杜勒巴提",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600044,
+    "tier": "第2阶段"
   },
   "2321510": {
     "name": "洞穴帕皮斯",
@@ -16502,7 +16532,10 @@
   },
   "2321515": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600044,
+    "tier": "第2阶段"
   },
   "2321516": {
     "name": "腐败的杜勒巴提(样本)",
@@ -16510,7 +16543,10 @@
   },
   "2321517": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600044,
+    "tier": "第2阶段"
   },
   "2321518": {
     "name": "年幼的水生德利顿",
@@ -16530,7 +16566,10 @@
   },
   "2322502": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600045,
+    "tier": "第3阶段"
   },
   "2322503": {
     "name": "德拉多纳卵",
@@ -16550,15 +16589,24 @@
   },
   "2322507": {
     "name": "管理者纳吉温",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600045,
+    "tier": "第3阶段"
   },
   "2322508": {
     "name": "孵化那亚特曼",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600045,
+    "tier": "第3阶段"
   },
   "2322509": {
     "name": "腐败的杜勒巴提",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600045,
+    "tier": "第3阶段"
   },
   "2322510": {
     "name": "洞穴帕皮斯",
@@ -16582,7 +16630,10 @@
   },
   "2322515": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600045,
+    "tier": "第3阶段"
   },
   "2322516": {
     "name": "腐败的杜勒巴提(样本)",
@@ -16590,7 +16641,10 @@
   },
   "2322517": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600045,
+    "tier": "第3阶段"
   },
   "2322518": {
     "name": "年幼的水生德利顿",
@@ -16610,7 +16664,10 @@
   },
   "2323502": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600046,
+    "tier": "第4阶段"
   },
   "2323503": {
     "name": "德拉多纳卵",
@@ -16630,15 +16687,24 @@
   },
   "2323507": {
     "name": "管理者纳吉温",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600046,
+    "tier": "第4阶段"
   },
   "2323508": {
     "name": "孵化那亚特曼",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600046,
+    "tier": "第4阶段"
   },
   "2323509": {
     "name": "腐败的杜勒巴提",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600046,
+    "tier": "第4阶段"
   },
   "2323510": {
     "name": "洞穴帕皮斯",
@@ -16662,7 +16728,10 @@
   },
   "2323515": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600046,
+    "tier": "第4阶段"
   },
   "2323516": {
     "name": "腐败的杜勒巴提(样本)",
@@ -16670,7 +16739,10 @@
   },
   "2323517": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600046,
+    "tier": "第4阶段"
   },
   "2323518": {
     "name": "年幼的水生德利顿",
@@ -16694,7 +16766,10 @@
   },
   "2324502": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600047,
+    "tier": "第5阶段"
   },
   "2324503": {
     "name": "德拉多纳卵",
@@ -16714,15 +16789,24 @@
   },
   "2324507": {
     "name": "管理者纳吉温",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600047,
+    "tier": "第5阶段"
   },
   "2324508": {
     "name": "孵化那亚特曼",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600047,
+    "tier": "第5阶段"
   },
   "2324509": {
     "name": "腐败的杜勒巴提",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600047,
+    "tier": "第5阶段"
   },
   "2324510": {
     "name": "洞穴帕皮斯",
@@ -16746,7 +16830,10 @@
   },
   "2324515": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600047,
+    "tier": "第5阶段"
   },
   "2324516": {
     "name": "腐败的杜勒巴提(样本)",
@@ -16754,7 +16841,10 @@
   },
   "2324517": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600047,
+    "tier": "第5阶段"
   },
   "2324518": {
     "name": "年幼的水生德利顿",
@@ -16778,7 +16868,10 @@
   },
   "2325502": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600048,
+    "tier": "第6阶段"
   },
   "2325503": {
     "name": "德拉多纳卵",
@@ -16798,15 +16891,24 @@
   },
   "2325507": {
     "name": "管理者纳吉温",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600048,
+    "tier": "第6阶段"
   },
   "2325508": {
     "name": "孵化那亚特曼",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600048,
+    "tier": "第6阶段"
   },
   "2325509": {
     "name": "腐败的杜勒巴提",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600048,
+    "tier": "第6阶段"
   },
   "2325510": {
     "name": "洞穴帕皮斯",
@@ -16830,7 +16932,10 @@
   },
   "2325515": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600048,
+    "tier": "第6阶段"
   },
   "2325516": {
     "name": "腐败的杜勒巴提(样本)",
@@ -16838,7 +16943,10 @@
   },
   "2325517": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600048,
+    "tier": "第6阶段"
   },
   "2325518": {
     "name": "年幼的水生德利顿",
@@ -16862,7 +16970,10 @@
   },
   "2326502": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600049,
+    "tier": "第7阶段"
   },
   "2326503": {
     "name": "德拉多纳卵",
@@ -16882,15 +16993,24 @@
   },
   "2326507": {
     "name": "管理者纳吉温",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600049,
+    "tier": "第7阶段"
   },
   "2326508": {
     "name": "孵化那亚特曼",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600049,
+    "tier": "第7阶段"
   },
   "2326509": {
     "name": "腐败的杜勒巴提",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600049,
+    "tier": "第7阶段"
   },
   "2326510": {
     "name": "洞穴帕皮斯",
@@ -16914,7 +17034,10 @@
   },
   "2326515": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600049,
+    "tier": "第7阶段"
   },
   "2326516": {
     "name": "腐败的杜勒巴提(样本)",
@@ -16922,7 +17045,10 @@
   },
   "2326517": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 600049,
+    "tier": "第7阶段"
   },
   "2326518": {
     "name": "年幼的水生德利顿",
@@ -16950,7 +17076,10 @@
   },
   "2327502": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610041,
+    "tier": "第8阶段"
   },
   "2327503": {
     "name": "德拉多纳卵",
@@ -16970,15 +17099,24 @@
   },
   "2327507": {
     "name": "管理者纳吉温",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610041,
+    "tier": "第8阶段"
   },
   "2327508": {
     "name": "孵化那亚特曼",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610041,
+    "tier": "第8阶段"
   },
   "2327509": {
     "name": "腐败的杜勒巴提",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610041,
+    "tier": "第8阶段"
   },
   "2327510": {
     "name": "洞穴帕皮斯",
@@ -17002,7 +17140,10 @@
   },
   "2327515": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610041,
+    "tier": "第8阶段"
   },
   "2327516": {
     "name": "腐败的杜勒巴提(样本)",
@@ -17010,7 +17151,10 @@
   },
   "2327517": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610041,
+    "tier": "第8阶段"
   },
   "2327518": {
     "name": "年幼的水生德利顿",
@@ -17038,7 +17182,10 @@
   },
   "2328502": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610042,
+    "tier": "第9阶段"
   },
   "2328503": {
     "name": "德拉多纳卵",
@@ -17058,15 +17205,24 @@
   },
   "2328507": {
     "name": "管理者纳吉温",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610042,
+    "tier": "第9阶段"
   },
   "2328508": {
     "name": "孵化那亚特曼",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610042,
+    "tier": "第9阶段"
   },
   "2328509": {
     "name": "腐败的杜勒巴提",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610042,
+    "tier": "第9阶段"
   },
   "2328510": {
     "name": "洞穴帕皮斯",
@@ -17090,7 +17246,10 @@
   },
   "2328515": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610042,
+    "tier": "第9阶段"
   },
   "2328516": {
     "name": "腐败的杜勒巴提(样本)",
@@ -17098,7 +17257,10 @@
   },
   "2328517": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610042,
+    "tier": "第9阶段"
   },
   "2328518": {
     "name": "年幼的水生德利顿",
@@ -17126,7 +17288,10 @@
   },
   "2329502": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610043,
+    "tier": "第10阶段"
   },
   "2329503": {
     "name": "德拉多纳卵",
@@ -17146,15 +17311,24 @@
   },
   "2329507": {
     "name": "管理者纳吉温",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610043,
+    "tier": "第10阶段"
   },
   "2329508": {
     "name": "孵化那亚特曼",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610043,
+    "tier": "第10阶段"
   },
   "2329509": {
     "name": "腐败的杜勒巴提",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610043,
+    "tier": "第10阶段"
   },
   "2329510": {
     "name": "洞穴帕皮斯",
@@ -17178,7 +17352,10 @@
   },
   "2329515": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610043,
+    "tier": "第10阶段"
   },
   "2329516": {
     "name": "腐败的杜勒巴提(样本)",
@@ -17186,7 +17363,10 @@
   },
   "2329517": {
     "name": "腐败的杜勒巴提(样本)",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610043,
+    "tier": "第10阶段"
   },
   "2329518": {
     "name": "年幼的水生德利顿",

@@ -121,6 +121,12 @@ test("built UI resources support language switching and English game-data fallba
   // _G_05 to _G_08) has its own Stages 1-4.
   assert.equal(window.i18n.getDungeonLabel(610014), "Submerged Life Temple (Stage 1)");
   assert.equal(window.i18n.getDungeonLabel(610017), "Submerged Life Temple (Stage 4)");
+  // Global's ten-stage Dying Dramata's Nest (DeadDramataNest_G_01-10): its
+  // Stages 8-10 are 61004x, whose last digit read as Exploration/Normal/Hard.
+  assert.equal(window.i18n.getDungeonLabel(600043), "Dying Dramata's Nest (Stage 1)");
+  assert.equal(window.i18n.getDungeonLabel(600049), "Dying Dramata's Nest (Stage 7)");
+  assert.equal(window.i18n.getDungeonLabel(610041), "Dying Dramata's Nest (Stage 8)");
+  assert.equal(window.i18n.getDungeonLabel(610043), "Dying Dramata's Nest (Stage 10)");
   // Conquest dungeons keep their labels.
   assert.equal(window.i18n.getDungeonLabel(600072), "Vakron Sky Island (Normal)");
   assert.equal(window.i18n.getDungeonLabel(600004), "Krao Cave (Hard)");
