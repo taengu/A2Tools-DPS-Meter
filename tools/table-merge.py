@@ -116,10 +116,25 @@ FINAL_BOSS_OVERRIDES = {
     600081: (2301038,),  # Abyssal Forge Easy
     600082: (2301014,),  # Abyssal Forge Normal
     600083: (2300290,),  # Abyssal Forge Hard
+    # Uploaded runs end on Solemn Valkan (a2tools.app, 2026-12-26); the named
+    # Grade 2 fallback had Afflicted Bakarma, whose MapEvent is the last one.
+    600121: (2301303,),  # Cradle of Nihility Exploration: Solemn Valkan
+    600122: (2311303,),  # Cradle of Nihility Conquest [Normal]
+    600123: (2321303,),  # Cradle of Nihility Conquest [Hard]
     620011: (2301208,),  # Corroded Decontamination Facility Normal
     620021: (2301060, 2301061),  # Chalice of Muspel Hard
     620022: (2301090, 2301091),  # Chalice of Muspel Normal
     620023: (2301180, 2301181),  # Chalice of Muspel Easy
+    # TW client 2026-12-26: the last "Defeat" of each map's MapEvent list
+    # (L10N String_STR_MapEvent_<Map>_<n>), as it is Kaldrix's for Muspel.
+    600182: (2300369,),  # Void Arkanis Normal: Unleashed Armonix
+    600183: (2300472,),  # Void Arkanis Hard
+    610090: (2300710,),  # Frostwind Canyon Stage 1: Khirka the Glacier
+    610091: (2300724,),  # Frostwind Canyon Stage 2
+    610092: (2300738,),  # Frostwind Canyon Stage 3
+    620025: (2301113, 2301115),  # Snowfield of Sorrow Advanced: Deltras
+    620026: (2301143, 2301145),  # Snowfield of Sorrow Normal
+    620027: (2301163, 2301165),  # Snowfield of Sorrow Easy
 }
 # Bosses listed before their dungeon was (named, never linked): link them
 # when it comes. Chalice of Muspel Easy (MusphelHolyGrail_03, TW client
