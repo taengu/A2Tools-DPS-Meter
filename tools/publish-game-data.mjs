@@ -52,6 +52,11 @@ export const UPDATABLE_FILES = [
   "stat_names.json",
 ];
 export const UPDATABLE_DIRS = ["i18n/abnormals/", "i18n/dungeons/", "i18n/npcs/", "i18n/skills/", "i18n/specialities/"];
+// The first meter that takes a file added after 2.1.25. A meter refuses a
+// whole set that names a file it may not replace, so a set for older meters
+// (its --min-meter) leaves the file out: sets 2026122600 and 2026122601
+// named boss_skills.json, and meters 2.1.25 to 2.1.30 took neither.
+export const FILE_SINCE = { "boss_skills.json": "2.1.31" };
 
 const args = process.argv.slice(2);
 const flag = (name) => {
@@ -67,9 +72,26 @@ if (args.includes("--help")) usage();
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const sha256 = (bytes) => crypto.createHash("sha256").update(bytes).digest("hex");
 
-// The files of the set, as game_data.rs takes them.
+// The oldest meter the set is for (game data came with 2.1.25).
+const minMeter = flag("--min-meter") || "2.1.25";
+if (!/^\d+\.\d+\.\d+$/.test(minMeter)) {
+  console.error(`--min-meter ${minMeter}: not a version like 2.1.25`);
+  process.exit(1);
+}
+const atLeast = (version, min) => {
+  const [a, b] = [version, min].map((v) => v.split(".").map(Number));
+  const i = a.findIndex((n, k) => n !== b[k]);
+  return i < 0 || a[i] > b[i];
+};
+
+// The files of the set, as game_data.rs takes them: each a meter from
+// minMeter on may replace.
 const files = [];
 for (const rel of UPDATABLE_FILES) {
+  if (FILE_SINCE[rel] && !atLeast(minMeter, FILE_SINCE[rel])) {
+    console.warn(`${rel} left out: meters before ${FILE_SINCE[rel]} refuse a set naming it (--min-meter ${minMeter})`);
+    continue;
+  }
   if (fs.existsSync(path.join(DATA, rel))) files.push(rel);
 }
 for (const dir of UPDATABLE_DIRS) {
@@ -91,11 +113,6 @@ const today = Number(`${now.getFullYear()}${String(now.getMonth() + 1).padStart(
 const serial = flag("--serial") ? Number(flag("--serial")) : Math.max(today, last + 1);
 if (!Number.isSafeInteger(serial) || serial <= last) {
   console.error(`serial ${flag("--serial")} is not above the last one (${last})`);
-  process.exit(1);
-}
-const minMeter = flag("--min-meter") ?? "2.1.25";
-if (minMeter && !/^\d+\.\d+\.\d+$/.test(minMeter)) {
-  console.error(`--min-meter ${minMeter}: not a version like 2.1.25`);
   process.exit(1);
 }
 

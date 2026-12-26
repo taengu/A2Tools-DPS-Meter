@@ -896,6 +896,29 @@ mod tests {
         assert_eq!(list("UPDATABLE_DIRS"), UPDATABLE_DIRS);
     }
 
+    /// A file an update may carry that 2.1.25 to 2.1.30 do not take is left
+    /// out of sets for them (the tool's FILE_SINCE): those meters refuse a
+    /// whole set that names it (boss_skills.json, sets 2026122600 and -01).
+    #[test]
+    fn a_file_older_meters_refuse_has_a_first_meter() {
+        const SINCE_2_1_25: &[&str] = &[
+            "abnormals.json", "dot_skill_ids.json", "dungeon_bosses.json", "open_world_maps.json",
+            "player_summon_npcs.json", "resource_restore_skills.json", "servers.json", "skill_icons.json",
+            "stat_names.json",
+        ];
+        let tool = include_str!("../../tools/publish-game-data.mjs");
+        let start = tool.find("export const FILE_SINCE = {").expect("FILE_SINCE");
+        let body = &tool[start..start + tool[start..].find("};").unwrap()];
+        let since: Vec<&str> = body.split('"').skip(1).step_by(4).collect();
+        for file in UPDATABLE_FILES {
+            assert!(
+                SINCE_2_1_25.contains(file) || since.contains(file),
+                "{file}: meters 2.1.25 to 2.1.30 refuse a set naming it; give it a FILE_SINCE in the publish tool"
+            );
+        }
+        assert!(since.iter().all(|f| UPDATABLE_FILES.contains(f)), "{since:?}");
+    }
+
     /// What `tools/publish-game-data.mjs` wrote, taken as a meter takes it:
     ///
     ///   node tools/publish-game-data.mjs --key <throwaway seed file> --out <dir>
