@@ -11247,6 +11247,12 @@
     "tier": "第4階段",
     "dungeonId": 610023
   },
+  "2300369": {
+    "name": "被釋放的阿爾莫尼斯",
+    "isBoss": true,
+    "category": "激戰",
+    "dungeonId": 600182
+  },
   "2300370": {
     "name": "被汙染的斯拉克哨兵",
     "isBoss": false
@@ -11262,8 +11268,28 @@
     "name": "被汙染的斯拉克監督官",
     "isBoss": false
   },
+  "2300373": {
+    "name": "被蠶食的惠德瑞",
+    "isBoss": true,
+    "category": "激戰",
+    "dungeonId": 600182
+  },
+  "2300374": {
+    "name": "被蠶食的普耶基恩",
+    "isBoss": true,
+    "category": "激戰",
+    "dungeonId": 600182
+  },
+  "2300375": {
+    "name": "命運執政官治癒星",
+    "isBoss": false
+  },
   "2300376": {
     "name": "被汙染的斯拉克奴工",
+    "isBoss": false
+  },
+  "2300377": {
+    "name": "命運執政官護法星",
     "isBoss": false
   },
   "2300378": {
@@ -11274,8 +11300,24 @@
     "name": "被汙染的斯拉克監督官",
     "isBoss": false
   },
+  "2300380": {
+    "name": "命運執政官精銳兵",
+    "isBoss": false
+  },
+  "2300381": {
+    "name": "命運執政官注視者",
+    "isBoss": false
+  },
+  "2300382": {
+    "name": "命運執政官監視者",
+    "isBoss": false
+  },
   "2300383": {
     "name": "被汙染的斯拉克奴工",
+    "isBoss": false
+  },
+  "2300384": {
+    "name": "命運執政官處刑者",
     "isBoss": false
   },
   "2300385": {
@@ -11284,6 +11326,10 @@
   },
   "2300386": {
     "name": "被汙染的斯拉克監督官",
+    "isBoss": false
+  },
+  "2300387": {
+    "name": "空虛之槍",
     "isBoss": false
   },
   "2300390": {
@@ -11636,6 +11682,12 @@
     "tier": "征服",
     "dungeonId": 600032
   },
+  "2300472": {
+    "name": "被釋放的阿爾莫尼斯",
+    "isBoss": true,
+    "category": "激戰",
+    "dungeonId": 600183
+  },
   "2300473": {
     "name": "卡普",
     "isBoss": true
@@ -11706,6 +11758,12 @@
   "2300489": {
     "name": "深淵角萊卡恩圖騰術士",
     "isBoss": false
+  },
+  "2300490": {
+    "name": "被蠶食的惠德瑞",
+    "isBoss": true,
+    "category": "激戰",
+    "dungeonId": 600183
   },
   "2300491": {
     "name": "卡普",
@@ -11865,6 +11923,12 @@
     "name": "深淵角萊卡恩圖騰術士",
     "isBoss": false
   },
+  "2300526": {
+    "name": "被蠶食的普耶基恩",
+    "isBoss": true,
+    "category": "激戰",
+    "dungeonId": 600183
+  },
   "2300527": {
     "name": "卡普",
     "isBoss": true
@@ -11927,6 +11991,10 @@
   },
   "2300542": {
     "name": "深淵角萊卡恩圖騰術士",
+    "isBoss": false
+  },
+  "2300543": {
+    "name": "命運執政官治癒星",
     "isBoss": false
   },
   "2300544": {
@@ -12129,8 +12197,32 @@
     "name": "None",
     "isBoss": false
   },
+  "2300591": {
+    "name": "命運執政官護法星",
+    "isBoss": false
+  },
+  "2300592": {
+    "name": "命運執政官精銳兵",
+    "isBoss": false
+  },
+  "2300593": {
+    "name": "命運執政官注視者",
+    "isBoss": false
+  },
+  "2300594": {
+    "name": "命運執政官監視者",
+    "isBoss": false
+  },
   "2300595": {
     "name": "彈丸草",
+    "isBoss": false
+  },
+  "2300596": {
+    "name": "命運執政官處刑者",
+    "isBoss": false
+  },
+  "2300597": {
+    "name": "空虛之槍",
     "isBoss": false
   },
   "2300601": {
@@ -12281,6 +12373,14 @@
     "name": "變異實驗體",
     "isBoss": false
   },
+  "2300668": {
+    "name": "被釋放的阿爾莫尼斯",
+    "isBoss": false
+  },
+  "2300670": {
+    "name": "被釋放的阿爾莫尼斯",
+    "isBoss": false
+  },
   "2300701": {
     "name": "破碎的水之精靈",
     "isBoss": false
@@ -12316,6 +12416,201 @@
   "2300709": {
     "name": "空虛塔里斯拉",
     "isBoss": true
+  },
+  "2300710": {
+    "name": "冰雪奇爾卡",
+    "isBoss": true,
+    "category": "超越",
+    "tier": "第1階段",
+    "dungeonId": 610090
+  },
+  "2300711": {
+    "name": "沒落之王凱伊拉",
+    "isBoss": true,
+    "category": "超越",
+    "tier": "第1階段",
+    "dungeonId": 610090
+  },
+  "2300712": {
+    "name": "狂風圖爾坎",
+    "isBoss": true,
+    "category": "超越",
+    "tier": "第1階段",
+    "dungeonId": 610090
+  },
+  "2300713": {
+    "name": "冰河托爾巴",
+    "isBoss": false
+  },
+  "2300714": {
+    "name": "冰河弗路彼",
+    "isBoss": false
+  },
+  "2300715": {
+    "name": "冰河卡克蓋崙",
+    "isBoss": false
+  },
+  "2300716": {
+    "name": "冰河石精靈",
+    "isBoss": false
+  },
+  "2300717": {
+    "name": "冰爪萊卡恩鬥士",
+    "isBoss": false
+  },
+  "2300718": {
+    "name": "冰爪萊卡恩治療師",
+    "isBoss": false
+  },
+  "2300719": {
+    "name": "冰爪萊卡恩警戒兵",
+    "isBoss": false
+  },
+  "2300720": {
+    "name": "冰爪姆姆戰士",
+    "isBoss": false
+  },
+  "2300721": {
+    "name": "冰河野狼",
+    "isBoss": false
+  },
+  "2300722": {
+    "name": "原木",
+    "isBoss": false
+  },
+  "2300723": {
+    "name": "雪球",
+    "isBoss": false
+  },
+  "2300724": {
+    "name": "冰雪奇爾卡",
+    "isBoss": true,
+    "category": "超越",
+    "tier": "第2階段",
+    "dungeonId": 610091
+  },
+  "2300725": {
+    "name": "沒落之王凱伊拉",
+    "isBoss": true,
+    "category": "超越",
+    "tier": "第2階段",
+    "dungeonId": 610091
+  },
+  "2300726": {
+    "name": "狂風圖爾坎",
+    "isBoss": true,
+    "category": "超越",
+    "tier": "第2階段",
+    "dungeonId": 610091
+  },
+  "2300727": {
+    "name": "冰河托爾巴",
+    "isBoss": false
+  },
+  "2300728": {
+    "name": "冰河弗路彼",
+    "isBoss": false
+  },
+  "2300729": {
+    "name": "冰河卡克蓋崙",
+    "isBoss": false
+  },
+  "2300730": {
+    "name": "冰河石精靈",
+    "isBoss": false
+  },
+  "2300731": {
+    "name": "冰爪萊卡恩鬥士",
+    "isBoss": false
+  },
+  "2300732": {
+    "name": "冰爪萊卡恩治療師",
+    "isBoss": false
+  },
+  "2300733": {
+    "name": "冰爪萊卡恩警戒兵",
+    "isBoss": false
+  },
+  "2300734": {
+    "name": "冰爪姆姆戰士",
+    "isBoss": false
+  },
+  "2300735": {
+    "name": "冰河野狼",
+    "isBoss": false
+  },
+  "2300736": {
+    "name": "原木",
+    "isBoss": false
+  },
+  "2300737": {
+    "name": "雪球",
+    "isBoss": false
+  },
+  "2300738": {
+    "name": "冰雪奇爾卡",
+    "isBoss": true,
+    "category": "超越",
+    "tier": "第3階段",
+    "dungeonId": 610092
+  },
+  "2300739": {
+    "name": "沒落之王凱伊拉",
+    "isBoss": true,
+    "category": "超越",
+    "tier": "第3階段",
+    "dungeonId": 610092
+  },
+  "2300740": {
+    "name": "狂風圖爾坎",
+    "isBoss": true,
+    "category": "超越",
+    "tier": "第3階段",
+    "dungeonId": 610092
+  },
+  "2300741": {
+    "name": "冰河托爾巴",
+    "isBoss": false
+  },
+  "2300742": {
+    "name": "冰河弗路彼",
+    "isBoss": false
+  },
+  "2300743": {
+    "name": "冰河卡克蓋崙",
+    "isBoss": false
+  },
+  "2300744": {
+    "name": "冰河石精靈",
+    "isBoss": false
+  },
+  "2300745": {
+    "name": "冰爪萊卡恩鬥士",
+    "isBoss": false
+  },
+  "2300746": {
+    "name": "冰爪萊卡恩治療師",
+    "isBoss": false
+  },
+  "2300747": {
+    "name": "冰爪萊卡恩警戒兵",
+    "isBoss": false
+  },
+  "2300748": {
+    "name": "冰爪姆姆戰士",
+    "isBoss": false
+  },
+  "2300749": {
+    "name": "冰河野狼",
+    "isBoss": false
+  },
+  "2300750": {
+    "name": "原木",
+    "isBoss": false
+  },
+  "2300751": {
+    "name": "雪球",
+    "isBoss": false
   },
   "2300792": {
     "name": "暴君沃馬爾",
@@ -12855,6 +13150,18 @@
     "name": "阿爾拉烏屍體(樣本)",
     "isBoss": false
   },
+  "2300993": {
+    "name": "冰雪奇爾卡",
+    "isBoss": false
+  },
+  "2300994": {
+    "name": "冰雪奇爾卡",
+    "isBoss": false
+  },
+  "2300995": {
+    "name": "冰雪奇爾卡",
+    "isBoss": false
+  },
   "2300997": {
     "name": "狂信阿爾拉烏圖騰術士",
     "isBoss": false
@@ -13378,6 +13685,14 @@
     "name": "暖意火爐",
     "isBoss": false
   },
+  "2301120": {
+    "name": "針冰",
+    "isBoss": false
+  },
+  "2301121": {
+    "name": "針冰",
+    "isBoss": false
+  },
   "2301131": {
     "name": "泰爾拉斯冰凍的心臟",
     "isBoss": false
@@ -13538,7 +13853,10 @@
   },
   "2301175": {
     "name": "炎火守護劍",
-    "isBoss": true
+    "isBoss": true,
+    "category": "聖域",
+    "tier": "簡單",
+    "dungeonId": 620023
   },
   "2301176": {
     "name": "穆斯費爾深淵拉姆普",
@@ -13554,15 +13872,24 @@
   },
   "2301179": {
     "name": "伊斯卡利爾",
-    "isBoss": true
+    "isBoss": true,
+    "category": "聖域",
+    "tier": "簡單",
+    "dungeonId": 620023
   },
   "2301180": {
     "name": "凱德利斯",
-    "isBoss": true
+    "isBoss": true,
+    "category": "聖域",
+    "tier": "簡單",
+    "dungeonId": 620023
   },
   "2301181": {
     "name": "凱德利斯",
-    "isBoss": true
+    "isBoss": true,
+    "category": "聖域",
+    "tier": "簡單",
+    "dungeonId": 620023
   },
   "2301182": {
     "name": "穆斯費爾守護像",
@@ -13586,7 +13913,10 @@
   },
   "2301187": {
     "name": "炎火守護劍",
-    "isBoss": true
+    "isBoss": true,
+    "category": "聖域",
+    "tier": "簡單",
+    "dungeonId": 620023
   },
   "2301188": {
     "name": "穆斯費爾守護像",
@@ -45120,6 +45450,10 @@
     "name": "毀滅之陣",
     "isBoss": false
   },
+  "2921644": {
+    "name": "被釋放的阿爾莫尼斯",
+    "isBoss": false
+  },
   "2921648": {
     "name": "順從的拉姆普",
     "isBoss": false
@@ -45142,6 +45476,22 @@
   },
   "2921674": {
     "name": "復活的奧多勒",
+    "isBoss": false
+  },
+  "2921677": {
+    "name": "冰雪奇爾卡",
+    "isBoss": false
+  },
+  "2921679": {
+    "name": "冰雪奇爾卡",
+    "isBoss": false
+  },
+  "2921680": {
+    "name": "冰雪奇爾卡",
+    "isBoss": false
+  },
+  "2921681": {
+    "name": "冰雪奇爾卡",
     "isBoss": false
   },
   "2921684": {
@@ -45168,6 +45518,150 @@
     "name": "克羅梅德深淵",
     "isBoss": false
   },
+  "2921697": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921698": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921699": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921700": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921701": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921702": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921703": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921704": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921705": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921706": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921707": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921708": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921709": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921710": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921711": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921712": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921713": {
+    "name": "伊修特勒幻影",
+    "isBoss": false
+  },
+  "2921714": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921715": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921716": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921717": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921718": {
+    "name": "伊修特勒幻影",
+    "isBoss": false
+  },
+  "2921719": {
+    "name": "伊修特勒幻影",
+    "isBoss": false
+  },
+  "2921720": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921721": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921722": {
+    "name": "伊修特勒法珠",
+    "isBoss": false
+  },
+  "2921723": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921724": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921725": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921726": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921727": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921728": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921729": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921730": {
+    "name": "伊修特勒幻影",
+    "isBoss": false
+  },
+  "2921731": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
+  "2921732": {
+    "name": "伊修特勒",
+    "isBoss": false
+  },
   "2921733": {
     "name": "復活的奧多勒",
     "isBoss": false
@@ -45184,6 +45678,14 @@
     "name": "復活的奧多勒",
     "isBoss": false
   },
+  "2921738": {
+    "name": "被釋放的阿爾莫尼斯",
+    "isBoss": false
+  },
+  "2921739": {
+    "name": "被釋放的阿爾莫尼斯",
+    "isBoss": false
+  },
   "2921740": {
     "name": "貪欲之槍",
     "isBoss": false
@@ -45196,6 +45698,14 @@
     "name": "毀滅之陣",
     "isBoss": false
   },
+  "2921743": {
+    "name": "沒落之王凱伊拉",
+    "isBoss": false
+  },
+  "2921744": {
+    "name": "沒落之王凱伊拉",
+    "isBoss": false
+  },
   "2921746": {
     "name": "遺忘榮耀阿爾瑪爾",
     "isBoss": false
@@ -45204,8 +45714,64 @@
     "name": "遺忘榮耀阿爾瑪爾",
     "isBoss": false
   },
+  "2921748": {
+    "name": "沒落之王凱伊拉",
+    "isBoss": false
+  },
+  "2921749": {
+    "name": "沒落之王凱伊拉",
+    "isBoss": false
+  },
+  "2921751": {
+    "name": "冰雪奇爾卡",
+    "isBoss": false
+  },
+  "2921752": {
+    "name": "冰雪奇爾卡",
+    "isBoss": false
+  },
+  "2921753": {
+    "name": "被釋放的阿爾莫尼斯",
+    "isBoss": false
+  },
+  "2921755": {
+    "name": "被釋放的阿爾莫尼斯",
+    "isBoss": false
+  },
+  "2921756": {
+    "name": "被釋放的阿爾莫尼斯",
+    "isBoss": false
+  },
+  "2921757": {
+    "name": "阿爾莫尼斯的視線",
+    "isBoss": false
+  },
+  "2921758": {
+    "name": "阿爾莫尼斯的視線",
+    "isBoss": false
+  },
+  "2921759": {
+    "name": "冰雪奇爾卡",
+    "isBoss": false
+  },
+  "2921760": {
+    "name": "冰雪奇爾卡",
+    "isBoss": false
+  },
+  "2921761": {
+    "name": "冰凍防壁",
+    "isBoss": false
+  },
   "2921762": {
     "name": "狂信迷霧",
+    "isBoss": false
+  },
+  "2921764": {
+    "name": "冰雪奇爾卡",
+    "isBoss": false
+  },
+  "2921768": {
+    "name": "次元核",
     "isBoss": false
   },
   "2921777": {
@@ -45226,6 +45792,18 @@
   },
   "2921781": {
     "name": "暴君沃馬爾",
+    "isBoss": false
+  },
+  "2921787": {
+    "name": "被釋放的阿爾莫尼斯",
+    "isBoss": false
+  },
+  "2921788": {
+    "name": "冰雪奇爾卡",
+    "isBoss": false
+  },
+  "2921789": {
+    "name": "冰雪奇爾卡",
     "isBoss": false
   },
   "2921790": {
@@ -45268,12 +45846,68 @@
     "name": "隔絕者拉胡",
     "isBoss": false
   },
+  "2921800": {
+    "name": "冰雪奇爾卡",
+    "isBoss": false
+  },
+  "2921804": {
+    "name": "阿爾莫尼斯的視線",
+    "isBoss": false
+  },
+  "2921805": {
+    "name": "阿爾莫尼斯的視線",
+    "isBoss": false
+  },
   "2921806": {
     "name": "隔絕者拉胡",
     "isBoss": false
   },
+  "2921808": {
+    "name": "冰雪奇爾卡",
+    "isBoss": false
+  },
   "2921810": {
     "name": "隔絕者拉胡",
+    "isBoss": false
+  },
+  "2921812": {
+    "name": "冰凍楔子",
+    "isBoss": false
+  },
+  "2921813": {
+    "name": "冰凍楔子",
+    "isBoss": false
+  },
+  "2921814": {
+    "name": "冰凍楔子",
+    "isBoss": false
+  },
+  "2921815": {
+    "name": "冰凍楔子",
+    "isBoss": false
+  },
+  "2921816": {
+    "name": "冰凍楔子",
+    "isBoss": false
+  },
+  "2921817": {
+    "name": "冰凍楔子",
+    "isBoss": false
+  },
+  "2921818": {
+    "name": "冰凍楔子",
+    "isBoss": false
+  },
+  "2921819": {
+    "name": "冰凍楔子",
+    "isBoss": false
+  },
+  "2921820": {
+    "name": "冰凍楔子",
+    "isBoss": false
+  },
+  "2921821": {
+    "name": "冰凍楔子",
     "isBoss": false
   },
   "2921822": {
@@ -45294,6 +45928,122 @@
   },
   "2921827": {
     "name": "隔絕者拉胡",
+    "isBoss": false
+  },
+  "2921830": {
+    "name": "冰爪旗幟",
+    "isBoss": false
+  },
+  "2921831": {
+    "name": "冰爪萊卡恩鬥士",
+    "isBoss": false
+  },
+  "2921832": {
+    "name": "冰爪萊卡恩警戒兵",
+    "isBoss": false
+  },
+  "2921833": {
+    "name": "遺忘榮耀阿爾瑪爾",
+    "isBoss": false
+  },
+  "2921837": {
+    "name": "遺忘榮耀阿爾瑪爾",
+    "isBoss": false
+  },
+  "2921840": {
+    "name": "被釋放的阿爾莫尼斯",
+    "isBoss": false
+  },
+  "2921843": {
+    "name": "被釋放的阿爾莫尼斯",
+    "isBoss": false
+  },
+  "2921844": {
+    "name": "被釋放的阿爾莫尼斯",
+    "isBoss": false
+  },
+  "2921849": {
+    "name": "寒冰結晶",
+    "isBoss": false
+  },
+  "2921850": {
+    "name": "被釋放的阿爾莫尼斯",
+    "isBoss": false
+  },
+  "2921851": {
+    "name": "被釋放的阿爾莫尼斯",
+    "isBoss": false
+  },
+  "2921853": {
+    "name": "遺忘榮耀阿爾瑪爾",
+    "isBoss": false
+  },
+  "2921854": {
+    "name": "遺忘榮耀阿爾瑪爾",
+    "isBoss": false
+  },
+  "2921855": {
+    "name": "冰凍防壁",
+    "isBoss": false
+  },
+  "2921856": {
+    "name": "遺忘榮耀阿爾瑪爾",
+    "isBoss": false
+  },
+  "2921861": {
+    "name": "深淵克蘿莉絲",
+    "isBoss": false
+  },
+  "2921862": {
+    "name": "深淵克蘿莉絲",
+    "isBoss": false
+  },
+  "2921863": {
+    "name": "被釋放的阿爾莫尼斯",
+    "isBoss": false
+  },
+  "2921864": {
+    "name": "遺忘榮耀阿爾瑪爾",
+    "isBoss": false
+  },
+  "2921865": {
+    "name": "遺忘榮耀阿爾瑪爾",
+    "isBoss": false
+  },
+  "2921866": {
+    "name": "遺忘榮耀阿爾瑪爾",
+    "isBoss": false
+  },
+  "2921867": {
+    "name": "被釋放的阿爾莫尼斯",
+    "isBoss": false
+  },
+  "2921868": {
+    "name": "被釋放的阿爾莫尼斯",
+    "isBoss": false
+  },
+  "2921874": {
+    "name": "被釋放的阿爾莫尼斯",
+    "isBoss": false
+  },
+  "2921875": {
+    "name": "被釋放的阿爾莫尼斯",
+    "isBoss": false
+  },
+  "2921876": {
+    "name": "冰雪奇爾卡",
+    "isBoss": false
+  },
+  "2921877": {
+    "name": "被釋放的阿爾莫尼斯",
+    "isBoss": false
+  },
+  "2921878": {
+    "name": "沒落之王凱伊拉",
+    "isBoss": false
+  },
+  "2921879": {
+    "name": "冰雪奇爾卡",
     "isBoss": false
   },
   "2930000": {
@@ -58401,6 +59151,216 @@
   },
   "2980339": {
     "name": "代筆人貝盧姆",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第10階段",
+    "dungeonId": 200003
+  },
+  "2980340": {
+    "name": "隨行官胡基儂",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第1階段",
+    "dungeonId": 200003
+  },
+  "2980341": {
+    "name": "隨行官胡基儂",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第2階段",
+    "dungeonId": 200003
+  },
+  "2980342": {
+    "name": "隨行官胡基儂",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第3階段",
+    "dungeonId": 200003
+  },
+  "2980343": {
+    "name": "隨行官胡基儂",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第4階段",
+    "dungeonId": 200003
+  },
+  "2980344": {
+    "name": "隨行官胡基儂",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第5階段",
+    "dungeonId": 200003
+  },
+  "2980345": {
+    "name": "隨行官胡基儂",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第6階段",
+    "dungeonId": 200003
+  },
+  "2980346": {
+    "name": "隨行官胡基儂",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第7階段",
+    "dungeonId": 200003
+  },
+  "2980347": {
+    "name": "隨行官胡基儂",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第8階段",
+    "dungeonId": 200003
+  },
+  "2980348": {
+    "name": "隨行官胡基儂",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第9階段",
+    "dungeonId": 200003
+  },
+  "2980349": {
+    "name": "隨行官胡基儂",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第10階段",
+    "dungeonId": 200003
+  },
+  "2980350": {
+    "name": "深淵克蘿莉絲",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第1階段",
+    "dungeonId": 200003
+  },
+  "2980351": {
+    "name": "深淵克蘿莉絲",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第2階段",
+    "dungeonId": 200003
+  },
+  "2980352": {
+    "name": "深淵克蘿莉絲",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第3階段",
+    "dungeonId": 200003
+  },
+  "2980353": {
+    "name": "深淵克蘿莉絲",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第4階段",
+    "dungeonId": 200003
+  },
+  "2980354": {
+    "name": "深淵克蘿莉絲",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第5階段",
+    "dungeonId": 200003
+  },
+  "2980355": {
+    "name": "深淵克蘿莉絲",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第6階段",
+    "dungeonId": 200003
+  },
+  "2980356": {
+    "name": "深淵克蘿莉絲",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第7階段",
+    "dungeonId": 200003
+  },
+  "2980357": {
+    "name": "深淵克蘿莉絲",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第8階段",
+    "dungeonId": 200003
+  },
+  "2980358": {
+    "name": "深淵克蘿莉絲",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第9階段",
+    "dungeonId": 200003
+  },
+  "2980359": {
+    "name": "深淵克蘿莉絲",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第10階段",
+    "dungeonId": 200003
+  },
+  "2980360": {
+    "name": "遺忘榮耀阿爾瑪爾",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第1階段",
+    "dungeonId": 200003
+  },
+  "2980361": {
+    "name": "遺忘榮耀阿爾瑪爾",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第2階段",
+    "dungeonId": 200003
+  },
+  "2980362": {
+    "name": "遺忘榮耀阿爾瑪爾",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第3階段",
+    "dungeonId": 200003
+  },
+  "2980363": {
+    "name": "遺忘榮耀阿爾瑪爾",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第4階段",
+    "dungeonId": 200003
+  },
+  "2980364": {
+    "name": "遺忘榮耀阿爾瑪爾",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第5階段",
+    "dungeonId": 200003
+  },
+  "2980365": {
+    "name": "遺忘榮耀阿爾瑪爾",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第6階段",
+    "dungeonId": 200003
+  },
+  "2980366": {
+    "name": "遺忘榮耀阿爾瑪爾",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第7階段",
+    "dungeonId": 200003
+  },
+  "2980367": {
+    "name": "遺忘榮耀阿爾瑪爾",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第8階段",
+    "dungeonId": 200003
+  },
+  "2980368": {
+    "name": "遺忘榮耀阿爾瑪爾",
+    "isBoss": true,
+    "category": "惡夢",
+    "tier": "第9階段",
+    "dungeonId": 200003
+  },
+  "2980369": {
+    "name": "遺忘榮耀阿爾瑪爾",
     "isBoss": true,
     "category": "惡夢",
     "tier": "第10階段",

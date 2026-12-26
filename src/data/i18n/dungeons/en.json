@@ -220,6 +220,14 @@
     "name": "Consumed Deus Research Base",
     "difficulty": "hard"
   },
+  "600182": {
+    "name": "Void Arkanis",
+    "difficulty": "normal"
+  },
+  "600183": {
+    "name": "Void Arkanis",
+    "difficulty": "hard"
+  },
   "600192": {
     "name": "Fanatical Urugugu Canyon",
     "difficulty": "normal"
@@ -324,6 +332,15 @@
   },
   "610073": {
     "name": "Abyssal Horn Den"
+  },
+  "610090": {
+    "name": "Frostwind Canyon"
+  },
+  "610091": {
+    "name": "Frostwind Canyon"
+  },
+  "610092": {
+    "name": "Frostwind Canyon"
   },
   "610110": {
     "name": "Eracus Ruins"

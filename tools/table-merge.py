@@ -119,6 +119,15 @@ FINAL_BOSS_OVERRIDES = {
     620011: (2301208,),  # Corroded Decontamination Facility Normal
     620021: (2301060, 2301061),  # Chalice of Muspel Hard
     620022: (2301090, 2301091),  # Chalice of Muspel Normal
+    620023: (2301180, 2301181),  # Chalice of Muspel Easy
+}
+# Bosses listed before their dungeon was (named, never linked): link them
+# when it comes. Chalice of Muspel Easy (MusphelHolyGrail_03, TW client
+# 2026-12-26) has the next numbers of the other modes' bosses: statues
+# _05/_06, Iscariel _03, Kaldrix _05/_06 (Hard 620021 _01/_02, Normal 620022
+# _03/_04).
+LATE_LINKS = {
+    620023: ("Sanctuary", "Easy", (2301175, 2301179, 2301180, 2301181, 2301187)),
 }
 for r in dungeons:
     m = re.search(r"PartyDungeon_(\d+)Tier", r.get("PartDungeonTier") or "")
@@ -198,6 +207,15 @@ for r in table("NpcData"):
         linked += 1
         if r.get("Grade") == 2 and r.get("bNamed") and where[1] in ("Dungeon", "Sanctuary") and r["ID"]["Value"] not in bosses["finalBosses"]:
             bosses["finalBosses"].append(r["ID"]["Value"])
+for did, (category, tier, ids) in LATE_LINKS.items():
+    for nid in map(str, ids):
+        for lang in LANGS:
+            entry = npc_files[lang][0].get(nid)
+            if entry is None or entry.get("dungeonId"):
+                continue
+            entry["category"] = words.get(("category", category), {}).get(lang, category)
+            entry["tier"] = words.get(("tier", tier), {}).get(lang, tier)
+            entry["dungeonId"] = did
 for lang, (d, nl, tr) in npc_files.items():
     save(I18N / "npcs" / f"{lang}.json", by_id(d), nl, tr)
 # Apply the overrides to both existing entries and candidates added above.

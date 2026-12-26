@@ -11247,6 +11247,12 @@
     "tier": "Niveau 4",
     "dungeonId": 610023
   },
+  "2300369": {
+    "name": "Unleashed Armonix",
+    "isBoss": true,
+    "category": "Affrontements",
+    "dungeonId": 600182
+  },
   "2300370": {
     "name": "Contaminated Shulak Sentinel",
     "isBoss": false
@@ -11262,8 +11268,28 @@
     "name": "Contaminated Shulak Overseer",
     "isBoss": false
   },
+  "2300373": {
+    "name": "Consumed Huidrelle",
+    "isBoss": true,
+    "category": "Affrontements",
+    "dungeonId": 600182
+  },
+  "2300374": {
+    "name": "Consumed Puegion",
+    "isBoss": true,
+    "category": "Affrontements",
+    "dungeonId": 600182
+  },
+  "2300375": {
+    "name": "Fate Archon Cleric",
+    "isBoss": false
+  },
   "2300376": {
     "name": "Contaminated Shulak Laborer",
+    "isBoss": false
+  },
+  "2300377": {
+    "name": "Fate Archon Chanter",
     "isBoss": false
   },
   "2300378": {
@@ -11274,8 +11300,24 @@
     "name": "Contaminated Shulak Overseer",
     "isBoss": false
   },
+  "2300380": {
+    "name": "Fate Archon Elite Soldier",
+    "isBoss": false
+  },
+  "2300381": {
+    "name": "Fate Archon Observer",
+    "isBoss": false
+  },
+  "2300382": {
+    "name": "Fate Archon Watcher",
+    "isBoss": false
+  },
   "2300383": {
     "name": "Contaminated Shulak Laborer",
+    "isBoss": false
+  },
+  "2300384": {
+    "name": "Fate Archon Executioner",
     "isBoss": false
   },
   "2300385": {
@@ -11284,6 +11326,10 @@
   },
   "2300386": {
     "name": "Contaminated Shulak Overseer",
+    "isBoss": false
+  },
+  "2300387": {
+    "name": "Spear of the Void",
     "isBoss": false
   },
   "2300390": {
@@ -11636,6 +11682,12 @@
     "tier": "Conquête",
     "dungeonId": 600032
   },
+  "2300472": {
+    "name": "Unleashed Armonix",
+    "isBoss": true,
+    "category": "Affrontements",
+    "dungeonId": 600183
+  },
   "2300473": {
     "name": "Kapu",
     "isBoss": true
@@ -11706,6 +11758,12 @@
   "2300489": {
     "name": "Totémiste Mau de la Corne abyssale",
     "isBoss": false
+  },
+  "2300490": {
+    "name": "Consumed Huidrelle",
+    "isBoss": true,
+    "category": "Affrontements",
+    "dungeonId": 600183
   },
   "2300491": {
     "name": "Kapu",
@@ -11865,6 +11923,12 @@
     "name": "Totémiste Mau de la Corne abyssale",
     "isBoss": false
   },
+  "2300526": {
+    "name": "Consumed Puegion",
+    "isBoss": true,
+    "category": "Affrontements",
+    "dungeonId": 600183
+  },
   "2300527": {
     "name": "Kapu",
     "isBoss": true
@@ -11927,6 +11991,10 @@
   },
   "2300542": {
     "name": "Totémiste Mau de la Corne abyssale",
+    "isBoss": false
+  },
+  "2300543": {
+    "name": "Fate Archon Cleric",
     "isBoss": false
   },
   "2300544": {
@@ -12129,8 +12197,32 @@
     "name": "None",
     "isBoss": false
   },
+  "2300591": {
+    "name": "Fate Archon Chanter",
+    "isBoss": false
+  },
+  "2300592": {
+    "name": "Fate Archon Elite Soldier",
+    "isBoss": false
+  },
+  "2300593": {
+    "name": "Fate Archon Observer",
+    "isBoss": false
+  },
+  "2300594": {
+    "name": "Fate Archon Watcher",
+    "isBoss": false
+  },
   "2300595": {
     "name": "Dionae de la séduction",
+    "isBoss": false
+  },
+  "2300596": {
+    "name": "Fate Archon Executioner",
+    "isBoss": false
+  },
+  "2300597": {
+    "name": "Spear of the Void",
     "isBoss": false
   },
   "2300601": {
@@ -12281,6 +12373,14 @@
     "name": "Mutated Test Subject",
     "isBoss": false
   },
+  "2300668": {
+    "name": "Unleashed Armonix",
+    "isBoss": false
+  },
+  "2300670": {
+    "name": "Unleashed Armonix",
+    "isBoss": false
+  },
   "2300701": {
     "name": "Esprit de l'eau fragmenté",
     "isBoss": false
@@ -12316,6 +12416,201 @@
   "2300709": {
     "name": "Talisra du Néant",
     "isBoss": true
+  },
+  "2300710": {
+    "name": "Khirka the Glacier",
+    "isBoss": true,
+    "category": "Transcendance",
+    "tier": "Niveau 1",
+    "dungeonId": 610090
+  },
+  "2300711": {
+    "name": "Fallen King Kairak",
+    "isBoss": true,
+    "category": "Transcendance",
+    "tier": "Niveau 1",
+    "dungeonId": 610090
+  },
+  "2300712": {
+    "name": "Tailwind Turkan",
+    "isBoss": true,
+    "category": "Transcendance",
+    "tier": "Niveau 1",
+    "dungeonId": 610090
+  },
+  "2300713": {
+    "name": "Glacial Torba",
+    "isBoss": false
+  },
+  "2300714": {
+    "name": "Glacial Floofy",
+    "isBoss": false
+  },
+  "2300715": {
+    "name": "Glacial Kalgolem",
+    "isBoss": false
+  },
+  "2300716": {
+    "name": "Glacial Stone Spirit",
+    "isBoss": false
+  },
+  "2300717": {
+    "name": "Ice Claw Mau Brawler",
+    "isBoss": false
+  },
+  "2300718": {
+    "name": "Ice Claw Mau Healer",
+    "isBoss": false
+  },
+  "2300719": {
+    "name": "Ice Claw Mau Sentry",
+    "isBoss": false
+  },
+  "2300720": {
+    "name": "Ice Claw Mumu Warrior",
+    "isBoss": false
+  },
+  "2300721": {
+    "name": "Glacial Zaif",
+    "isBoss": false
+  },
+  "2300722": {
+    "name": "Log",
+    "isBoss": false
+  },
+  "2300723": {
+    "name": "Snowball",
+    "isBoss": false
+  },
+  "2300724": {
+    "name": "Khirka the Glacier",
+    "isBoss": true,
+    "category": "Transcendance",
+    "tier": "Niveau 2",
+    "dungeonId": 610091
+  },
+  "2300725": {
+    "name": "Fallen King Kairak",
+    "isBoss": true,
+    "category": "Transcendance",
+    "tier": "Niveau 2",
+    "dungeonId": 610091
+  },
+  "2300726": {
+    "name": "Tailwind Turkan",
+    "isBoss": true,
+    "category": "Transcendance",
+    "tier": "Niveau 2",
+    "dungeonId": 610091
+  },
+  "2300727": {
+    "name": "Glacial Torba",
+    "isBoss": false
+  },
+  "2300728": {
+    "name": "Glacial Floofy",
+    "isBoss": false
+  },
+  "2300729": {
+    "name": "Glacial Kalgolem",
+    "isBoss": false
+  },
+  "2300730": {
+    "name": "Glacial Stone Spirit",
+    "isBoss": false
+  },
+  "2300731": {
+    "name": "Ice Claw Mau Brawler",
+    "isBoss": false
+  },
+  "2300732": {
+    "name": "Ice Claw Mau Healer",
+    "isBoss": false
+  },
+  "2300733": {
+    "name": "Ice Claw Mau Sentry",
+    "isBoss": false
+  },
+  "2300734": {
+    "name": "Ice Claw Mumu Warrior",
+    "isBoss": false
+  },
+  "2300735": {
+    "name": "Glacial Zaif",
+    "isBoss": false
+  },
+  "2300736": {
+    "name": "Log",
+    "isBoss": false
+  },
+  "2300737": {
+    "name": "Snowball",
+    "isBoss": false
+  },
+  "2300738": {
+    "name": "Khirka the Glacier",
+    "isBoss": true,
+    "category": "Transcendance",
+    "tier": "Niveau 3",
+    "dungeonId": 610092
+  },
+  "2300739": {
+    "name": "Fallen King Kairak",
+    "isBoss": true,
+    "category": "Transcendance",
+    "tier": "Niveau 3",
+    "dungeonId": 610092
+  },
+  "2300740": {
+    "name": "Tailwind Turkan",
+    "isBoss": true,
+    "category": "Transcendance",
+    "tier": "Niveau 3",
+    "dungeonId": 610092
+  },
+  "2300741": {
+    "name": "Glacial Torba",
+    "isBoss": false
+  },
+  "2300742": {
+    "name": "Glacial Floofy",
+    "isBoss": false
+  },
+  "2300743": {
+    "name": "Glacial Kalgolem",
+    "isBoss": false
+  },
+  "2300744": {
+    "name": "Glacial Stone Spirit",
+    "isBoss": false
+  },
+  "2300745": {
+    "name": "Ice Claw Mau Brawler",
+    "isBoss": false
+  },
+  "2300746": {
+    "name": "Ice Claw Mau Healer",
+    "isBoss": false
+  },
+  "2300747": {
+    "name": "Ice Claw Mau Sentry",
+    "isBoss": false
+  },
+  "2300748": {
+    "name": "Ice Claw Mumu Warrior",
+    "isBoss": false
+  },
+  "2300749": {
+    "name": "Glacial Zaif",
+    "isBoss": false
+  },
+  "2300750": {
+    "name": "Log",
+    "isBoss": false
+  },
+  "2300751": {
+    "name": "Snowball",
+    "isBoss": false
   },
   "2300792": {
     "name": "Tyrant Ulmar",
@@ -12855,6 +13150,18 @@
     "name": "Cadavre Aullaeu (spécimen)",
     "isBoss": false
   },
+  "2300993": {
+    "name": "Khirka the Glacier",
+    "isBoss": false
+  },
+  "2300994": {
+    "name": "Khirka the Glacier",
+    "isBoss": false
+  },
+  "2300995": {
+    "name": "Khirka the Glacier",
+    "isBoss": false
+  },
   "2300997": {
     "name": "Fanatical Aullaeu Totem Shaman",
     "isBoss": false
@@ -13378,6 +13685,14 @@
     "name": "Warming Brazier",
     "isBoss": false
   },
+  "2301120": {
+    "name": "Frostpaw",
+    "isBoss": false
+  },
+  "2301121": {
+    "name": "Frostpaw",
+    "isBoss": false
+  },
   "2301131": {
     "name": "Deltras's Frozen Heart",
     "isBoss": false
@@ -13538,7 +13853,10 @@
   },
   "2301175": {
     "name": "Épée du gardien flamboyante",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Zone sacrée",
+    "tier": "Facile",
+    "dungeonId": 620023
   },
   "2301176": {
     "name": "Lamphu des abysses de Muspel",
@@ -13554,15 +13872,24 @@
   },
   "2301179": {
     "name": "Iscariel",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Zone sacrée",
+    "tier": "Facile",
+    "dungeonId": 620023
   },
   "2301180": {
     "name": "Kaldrix",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Zone sacrée",
+    "tier": "Facile",
+    "dungeonId": 620023
   },
   "2301181": {
     "name": "Kaldrix",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Zone sacrée",
+    "tier": "Facile",
+    "dungeonId": 620023
   },
   "2301182": {
     "name": "Statue de protection de Muspel",
@@ -13586,7 +13913,10 @@
   },
   "2301187": {
     "name": "Épée du gardien flamboyante",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Zone sacrée",
+    "tier": "Facile",
+    "dungeonId": 620023
   },
   "2301188": {
     "name": "Statue de protection de Muspel",
@@ -45120,6 +45450,10 @@
     "name": "Circle of Ruin",
     "isBoss": false
   },
+  "2921644": {
+    "name": "Unleashed Armonix",
+    "isBoss": false
+  },
   "2921648": {
     "name": "Obedient Lamphu",
     "isBoss": false
@@ -45142,6 +45476,22 @@
   },
   "2921674": {
     "name": "Resurrected Auldor",
+    "isBoss": false
+  },
+  "2921677": {
+    "name": "Khirka the Glacier",
+    "isBoss": false
+  },
+  "2921679": {
+    "name": "Khirka the Glacier",
+    "isBoss": false
+  },
+  "2921680": {
+    "name": "Khirka the Glacier",
+    "isBoss": false
+  },
+  "2921681": {
+    "name": "Khirka the Glacier",
     "isBoss": false
   },
   "2921684": {
@@ -45168,6 +45518,150 @@
     "name": "Abîme de Kromede",
     "isBoss": false
   },
+  "2921697": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921698": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921699": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921700": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921701": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921702": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921703": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921704": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921705": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921706": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921707": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921708": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921709": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921710": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921711": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921712": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921713": {
+    "name": "Ishtar's Illusion",
+    "isBoss": false
+  },
+  "2921714": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921715": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921716": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921717": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921718": {
+    "name": "Ishtar's Illusion",
+    "isBoss": false
+  },
+  "2921719": {
+    "name": "Ishtar's Illusion",
+    "isBoss": false
+  },
+  "2921720": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921721": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921722": {
+    "name": "Ishtar's Orb",
+    "isBoss": false
+  },
+  "2921723": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921724": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921725": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921726": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921727": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921728": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921729": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921730": {
+    "name": "Ishtar's Illusion",
+    "isBoss": false
+  },
+  "2921731": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
+  "2921732": {
+    "name": "Ishtar",
+    "isBoss": false
+  },
   "2921733": {
     "name": "Resurrected Auldor",
     "isBoss": false
@@ -45184,6 +45678,14 @@
     "name": "Resurrected Auldor",
     "isBoss": false
   },
+  "2921738": {
+    "name": "Unleashed Armonix",
+    "isBoss": false
+  },
+  "2921739": {
+    "name": "Unleashed Armonix",
+    "isBoss": false
+  },
   "2921740": {
     "name": "Spear of Greed",
     "isBoss": false
@@ -45196,6 +45698,14 @@
     "name": "Circle of Ruin",
     "isBoss": false
   },
+  "2921743": {
+    "name": "Fallen King Kairak",
+    "isBoss": false
+  },
+  "2921744": {
+    "name": "Fallen King Kairak",
+    "isBoss": false
+  },
   "2921746": {
     "name": "Gardien du Miroir",
     "isBoss": false
@@ -45204,8 +45714,64 @@
     "name": "Gardien du Miroir",
     "isBoss": false
   },
+  "2921748": {
+    "name": "Fallen King Kairak",
+    "isBoss": false
+  },
+  "2921749": {
+    "name": "Fallen King Kairak",
+    "isBoss": false
+  },
+  "2921751": {
+    "name": "Khirka the Glacier",
+    "isBoss": false
+  },
+  "2921752": {
+    "name": "Khirka the Glacier",
+    "isBoss": false
+  },
+  "2921753": {
+    "name": "Unleashed Armonix",
+    "isBoss": false
+  },
+  "2921755": {
+    "name": "Unleashed Armonix",
+    "isBoss": false
+  },
+  "2921756": {
+    "name": "Unleashed Armonix",
+    "isBoss": false
+  },
+  "2921757": {
+    "name": "Gaze of Armonix",
+    "isBoss": false
+  },
+  "2921758": {
+    "name": "Gaze of Armonix",
+    "isBoss": false
+  },
+  "2921759": {
+    "name": "Khirka the Glacier",
+    "isBoss": false
+  },
+  "2921760": {
+    "name": "Khirka the Glacier",
+    "isBoss": false
+  },
+  "2921761": {
+    "name": "Frozen Barrier",
+    "isBoss": false
+  },
   "2921762": {
     "name": "Fanatical Mist",
+    "isBoss": false
+  },
+  "2921764": {
+    "name": "Khirka the Glacier",
+    "isBoss": false
+  },
+  "2921768": {
+    "name": "Noyau dimensionnel",
     "isBoss": false
   },
   "2921777": {
@@ -45226,6 +45792,18 @@
   },
   "2921781": {
     "name": "Tyrant Ulmar",
+    "isBoss": false
+  },
+  "2921787": {
+    "name": "Unleashed Armonix",
+    "isBoss": false
+  },
+  "2921788": {
+    "name": "Khirka the Glacier",
+    "isBoss": false
+  },
+  "2921789": {
+    "name": "Khirka the Glacier",
     "isBoss": false
   },
   "2921790": {
@@ -45268,12 +45846,68 @@
     "name": "Rahu de la disjonction",
     "isBoss": false
   },
+  "2921800": {
+    "name": "Khirka the Glacier",
+    "isBoss": false
+  },
+  "2921804": {
+    "name": "Gaze of Armonix",
+    "isBoss": false
+  },
+  "2921805": {
+    "name": "Gaze of Armonix",
+    "isBoss": false
+  },
   "2921806": {
     "name": "Rahu de la disjonction",
     "isBoss": false
   },
+  "2921808": {
+    "name": "Khirka the Glacier",
+    "isBoss": false
+  },
   "2921810": {
     "name": "Rahu de la disjonction",
+    "isBoss": false
+  },
+  "2921812": {
+    "name": "Ice Spike",
+    "isBoss": false
+  },
+  "2921813": {
+    "name": "Ice Spike",
+    "isBoss": false
+  },
+  "2921814": {
+    "name": "Ice Spike",
+    "isBoss": false
+  },
+  "2921815": {
+    "name": "Ice Spike",
+    "isBoss": false
+  },
+  "2921816": {
+    "name": "Ice Spike",
+    "isBoss": false
+  },
+  "2921817": {
+    "name": "Ice Spike",
+    "isBoss": false
+  },
+  "2921818": {
+    "name": "Ice Spike",
+    "isBoss": false
+  },
+  "2921819": {
+    "name": "Ice Spike",
+    "isBoss": false
+  },
+  "2921820": {
+    "name": "Ice Spike",
+    "isBoss": false
+  },
+  "2921821": {
+    "name": "Ice Spike",
     "isBoss": false
   },
   "2921822": {
@@ -45294,6 +45928,122 @@
   },
   "2921827": {
     "name": "Rahu de la disjonction",
+    "isBoss": false
+  },
+  "2921830": {
+    "name": "Ice Claw Banner",
+    "isBoss": false
+  },
+  "2921831": {
+    "name": "Ice Claw Mau Brawler",
+    "isBoss": false
+  },
+  "2921832": {
+    "name": "Ice Claw Mau Sentry",
+    "isBoss": false
+  },
+  "2921833": {
+    "name": "Gardien du Miroir",
+    "isBoss": false
+  },
+  "2921837": {
+    "name": "Gardien du Miroir",
+    "isBoss": false
+  },
+  "2921840": {
+    "name": "Unleashed Armonix",
+    "isBoss": false
+  },
+  "2921843": {
+    "name": "Unleashed Armonix",
+    "isBoss": false
+  },
+  "2921844": {
+    "name": "Unleashed Armonix",
+    "isBoss": false
+  },
+  "2921849": {
+    "name": "Frozen Crystal",
+    "isBoss": false
+  },
+  "2921850": {
+    "name": "Unleashed Armonix",
+    "isBoss": false
+  },
+  "2921851": {
+    "name": "Unleashed Armonix",
+    "isBoss": false
+  },
+  "2921853": {
+    "name": "Gardien du Miroir",
+    "isBoss": false
+  },
+  "2921854": {
+    "name": "Gardien du Miroir",
+    "isBoss": false
+  },
+  "2921855": {
+    "name": "Frozen Barrier",
+    "isBoss": false
+  },
+  "2921856": {
+    "name": "Gardien du Miroir",
+    "isBoss": false
+  },
+  "2921861": {
+    "name": "Chloris d'Abîme",
+    "isBoss": false
+  },
+  "2921862": {
+    "name": "Chloris d'Abîme",
+    "isBoss": false
+  },
+  "2921863": {
+    "name": "Unleashed Armonix",
+    "isBoss": false
+  },
+  "2921864": {
+    "name": "Gardien du Miroir",
+    "isBoss": false
+  },
+  "2921865": {
+    "name": "Gardien du Miroir",
+    "isBoss": false
+  },
+  "2921866": {
+    "name": "Gardien du Miroir",
+    "isBoss": false
+  },
+  "2921867": {
+    "name": "Unleashed Armonix",
+    "isBoss": false
+  },
+  "2921868": {
+    "name": "Unleashed Armonix",
+    "isBoss": false
+  },
+  "2921874": {
+    "name": "Unleashed Armonix",
+    "isBoss": false
+  },
+  "2921875": {
+    "name": "Unleashed Armonix",
+    "isBoss": false
+  },
+  "2921876": {
+    "name": "Khirka the Glacier",
+    "isBoss": false
+  },
+  "2921877": {
+    "name": "Unleashed Armonix",
+    "isBoss": false
+  },
+  "2921878": {
+    "name": "Fallen King Kairak",
+    "isBoss": false
+  },
+  "2921879": {
+    "name": "Khirka the Glacier",
     "isBoss": false
   },
   "2930000": {
@@ -58401,6 +59151,216 @@
   },
   "2980339": {
     "name": "Archiviste Vellum",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 10",
+    "dungeonId": 200003
+  },
+  "2980340": {
+    "name": "Assistant Hugin",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 1",
+    "dungeonId": 200003
+  },
+  "2980341": {
+    "name": "Assistant Hugin",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 2",
+    "dungeonId": 200003
+  },
+  "2980342": {
+    "name": "Assistant Hugin",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 3",
+    "dungeonId": 200003
+  },
+  "2980343": {
+    "name": "Assistant Hugin",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 4",
+    "dungeonId": 200003
+  },
+  "2980344": {
+    "name": "Assistant Hugin",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 5",
+    "dungeonId": 200003
+  },
+  "2980345": {
+    "name": "Assistant Hugin",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 6",
+    "dungeonId": 200003
+  },
+  "2980346": {
+    "name": "Assistant Hugin",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 7",
+    "dungeonId": 200003
+  },
+  "2980347": {
+    "name": "Assistant Hugin",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 8",
+    "dungeonId": 200003
+  },
+  "2980348": {
+    "name": "Assistant Hugin",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 9",
+    "dungeonId": 200003
+  },
+  "2980349": {
+    "name": "Assistant Hugin",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 10",
+    "dungeonId": 200003
+  },
+  "2980350": {
+    "name": "Chloris d'Abîme",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 1",
+    "dungeonId": 200003
+  },
+  "2980351": {
+    "name": "Chloris d'Abîme",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 2",
+    "dungeonId": 200003
+  },
+  "2980352": {
+    "name": "Chloris d'Abîme",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 3",
+    "dungeonId": 200003
+  },
+  "2980353": {
+    "name": "Chloris d'Abîme",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 4",
+    "dungeonId": 200003
+  },
+  "2980354": {
+    "name": "Chloris d'Abîme",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 5",
+    "dungeonId": 200003
+  },
+  "2980355": {
+    "name": "Chloris d'Abîme",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 6",
+    "dungeonId": 200003
+  },
+  "2980356": {
+    "name": "Chloris d'Abîme",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 7",
+    "dungeonId": 200003
+  },
+  "2980357": {
+    "name": "Chloris d'Abîme",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 8",
+    "dungeonId": 200003
+  },
+  "2980358": {
+    "name": "Chloris d'Abîme",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 9",
+    "dungeonId": 200003
+  },
+  "2980359": {
+    "name": "Chloris d'Abîme",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 10",
+    "dungeonId": 200003
+  },
+  "2980360": {
+    "name": "Gardien du Miroir",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 1",
+    "dungeonId": 200003
+  },
+  "2980361": {
+    "name": "Gardien du Miroir",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 2",
+    "dungeonId": 200003
+  },
+  "2980362": {
+    "name": "Gardien du Miroir",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 3",
+    "dungeonId": 200003
+  },
+  "2980363": {
+    "name": "Gardien du Miroir",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 4",
+    "dungeonId": 200003
+  },
+  "2980364": {
+    "name": "Gardien du Miroir",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 5",
+    "dungeonId": 200003
+  },
+  "2980365": {
+    "name": "Gardien du Miroir",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 6",
+    "dungeonId": 200003
+  },
+  "2980366": {
+    "name": "Gardien du Miroir",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 7",
+    "dungeonId": 200003
+  },
+  "2980367": {
+    "name": "Gardien du Miroir",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 8",
+    "dungeonId": 200003
+  },
+  "2980368": {
+    "name": "Gardien du Miroir",
+    "isBoss": true,
+    "category": "Cauchemar",
+    "tier": "Niveau 9",
+    "dungeonId": 200003
+  },
+  "2980369": {
+    "name": "Gardien du Miroir",
     "isBoss": true,
     "category": "Cauchemar",
     "tier": "Niveau 10",

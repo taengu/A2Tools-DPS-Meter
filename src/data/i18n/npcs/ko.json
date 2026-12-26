@@ -11247,6 +11247,12 @@
     "tier": "4단계",
     "dungeonId": 610023
   },
+  "2300369": {
+    "name": "풀려난 아르모닉스",
+    "isBoss": true,
+    "category": "격돌",
+    "dungeonId": 600182
+  },
   "2300370": {
     "name": "오염된 슈라크 보초병",
     "isBoss": false
@@ -11262,8 +11268,28 @@
     "name": "오염된 슈라크 감독관",
     "isBoss": false
   },
+  "2300373": {
+    "name": "잠식된 휘드렐",
+    "isBoss": true,
+    "category": "격돌",
+    "dungeonId": 600182
+  },
+  "2300374": {
+    "name": "잠식된 푸에기온",
+    "isBoss": true,
+    "category": "격돌",
+    "dungeonId": 600182
+  },
+  "2300375": {
+    "name": "운명의 아칸 치유성",
+    "isBoss": false
+  },
   "2300376": {
     "name": "오염된 슈라크 노역꾼",
+    "isBoss": false
+  },
+  "2300377": {
+    "name": "운명의 아칸 호법성",
     "isBoss": false
   },
   "2300378": {
@@ -11274,8 +11300,24 @@
     "name": "오염된 슈라크 감독관",
     "isBoss": false
   },
+  "2300380": {
+    "name": "운명의 아칸 정예병",
+    "isBoss": false
+  },
+  "2300381": {
+    "name": "운명의 아칸 주시자",
+    "isBoss": false
+  },
+  "2300382": {
+    "name": "운명의 아칸 감시자",
+    "isBoss": false
+  },
   "2300383": {
     "name": "오염된 슈라크 노역꾼",
+    "isBoss": false
+  },
+  "2300384": {
+    "name": "운명의 아칸 처형자",
     "isBoss": false
   },
   "2300385": {
@@ -11284,6 +11326,10 @@
   },
   "2300386": {
     "name": "오염된 슈라크 감독관",
+    "isBoss": false
+  },
+  "2300387": {
+    "name": "공허의 창",
     "isBoss": false
   },
   "2300390": {
@@ -11636,6 +11682,12 @@
     "tier": "정복",
     "dungeonId": 600032
   },
+  "2300472": {
+    "name": "풀려난 아르모닉스",
+    "isBoss": true,
+    "category": "격돌",
+    "dungeonId": 600183
+  },
   "2300473": {
     "name": "카푸",
     "isBoss": true
@@ -11706,6 +11758,12 @@
   "2300489": {
     "name": "심연의 뿔 라이칸 토템술사",
     "isBoss": false
+  },
+  "2300490": {
+    "name": "잠식된 휘드렐",
+    "isBoss": true,
+    "category": "격돌",
+    "dungeonId": 600183
   },
   "2300491": {
     "name": "카푸",
@@ -11865,6 +11923,12 @@
     "name": "심연의 뿔 라이칸 토템술사",
     "isBoss": false
   },
+  "2300526": {
+    "name": "잠식된 푸에기온",
+    "isBoss": true,
+    "category": "격돌",
+    "dungeonId": 600183
+  },
   "2300527": {
     "name": "카푸",
     "isBoss": true
@@ -11927,6 +11991,10 @@
   },
   "2300542": {
     "name": "심연의 뿔 라이칸 토템술사",
+    "isBoss": false
+  },
+  "2300543": {
+    "name": "운명의 아칸 치유성",
     "isBoss": false
   },
   "2300544": {
@@ -12129,8 +12197,32 @@
     "name": "None",
     "isBoss": false
   },
+  "2300591": {
+    "name": "운명의 아칸 호법성",
+    "isBoss": false
+  },
+  "2300592": {
+    "name": "운명의 아칸 정예병",
+    "isBoss": false
+  },
+  "2300593": {
+    "name": "운명의 아칸 주시자",
+    "isBoss": false
+  },
+  "2300594": {
+    "name": "운명의 아칸 감시자",
+    "isBoss": false
+  },
   "2300595": {
     "name": "탄환초",
+    "isBoss": false
+  },
+  "2300596": {
+    "name": "운명의 아칸 처형자",
+    "isBoss": false
+  },
+  "2300597": {
+    "name": "공허의 창",
     "isBoss": false
   },
   "2300601": {
@@ -12281,6 +12373,14 @@
     "name": "변이 실험체",
     "isBoss": false
   },
+  "2300668": {
+    "name": "풀려난 아르모닉스",
+    "isBoss": false
+  },
+  "2300670": {
+    "name": "풀려난 아르모닉스",
+    "isBoss": false
+  },
   "2300701": {
     "name": "조각난 물의 정령",
     "isBoss": false
@@ -12316,6 +12416,201 @@
   "2300709": {
     "name": "공허의 탈리스라",
     "isBoss": true
+  },
+  "2300710": {
+    "name": "얼음눈의 키르카",
+    "isBoss": true,
+    "category": "초월",
+    "tier": "1단계",
+    "dungeonId": 610090
+  },
+  "2300711": {
+    "name": "몰락한 왕 카이락",
+    "isBoss": true,
+    "category": "초월",
+    "tier": "1단계",
+    "dungeonId": 610090
+  },
+  "2300712": {
+    "name": "광풍의 투르칸",
+    "isBoss": true,
+    "category": "초월",
+    "tier": "1단계",
+    "dungeonId": 610090
+  },
+  "2300713": {
+    "name": "빙하 토르바",
+    "isBoss": false
+  },
+  "2300714": {
+    "name": "빙하 플루피",
+    "isBoss": false
+  },
+  "2300715": {
+    "name": "빙하 칼크겔름",
+    "isBoss": false
+  },
+  "2300716": {
+    "name": "빙하 돌 정령",
+    "isBoss": false
+  },
+  "2300717": {
+    "name": "얼음발톱 라이칸 투사",
+    "isBoss": false
+  },
+  "2300718": {
+    "name": "얼음발톱 라이칸 치료사",
+    "isBoss": false
+  },
+  "2300719": {
+    "name": "얼음발톱 라이칸 경계병",
+    "isBoss": false
+  },
+  "2300720": {
+    "name": "얼음발톱 무무 전사",
+    "isBoss": false
+  },
+  "2300721": {
+    "name": "빙하 자이프",
+    "isBoss": false
+  },
+  "2300722": {
+    "name": "통나무",
+    "isBoss": false
+  },
+  "2300723": {
+    "name": "눈덩이",
+    "isBoss": false
+  },
+  "2300724": {
+    "name": "얼음눈의 키르카",
+    "isBoss": true,
+    "category": "초월",
+    "tier": "2단계",
+    "dungeonId": 610091
+  },
+  "2300725": {
+    "name": "몰락한 왕 카이락",
+    "isBoss": true,
+    "category": "초월",
+    "tier": "2단계",
+    "dungeonId": 610091
+  },
+  "2300726": {
+    "name": "광풍의 투르칸",
+    "isBoss": true,
+    "category": "초월",
+    "tier": "2단계",
+    "dungeonId": 610091
+  },
+  "2300727": {
+    "name": "빙하 토르바",
+    "isBoss": false
+  },
+  "2300728": {
+    "name": "빙하 플루피",
+    "isBoss": false
+  },
+  "2300729": {
+    "name": "빙하 칼크겔름",
+    "isBoss": false
+  },
+  "2300730": {
+    "name": "빙하 돌 정령",
+    "isBoss": false
+  },
+  "2300731": {
+    "name": "얼음발톱 라이칸 투사",
+    "isBoss": false
+  },
+  "2300732": {
+    "name": "얼음발톱 라이칸 치료사",
+    "isBoss": false
+  },
+  "2300733": {
+    "name": "얼음발톱 라이칸 경계병",
+    "isBoss": false
+  },
+  "2300734": {
+    "name": "얼음발톱 무무 전사",
+    "isBoss": false
+  },
+  "2300735": {
+    "name": "빙하 자이프",
+    "isBoss": false
+  },
+  "2300736": {
+    "name": "통나무",
+    "isBoss": false
+  },
+  "2300737": {
+    "name": "눈덩이",
+    "isBoss": false
+  },
+  "2300738": {
+    "name": "얼음눈의 키르카",
+    "isBoss": true,
+    "category": "초월",
+    "tier": "3단계",
+    "dungeonId": 610092
+  },
+  "2300739": {
+    "name": "몰락한 왕 카이락",
+    "isBoss": true,
+    "category": "초월",
+    "tier": "3단계",
+    "dungeonId": 610092
+  },
+  "2300740": {
+    "name": "광풍의 투르칸",
+    "isBoss": true,
+    "category": "초월",
+    "tier": "3단계",
+    "dungeonId": 610092
+  },
+  "2300741": {
+    "name": "빙하 토르바",
+    "isBoss": false
+  },
+  "2300742": {
+    "name": "빙하 플루피",
+    "isBoss": false
+  },
+  "2300743": {
+    "name": "빙하 칼크겔름",
+    "isBoss": false
+  },
+  "2300744": {
+    "name": "빙하 돌 정령",
+    "isBoss": false
+  },
+  "2300745": {
+    "name": "얼음발톱 라이칸 투사",
+    "isBoss": false
+  },
+  "2300746": {
+    "name": "얼음발톱 라이칸 치료사",
+    "isBoss": false
+  },
+  "2300747": {
+    "name": "얼음발톱 라이칸 경계병",
+    "isBoss": false
+  },
+  "2300748": {
+    "name": "얼음발톱 무무 전사",
+    "isBoss": false
+  },
+  "2300749": {
+    "name": "빙하 자이프",
+    "isBoss": false
+  },
+  "2300750": {
+    "name": "통나무",
+    "isBoss": false
+  },
+  "2300751": {
+    "name": "눈덩이",
+    "isBoss": false
   },
   "2300792": {
     "name": "폭군 울마르",
@@ -12855,6 +13150,18 @@
     "name": "아울라우 시체 (표본)",
     "isBoss": false
   },
+  "2300993": {
+    "name": "얼음눈의 키르카",
+    "isBoss": false
+  },
+  "2300994": {
+    "name": "얼음눈의 키르카",
+    "isBoss": false
+  },
+  "2300995": {
+    "name": "얼음눈의 키르카",
+    "isBoss": false
+  },
   "2300997": {
     "name": "광신의 아울라우 토템술사",
     "isBoss": false
@@ -13378,6 +13685,14 @@
     "name": "온기의 화로",
     "isBoss": false
   },
+  "2301120": {
+    "name": "서릿발",
+    "isBoss": false
+  },
+  "2301121": {
+    "name": "서릿발",
+    "isBoss": false
+  },
   "2301131": {
     "name": "델트라스의 얼어붙은 심장",
     "isBoss": false
@@ -13538,7 +13853,10 @@
   },
   "2301175": {
     "name": "염화의 수호검",
-    "isBoss": true
+    "isBoss": true,
+    "category": "성역",
+    "tier": "쉬움",
+    "dungeonId": 620023
   },
   "2301176": {
     "name": "무스펠 심연 람푸",
@@ -13554,15 +13872,24 @@
   },
   "2301179": {
     "name": "이스카리엘",
-    "isBoss": true
+    "isBoss": true,
+    "category": "성역",
+    "tier": "쉬움",
+    "dungeonId": 620023
   },
   "2301180": {
     "name": "칼드릭스",
-    "isBoss": true
+    "isBoss": true,
+    "category": "성역",
+    "tier": "쉬움",
+    "dungeonId": 620023
   },
   "2301181": {
     "name": "칼드릭스",
-    "isBoss": true
+    "isBoss": true,
+    "category": "성역",
+    "tier": "쉬움",
+    "dungeonId": 620023
   },
   "2301182": {
     "name": "무스펠 수호상",
@@ -13586,7 +13913,10 @@
   },
   "2301187": {
     "name": "염화의 수호검",
-    "isBoss": true
+    "isBoss": true,
+    "category": "성역",
+    "tier": "쉬움",
+    "dungeonId": 620023
   },
   "2301188": {
     "name": "무스펠 수호상",
@@ -45120,6 +45450,10 @@
     "name": "파멸의 진",
     "isBoss": false
   },
+  "2921644": {
+    "name": "풀려난 아르모닉스",
+    "isBoss": false
+  },
   "2921648": {
     "name": "복종하는 람푸",
     "isBoss": false
@@ -45142,6 +45476,22 @@
   },
   "2921674": {
     "name": "부활한 아울도르",
+    "isBoss": false
+  },
+  "2921677": {
+    "name": "얼음눈의 키르카",
+    "isBoss": false
+  },
+  "2921679": {
+    "name": "얼음눈의 키르카",
+    "isBoss": false
+  },
+  "2921680": {
+    "name": "얼음눈의 키르카",
+    "isBoss": false
+  },
+  "2921681": {
+    "name": "얼음눈의 키르카",
     "isBoss": false
   },
   "2921684": {
@@ -45168,6 +45518,150 @@
     "name": "크로메데의 심연",
     "isBoss": false
   },
+  "2921697": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921698": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921699": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921700": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921701": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921702": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921703": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921704": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921705": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921706": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921707": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921708": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921709": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921710": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921711": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921712": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921713": {
+    "name": "이슈타르의 환영",
+    "isBoss": false
+  },
+  "2921714": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921715": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921716": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921717": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921718": {
+    "name": "이슈타르의 환영",
+    "isBoss": false
+  },
+  "2921719": {
+    "name": "이슈타르의 환영",
+    "isBoss": false
+  },
+  "2921720": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921721": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921722": {
+    "name": "이슈타르의 보주",
+    "isBoss": false
+  },
+  "2921723": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921724": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921725": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921726": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921727": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921728": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921729": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921730": {
+    "name": "이슈타르의 환영",
+    "isBoss": false
+  },
+  "2921731": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
+  "2921732": {
+    "name": "이슈타르",
+    "isBoss": false
+  },
   "2921733": {
     "name": "부활한 아울도르",
     "isBoss": false
@@ -45184,6 +45678,14 @@
     "name": "부활한 아울도르",
     "isBoss": false
   },
+  "2921738": {
+    "name": "풀려난 아르모닉스",
+    "isBoss": false
+  },
+  "2921739": {
+    "name": "풀려난 아르모닉스",
+    "isBoss": false
+  },
   "2921740": {
     "name": "탐욕의 창",
     "isBoss": false
@@ -45196,6 +45698,14 @@
     "name": "파멸의 진",
     "isBoss": false
   },
+  "2921743": {
+    "name": "몰락한 왕 카이락",
+    "isBoss": false
+  },
+  "2921744": {
+    "name": "몰락한 왕 카이락",
+    "isBoss": false
+  },
   "2921746": {
     "name": "잊힌 영광의 아르마엘",
     "isBoss": false
@@ -45204,8 +45714,64 @@
     "name": "잊힌 영광의 아르마엘",
     "isBoss": false
   },
+  "2921748": {
+    "name": "몰락한 왕 카이락",
+    "isBoss": false
+  },
+  "2921749": {
+    "name": "몰락한 왕 카이락",
+    "isBoss": false
+  },
+  "2921751": {
+    "name": "얼음눈의 키르카",
+    "isBoss": false
+  },
+  "2921752": {
+    "name": "얼음눈의 키르카",
+    "isBoss": false
+  },
+  "2921753": {
+    "name": "풀려난 아르모닉스",
+    "isBoss": false
+  },
+  "2921755": {
+    "name": "풀려난 아르모닉스",
+    "isBoss": false
+  },
+  "2921756": {
+    "name": "풀려난 아르모닉스",
+    "isBoss": false
+  },
+  "2921757": {
+    "name": "아르모닉스의 시선",
+    "isBoss": false
+  },
+  "2921758": {
+    "name": "아르모닉스의 시선",
+    "isBoss": false
+  },
+  "2921759": {
+    "name": "얼음눈의 키르카",
+    "isBoss": false
+  },
+  "2921760": {
+    "name": "얼음눈의 키르카",
+    "isBoss": false
+  },
+  "2921761": {
+    "name": "얼음 방벽",
+    "isBoss": false
+  },
   "2921762": {
     "name": "광신의 안개",
+    "isBoss": false
+  },
+  "2921764": {
+    "name": "얼음눈의 키르카",
+    "isBoss": false
+  },
+  "2921768": {
+    "name": "차원핵",
     "isBoss": false
   },
   "2921777": {
@@ -45226,6 +45792,18 @@
   },
   "2921781": {
     "name": "폭군 울마르",
+    "isBoss": false
+  },
+  "2921787": {
+    "name": "풀려난 아르모닉스",
+    "isBoss": false
+  },
+  "2921788": {
+    "name": "얼음눈의 키르카",
+    "isBoss": false
+  },
+  "2921789": {
+    "name": "얼음눈의 키르카",
     "isBoss": false
   },
   "2921790": {
@@ -45268,12 +45846,68 @@
     "name": "이격의 라후",
     "isBoss": false
   },
+  "2921800": {
+    "name": "얼음눈의 키르카",
+    "isBoss": false
+  },
+  "2921804": {
+    "name": "아르모닉스의 시선",
+    "isBoss": false
+  },
+  "2921805": {
+    "name": "아르모닉스의 시선",
+    "isBoss": false
+  },
   "2921806": {
     "name": "이격의 라후",
     "isBoss": false
   },
+  "2921808": {
+    "name": "얼음눈의 키르카",
+    "isBoss": false
+  },
   "2921810": {
     "name": "이격의 라후",
+    "isBoss": false
+  },
+  "2921812": {
+    "name": "얼음 쐐기",
+    "isBoss": false
+  },
+  "2921813": {
+    "name": "얼음 쐐기",
+    "isBoss": false
+  },
+  "2921814": {
+    "name": "얼음 쐐기",
+    "isBoss": false
+  },
+  "2921815": {
+    "name": "얼음 쐐기",
+    "isBoss": false
+  },
+  "2921816": {
+    "name": "얼음 쐐기",
+    "isBoss": false
+  },
+  "2921817": {
+    "name": "얼음 쐐기",
+    "isBoss": false
+  },
+  "2921818": {
+    "name": "얼음 쐐기",
+    "isBoss": false
+  },
+  "2921819": {
+    "name": "얼음 쐐기",
+    "isBoss": false
+  },
+  "2921820": {
+    "name": "얼음 쐐기",
+    "isBoss": false
+  },
+  "2921821": {
+    "name": "얼음 쐐기",
     "isBoss": false
   },
   "2921822": {
@@ -45294,6 +45928,122 @@
   },
   "2921827": {
     "name": "이격의 라후",
+    "isBoss": false
+  },
+  "2921830": {
+    "name": "얼음발톱의 깃발",
+    "isBoss": false
+  },
+  "2921831": {
+    "name": "얼음발톱 라이칸 투사",
+    "isBoss": false
+  },
+  "2921832": {
+    "name": "얼음발톱 라이칸 경계병",
+    "isBoss": false
+  },
+  "2921833": {
+    "name": "잊힌 영광의 아르마엘",
+    "isBoss": false
+  },
+  "2921837": {
+    "name": "잊힌 영광의 아르마엘",
+    "isBoss": false
+  },
+  "2921840": {
+    "name": "풀려난 아르모닉스",
+    "isBoss": false
+  },
+  "2921843": {
+    "name": "풀려난 아르모닉스",
+    "isBoss": false
+  },
+  "2921844": {
+    "name": "풀려난 아르모닉스",
+    "isBoss": false
+  },
+  "2921849": {
+    "name": "한빙 결정",
+    "isBoss": false
+  },
+  "2921850": {
+    "name": "풀려난 아르모닉스",
+    "isBoss": false
+  },
+  "2921851": {
+    "name": "풀려난 아르모닉스",
+    "isBoss": false
+  },
+  "2921853": {
+    "name": "잊힌 영광의 아르마엘",
+    "isBoss": false
+  },
+  "2921854": {
+    "name": "잊힌 영광의 아르마엘",
+    "isBoss": false
+  },
+  "2921855": {
+    "name": "얼음 방벽",
+    "isBoss": false
+  },
+  "2921856": {
+    "name": "잊힌 영광의 아르마엘",
+    "isBoss": false
+  },
+  "2921861": {
+    "name": "심연의 클로리스",
+    "isBoss": false
+  },
+  "2921862": {
+    "name": "심연의 클로리스",
+    "isBoss": false
+  },
+  "2921863": {
+    "name": "풀려난 아르모닉스",
+    "isBoss": false
+  },
+  "2921864": {
+    "name": "잊힌 영광의 아르마엘",
+    "isBoss": false
+  },
+  "2921865": {
+    "name": "잊힌 영광의 아르마엘",
+    "isBoss": false
+  },
+  "2921866": {
+    "name": "잊힌 영광의 아르마엘",
+    "isBoss": false
+  },
+  "2921867": {
+    "name": "풀려난 아르모닉스",
+    "isBoss": false
+  },
+  "2921868": {
+    "name": "풀려난 아르모닉스",
+    "isBoss": false
+  },
+  "2921874": {
+    "name": "풀려난 아르모닉스",
+    "isBoss": false
+  },
+  "2921875": {
+    "name": "풀려난 아르모닉스",
+    "isBoss": false
+  },
+  "2921876": {
+    "name": "얼음눈의 키르카",
+    "isBoss": false
+  },
+  "2921877": {
+    "name": "풀려난 아르모닉스",
+    "isBoss": false
+  },
+  "2921878": {
+    "name": "몰락한 왕 카이락",
+    "isBoss": false
+  },
+  "2921879": {
+    "name": "얼음눈의 키르카",
     "isBoss": false
   },
   "2930000": {
@@ -58401,6 +59151,216 @@
   },
   "2980339": {
     "name": "대필자 벨룸",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "10단계",
+    "dungeonId": 200003
+  },
+  "2980340": {
+    "name": "수행관 후기논",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "1단계",
+    "dungeonId": 200003
+  },
+  "2980341": {
+    "name": "수행관 후기논",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "2단계",
+    "dungeonId": 200003
+  },
+  "2980342": {
+    "name": "수행관 후기논",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "3단계",
+    "dungeonId": 200003
+  },
+  "2980343": {
+    "name": "수행관 후기논",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "4단계",
+    "dungeonId": 200003
+  },
+  "2980344": {
+    "name": "수행관 후기논",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "5단계",
+    "dungeonId": 200003
+  },
+  "2980345": {
+    "name": "수행관 후기논",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "6단계",
+    "dungeonId": 200003
+  },
+  "2980346": {
+    "name": "수행관 후기논",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "7단계",
+    "dungeonId": 200003
+  },
+  "2980347": {
+    "name": "수행관 후기논",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "8단계",
+    "dungeonId": 200003
+  },
+  "2980348": {
+    "name": "수행관 후기논",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "9단계",
+    "dungeonId": 200003
+  },
+  "2980349": {
+    "name": "수행관 후기논",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "10단계",
+    "dungeonId": 200003
+  },
+  "2980350": {
+    "name": "심연의 클로리스",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "1단계",
+    "dungeonId": 200003
+  },
+  "2980351": {
+    "name": "심연의 클로리스",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "2단계",
+    "dungeonId": 200003
+  },
+  "2980352": {
+    "name": "심연의 클로리스",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "3단계",
+    "dungeonId": 200003
+  },
+  "2980353": {
+    "name": "심연의 클로리스",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "4단계",
+    "dungeonId": 200003
+  },
+  "2980354": {
+    "name": "심연의 클로리스",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "5단계",
+    "dungeonId": 200003
+  },
+  "2980355": {
+    "name": "심연의 클로리스",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "6단계",
+    "dungeonId": 200003
+  },
+  "2980356": {
+    "name": "심연의 클로리스",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "7단계",
+    "dungeonId": 200003
+  },
+  "2980357": {
+    "name": "심연의 클로리스",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "8단계",
+    "dungeonId": 200003
+  },
+  "2980358": {
+    "name": "심연의 클로리스",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "9단계",
+    "dungeonId": 200003
+  },
+  "2980359": {
+    "name": "심연의 클로리스",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "10단계",
+    "dungeonId": 200003
+  },
+  "2980360": {
+    "name": "잊힌 영광의 아르마엘",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "1단계",
+    "dungeonId": 200003
+  },
+  "2980361": {
+    "name": "잊힌 영광의 아르마엘",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "2단계",
+    "dungeonId": 200003
+  },
+  "2980362": {
+    "name": "잊힌 영광의 아르마엘",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "3단계",
+    "dungeonId": 200003
+  },
+  "2980363": {
+    "name": "잊힌 영광의 아르마엘",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "4단계",
+    "dungeonId": 200003
+  },
+  "2980364": {
+    "name": "잊힌 영광의 아르마엘",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "5단계",
+    "dungeonId": 200003
+  },
+  "2980365": {
+    "name": "잊힌 영광의 아르마엘",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "6단계",
+    "dungeonId": 200003
+  },
+  "2980366": {
+    "name": "잊힌 영광의 아르마엘",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "7단계",
+    "dungeonId": 200003
+  },
+  "2980367": {
+    "name": "잊힌 영광의 아르마엘",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "8단계",
+    "dungeonId": 200003
+  },
+  "2980368": {
+    "name": "잊힌 영광의 아르마엘",
+    "isBoss": true,
+    "category": "악몽",
+    "tier": "9단계",
+    "dungeonId": 200003
+  },
+  "2980369": {
+    "name": "잊힌 영광의 아르마엘",
     "isBoss": true,
     "category": "악몽",
     "tier": "10단계",
