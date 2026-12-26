@@ -9820,15 +9820,24 @@
   },
   "2300045": {
     "name": "Emon englouti",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendance",
+    "dungeonId": 610014,
+    "tier": "Niveau 1"
   },
   "2300046": {
     "name": "Pydeon des profondeurs",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendance",
+    "dungeonId": 610014,
+    "tier": "Niveau 1"
   },
   "2300047": {
     "name": "Ellyde chantant",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendance",
+    "dungeonId": 610014,
+    "tier": "Niveau 1"
   },
   "2300048": {
     "name": "Slime des profondeurs",
@@ -9880,15 +9889,24 @@
   },
   "2300060": {
     "name": "Emon englouti",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendance",
+    "dungeonId": 610015,
+    "tier": "Niveau 2"
   },
   "2300061": {
     "name": "Pydeon des profondeurs",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendance",
+    "dungeonId": 610015,
+    "tier": "Niveau 2"
   },
   "2300062": {
     "name": "Ellyde chantant",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendance",
+    "dungeonId": 610015,
+    "tier": "Niveau 2"
   },
   "2300063": {
     "name": "Slime des profondeurs",
@@ -9940,15 +9958,24 @@
   },
   "2300075": {
     "name": "Emon englouti",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendance",
+    "dungeonId": 610016,
+    "tier": "Niveau 3"
   },
   "2300076": {
     "name": "Pydeon des profondeurs",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendance",
+    "dungeonId": 610016,
+    "tier": "Niveau 3"
   },
   "2300077": {
     "name": "Ellyde chantant",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendance",
+    "dungeonId": 610016,
+    "tier": "Niveau 3"
   },
   "2300078": {
     "name": "Slime des profondeurs",
@@ -10000,15 +10027,24 @@
   },
   "2300090": {
     "name": "Emon englouti",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendance",
+    "dungeonId": 610017,
+    "tier": "Niveau 4"
   },
   "2300091": {
     "name": "Pydeon des profondeurs",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendance",
+    "dungeonId": 610017,
+    "tier": "Niveau 4"
   },
   "2300092": {
     "name": "Ellyde chantant",
-    "isBoss": true
+    "isBoss": true,
+    "category": "Transcendance",
+    "dungeonId": 610017,
+    "tier": "Niveau 4"
   },
   "2300093": {
     "name": "Slime des profondeurs",
@@ -11561,42 +11597,42 @@
     "name": "Askran",
     "isBoss": true,
     "category": "Transcendence",
-    "tier": "Niveau 3",
+    "tier": "Niveau 2",
     "dungeonId": 610032
   },
   "2300443": {
     "name": "Incomplete Braunt",
     "isBoss": true,
     "category": "Transcendence",
-    "tier": "Niveau 3",
+    "tier": "Niveau 2",
     "dungeonId": 610032
   },
   "2300444": {
     "name": "Mad Klominster",
     "isBoss": true,
     "category": "Transcendence",
-    "tier": "Niveau 3",
+    "tier": "Niveau 2",
     "dungeonId": 610032
   },
   "2300445": {
     "name": "Askran",
     "isBoss": true,
     "category": "Transcendence",
-    "tier": "Niveau 4",
+    "tier": "Niveau 3",
     "dungeonId": 610033
   },
   "2300446": {
     "name": "Incomplete Braunt",
     "isBoss": true,
     "category": "Transcendence",
-    "tier": "Niveau 4",
+    "tier": "Niveau 3",
     "dungeonId": 610033
   },
   "2300447": {
     "name": "Mad Klominster",
     "isBoss": true,
     "category": "Transcendence",
-    "tier": "Niveau 4",
+    "tier": "Niveau 3",
     "dungeonId": 610033
   },
   "2300448": {
@@ -18037,7 +18073,7 @@
     "name": "Atiel",
     "isBoss": true,
     "category": "Transcendance",
-    "tier": "Niveau 3",
+    "tier": "Niveau 2",
     "dungeonId": 600055
   },
   "2340602": {
@@ -18096,14 +18132,14 @@
     "name": "Nazmun",
     "isBoss": true,
     "category": "Transcendance",
-    "tier": "Niveau 3",
+    "tier": "Niveau 2",
     "dungeonId": 600055
   },
   "2340616": {
     "name": "Gelcos",
     "isBoss": true,
     "category": "Transcendance",
-    "tier": "Niveau 3",
+    "tier": "Niveau 2",
     "dungeonId": 600055
   },
   "2340617": {
@@ -18306,7 +18342,7 @@
     "name": "Atiel",
     "isBoss": true,
     "category": "Transcendance",
-    "tier": "Niveau 6",
+    "tier": "Niveau 3",
     "dungeonId": 600058
   },
   "2343602": {
@@ -18365,14 +18401,14 @@
     "name": "Nazmun",
     "isBoss": true,
     "category": "Transcendance",
-    "tier": "Niveau 6",
+    "tier": "Niveau 3",
     "dungeonId": 600058
   },
   "2343616": {
     "name": "Gelcos",
     "isBoss": true,
     "category": "Transcendance",
-    "tier": "Niveau 6",
+    "tier": "Niveau 3",
     "dungeonId": 600058
   },
   "2343617": {
@@ -18619,7 +18655,7 @@
     "name": "Atiel",
     "isBoss": true,
     "category": "Transcendance",
-    "tier": "Niveau 9",
+    "tier": "Niveau 4",
     "dungeonId": 610052
   },
   "2346602": {
@@ -18678,14 +18714,14 @@
     "name": "Nazmun",
     "isBoss": true,
     "category": "Transcendance",
-    "tier": "Niveau 9",
+    "tier": "Niveau 4",
     "dungeonId": 610052
   },
   "2346616": {
     "name": "Gelcos",
     "isBoss": true,
     "category": "Transcendance",
-    "tier": "Niveau 9",
+    "tier": "Niveau 4",
     "dungeonId": 610052
   },
   "2346617": {
@@ -18864,21 +18900,21 @@
     "name": "Siliator du mensonge",
     "isBoss": true,
     "category": "Transcendance",
-    "tier": "Niveau 3",
+    "tier": "Niveau 2",
     "dungeonId": 600065
   },
   "2350708": {
     "name": "Ruthilis de la douleur",
     "isBoss": true,
     "category": "Transcendance",
-    "tier": "Niveau 3",
+    "tier": "Niveau 2",
     "dungeonId": 600065
   },
   "2350709": {
     "name": "Talisra du Néant",
     "isBoss": true,
     "category": "Transcendance",
-    "tier": "Niveau 3",
+    "tier": "Niveau 2",
     "dungeonId": 600065
   },
   "2350710": {
@@ -19001,21 +19037,21 @@
     "name": "Siliator du mensonge",
     "isBoss": true,
     "category": "Transcendance",
-    "tier": "Niveau 6",
+    "tier": "Niveau 3",
     "dungeonId": 600068
   },
   "2353708": {
     "name": "Ruthilis de la douleur",
     "isBoss": true,
     "category": "Transcendance",
-    "tier": "Niveau 6",
+    "tier": "Niveau 3",
     "dungeonId": 600068
   },
   "2353709": {
     "name": "Talisra du Néant",
     "isBoss": true,
     "category": "Transcendance",
-    "tier": "Niveau 6",
+    "tier": "Niveau 3",
     "dungeonId": 600068
   },
   "2353710": {
@@ -19142,21 +19178,21 @@
     "name": "Siliator du mensonge",
     "isBoss": true,
     "category": "Transcendance",
-    "tier": "Niveau 9",
+    "tier": "Niveau 4",
     "dungeonId": 610062
   },
   "2356708": {
     "name": "Ruthilis de la douleur",
     "isBoss": true,
     "category": "Transcendance",
-    "tier": "Niveau 9",
+    "tier": "Niveau 4",
     "dungeonId": 610062
   },
   "2356709": {
     "name": "Talisra du Néant",
     "isBoss": true,
     "category": "Transcendance",
-    "tier": "Niveau 9",
+    "tier": "Niveau 4",
     "dungeonId": 610062
   },
   "2356710": {

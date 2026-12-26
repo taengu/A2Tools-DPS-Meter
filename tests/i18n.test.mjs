@@ -108,13 +108,19 @@ test("built UI resources support language switching and English game-data fallba
   // Exploration / Normal / Hard.
   assert.equal(window.i18n.getDungeonLabel(610011), "Submerged Life Temple (Stage 2)");
   assert.equal(window.i18n.getDungeonLabel(610052), "Deus Research Base (Stage 4)");
-  // Deus and Arkanis: the game's Stages 1-4, which the table numbers 1, 3, 6, 9.
+  // Deus and Arkanis: the game's Stages 1-4 (PartyDungeonLevel), whose names number 1, 3, 6, 9.
   assert.equal(window.i18n.getDungeonLabel(600068), "Shattered Arkanis (Stage 3)");
   assert.equal(window.i18n.getDungeonLabel(610062), "Shattered Arkanis (Stage 4)");
   assert.equal(window.i18n.getDungeonLabel(610012), "Submerged Life Temple (Stage 3)", "already 1-4: unchanged");
-  // Noiran's Hidden Legacy: the table lacks its Stage 2 (610031); its 3 and 4 stay 3 and 4.
-  assert.equal(window.i18n.getDungeonLabel(610032), "Noiran's Hidden Legacy (Stage 3)");
-  assert.equal(window.i18n.getDungeonLabel(610033), "Noiran's Hidden Legacy (Stage 4)");
+  // Noiran's Hidden Legacy: the game's Stages 1-3 are _G_01, _G_03 and _G_04
+  // (PartyDungeonLevel); _G_02 (610031) was Stage 2 until 2026-11-11.
+  assert.equal(window.i18n.getDungeonLabel(610031), "Noiran's Hidden Legacy (Stage 2)");
+  assert.equal(window.i18n.getDungeonLabel(610032), "Noiran's Hidden Legacy (Stage 2)");
+  assert.equal(window.i18n.getDungeonLabel(610033), "Noiran's Hidden Legacy (Stage 3)");
+  // Korea's and Taiwan's second Submerged Life Temple (SunkenTemple_E_Group,
+  // _G_05 to _G_08) has its own Stages 1-4.
+  assert.equal(window.i18n.getDungeonLabel(610014), "Submerged Life Temple (Stage 1)");
+  assert.equal(window.i18n.getDungeonLabel(610017), "Submerged Life Temple (Stage 4)");
   // Conquest dungeons keep their labels.
   assert.equal(window.i18n.getDungeonLabel(600072), "Vakron Sky Island (Normal)");
   assert.equal(window.i18n.getDungeonLabel(600004), "Krao Cave (Hard)");

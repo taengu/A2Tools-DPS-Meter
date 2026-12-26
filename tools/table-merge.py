@@ -42,6 +42,11 @@ def table(name):
     return json.loads((TW / f"{name}.json").read_text(encoding="utf-8"))["Properties"]["Data"]
 
 
+def global_table(name):
+    path = GLOBAL / f"{name}.json" if GLOBAL else None
+    return json.loads(path.read_text(encoding="utf-8"))["Properties"]["Data"] if path and path.is_file() else []
+
+
 def l10n(folder, lang):
     path = folder / "L10N" / lang / "L10NString.json"
     return json.loads(path.read_text(encoding="utf-8"))["Entries"] if path.is_file() else {}
@@ -238,12 +243,36 @@ for nid, e in listed.items():
                     words.setdefault((field, e[field]), {}).setdefault(lang, other)
 
 
+# Transcendence stages as the game numbers them: PartyDungeonLevel's
+# DungeonLevel per instance (a group's Stage 1-4, DeusCenter_G_01/03/06/09 in
+# Korea and Taiwan), not the _G_ suffix. The TW client's first: Korea's and
+# Taiwan's stages, which Global's were too before its Season 2 patch
+# (2026-12-16; the frontend's STAGE_RENUMBERING has Global's from then). Then
+# Global's for instances only it lists. Test_01 holds unused rows, and an
+# instance listed at several levels (KraoCave_G_01 as 1-20) has no one stage.
+def stage_levels():
+    levels = {}
+    for rows, dungeon_rows in ((table("PartyDungeonLevel"), dungeons), (global_table("PartyDungeonLevel"), global_table("Dungeon"))):
+        ids = {r["Name"]: r["ID"]["Value"] for r in dungeon_rows}
+        seen = {}
+        for r in rows:
+            if r["Group"] != "Test_01" and r["DungeonName"] in ids:
+                seen.setdefault(ids[r["DungeonName"]], set()).add(r["DungeonLevel"])
+        for did, found in seen.items():
+            if len(found) == 1 and did not in levels:
+                levels[did] = found.pop()
+    return levels
+
+
+STAGE_LEVELS = stage_levels()
+
+
 def link(name):
     """(dungeon id, category, tier) for a new boss, from its internal name."""
     m = re.match(r"NightMare_.+_(\d{3})$", name)
     if m and 1 <= int(m.group(1)) <= 10:
         return 200003, "Nightmare", f"Level {int(m.group(1))}"
-    m = re.match(r"M_PD_([A-Za-z]+)_.*?_Grade(\d)$", name)
+    m = re.match(r"M_PD_([A-Za-z]+)_.*?_Grade(\d+)$", name)
     if m:
         for dname, r in dungeon_by_name.items():
             if dname.startswith(m.group(1)) and dname.endswith(f"_G_{int(m.group(2)):02d}"):
@@ -300,6 +329,25 @@ for did, (category, tier, ids) in LATE_LINKS.items():
             entry["category"] = words.get(("category", category), {}).get(lang, category)
             entry["tier"] = words.get(("tier", tier), {}).get(lang, tier)
             entry["dungeonId"] = did
+# Transcendence bosses listed before their stage was (SunkenTemple_G_05-08,
+# Korea's and Taiwan's second Submerged Life Temple, 610014-610017): linked
+# once the stage is in PartyDungeonLevel. The tier is set below.
+late_stage_links = 0
+for r in table("NpcData"):
+    nid = str(r["ID"]["Value"])
+    if nid not in listed or listed[nid].get("dungeonId"):
+        continue
+    if r.get("NpcSubType") not in ("ENpcSubType::HeroMonster", "ENpcSubType::RvRHeroMonster"):
+        continue
+    where = link(r["Name"])
+    if not where or where[1] != "Transcendence" or where[0] not in STAGE_LEVELS:
+        continue
+    for lang in LANGS:
+        entry = npc_files[lang][0].get(nid)
+        if entry is not None:
+            entry["category"] = words.get(("category", "Transcendence"), {}).get(lang, "Transcendence")
+            entry["dungeonId"] = where[0]
+    late_stage_links += 1
 for lang, (d, nl, tr) in npc_files.items():
     save(I18N / "npcs" / f"{lang}.json", by_id(d), nl, tr)
 # Apply the overrides to both existing entries and candidates added above.
@@ -346,9 +394,10 @@ print(f"skills +{added_skills}, buffs +{added_buffs}")
 
 # --- Transcendence and Sanctuary tiers ----------------------------------------
 # One rule each, from the dungeon the boss is in: Transcendence is "Stage" with
-# the game's grade (DeusCenter_G_06 is Stage 6; the listed data had squeezed
-# grades 1, 3, 6, 9 into Stages 1-4 for two dungeons and not for the others),
-# Sanctuary the dungeon's difficulty. A dungeon the client no longer lists
+# the stage the game gives the instance (STAGE_LEVELS: DeusCenter_G_06 is
+# Stage 3), else its _G_ grade (Noiran's 610031, no longer listed: Stage 2
+# until 2026-11-11, when _G_03 took its place), Sanctuary the dungeon's
+# difficulty. A dungeon the client no longer lists
 # keeps what it had (Abyssal Forge Hard, 600083).
 STAGE = {"de": "Stufe {n}", "en": "Stage {n}", "es": "Fase {n}", "fr": "Niveau {n}", "ja": "{n}段階",
          "ko": "{n}단계", "pt": "Etapa {n}", "ru": "Этап {n}", "zh-Hans": "第{n}阶段", "zh-Hant": "第{n}階段"}
@@ -374,7 +423,9 @@ for nid, e in npc_files["en"][0].items():
         continue
     row = dungeon_by_id.get(did)
     tier = None
-    if category == "Transcendence":
+    if category == "Transcendence" and did in STAGE_LEVELS:
+        tier = ("stage", STAGE_LEVELS[did])
+    elif category == "Transcendence":
         m = re.search(r"_G_(\d+)$", row["Name"]) if row else None
         m = m or re.search(r"_Grade(\d+)$", (npc_rows.get(int(nid)) or {}).get("Name", ""))
         if m:
@@ -397,4 +448,4 @@ for nid, e in npc_files["en"][0].items():
             retiered += lang == "en"
 for lang, (d, nl, tr) in npc_files.items():
     save(I18N / "npcs" / f"{lang}.json", d, nl, tr)
-print(f"Transcendence and Sanctuary tiers set on {retiered} bosses")
+print(f"Transcendence and Sanctuary tiers set on {retiered} bosses ({late_stage_links} listed bosses linked to their stage)")

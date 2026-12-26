@@ -9820,15 +9820,24 @@
   },
   "2300045": {
     "name": "沉没的艾蒙",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610014,
+    "tier": "第1阶段"
   },
   "2300046": {
     "name": "深海帕伊迪温",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610014,
+    "tier": "第1阶段"
   },
   "2300047": {
     "name": "唱歌的艾拉伊德",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610014,
+    "tier": "第1阶段"
   },
   "2300048": {
     "name": "深海史莱姆",
@@ -9880,15 +9889,24 @@
   },
   "2300060": {
     "name": "沉没的艾蒙",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610015,
+    "tier": "第2阶段"
   },
   "2300061": {
     "name": "深海帕伊迪温",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610015,
+    "tier": "第2阶段"
   },
   "2300062": {
     "name": "唱歌的艾拉伊德",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610015,
+    "tier": "第2阶段"
   },
   "2300063": {
     "name": "深海史莱姆",
@@ -9940,15 +9958,24 @@
   },
   "2300075": {
     "name": "沉没的艾蒙",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610016,
+    "tier": "第3阶段"
   },
   "2300076": {
     "name": "深海帕伊迪温",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610016,
+    "tier": "第3阶段"
   },
   "2300077": {
     "name": "唱歌的艾拉伊德",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610016,
+    "tier": "第3阶段"
   },
   "2300078": {
     "name": "深海史莱姆",
@@ -10000,15 +10027,24 @@
   },
   "2300090": {
     "name": "沉没的艾蒙",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610017,
+    "tier": "第4阶段"
   },
   "2300091": {
     "name": "深海帕伊迪温",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610017,
+    "tier": "第4阶段"
   },
   "2300092": {
     "name": "唱歌的艾拉伊德",
-    "isBoss": true
+    "isBoss": true,
+    "category": "超越",
+    "dungeonId": 610017,
+    "tier": "第4阶段"
   },
   "2300093": {
     "name": "深海史莱姆",
@@ -11561,42 +11597,42 @@
     "name": "阿斯克蓝",
     "isBoss": true,
     "category": "超越",
-    "tier": "第3阶段",
+    "tier": "第2阶段",
     "dungeonId": 610032
   },
   "2300443": {
     "name": "不完整的布劳恩特",
     "isBoss": true,
     "category": "超越",
-    "tier": "第3阶段",
+    "tier": "第2阶段",
     "dungeonId": 610032
   },
   "2300444": {
     "name": "狂气克罗明斯特",
     "isBoss": true,
     "category": "超越",
-    "tier": "第3阶段",
+    "tier": "第2阶段",
     "dungeonId": 610032
   },
   "2300445": {
     "name": "阿斯克蓝",
     "isBoss": true,
     "category": "超越",
-    "tier": "第4阶段",
+    "tier": "第3阶段",
     "dungeonId": 610033
   },
   "2300446": {
     "name": "不完整的布劳恩特",
     "isBoss": true,
     "category": "超越",
-    "tier": "第4阶段",
+    "tier": "第3阶段",
     "dungeonId": 610033
   },
   "2300447": {
     "name": "狂气克罗明斯特",
     "isBoss": true,
     "category": "超越",
-    "tier": "第4阶段",
+    "tier": "第3阶段",
     "dungeonId": 610033
   },
   "2300448": {
@@ -18037,7 +18073,7 @@
     "name": "亚提埃尔",
     "isBoss": true,
     "category": "超越",
-    "tier": "第3阶段",
+    "tier": "第2阶段",
     "dungeonId": 600055
   },
   "2340602": {
@@ -18096,14 +18132,14 @@
     "name": "纳兹文",
     "isBoss": true,
     "category": "超越",
-    "tier": "第3阶段",
+    "tier": "第2阶段",
     "dungeonId": 600055
   },
   "2340616": {
     "name": "格尔阔斯",
     "isBoss": true,
     "category": "超越",
-    "tier": "第3阶段",
+    "tier": "第2阶段",
     "dungeonId": 600055
   },
   "2340617": {
@@ -18306,7 +18342,7 @@
     "name": "亚提埃尔",
     "isBoss": true,
     "category": "超越",
-    "tier": "第6阶段",
+    "tier": "第3阶段",
     "dungeonId": 600058
   },
   "2343602": {
@@ -18365,14 +18401,14 @@
     "name": "纳兹文",
     "isBoss": true,
     "category": "超越",
-    "tier": "第6阶段",
+    "tier": "第3阶段",
     "dungeonId": 600058
   },
   "2343616": {
     "name": "格尔阔斯",
     "isBoss": true,
     "category": "超越",
-    "tier": "第6阶段",
+    "tier": "第3阶段",
     "dungeonId": 600058
   },
   "2343617": {
@@ -18619,7 +18655,7 @@
     "name": "亚提埃尔",
     "isBoss": true,
     "category": "超越",
-    "tier": "第9阶段",
+    "tier": "第4阶段",
     "dungeonId": 610052
   },
   "2346602": {
@@ -18678,14 +18714,14 @@
     "name": "纳兹文",
     "isBoss": true,
     "category": "超越",
-    "tier": "第9阶段",
+    "tier": "第4阶段",
     "dungeonId": 610052
   },
   "2346616": {
     "name": "格尔阔斯",
     "isBoss": true,
     "category": "超越",
-    "tier": "第9阶段",
+    "tier": "第4阶段",
     "dungeonId": 610052
   },
   "2346617": {
@@ -18864,21 +18900,21 @@
     "name": "谎言席利亚多尔",
     "isBoss": true,
     "category": "超越",
-    "tier": "第3阶段",
+    "tier": "第2阶段",
     "dungeonId": 600065
   },
   "2350708": {
     "name": "痛苦路堤里斯",
     "isBoss": true,
     "category": "超越",
-    "tier": "第3阶段",
+    "tier": "第2阶段",
     "dungeonId": 600065
   },
   "2350709": {
     "name": "空虚塔里斯拉",
     "isBoss": true,
     "category": "超越",
-    "tier": "第3阶段",
+    "tier": "第2阶段",
     "dungeonId": 600065
   },
   "2350710": {
@@ -19001,21 +19037,21 @@
     "name": "谎言席利亚多尔",
     "isBoss": true,
     "category": "超越",
-    "tier": "第6阶段",
+    "tier": "第3阶段",
     "dungeonId": 600068
   },
   "2353708": {
     "name": "痛苦路堤里斯",
     "isBoss": true,
     "category": "超越",
-    "tier": "第6阶段",
+    "tier": "第3阶段",
     "dungeonId": 600068
   },
   "2353709": {
     "name": "空虚塔里斯拉",
     "isBoss": true,
     "category": "超越",
-    "tier": "第6阶段",
+    "tier": "第3阶段",
     "dungeonId": 600068
   },
   "2353710": {
@@ -19142,21 +19178,21 @@
     "name": "谎言席利亚多尔",
     "isBoss": true,
     "category": "超越",
-    "tier": "第9阶段",
+    "tier": "第4阶段",
     "dungeonId": 610062
   },
   "2356708": {
     "name": "痛苦路堤里斯",
     "isBoss": true,
     "category": "超越",
-    "tier": "第9阶段",
+    "tier": "第4阶段",
     "dungeonId": 610062
   },
   "2356709": {
     "name": "空虚塔里斯拉",
     "isBoss": true,
     "category": "超越",
-    "tier": "第9阶段",
+    "tier": "第4阶段",
     "dungeonId": 610062
   },
   "2356710": {
