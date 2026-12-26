@@ -116,11 +116,12 @@ FINAL_BOSS_OVERRIDES = {
     600081: (2301038,),  # Abyssal Forge Easy
     600082: (2301014,),  # Abyssal Forge Normal
     600083: (2300290,),  # Abyssal Forge Hard
-    # Uploaded runs end on Solemn Valkan (a2tools.app, 2026-12-26); the named
-    # Grade 2 fallback had Afflicted Bakarma, whose MapEvent is the last one.
-    600121: (2301303,),  # Cradle of Nihility Exploration: Solemn Valkan
-    600122: (2311303,),  # Cradle of Nihility Conquest [Normal]
-    600123: (2321303,),  # Cradle of Nihility Conquest [Hard]
+    # The MapEvent's last objective is Afflicted Bakarma's (KillSpawner
+    # CradleNihility_Single_Boss_1 = 2301301), after Multiverse Veltiras and
+    # Solemn Valkan; uploaded runs end there too (340 of 344 in 600121).
+    600121: (2301301,),  # Cradle of Nihility Exploration: Afflicted Bakarma
+    600122: (2311301,),  # Cradle of Nihility Conquest [Normal]
+    600123: (2321301,),  # Cradle of Nihility Conquest [Hard]
     620011: (2301208,),  # Corroded Decontamination Facility Normal
     620021: (2301060, 2301061),  # Chalice of Muspel Hard
     620022: (2301090, 2301091),  # Chalice of Muspel Normal
@@ -135,6 +136,74 @@ FINAL_BOSS_OVERRIDES = {
     620025: (2301113, 2301115),  # Snowfield of Sorrow Advanced: Deltras
     620026: (2301143, 2301145),  # Snowfield of Sorrow Normal
     620027: (2301163, 2301165),  # Snowfield of Sorrow Easy
+    # The last required kill objective of each instance's MapEvent (TW client
+    # 2026-12-26: Data/MapEvent, a KillSpawner's NPCs from the map's MapData),
+    # where the named Grade 2 fallback marked other bosses or none. Uploaded
+    # runs end on the same boss wherever there are any (a2tools.app,
+    # 2026-12-27). Ascension Trial: Dodori and Duduri take turns by week.
+    600002: (2310171, 2310172, 2310173, 2310174,),  # Krao Cave exploration: Ultimate Berk
+    600003: (2300172, 2300173, 2300174, 2330171,),  # Krao Cave: Ultimate Berk
+    600004: (2320171, 2320172, 2320173, 2320174,),  # Krao Cave hard: Ultimate Berk
+    600011: (2310218,),  # Urugugu Canyon: Divine Auldor
+    600013: (2320218,),  # Urugugu Canyon: Divine Auldor
+    600021: (2310371,),  # Fire Temple: Kromede's Desire
+    600023: (2320371,),  # Fire Temple: Kromede's Desire
+    600025: (2350315,),  # Fire Temple normal: Kromede's Desire
+    600031: (2310471,),  # Draupnir: Transcendent Bakarma
+    600033: (2320471,),  # Draupnir: Transcendent Bakarma
+    600041: (2300509,),  # Dying Dramata's Nest: Decaying Durvati
+    600042: (2310509,),  # Dying Dramata's Nest: Decaying Durvati
+    600051: (2300601,),  # Deus Research Base: Atiel
+    600071: (2310812,),  # Vakron Sky Island: Vakron
+    600073: (2320812,),  # Vakron Sky Island: Vakron
+    600074: (2300582,),  # Vakron Sky Island normal: Vakron
+    600084: (2301079,),  # Sanctuary: Eternal Ludra
+    600091: (2310910,),  # Ferocious Horn Den exploration: Ferocious Horn Nuakum
+    600093: (2320910,),  # Ferocious Horn Den hard: Ferocious Horn Nuakum
+    600131: (2301403,),  # Hall of Illusion exploration: Nathara
+    600132: (2311403,),  # Hall of Illusion normal: Nathara
+    600133: (2321403,),  # Hall of Illusion hard: Nathara
+    600141: (2300188,),  # Azure Breath Island exploration: Awakened Alturadon
+    600142: (2300200,),  # Azure Breath Island normal: Awakened Alturadon
+    600143: (2300243,),  # Azure Breath Island hard: Awakened Alturadon
+    600144: (2301603,),  # Dungeon Exploration: Basilus the False
+    600145: (2301703,),  # Dungeon Conquest [Normal]: Basilus the False
+    600146: (2301723,),  # Dungeon Conquest [Hard]: Basilus the False
+    600161: (2300407,),  # Consumed Deus Research Base exploration: Prideful Atiel
+    600162: (2301748,),  # Consumed Deus Research Base normal: Prideful Atiel
+    600163: (2300481,),  # Consumed Deus Research Base hard: Prideful Atiel
+    600192: (2300948,),  # Fanatical Urugugu Canyon normal: Resurrected Auldor
+    600193: (2300970,),  # Fanatical Urugugu Canyon hard: Resurrected Auldor
+    610010: (2301501,),  # Submerged Life Temple: Submerged Emon
+    610011: (2300000,),  # Submerged Life Temple: Submerged Emon
+    610012: (2300015,),  # Submerged Life Temple: Submerged Emon
+    610013: (2300030,),  # Submerged Life Temple: Submerged Emon
+    610014: (2300045,),  # Submerged Life Temple: Submerged Emon
+    610015: (2300060,),  # Submerged Life Temple: Submerged Emon
+    610016: (2300075,),  # Submerged Life Temple: Submerged Emon
+    610017: (2300090,),  # Submerged Life Temple: Submerged Emon
+    610018: (2300116,),  # Submerged Life Temple: Submerged Emon
+    610019: (2300131,),  # Submerged Life Temple: Submerged Emon
+    610020: (2300261,),  # Mirror of Scarlet Desire: Kromede's Desolation
+    610021: (2300317,),  # Mirror of Scarlet Desire: Kromede's Desolation
+    610022: (2300336,),  # Mirror of Scarlet Desire: Kromede's Desolation
+    610023: (2300355,),  # Mirror of Scarlet Desire: Kromede's Desolation
+    610030: (2300436,),  # Noiran's Hidden Legacy: Askran
+    610031: (2300439,),  # Noiran's Hidden Legacy: Askran
+    610032: (2300442,),  # Noiran's Hidden Legacy: Askran
+    610033: (2300445,),  # Noiran's Hidden Legacy: Askran
+    610044: (2300155,),  # Dying Dramata's Nest hard: Decaying Durvati
+    610070: (2300475,),  # Abyssal Horn Den: Gargaum
+    610071: (2300493,),  # Abyssal Horn Den: Gargaum
+    610072: (2300529,),  # Abyssal Horn Den: Gargaum
+    610073: (2300546,),  # Abyssal Horn Den: Gargaum
+    610110: (2300792,),  # Eracus Ruins: Tyrant Ulmar
+    610111: (2300890,),  # Eracus Ruins: Tyrant Ulmar
+    610112: (2300924,),  # Eracus Ruins: Tyrant Ulmar
+    910031: (2701853, 2701854),  # Ascension Trial Easy: Featherstorm Duduri / Watchful Raptor Dodori
+    910032: (2701841, 2701842),  # Ascension Trial Normal: Featherstorm Duduri / Watchful Raptor Dodori
+    910033: (2701829, 2701830),  # Ascension Trial Hard: Featherstorm Duduri / Watchful Raptor Dodori
+    910034: (2701774, 2701788),  # Ascension Trial Extreme: Featherstorm Duduri / Watchful Raptor Dodori
 }
 # Bosses listed before their dungeon was (named, never linked): link them
 # when it comes. Chalice of Muspel Easy (MusphelHolyGrail_03, TW client
