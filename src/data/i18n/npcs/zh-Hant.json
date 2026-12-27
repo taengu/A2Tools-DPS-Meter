@@ -13520,17 +13520,23 @@
   "2301071": {
     "name": "隔絕者拉胡",
     "isBoss": true,
-    "category": "聖域"
+    "category": "聖域",
+    "dungeonId": 600084,
+    "tier": "挑戰"
   },
   "2301072": {
     "name": "深淵翅膀凱圖",
     "isBoss": true,
-    "category": "聖域"
+    "category": "聖域",
+    "dungeonId": 600084,
+    "tier": "挑戰"
   },
   "2301073": {
     "name": "中央深淵融合爐",
     "isBoss": true,
-    "category": "聖域"
+    "category": "聖域",
+    "dungeonId": 600084,
+    "tier": "挑戰"
   },
   "2301074": {
     "name": "深淵輔助融合爐",
@@ -13555,7 +13561,9 @@
   "2301079": {
     "name": "永劫盧德萊",
     "isBoss": true,
-    "category": "聖域"
+    "category": "聖域",
+    "dungeonId": 600084,
+    "tier": "挑戰"
   },
   "2301080": {
     "name": "變異的精銳指揮官",

@@ -286,7 +286,7 @@ def link(name):
                 return r["ID"]["Value"], "Transcendence", f"Stage {int(m.group(2))}"
     # A mode named after the dungeon (M_PD_ReforgedAbyss_Easy_...: Ludra's
     # Easy, 2026-11-18); a raid's bosses are Sanctuary bosses, as the listed are.
-    m = re.match(r"M_PD_([A-Za-z]+)_(Easy|Normal|Hard)_", name)
+    m = re.match(r"M_PD_([A-Za-z]+)_(Easy|Normal|Hard|Chal)_", name)
     if m and f"{m.group(1)}_{m.group(2)}" in dungeon_by_name:
         r = dungeon_by_name[f"{m.group(1)}_{m.group(2)}"]
         return r["ID"]["Value"], "Sanctuary" if r["DungeonType"] == "EDungeonType::Raid" else "Dungeon", None
@@ -338,7 +338,10 @@ for did, (category, tier, ids) in LATE_LINKS.items():
             entry["dungeonId"] = did
 # Transcendence bosses listed before their stage was (SunkenTemple_G_05-08,
 # Korea's and Taiwan's second Submerged Life Temple, 610014-610017): linked
-# once the stage is in PartyDungeonLevel. The tier is set below.
+# once the stage is in PartyDungeonLevel; and a raid's bosses listed before
+# their mode was (Ludra's Challenge, ReforgedAbyss_Chal 600084: its fights
+# counted as open world, so History kept them only for a known you). The
+# tier is set below.
 late_stage_links = 0
 for r in table("NpcData"):
     nid = str(r["ID"]["Value"])
@@ -347,12 +350,14 @@ for r in table("NpcData"):
     if r.get("NpcSubType") not in ("ENpcSubType::HeroMonster", "ENpcSubType::RvRHeroMonster"):
         continue
     where = link(r["Name"])
-    if not where or where[1] != "Transcendence" or where[0] not in STAGE_LEVELS:
+    stage = bool(where) and where[1] == "Transcendence" and where[0] in STAGE_LEVELS
+    raid = bool(where) and where[1] == "Sanctuary" and listed[nid].get("category") == "Sanctuary"
+    if not stage and not raid:
         continue
     for lang in LANGS:
         entry = npc_files[lang][0].get(nid)
         if entry is not None:
-            entry["category"] = words.get(("category", "Transcendence"), {}).get(lang, "Transcendence")
+            entry["category"] = words.get(("category", where[1]), {}).get(lang, where[1])
             entry["dungeonId"] = where[0]
     late_stage_links += 1
 for lang, (d, nl, tr) in npc_files.items():
@@ -416,6 +421,8 @@ LEVELS = {
     "Hard": {"de": "Schwer", "en": "Hard", "es": "Difícil", "fr": "Difficile", "ja": "難しい", "ko": "어려움", "pt": "Difícil",
              "ru": "Сложный", "zh-Hans": "困难", "zh-Hant": "困難"},
 }
+# Ludra's Challenge (ReforgedAbyss_Chal, DungeonDifficulty None): the game's word.
+LEVELS["Challenge"] = texts("String_UI_PARTYDUNGEON_RAID_DIFFICULTY_CHALLENGE_body") or {lang: "Challenge" for lang in LANGS}
 LEVEL_OF = {"EDungeonDifficulty::Easy": "Easy", "EDungeonDifficulty::Normal": "Normal",
             "EDungeonDifficulty::Advanced": "Hard", "EDungeonDifficulty::Hard": "Hard"}
 # Sanctuaries the TW client no longer lists: Abyssal Forge Hard (Ludra Hard, Global).
@@ -448,6 +455,8 @@ for nid, e in npc_files["en"][0].items():
         m = m or re.search(r"_Grade(\d+)$", (npc_rows.get(int(nid)) or {}).get("Name", ""))
         if m:
             tier = ("stage", int(m.group(1)))
+    elif row and row["Name"].endswith("_Chal"):
+        tier = ("level", "Challenge")
     elif row and row.get("DungeonDifficulty") in LEVEL_OF:
         tier = ("level", LEVEL_OF[row["DungeonDifficulty"]])
     elif did in KNOWN_LEVELS:

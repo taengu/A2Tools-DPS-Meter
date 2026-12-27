@@ -13520,17 +13520,23 @@
   "2301071": {
     "name": "Rahu aislado",
     "isBoss": true,
-    "category": "Santuario"
+    "category": "Santuario",
+    "dungeonId": 600084,
+    "tier": "Desafío"
   },
   "2301072": {
     "name": "Alas abismales Ketu",
     "isBoss": true,
-    "category": "Santuario"
+    "category": "Santuario",
+    "dungeonId": 600084,
+    "tier": "Desafío"
   },
   "2301073": {
     "name": "Reactor de fusión abismal central",
     "isBoss": true,
-    "category": "Santuario"
+    "category": "Santuario",
+    "dungeonId": 600084,
+    "tier": "Desafío"
   },
   "2301074": {
     "name": "Reactor de fusión auxiliar abismal",
@@ -13555,7 +13561,9 @@
   "2301079": {
     "name": "Ludra de la eternidad",
     "isBoss": true,
-    "category": "Santuario"
+    "category": "Santuario",
+    "dungeonId": 600084,
+    "tier": "Desafío"
   },
   "2301080": {
     "name": "Jefe de élite mutado",

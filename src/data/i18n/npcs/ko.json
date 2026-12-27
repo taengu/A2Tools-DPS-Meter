@@ -13520,17 +13520,23 @@
   "2301071": {
     "name": "이격의 라후",
     "isBoss": true,
-    "category": "성역"
+    "category": "성역",
+    "dungeonId": 600084,
+    "tier": "챌린지"
   },
   "2301072": {
     "name": "심연의 날개 케투",
     "isBoss": true,
-    "category": "성역"
+    "category": "성역",
+    "dungeonId": 600084,
+    "tier": "챌린지"
   },
   "2301073": {
     "name": "중앙 심연 융합로",
     "isBoss": true,
-    "category": "성역"
+    "category": "성역",
+    "dungeonId": 600084,
+    "tier": "챌린지"
   },
   "2301074": {
     "name": "심연 보조 융합로",
@@ -13555,7 +13561,9 @@
   "2301079": {
     "name": "영겁의 루드라",
     "isBoss": true,
-    "category": "성역"
+    "category": "성역",
+    "dungeonId": 600084,
+    "tier": "챌린지"
   },
   "2301080": {
     "name": "변이된 정예 지휘관",

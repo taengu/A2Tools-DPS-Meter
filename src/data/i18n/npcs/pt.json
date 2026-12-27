@@ -13520,17 +13520,23 @@
   "2301071": {
     "name": "Rahu da Disjunção",
     "isBoss": true,
-    "category": "Santuário"
+    "category": "Santuário",
+    "dungeonId": 600084,
+    "tier": "Desafio"
   },
   "2301072": {
     "name": "Asas Abissais Ketu",
     "isBoss": true,
-    "category": "Santuário"
+    "category": "Santuário",
+    "dungeonId": 600084,
+    "tier": "Desafio"
   },
   "2301073": {
     "name": "Reator de Fusão Central Abissal",
     "isBoss": true,
-    "category": "Santuário"
+    "category": "Santuário",
+    "dungeonId": 600084,
+    "tier": "Desafio"
   },
   "2301074": {
     "name": "Reator de Fusão Auxiliar Abissal",
@@ -13555,7 +13561,9 @@
   "2301079": {
     "name": "Ludra da Eternidade",
     "isBoss": true,
-    "category": "Santuário"
+    "category": "Santuário",
+    "dungeonId": 600084,
+    "tier": "Desafio"
   },
   "2301080": {
     "name": "Comandante de Elite Mutante",

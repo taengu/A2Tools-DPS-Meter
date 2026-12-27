@@ -13520,17 +13520,23 @@
   "2301071": {
     "name": "Rahu de la disjonction",
     "isBoss": true,
-    "category": "Zone sacrée"
+    "category": "Zone sacrée",
+    "dungeonId": 600084,
+    "tier": "Défi"
   },
   "2301072": {
     "name": "Ketu aux ailes d'Abîme",
     "isBoss": true,
-    "category": "Zone sacrée"
+    "category": "Zone sacrée",
+    "dungeonId": 600084,
+    "tier": "Défi"
   },
   "2301073": {
     "name": "Réacteur à fusion central d'Abîme",
     "isBoss": true,
-    "category": "Zone sacrée"
+    "category": "Zone sacrée",
+    "dungeonId": 600084,
+    "tier": "Défi"
   },
   "2301074": {
     "name": "Réacteur à fusion auxiliaire d'Abîme",
@@ -13555,7 +13561,9 @@
   "2301079": {
     "name": "Ludra de perpétuité",
     "isBoss": true,
-    "category": "Zone sacrée"
+    "category": "Zone sacrée",
+    "dungeonId": 600084,
+    "tier": "Défi"
   },
   "2301080": {
     "name": "Commandant d'élite mutant",

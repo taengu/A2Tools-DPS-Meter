@@ -13520,17 +13520,23 @@
   "2301071": {
     "name": "Isolation Specialist Rahu",
     "isBoss": true,
-    "category": "Sanctuary"
+    "category": "Sanctuary",
+    "dungeonId": 600084,
+    "tier": "Challenge"
   },
   "2301072": {
     "name": "Abyssal Wings Ketu",
     "isBoss": true,
-    "category": "Sanctuary"
+    "category": "Sanctuary",
+    "dungeonId": 600084,
+    "tier": "Challenge"
   },
   "2301073": {
     "name": "Central Abyss Fusion Reactor",
     "isBoss": true,
-    "category": "Sanctuary"
+    "category": "Sanctuary",
+    "dungeonId": 600084,
+    "tier": "Challenge"
   },
   "2301074": {
     "name": "Auxiliary Abyss Fusion Reactor",
@@ -13555,7 +13561,9 @@
   "2301079": {
     "name": "Eternal Ludra",
     "isBoss": true,
-    "category": "Sanctuary"
+    "category": "Sanctuary",
+    "dungeonId": 600084,
+    "tier": "Challenge"
   },
   "2301080": {
     "name": "Mutated Elite Chief",

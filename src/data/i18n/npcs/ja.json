@@ -13520,17 +13520,23 @@
   "2301071": {
     "name": "離隔のラフ",
     "isBoss": true,
-    "category": "聖域"
+    "category": "聖域",
+    "dungeonId": 600084,
+    "tier": "チャレンジ"
   },
   "2301072": {
     "name": "深淵の翼ケトゥ",
     "isBoss": true,
-    "category": "聖域"
+    "category": "聖域",
+    "dungeonId": 600084,
+    "tier": "チャレンジ"
   },
   "2301073": {
     "name": "中央の深淵融合炉",
     "isBoss": true,
-    "category": "聖域"
+    "category": "聖域",
+    "dungeonId": 600084,
+    "tier": "チャレンジ"
   },
   "2301074": {
     "name": "深淵の補助融合炉",
@@ -13555,7 +13561,9 @@
   "2301079": {
     "name": "永劫のルドラ",
     "isBoss": true,
-    "category": "聖域"
+    "category": "聖域",
+    "dungeonId": 600084,
+    "tier": "チャレンジ"
   },
   "2301080": {
     "name": "変異した精鋭指揮官",

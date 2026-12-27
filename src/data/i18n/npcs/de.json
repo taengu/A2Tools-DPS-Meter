@@ -13520,17 +13520,23 @@
   "2301071": {
     "name": "Rahu der Isolation",
     "isBoss": true,
-    "category": "Weihestätte"
+    "category": "Weihestätte",
+    "dungeonId": 600084,
+    "tier": "Herausforderung"
   },
   "2301072": {
     "name": "Abgrundsflügel Ketu",
     "isBoss": true,
-    "category": "Weihestätte"
+    "category": "Weihestätte",
+    "dungeonId": 600084,
+    "tier": "Herausforderung"
   },
   "2301073": {
     "name": "Zentraler Fusionsreaktor (Abgrund)",
     "isBoss": true,
-    "category": "Weihestätte"
+    "category": "Weihestätte",
+    "dungeonId": 600084,
+    "tier": "Herausforderung"
   },
   "2301074": {
     "name": "Zusatzfusionsreaktor (Abgrund)",
@@ -13555,7 +13561,9 @@
   "2301079": {
     "name": "Ludra der Ewigkeit",
     "isBoss": true,
-    "category": "Weihestätte"
+    "category": "Weihestätte",
+    "dungeonId": 600084,
+    "tier": "Herausforderung"
   },
   "2301080": {
     "name": "Mutierter Elitekommandant",
