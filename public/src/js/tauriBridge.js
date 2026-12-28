@@ -8,6 +8,12 @@
 
   const { invoke } = window.__TAURI__.core;
 
+  // The meter's own rows: a party member it has no entity for yet
+  // (90,000,000 + slot) and the Others row (89,999,999). No one has such an
+  // id, so never bind one as you: a meter started inside a dungeon bound your
+  // placeholder row and your own row then read as a bare id.
+  const isMeterRowId = (id) => id >= 89999999;
+
   // Which optional parts this build has (app.rs build_features). The private
   // build, compiled without online features, has no account, uploads, update
   // check, Send Logs to Dev, Discord activity or stream overlay: html.a2-offline
@@ -663,7 +669,7 @@
     // game has named someone else.
     bindLocalActorId(actorId, manual) {
       const id = Number(actorId);
-      if (!Number.isFinite(id) || id <= 0) return;
+      if (!Number.isFinite(id) || id <= 0 || isMeterRowId(id)) return;
       // Always invoke — the backend is idempotent and needs to reapply the
       // permanent nickname if the character name was set after the initial bind.
       window._boundLocalActorId = id;
@@ -686,7 +692,7 @@
     },
     bindLocalNickname(actorId, nickname) {
       const id = Number(actorId);
-      if (!Number.isFinite(id) || id <= 0 || !nickname) return;
+      if (!Number.isFinite(id) || id <= 0 || isMeterRowId(id) || !nickname) return;
       // Always invoke — backend handles idempotency and will refresh the
       // nickname even if the (id:nickname) pair was previously sent.
       window._boundLocalNickname = `${id}:${nickname}`;

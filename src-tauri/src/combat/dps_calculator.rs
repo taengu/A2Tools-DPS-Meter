@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use crate::combat::data_storage::{DataStorage, TargetCombatData};
+use crate::combat::data_storage::{DataStorage, TargetCombatData, OTHERS_ROW_ID, PARTY_ROW_ID_BASE};
 use crate::combat::ping_tracker::PingTracker;
 use crate::entity::details_context::*;
 use crate::entity::dps_data::DpsData;
@@ -11,13 +11,6 @@ use crate::entity::personal_data::PersonalData;
 use crate::entity::summon_resolver;
 use crate::i18n::lookup::{NpcLookup, SkillLookup};
 
-/// Synthetic row ids for party members whose entity id we do not know yet. Sits
-/// above the entity-id range (real ids top out at 9,999,999) so it can never
-/// collide, and stays positive because the frontend discards non-positive ids.
-const PARTY_ROW_ID_BASE: i32 = 90_000_000;
-/// The Others row on an open-world boss (`world_boss_rows`), below the party
-/// rows' ids and above every entity's.
-const OTHERS_ROW_ID: i32 = PARTY_ROW_ID_BASE - 1;
 /// A death this long after a fight's last hit still belongs to it: in a
 /// wipe the last of the party can fall after the boss's last damage.
 const DEATH_GRACE_MS: i64 = 5_000;

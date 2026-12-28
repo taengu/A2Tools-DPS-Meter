@@ -1747,11 +1747,15 @@ fn bind_local_actor_id(state: tauri::State<'_, AppState>, actor_id: i64, manual:
     // (the name moves to whichever id it is bound to). Only an id the player
     // typed in Settings (`manual`) overrides the game.
     if !state.data_storage.ui_may_bind_local_id(actor_id, manual.unwrap_or(false)) {
-        tracing::info!(
-            "bind_local_actor_id: ignored {} (the game named {:?})",
-            actor_id,
-            state.data_storage.local_player_id()
-        );
+        if crate::combat::data_storage::is_meter_row(actor_id) {
+            tracing::info!("bind_local_actor_id: ignored {} (a party placeholder or Others row, no entity)", actor_id);
+        } else {
+            tracing::info!(
+                "bind_local_actor_id: ignored {} (the game named {:?})",
+                actor_id,
+                state.data_storage.local_player_id()
+            );
+        }
         return;
     }
     if actor_id <= 0 {
@@ -1794,8 +1798,8 @@ fn bind_local_nickname(state: tauri::State<'_, AppState>, actor_id: i64, nicknam
     {
         return;
     }
-    // A party placeholder row is no entity.
-    if actor_id >= 90_000_000 {
+    // A party placeholder or the Others row is no entity.
+    if crate::combat::data_storage::is_meter_row(actor_id) {
         return;
     }
     // The id the party-scope records point at, still unnamed: the UI's name

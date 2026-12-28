@@ -30,6 +30,20 @@ const ZONE_RESET_DEBOUNCE_MS: i64 = 4_000;
 /// How long party members who have not fought stay on the meter after the
 /// last roster. See `DataStorage::party_placeholders_wanted`.
 const PARTY_PLACEHOLDER_MS: i64 = 10 * 60 * 1000;
+/// Synthetic row ids for party members whose entity id we do not know yet
+/// (this plus their roster slot). Sits above the entity-id range (real ids top
+/// out at 9,999,999) so it can never collide, and stays positive because the
+/// frontend discards non-positive ids.
+pub const PARTY_ROW_ID_BASE: i32 = 90_000_000;
+/// The Others row on an open-world boss (`world_boss_rows`), below the party
+/// rows' ids and above every entity's.
+pub const OTHERS_ROW_ID: i32 = PARTY_ROW_ID_BASE - 1;
+
+/// `id` is one of the meter's own rows (a party member's placeholder or the
+/// Others row), which no entity has.
+pub fn is_meter_row(id: i64) -> bool {
+    id >= OTHERS_ROW_ID as i64
+}
 /// A "no longer in a party" record this soon after the party ended is about
 /// that same party. See `DataStorage::note_party_left`.
 const PARTY_LEFT_AFTER_END_MS: i64 = 10 * 1000;
@@ -2080,8 +2094,15 @@ impl DataStorage {
     /// minutes before and a replay of the packets keeps the name on it: a
     /// bind like this is the one path that takes both the name and "you"
     /// off an entity.
+    ///
+    /// Never one of the meter's own rows, even typed: a meter started inside
+    /// a dungeon (2026-12-28) gets the roster before anyone's entity, so you
+    /// too have a placeholder row under your name, and the window bound it.
+    /// Your name went onto the placeholder, and your own entity's row read as
+    /// its bare id for the whole fight.
     pub fn ui_may_bind_local_id(&self, actor_id: i64, manual: bool) -> bool {
-        manual || !self.local_identity_from_self_record() || self.local_player_id() == Some(actor_id)
+        !is_meter_row(actor_id)
+            && (manual || !self.local_identity_from_self_record() || self.local_player_id() == Some(actor_id))
     }
 
     /// The local id was read from `06 38` counts rather than stated by the
@@ -7785,6 +7806,23 @@ mod tests {
         // ...is undone by your own-stats records, which keep naming 6200.
         own_stats(&s, 6200, 3);
         assert_eq!(s.local_player_id(), Some(6200));
+    }
+
+    /// A meter started inside a dungeon (2026-12-28): the roster came before
+    /// anyone's entity, the window bound your placeholder row (it had your
+    /// name) as you, your name moved onto it, and your own row read "4550"
+    /// for the whole fight. No placeholder or Others row is anyone.
+    #[test]
+    fn a_meter_row_is_never_bound_as_you() {
+        let s = DataStorage::new();
+        for row in [PARTY_ROW_ID_BASE + 2, OTHERS_ROW_ID] {
+            assert!(is_meter_row(row as i64));
+            assert!(!s.ui_may_bind_local_id(row as i64, false), "the window's echo of row {row}");
+            assert!(!s.ui_may_bind_local_id(row as i64, true), "row {row}, even typed: no entity has it");
+        }
+        assert!(!is_meter_row(9_999_999));
+        assert!(s.ui_may_bind_local_id(4550, false));
+        assert!(s.ui_may_bind_local_id(9_999_999, true));
     }
 
     fn scope(s: &DataStorage, id: i32, times: usize) {
