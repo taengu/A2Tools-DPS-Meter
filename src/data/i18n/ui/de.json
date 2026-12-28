@@ -828,6 +828,7 @@
       "hideOutOfCombat": "Das Meter wird ausgeblendet, wenn du so lange nicht im Kampf warst, und erscheint mit dem nächsten Treffer wieder. Solange Einstellungen, Verlauf oder Details offen sind oder die Maus darüber ist, bleibt es sichtbar.",
       "runAsAdmin": "Nötig, um die Bildrate des Spiels anzuzeigen. Windows fragt bei jedem Start des Meters nach.",
       "shareData": "Teilt die Feldboss-Timer und Versorgungsaufträge deines Servers mit a2tools.app, damit A2Tools für alle aktuell bleibt: die Bosse auf deiner Karte, die du besiegt siehst, und ihre HP, die Auftragstafeln nach jedem Reset, die Ranglisten, die du öffnest, und deine Sammelvorgänge mit den Stufen deiner Sammelfertigkeiten. Mit dem Roster-Plugin auch die Änderungen deiner Kampfkraft und deines Ausrüstungswerts mit den dabei geänderten Werten und Gegenständen, deine Klasse und Stufe, um herauszufinden, wie das Spiel die Kampfkraft berechnet. Nichts, was deinen Charakter benennt, wird gesendet.",
+      "keepPartyNames": "Gespeicherte Kämpfe behalten die Namen deiner Gruppenmitglieder auf diesem PC, und ihre Details zeigen sie. Die Namen werden nie hochgeladen oder in Sicherungen aufgenommen. Ausgeschaltet werden sie wieder verborgen angezeigt (N****), und die bisher behaltenen Namen werden gelöscht.",
       "pluginAutoUpdate": "Beim Start des Meters installieren sich Plugin-Updates im Hintergrund von selbst. Ein Update, das etwas Neues verlangt, wartet weiter auf dein Ja.",
       "meterAnchor": "Der Rand des Meters, der stehen bleibt, wenn Zeilen dazukommen oder wegfallen.",
       "parseAnim": "Jedes DPS-Perzentil springt auf, wenn der Boss fällt, das höchste zuletzt und am größten."
@@ -958,6 +959,7 @@
     "runAsAdminTitle": "A2Tools - Als Administrator ausführen",
     "runAsAdminAsk": "Um die Bildrate des Spiels anzuzeigen, muss das Meter als Administrator laufen.\n\nDas Meter jetzt als Administrator neu starten? Windows fragt bei jedem Start des Meters nach. Du kannst das in den Einstellungen wieder ausschalten.",
     "shareData": "Nützliche Daten mit A2Tools synchronisieren",
+    "keepPartyNames": "Namen der Gruppenmitglieder im Kampfverlauf behalten",
     "meterAnchor": {
       "label": "Meter bleibt fest an",
       "options": {

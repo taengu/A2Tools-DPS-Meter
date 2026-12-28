@@ -828,6 +828,7 @@
       "hideOutOfCombat": "El medidor se oculta tras este tiempo fuera de combate y vuelve con el siguiente golpe. Sigue visible mientras Ajustes, Historial o Detalles están abiertos, o el ratón está encima.",
       "runAsAdmin": "Necesario para mostrar los FPS del juego. Windows lo pedirá cada vez que se inicie el medidor.",
       "shareData": "Comparte los temporizadores de jefes de campo y las Solicitudes de suministros de tu servidor con a2tools.app, para mantener A2Tools al día para todos: los jefes de tu mapa, los que ves morir y su vida, los tablones de solicitudes tras cada reinicio, las clasificaciones que abres y tus recolecciones con los niveles de tus habilidades de recolección. Con el complemento Roster, también los cambios de tu poder de combate y tu puntuación de equipo con los atributos y objetos que cambiaron con ellos, tu clase y tu nivel, para descubrir cómo calcula el juego el poder de combate. No se envía nada que identifique a tu personaje.",
+      "keepPartyNames": "Los combates guardados conservan los nombres de los miembros de tu grupo en este PC, y sus detalles los muestran. Los nombres nunca se suben ni se incluyen en las copias de seguridad. Si lo desactivas, vuelven a mostrarse ocultos (N****) y se borran los nombres guardados hasta ahora.",
       "pluginAutoUpdate": "Al iniciar el medidor, las actualizaciones de plugins se instalan solas, en segundo plano. Una actualización que pide algo nuevo sigue esperando tu confirmación.",
       "meterAnchor": "El borde del medidor que no se mueve cuando aparecen o desaparecen filas.",
       "parseAnim": "Cada percentil de DPS aparece de golpe al caer el jefe; el más alto, al final y más grande."
@@ -958,6 +959,7 @@
     "runAsAdminTitle": "A2Tools - Ejecutar como administrador",
     "runAsAdminAsk": "Para mostrar los FPS del juego, el medidor debe ejecutarse como administrador.\n\n¿Reiniciar el medidor como administrador ahora? Windows lo pedirá cada vez que se inicie el medidor. Puedes desactivarlo en Ajustes.",
     "shareData": "Sincronizar datos útiles con A2Tools",
+    "keepPartyNames": "Guardar los nombres del grupo en el historial",
     "meterAnchor": {
       "label": "El medidor queda fijo en",
       "options": {

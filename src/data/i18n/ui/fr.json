@@ -828,6 +828,7 @@
       "hideOutOfCombat": "Le compteur se masque après ce délai hors combat et réapparaît au prochain coup. Il reste affiché tant que les Paramètres, l'Historique ou les Détails sont ouverts, ou que la souris est dessus.",
       "runAsAdmin": "Nécessaire pour afficher les FPS du jeu. Windows le demande à chaque démarrage du compteur.",
       "shareData": "Partage les minuteurs des boss de terrain et les Demandes de ravitaillement de ton serveur avec a2tools.app, pour garder A2Tools à jour pour tout le monde : les boss sur ta carte, ceux que tu vois tomber et leurs PV, les tableaux de demandes après chaque réinitialisation, les classements que tu ouvres, et tes récoltes avec les niveaux de tes compétences de récolte. Avec le plugin Roster, aussi les changements de ta puissance de combat et de ton score d'équipement avec les statistiques et objets qui ont changé avec eux, ta classe et ton niveau, pour comprendre comment le jeu calcule la puissance de combat. Rien qui nomme ton personnage n'est envoyé.",
+      "keepPartyNames": "Les combats enregistrés gardent les noms des membres de votre groupe sur ce PC, et leurs détails les affichent. Les noms ne sont jamais envoyés ni mis dans les sauvegardes. Désactivé, ils sont de nouveau masqués (N****) et les noms gardés jusque-là sont supprimés.",
       "pluginAutoUpdate": "Au démarrage du compteur, les mises à jour des plugins s'installent d'elles-mêmes, en arrière-plan. Une mise à jour qui demande quelque chose de nouveau attend toujours votre accord.",
       "meterAnchor": "Le bord du compteur qui ne bouge pas quand des lignes apparaissent ou disparaissent.",
       "parseAnim": "Chaque percentile de DPS surgit quand le boss tombe, le plus haut en dernier et en plus grand."
@@ -958,6 +959,7 @@
     "runAsAdminTitle": "A2Tools - Exécuter en tant qu'administrateur",
     "runAsAdminAsk": "Pour afficher les FPS du jeu, le compteur doit s'exécuter en tant qu'administrateur.\n\nRedémarrer le compteur en tant qu'administrateur maintenant ? Windows le demandera à chaque démarrage du compteur. Tu peux le désactiver dans les Paramètres.",
     "shareData": "Synchroniser les données utiles avec A2Tools",
+    "keepPartyNames": "Garder les noms des membres du groupe dans l'historique",
     "meterAnchor": {
       "label": "Le compteur reste fixé en",
       "options": {

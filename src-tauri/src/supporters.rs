@@ -401,6 +401,7 @@ mod tests {
     fn record_with(actors: Vec<(&str, u64)>) -> crate::entity::fight_record::FightRecord {
         use crate::entity::details_context::{DetailsActorSummary, TargetDetailsResponse};
         crate::entity::fight_record::FightRecord {
+            local_names: Default::default(),
             id: "auto_1_2".into(),
             boss_name: "Boss".into(),
             target_id: 1,

@@ -201,6 +201,7 @@ class DpsApp {
       language: "dpsMeter.language",
       debugLogging: "dpsMeter.debugLoggingEnabled",
       shareData: "dpsMeter.shareData",
+      keepPartyNames: "dpsMeter.keepPartyNames",
       pinMeToTop: "dpsMeter.pinMeToTop",
       mainPlayerNamesBold: "dpsMeter.mainPlayerNamesBold",
       showSupporterColors: "dpsMeter.showSupporterColors",
@@ -3410,6 +3411,7 @@ class DpsApp {
     this.debugLoggingCheckbox = document.querySelector(".debugLoggingCheckbox");
     this.runAsAdminCheckbox = document.querySelector(".runAsAdminCheckbox");
     this.shareDataCheckbox = document.querySelector(".shareDataCheckbox");
+    this.keepPartyNamesCheckbox = document.querySelector(".keepPartyNamesCheckbox");
     this.partyPresenceCheckbox = document.querySelector(".partyPresenceCheckbox");
     this.saveRawPacketsCheckbox = document.querySelector(".saveRawPacketsCheckbox");
     this.sendLogsBtn = document.querySelector(".sendLogsBtn");
@@ -3692,6 +3694,15 @@ class DpsApp {
         : ["dpsMeter.shareBossTimers", "dpsMeter.shareSupplyRequests"].every((k) => this.safeGetSetting(k) !== "false");
       this.shareDataCheckbox.addEventListener("change", (event) => {
         this.safeSetSetting(this.storageKeys.shareData, event.target?.checked ? "true" : "false");
+      });
+    }
+    // Party members' names in saved fights, kept on this PC only
+    // (history/fight_history.rs KEEP_NAMES_KEY): on unless turned off;
+    // turned off, the backend deletes the names kept so far.
+    if (this.keepPartyNamesCheckbox) {
+      this.keepPartyNamesCheckbox.checked = this.safeGetSetting(this.storageKeys.keepPartyNames) !== "false";
+      this.keepPartyNamesCheckbox.addEventListener("change", (event) => {
+        this.safeSetSetting(this.storageKeys.keepPartyNames, event.target?.checked ? "true" : "false");
       });
     }
     // Run as administrator (Windows only: the game's frame rate needs it).

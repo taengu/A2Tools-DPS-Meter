@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::SystemTime;
 
 use serde::{Deserialize, Serialize};
@@ -30,6 +30,17 @@ pub fn history_limit(setting: Option<&str>) -> usize {
         .and_then(|s| if s == "unlimited" { Some(0) } else { s.parse().ok() })
         .filter(|n| HISTORY_LIMITS.contains(n))
         .unwrap_or(MAX_HISTORY_FIGHTS)
+}
+
+/// Settings → Privacy, "Keep party members' names in History": the record
+/// masks every party member (`obscure_nickname`), and their names are kept
+/// beside it on this PC, in `history-names/`, so a saved fight's Details
+/// show them. On unless set to "false"; turned off, the kept names go.
+pub const KEEP_NAMES_KEY: &str = "dpsMeter.keepPartyNames";
+
+/// Whether a stored `KEEP_NAMES_KEY` keeps the names: anything but "false".
+pub fn keeps_names(setting: Option<&str>) -> bool {
+    setting != Some("false")
 }
 
 /// Whether `name` is a single file name: no path separator, no "..", no
@@ -114,6 +125,12 @@ pub struct FightHistoryManager {
     bests: Mutex<super::personal_bests::PersonalBests>,
     /// How many fights are kept (0: all), from the setting (`set_limit`).
     limit: AtomicUsize,
+    /// Party members' names by fight, `<id>.json` holding `{ actor id: name }`:
+    /// beside the history, not in it, so neither an upload nor a backup
+    /// (which takes `history/*.json`) carries them.
+    names_dir: PathBuf,
+    /// Whether they are kept (`KEEP_NAMES_KEY`, `set_keep_names`).
+    keep_names: AtomicBool,
 }
 
 impl FightHistoryManager {
@@ -128,12 +145,63 @@ impl FightHistoryManager {
             bests: Mutex::new(super::personal_bests::PersonalBests::load(&app_data_dir.join("personal_bests.json"))),
             bests_path: app_data_dir.join("personal_bests.json"),
             limit: AtomicUsize::new(MAX_HISTORY_FIGHTS),
+            names_dir: app_data_dir.join("history-names"),
+            keep_names: AtomicBool::new(true),
         }
     }
 
     /// How many fights to keep from now on (0: all of them).
     pub fn set_limit(&self, keep: usize) {
         self.limit.store(keep, Ordering::Relaxed);
+    }
+
+    /// Keep party members' names from now on, or not: turned off, every
+    /// name kept so far is deleted, and saved fights show them masked.
+    pub fn set_keep_names(&self, keep: bool) {
+        self.keep_names.store(keep, Ordering::Relaxed);
+        if !keep && self.names_dir.exists() {
+            match std::fs::remove_dir_all(&self.names_dir) {
+                Ok(()) => info!("Party members' names in History deleted (turned off)"),
+                Err(e) => tracing::warn!("Could not delete the kept party names: {e}"),
+            }
+        }
+    }
+
+    /// The party members' names kept for fight `id`, by actor id; none when
+    /// they aren't kept or the fight has none.
+    pub fn local_names(&self, id: &str) -> HashMap<i32, String> {
+        if !self.keep_names.load(Ordering::Relaxed) {
+            return HashMap::new();
+        }
+        fight_file(&self.names_dir, id)
+            .and_then(|path| std::fs::read(path).ok())
+            .and_then(|bytes| serde_json::from_slice(&bytes).ok())
+            .unwrap_or_default()
+    }
+
+    /// Keep `record`'s party names, with those kept by an earlier save of
+    /// the same fight (saved again every 30 s while it goes on).
+    fn save_names(&self, record: &FightRecord) {
+        if record.local_names.is_empty() || !self.keep_names.load(Ordering::Relaxed) {
+            return;
+        }
+        let Some(path) = fight_file(&self.names_dir, &record.id) else { return };
+        let mut names = self.local_names(&record.id);
+        names.extend(record.local_names.iter().map(|(&id, name)| (id, name.clone())));
+        let written = std::fs::create_dir_all(&self.names_dir)
+            .map_err(|e| e.to_string())
+            .and_then(|()| serde_json::to_vec(&names).map_err(|e| e.to_string()))
+            .and_then(|bytes| crate::atomic_file::write(&path, &bytes).map_err(|e| e.to_string()));
+        if let Err(e) = written {
+            tracing::warn!("Party names for {} not kept: {e}", record.id);
+        }
+    }
+
+    /// Fight `id`'s kept names gone with it.
+    fn forget_names(&self, id: &str) {
+        if let Some(path) = fight_file(&self.names_dir, id) {
+            let _ = std::fs::remove_file(path);
+        }
     }
 
     fn stamp(&self) -> DirStamp {
@@ -175,6 +243,7 @@ impl FightHistoryManager {
             .map_err(|e| format!("Serialization error: {}", e))?;
         crate::atomic_file::write(&file_path, json.as_bytes())
             .map_err(|e| format!("Write error: {}", e))?;
+        self.save_names(record);
         self.invalidate();
         info!("Fight saved: {}", record.id);
         // Settings → Advanced: 500 by default, up to 5000 or no limit.
@@ -224,6 +293,7 @@ impl FightHistoryManager {
             match std::fs::remove_file(&path) {
                 Ok(()) => {
                     info!("Pruned old fight {}", path.display());
+                    self.forget_names(&f.id);
                     bests.archive(&f);
                 }
                 Err(e) => tracing::warn!("Could not prune {}: {e}", path.display()),
@@ -248,6 +318,7 @@ impl FightHistoryManager {
         let file_path = self.history_dir.join(format!("{}.json", id));
         std::fs::remove_file(&file_path)
             .map_err(|e| format!("Delete error: {}", e))?;
+        self.forget_names(id);
         self.invalidate();
         let mut bests = self.bests.lock().unwrap_or_else(|e| e.into_inner());
         if bests.forget(id) {
@@ -452,6 +523,53 @@ mod tests {
         assert!(archived[1].final_boss);
         assert!(archived.iter().all(|entry| entry.archived.kills == 2));
         assert_eq!(std::fs::read(fight).unwrap(), saved_fight);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    /// Party members' names are kept beside the record, never in it: read
+    /// back for the fight, joined with an earlier save's, gone with the
+    /// fight, and all gone when the setting turns off.
+    #[test]
+    fn party_names_are_kept_beside_the_record_until_turned_off() {
+        let dir = std::env::temp_dir().join(format!("a2t-party-names-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let history = FightHistoryManager::new(dir.clone());
+        let record = |id: &str, names: &[(i32, &str)]| {
+            let mut r: FightRecord = serde_json::from_value(serde_json::json!({
+                "id": id, "bossName": "Kaldrix", "targetId": 1,
+                "startTimeMs": 1, "durationMs": 1000, "totalDamage": 100,
+                "jobs": [], "actors": [{"actorId": 7, "nickname": "N****"}, {"actorId": 8, "nickname": "K****"}],
+                "details": {"targetId": 1, "totalTargetDamage": 100, "battleTime": 1000, "skills": []}
+            }))
+            .unwrap();
+            r.local_names = names.iter().map(|&(id, n)| (id, n.to_string())).collect();
+            r
+        };
+        history.save_fight(&record("fight1", &[(7, "Naicha")])).unwrap();
+        // Saved again as the fight goes on, with a name learnt since.
+        history.save_fight(&record("fight1", &[(8, "Kai")])).unwrap();
+        // A record saved from the window has none: what is kept stays.
+        history.save_fight(&record("fight1", &[])).unwrap();
+        let names = history.local_names("fight1");
+        assert_eq!(names.get(&7).map(String::as_str), Some("Naicha"));
+        assert_eq!(names.get(&8).map(String::as_str), Some("Kai"));
+        let file = std::fs::read_to_string(dir.join("history").join("fight1.json")).unwrap();
+        assert!(!file.contains("Naicha") && !file.contains("Kai\""), "never in the record's file");
+        assert!(history.load_fight("fight1").unwrap().local_names.is_empty());
+
+        history.save_fight(&record("fight2", &[(7, "Naicha")])).unwrap();
+        history.delete_fight("fight2").unwrap();
+        assert!(history.local_names("fight2").is_empty());
+        assert!(!dir.join("history-names").join("fight2.json").exists());
+
+        history.set_keep_names(false);
+        assert!(history.local_names("fight1").is_empty());
+        assert!(!dir.join("history-names").exists(), "turned off, the names go");
+        history.save_fight(&record("fight3", &[(7, "Naicha")])).unwrap();
+        assert!(!dir.join("history-names").exists(), "and none are kept");
+        history.set_keep_names(true);
+        assert!(history.local_names("fight3").is_empty());
+        assert!(keeps_names(None) && keeps_names(Some("true")) && !keeps_names(Some("false")));
         std::fs::remove_dir_all(dir).unwrap();
     }
 

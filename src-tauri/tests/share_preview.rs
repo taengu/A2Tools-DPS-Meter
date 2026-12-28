@@ -26,6 +26,7 @@ fn capture_path() -> Option<String> {
 /// capture. The dry run only reads its id, window, and actors.
 fn record_spanning(start_ms: i64, duration_ms: i64) -> FightRecord {
     FightRecord {
+        local_names: Default::default(),
         id: "auto_test_1".into(),
         boss_name: "Reference Boss".into(),
         target_id: 36448,

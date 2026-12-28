@@ -837,6 +837,7 @@
       "hideOutOfCombat": "Sayaç, savaşın dışında bu süre boyunca kaldığınızda gizlenir ve sonraki vuruşta geri gelir. Ayarlar, Geçmiş veya Ayrıntılar açıkken ya da fare sayacın üzerindeyken görünür kalır.",
       "runAsAdmin": "Oyunun FPS değerini göstermek için gereklidir. Sayaç her açıldığında Windows onay ister.",
       "shareData": "A2Tools verilerini herkes için güncel tutmak amacıyla sunucunuzdaki saha boss zamanlayıcılarını ve Supply Requests verilerini a2tools.app ile paylaşır. Haritanızdaki boss’lar, yenildiğini gördüğünüz boss’lar ve HP’leri, her sıfırlamadan sonraki istek panoları, açtığınız sıralama tabloları ve topladıklarınızla birlikte toplama yeteneği seviyeleriniz paylaşılır. Roster eklentisi ayrıca oyunun savaş gücünü nasıl hesapladığını belirlemek için savaş gücü ve ekipman puanı değişimlerinizi, değişen istatistik ve eşyaları, sınıfınızı ve seviyenizi paylaşır. Karakterinizin adını belirten hiçbir veri gönderilmez.",
+      "keepPartyNames": "Kaydedilen savaşlarda grup üyelerinin adları bu bilgisayarda saklanır ve Ayrıntılar’da gösterilir. Adlar asla yüklenmez. Yedeklere de eklenmez. Kapatıldığında adlar yeniden gizlenir (N****) ve saklanan adlar silinir.",
       "pluginAutoUpdate": "Sayaç açılınca eklenti güncellemeleri arka planda otomatik yüklenir. Yeni izin isteyen güncellemeler için yine onayınız gerekir.",
       "parseAnim": "Boss ölünce DPS yüzdelik dilimleri sırayla belirir. En yüksek dilim en son ve en büyük boyutta gösterilir."
     },
@@ -966,6 +967,7 @@
     "runAsAdminTitle": "A2Tools - Yönetici olarak çalıştır",
     "runAsAdminAsk": "Oyunun FPS değerini göstermek için sayaç yönetici olarak çalışmalıdır.\n\nSayaç şimdi yönetici olarak yeniden başlatılsın mı? Windows her açılışta onay ister. Bu özelliği Ayarlar’dan kapatabilirsiniz.",
     "shareData": "Verileri A2Tools ile eşitle",
+    "keepPartyNames": "Savaş Geçmişi’nde grup üyelerinin adlarını sakla",
     "damageNumbers": {
       "title": "Uçan Sayılar",
       "hint": "Vuruşlarınızı, yetenek simgesi ve vuruş etiketleriyle oyun üzerinde gösterir. Konumu düzen ekranından ayarlayın.",

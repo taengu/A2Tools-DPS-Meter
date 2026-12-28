@@ -1396,10 +1396,26 @@ impl DpsCalculator {
                 max_hp_from_spawn: Some(self.data_storage.spawn_max_hp(target_id).is_some()),
                 player_stats: self.data_storage.fight_stats(target_data.first_damage_time, target_data.last_damage_time),
                 player_genus: self.data_storage.own_genus(),
+                local_names: HashMap::new(),
             };
             // Each player's parse against the pools held now: a fight is
             // saved again as it goes, so the one kept is its end's.
             let mut record = record;
+            // The party members' names before the record masked them, for
+            // this PC's History (`FightHistoryManager` keeps them unless
+            // Settings → Privacy says not to). Not yours, which is kept
+            // whole, nor an unnamed actor's id.
+            record.local_names = record
+                .actors
+                .iter()
+                .filter(|a| a.actor_id != local_id)
+                .filter_map(|a| {
+                    let (nick, _) = record_actors.get(&a.actor_id)?;
+                    let nick = nick.trim();
+                    let named = !nick.is_empty() && !nick.bytes().all(|b| b.is_ascii_digit());
+                    (named && nick != a.nickname).then(|| (a.actor_id, nick.to_string()))
+                })
+                .collect();
             let (ranks, cp_ranks) = (crate::ranks::current(record.server_id), crate::ranks::current_cp(record.server_id));
             crate::ranks::stamp_record(&mut record, ranks.as_deref(), cp_ranks.as_deref(), false);
             // Each player's character key, from their full name before the

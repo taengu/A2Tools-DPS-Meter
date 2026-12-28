@@ -86,6 +86,14 @@ pub struct FightRecord {
     /// `None` before 2.1.7 and while the meter has never seen it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub player_genus: Option<crate::capture::genus::Genus>,
+    /// The party members' names as the game gave them, by actor id, for this
+    /// PC's History alone: `FightHistoryManager` keeps them beside the record
+    /// (`history-names/`) unless Settings → Privacy says not to, and the
+    /// record's own actors stay masked. Never serialized, so never in the
+    /// record's file, an upload, a backup or the log service; empty in a
+    /// record read back.
+    #[serde(skip)]
+    pub local_names: std::collections::HashMap<i32, String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

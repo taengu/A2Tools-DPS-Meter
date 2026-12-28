@@ -679,10 +679,13 @@ async fn get_personal_bests(app: tauri::AppHandle) -> Result<Vec<crate::history:
     }).await
 }
 
-/// The history limit the player chose (Settings → Advanced), for the next prune.
+/// The history limit the player chose (Settings → Advanced), for the next
+/// prune, and whether party members' names are kept (Settings → Privacy).
 fn apply_history_limit(state: &AppState) {
-    let setting = state.settings.get(crate::history::fight_history::HISTORY_LIMIT_KEY);
-    state.fight_history.set_limit(crate::history::fight_history::history_limit(setting.as_deref()));
+    use crate::history::fight_history as fh;
+    let setting = state.settings.get(fh::HISTORY_LIMIT_KEY);
+    state.fight_history.set_limit(fh::history_limit(setting.as_deref()));
+    state.fight_history.set_keep_names(fh::keeps_names(state.settings.get(fh::KEEP_NAMES_KEY).as_deref()));
 }
 
 #[tauri::command]
@@ -699,7 +702,17 @@ async fn save_fight(app: tauri::AppHandle, record: FightRecord) -> Result<(), St
 async fn load_fight(app: tauri::AppHandle, id: String) -> Result<FightRecord, String> {
     crate::blocking::HISTORY.run(move || {
         let state = app.state::<AppState>();
+        apply_history_limit(&state);
         let mut record = state.fight_history.load_fight(&id)?;
+        // The party members' names kept on this PC (Settings → Privacy),
+        // over the masked ones the record holds: only for this window, as
+        // uploads and shares read the record from disk.
+        let names = state.fight_history.local_names(&id);
+        for actor in &mut record.actors {
+            if let Some(name) = names.get(&actor.actor_id) {
+                actor.nickname = name.clone();
+            }
+        }
 
         // Re-resolve supporter status against the roster as it is *now*, rather
         // than trusting the flag written when the fight was saved. Supporter status
@@ -1643,6 +1656,10 @@ fn update_settings(
         }
         if key == crate::damage_numbers::ENABLED_KEY {
             crate::damage_numbers::sync(&app);
+        }
+        // Turned off, the party members' names kept so far go at once.
+        if key == crate::history::fight_history::KEEP_NAMES_KEY {
+            state.fight_history.set_keep_names(crate::history::fight_history::keeps_names(Some(&value)));
         }
         if key == crate::game_menus::ENABLED_KEY {
             crate::game_menus::apply(&app);

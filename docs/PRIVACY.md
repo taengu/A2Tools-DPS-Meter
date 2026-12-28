@@ -121,8 +121,17 @@ everything, copy the `history` folder (on Linux,
 
 Party members' names are **masked at the moment the record is created**, not when
 it is displayed: `obscure_nickname` in `src-tauri/src/entity/fight_record.rs`
-keeps the first and last character and masks the middle, so a saved file contains
-`Ta****x`, not the real name. Your own character's name is not masked.
+keeps the first character and masks the rest, so a saved file contains
+`T****`, not the real name. Your own character's name is not masked.
+
+So that a saved fight's Details can show who you played with, the meter keeps
+the party members' real names **beside** the history, in
+`%APPDATA%\com.a2tools.dps-meter\history-names\<fight>.json` (since 2.1.31).
+They stay on this PC: uploads, shares and settings backups read the masked
+record and never this folder (an Export JSON you save from Details holds the
+names it shows). *Settings → Privacy → Keep party members' names
+in History* is on unless you turn it off; turned off, the folder is deleted and
+saved fights show the masked names again.
 
 ### Recent traffic, in memory only
 

@@ -460,6 +460,7 @@ mod tests {
 
     fn record_with(actors: Vec<DetailsActorSummary>) -> FightRecord {
         FightRecord {
+            local_names: Default::default(),
             id: "auto_1_2".into(),
             boss_name: "Some Boss".into(),
             target_id: 1,
