@@ -130,8 +130,10 @@ pub fn is_secret_key(key: &str) -> bool {
 /// or none). A backup's developer-mode folders would load unreviewed plugin
 /// code, from a network path too; the others turn on administrator rights,
 /// uploads, party presence, the OBS server or a capture device (2.1.10
-/// pre-release security check, B2).
-const PC_ONLY_KEYS: [&str; 10] = [
+/// pre-release security check, B2). The screenshot folders are this PC's
+/// too: a backup's could point screenshots at a network share, which hands
+/// it the Windows login's hash (2.1.31 pre-release security check).
+const PC_ONLY_KEYS: [&str; 12] = [
     "dpsMeter.pluginDevMode",
     "dpsMeter.devPlugins",
     "dpsMeter.runAsAdmin",
@@ -142,6 +144,8 @@ const PC_ONLY_KEYS: [&str; 10] = [
     "dpsMeter.streamOverlay",
     "dpsMeter.streamOverlayPort",
     "dpsMeter.streamOverlayName",
+    "dpsMeter.screenshotFolderPicked",
+    "dpsMeter.detailsScreenshotFolder",
 ];
 
 fn kept_from_this_pc(key: &str) -> bool {
