@@ -12,6 +12,7 @@ pub mod discord_ipc;
 pub mod fps;
 pub mod hotkeys;
 pub mod pcap;
+pub mod priority;
 pub mod process;
 pub mod screen;
 pub mod secret;

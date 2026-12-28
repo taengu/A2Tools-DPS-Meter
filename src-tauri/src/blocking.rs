@@ -2,10 +2,9 @@
 //! Each queue runs one job at a time; callers wait for their turn.
 use tokio::sync::Semaphore;
 
+/// The meter's update is not here: it has a thread of its own (app.rs), and
+/// never waits behind details readers in CALCULATIONS.
 pub(crate) static CALCULATIONS: WorkQueue = WorkQueue::new();
-/// The 500 ms meter tick. Details readers do not take the calculator mutex,
-/// so the tick must not wait behind them in CALCULATIONS.
-pub(crate) static DPS_TICK: WorkQueue = WorkQueue::new();
 pub(crate) static HISTORY: WorkQueue = WorkQueue::new();
 /// The skill icon cache: small files, many at once when a fight opens, so
 /// they queue apart from history and never behind a fight being read.

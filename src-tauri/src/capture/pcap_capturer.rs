@@ -616,6 +616,9 @@ fn start_capture_thread(
     let dev_name = device.name.clone();
 
     std::thread::spawn(move || {
+        // Above normal, as the parser it feeds (platform::priority): starved
+        // beside a busy game, Npcap's buffer can fill and lose packets.
+        crate::platform::priority::raise_current_thread();
         let release = |failed: bool| {
             shared.active.lock().unwrap_or_else(|p| p.into_inner()).remove(&dev_name);
             if failed {

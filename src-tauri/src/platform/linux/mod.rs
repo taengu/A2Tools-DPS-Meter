@@ -24,6 +24,9 @@ mod file_permissions;
 mod focus;
 mod game_cursor;
 pub mod pcap;
+/// Raising a thread needs CAP_SYS_NICE, which the meter does not have.
+#[path = "../unsupported/priority.rs"]
+pub mod priority;
 pub mod process;
 pub mod screen;
 pub mod threads;

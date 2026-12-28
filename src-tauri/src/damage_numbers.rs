@@ -141,18 +141,23 @@ fn start_sender(app: &tauri::AppHandle) {
         return;
     }
     let app = app.clone();
-    let _ = std::thread::Builder::new().name("damage-numbers".into()).spawn(move || loop {
-        std::thread::sleep(SEND_EVERY);
-        let Some(state) = app.try_state::<AppState>() else { continue };
-        let Some(window) = app.get_webview_window(LABEL) else {
-            // Closed (its setting off, or the meter quitting): nothing is kept.
-            state.data_storage.take_own_hits();
-            std::thread::sleep(Duration::from_millis(500));
-            continue;
-        };
-        let hits = state.data_storage.take_own_hits();
-        if !hits.is_empty() {
-            let _ = window.emit_to(LABEL, "damage-hits", hits);
+    let _ = std::thread::Builder::new().name("damage-numbers".into()).spawn(move || {
+        // Above normal, as the parser (platform::priority): a wait for a
+        // core here is a number late on screen.
+        crate::platform::priority::raise_current_thread();
+        loop {
+            std::thread::sleep(SEND_EVERY);
+            let Some(state) = app.try_state::<AppState>() else { continue };
+            let Some(window) = app.get_webview_window(LABEL) else {
+                // Closed (its setting off, or the meter quitting): nothing is kept.
+                state.data_storage.take_own_hits();
+                std::thread::sleep(Duration::from_millis(500));
+                continue;
+            };
+            let hits = state.data_storage.take_own_hits();
+            if !hits.is_empty() {
+                let _ = window.emit_to(LABEL, "damage-hits", hits);
+            }
         }
     });
 }
