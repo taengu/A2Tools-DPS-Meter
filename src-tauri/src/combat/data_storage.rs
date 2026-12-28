@@ -774,7 +774,15 @@ struct TargetState {
     entity: Option<i32>,
     seq: u64,
     event: serde_json::Value,
+    /// When a clear your client sent takes effect, unless a pick comes first
+    /// (`note_client_targeting`).
+    clear_due: Option<i64>,
 }
+
+/// How long a clear your client sent waits for a pick. Clicking a target
+/// sends a clear and then the pick within 0.5 s (0.46 s the longest of six in
+/// the 2026-12-21 recording); an Esc is followed by nothing.
+const TARGET_CLEAR_GRACE_MS: i64 = 600;
 
 /// The timeline and when it was last pruned.
 struct AbnormalLog {
@@ -3669,11 +3677,15 @@ impl DataStorage {
 
     /// You selected `entity` (`capture::target`). Told only when it changed:
     /// the game sends it again as the target's own target changes. Clearing
-    /// the target sends nothing, so it stands until another is picked or it
-    /// leaves the world.
+    /// the target the server doesn't answer: your client's word for it is
+    /// read instead (`note_client_targeting`).
     pub fn note_target(&self, entity: i32) {
-        if self.target.lock().entity == Some(entity) {
-            return;
+        {
+            let mut target = self.target.lock();
+            target.clear_due = None;
+            if target.entity == Some(entity) {
+                return;
+            }
         }
         let event = {
             let inner = self.inner.read();
@@ -3734,12 +3746,47 @@ impl DataStorage {
     pub fn note_left_view(&self, id: i32) {
         let mut target = self.target.lock();
         if target.entity == Some(id) {
-            target.entity = None;
-            target.seq += 1;
-            target.event = serde_json::json!({ "at": now_ms(), "entityId": null, "player": false });
+            Self::drop_target(&mut target);
             drop(target);
             crate::capture::frame_tap::wake();
         }
+    }
+
+    /// A segment your client sent (`capture::target::client_targeting`), at
+    /// `at_ms`. A clear takes effect once `TARGET_CLEAR_GRACE_MS` pass with no
+    /// pick: looked at as the client's next segment comes, which it sends
+    /// every 50 ms or so.
+    pub fn note_client_targeting(&self, data: &[u8], at_ms: i64) {
+        let said = crate::capture::target::client_targeting(data);
+        let mut target = self.target.lock();
+        if target.clear_due.is_none() && said.is_empty() {
+            return;
+        }
+        let mut cleared = false;
+        if target.clear_due.is_some_and(|due| at_ms >= due) {
+            target.clear_due = None;
+            if target.entity.is_some() {
+                Self::drop_target(&mut target);
+                cleared = true;
+            }
+        }
+        for s in said {
+            target.clear_due = match s {
+                crate::capture::target::ClientTargeting::Pick => None,
+                crate::capture::target::ClientTargeting::Clear => Some(at_ms + TARGET_CLEAR_GRACE_MS),
+            };
+        }
+        drop(target);
+        if cleared {
+            crate::capture::frame_tap::wake();
+        }
+    }
+
+    /// No target now, as plugins hear it.
+    fn drop_target(target: &mut TargetState) {
+        target.entity = None;
+        target.seq += 1;
+        target.event = serde_json::json!({ "at": now_ms(), "entityId": null, "player": false });
     }
 
     /// Your target, if it changed since `seq` was read, and the count to ask
@@ -6350,6 +6397,45 @@ mod tests {
         assert!(s.own_events_since(seq).is_none());
         s.append_no_damage_hit(42, 900, 1_000_000, NoDamageHit::Miss);
         assert_eq!(s.own_events_since(seq).unwrap().1.len(), 1, "only the new one");
+    }
+
+    /// Your client's clear drops the target once no pick follows it; one with
+    /// a pick right after (clicking a target) doesn't. Frames from the
+    /// 2026-12-21 recording.
+    #[test]
+    fn a_clear_your_client_sends_drops_the_target_unless_a_pick_follows() {
+        let hex = |s: &str| -> Vec<u8> { (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap()).collect() };
+        let (clear, pick, tick) = (hex("087AA366EB"), hex("092ABF3FE2D6"), hex("0EFC89506B8001633EC8C3"));
+        let s = DataStorage::new();
+        s.note_target(6478);
+        let (seq, picked) = s.target_since(0).unwrap();
+        assert_eq!(picked["entityId"], 6478);
+
+        // Clicked again: a clear, then the pick 0.46 s later.
+        s.note_client_targeting(&clear, 10_000);
+        s.note_client_targeting(&tick, 10_300);
+        s.note_client_targeting(&pick, 10_460);
+        s.note_client_targeting(&tick, 11_200);
+        assert!(s.target_since(seq).is_none(), "still the same target");
+
+        // The server's pick answers a pending clear as well.
+        s.note_client_targeting(&clear, 20_000);
+        s.note_target(6478);
+        s.note_client_targeting(&tick, 21_000);
+        assert!(s.target_since(seq).is_none());
+
+        // Esc: nothing follows.
+        s.note_client_targeting(&clear, 30_000);
+        s.note_client_targeting(&tick, 30_550);
+        assert!(s.target_since(seq).is_none(), "not before the grace");
+        s.note_client_targeting(&tick, 30_610);
+        let (seq, gone) = s.target_since(seq).unwrap();
+        assert!(gone["entityId"].is_null());
+
+        // With no target, a clear changes nothing.
+        s.note_client_targeting(&clear, 40_000);
+        s.note_client_targeting(&tick, 41_000);
+        assert!(s.target_since(seq).is_none());
     }
 
     /// Your casts' charges go to plugins (Cooldowns), as the game counts them;

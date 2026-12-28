@@ -14,7 +14,7 @@ Verified final-boss overrides are reapplied after every NPC import.
   Transcendence Stage n; a boss named after a dungeon's map
   (M_PD_<Map>_..., difficulty by suffix) is that dungeon's.
 - Skills and buffs: the name of every id not yet listed.
-- Dungeons: names of new party dungeons; tiers and final bosses in
+- Dungeons: names of new party dungeons and raids; tiers and final bosses in
   dungeon_bosses.json as its note describes.
 Korean, English and Traditional Chinese come from the TW client; Simplified
 is converted from Traditional; de/es/fr/ja/pt/ru from the Global client's
@@ -93,10 +93,15 @@ dungeons = table("Dungeon")
 dungeon_by_name = {r["Name"]: r for r in dungeons}
 DIFFICULTY = {"EDungeonDifficulty::Easy": "exploration", "EDungeonDifficulty::Normal": "normal",
               "EDungeonDifficulty::Advanced": "hard", "EDungeonDifficulty::Hard": "hard"}
+# Raids (Abyssal Forge: Ludra) name their modes Easy/Normal/Hard/Challenge, not
+# Exploration/Conquest: the UI's dungeon.difficulty.raid* labels.
+RAID_DIFFICULTY = {"EDungeonDifficulty::Easy": "raidEasy", "EDungeonDifficulty::Normal": "raidNormal",
+                   "EDungeonDifficulty::Advanced": "raidHard", "EDungeonDifficulty::Hard": "raidHard"}
 dungeon_files = {lang: load(I18N / "dungeons" / f"{lang}.json") for lang in ("en", "ko", "zh-Hans", "zh-Hant")}
 added_dungeons = []
 for r in dungeons:
-    if r["DungeonType"] != "EDungeonType::Party":
+    raid = r["DungeonType"] == "EDungeonType::Raid"
+    if r["DungeonType"] != "EDungeonType::Party" and not raid:
         continue
     did = str(r["ID"]["Value"])
     if did in dungeon_files["en"][0]:
@@ -106,7 +111,10 @@ for r in dungeons:
         continue
     for lang, (d, _, _) in dungeon_files.items():
         entry = {"name": names[lang]}
-        if r["DungeonDifficulty"] in DIFFICULTY and not re.search(r"_G_\d+$", r["Name"]):
+        if raid:
+            if r["DungeonDifficulty"] in RAID_DIFFICULTY:
+                entry["difficulty"] = RAID_DIFFICULTY[r["DungeonDifficulty"]]
+        elif r["DungeonDifficulty"] in DIFFICULTY and not re.search(r"_G_\d+$", r["Name"]):
             entry["difficulty"] = DIFFICULTY[r["DungeonDifficulty"]]
         d[did] = entry
     added_dungeons.append(did)
@@ -127,6 +135,7 @@ FINAL_BOSS_OVERRIDES = {
     600121: (2301301,),  # Cradle of Nihility Exploration: Afflicted Bakarma
     600122: (2311301,),  # Cradle of Nihility Conquest [Normal]
     600123: (2321301,),  # Cradle of Nihility Conquest [Hard]
+    600084: (2301079,),  # Abyssal Forge Challenge (KR/TW)
     620011: (2301208,),  # Corroded Decontamination Facility Normal
     620021: (2301060, 2301061),  # Chalice of Muspel Hard
     620022: (2301090, 2301091),  # Chalice of Muspel Normal
@@ -420,13 +429,16 @@ LEVELS = {
                "ru": "Средний", "zh-Hans": "普通", "zh-Hant": "普通"},
     "Hard": {"de": "Schwer", "en": "Hard", "es": "Difícil", "fr": "Difficile", "ja": "難しい", "ko": "어려움", "pt": "Difícil",
              "ru": "Сложный", "zh-Hans": "困难", "zh-Hant": "困難"},
+    "Challenge": {"de": "Herausforderung", "en": "Challenge", "es": "Desafío", "fr": "Défi", "ja": "チャレンジ",
+                  "ko": "챌린지", "pt": "Desafio", "ru": "Испытания", "zh-Hans": "挑战", "zh-Hant": "挑戰"},
 }
 # Ludra's Challenge (ReforgedAbyss_Chal, DungeonDifficulty None): the game's word.
 LEVELS["Challenge"] = texts("String_UI_PARTYDUNGEON_RAID_DIFFICULTY_CHALLENGE_body") or {lang: "Challenge" for lang in LANGS}
 LEVEL_OF = {"EDungeonDifficulty::Easy": "Easy", "EDungeonDifficulty::Normal": "Normal",
             "EDungeonDifficulty::Advanced": "Hard", "EDungeonDifficulty::Hard": "Hard"}
-# Sanctuaries the TW client no longer lists: Abyssal Forge Hard (Ludra Hard, Global).
-KNOWN_LEVELS = {600083: "Hard"}
+# Sanctuaries the TW client doesn't list: Abyssal Forge Hard (Ludra Hard, Global)
+# and Challenge (2026-12-16 TW: its NPCs are there, its Dungeon row didn't extract).
+KNOWN_LEVELS = {600083: "Hard", 600084: "Challenge"}
 dungeon_by_id = {r["ID"]["Value"]: r for r in dungeons}
 npc_rows = {r["ID"]["Value"]: r for r in table("NpcData")}
 npc_files = {lang: load(I18N / "npcs" / f"{lang}.json") for lang in LANGS}

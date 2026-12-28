@@ -148,6 +148,22 @@
     "name": "巴克隆空中島",
     "difficulty": "normal"
   },
+  "600081": {
+    "name": "深淵重鑄：盧德萊",
+    "difficulty": "raidEasy"
+  },
+  "600082": {
+    "name": "深淵重鑄：盧德萊",
+    "difficulty": "raidNormal"
+  },
+  "600083": {
+    "name": "深淵重鑄：盧德萊",
+    "difficulty": "raidHard"
+  },
+  "600084": {
+    "name": "深淵重鑄：盧德萊",
+    "difficulty": "raidChallenge"
+  },
   "600091": {
     "name": "凶猛的角岩窟",
     "difficulty": "exploration"

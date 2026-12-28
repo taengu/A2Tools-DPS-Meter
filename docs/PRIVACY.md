@@ -78,8 +78,11 @@ Request boards current for everyone, the meter reports game state it sees on
 your server: the field bosses on a map you open, the ones you see killed and
 their health (every few seconds while one is being fought), who holds the Abyss
 artifacts, the Abyss's Dimensional Cores (up, killed, their health, and which side
-killed them), and the Supply Request boards after each reset
-(`src-tauri/src/boss_report.rs`, `src-tauri/src/supply_report.rs`). **Nothing
+killed them), the Supply Request boards after each reset, and (since 2.1.31)
+the Abyss pairing the game names for your server when A2Tools' published list
+says otherwise: the two servers, their sides and when it was seen, at most
+once every 6 hours per pairing (`src-tauri/src/boss_report.rs`,
+`src-tauri/src/supply_report.rs`, `src-tauri/src/pairings.rs`). **Nothing
 about your character** is in these reports.
 
 Under the same setting (since 2.1.0), the meter shares your gathers, so

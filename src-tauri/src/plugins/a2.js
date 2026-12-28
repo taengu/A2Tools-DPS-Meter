@@ -136,8 +136,8 @@
 //                                              meter 2.1.25 on): t = { entityId, player, name, class, level,
 //                                              gearScore, combatPower, legion, serverId, abyssGrade, side
 //                                              ("ally" / "enemy", null unknown) }, the player fields null for
-//                                              a monster; entityId null when it left the world. Clearing your
-//                                              target in the game sends nothing, so it stands until the next.
+//                                              a monster; entityId null when it left the world or you cleared
+//                                              your target (meter 2.1.31 on; before, it stood until the next).
 //   a2.on("stats", (s) => ...)                 your character's stats, at login and each time one changes
 //                                              (permission "events:stats", meter 2.0.96 on): s = { entity,
 //                                              stats: { [EStat id]: value }, cooldownReduction (percent: 4.3

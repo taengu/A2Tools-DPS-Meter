@@ -11,6 +11,17 @@
 //! came as one of these, and clearing it sent nothing. In the Watcher Kaira
 //! fight 26 of 29 named Kaira, the second id following whom she attacked; a
 //! monster attacking you comes with your own id. Plugins get it as `target`.
+//!
+//! Clearing it is your client's doing: the server answers nothing, but the
+//! client says so, in an encrypted frame read by its size alone, as the ping
+//! request is (`combat::ping_tracker`). Recorded 2026-12-21 between the game
+//! and its local relay: each Esc sent a 5-byte frame and nothing came back;
+//! each pick a 6-byte one, answered by a `35 38` about 0.25 s later. In ten
+//! minutes of play every one of the 27 five-byte frames was the target's: a
+//! clear on its own, or right before a pick (clicking a target sends a clear
+//! and then the pick, the same target coming back), or with a 6-byte frame in
+//! the same millisecond as a monster died. So a clear is only one when no pick
+//! follows it (`combat::data_storage`).
 
 use crate::capture::stream_processor::read_varint;
 
@@ -41,6 +52,54 @@ pub fn parse(packet: &[u8]) -> Option<(i32, i32)> {
         return None;
     }
     Some((target.value, of.value))
+}
+
+/// What your client said about its target, in a segment it sent.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ClientTargeting {
+    /// A 6-byte frame: a target picked (the server answers with `35 38`).
+    Pick,
+    /// A 5-byte frame: the target cleared, or about to be picked again.
+    Clear,
+}
+
+const PICK_FRAME_BYTES: usize = 6;
+const CLEAR_FRAME_BYTES: usize = 5;
+/// The same frames as a relay tunnel wraps them: `05 23 <size>` then the
+/// frame, whose length field is its size plus 3 (as the ping request's).
+const RELAYED_PICK: [u8; 4] = [0x05, 0x23, 0x06, 0x09];
+const RELAYED_CLEAR: [u8; 4] = [0x05, 0x23, 0x05, 0x08];
+
+/// The picks and clears in `data`, a segment your client sent, in order.
+/// Its frames are walked by their length fields (size plus 3); a segment
+/// that doesn't walk is looked through for the relayed forms instead.
+pub fn client_targeting(data: &[u8]) -> Vec<ClientTargeting> {
+    let mut found = Vec::new();
+    let mut offset = 0;
+    while offset < data.len() {
+        let len = read_varint(data, offset);
+        let size = len.value as i64 - 3;
+        if len.length <= 0 || size <= 0 || offset + size as usize > data.len() {
+            found.clear();
+            break;
+        }
+        match size as usize {
+            PICK_FRAME_BYTES => found.push(ClientTargeting::Pick),
+            CLEAR_FRAME_BYTES => found.push(ClientTargeting::Clear),
+            _ => {}
+        }
+        offset += size as usize;
+    }
+    if found.is_empty() {
+        for w in data.windows(4) {
+            if w == RELAYED_PICK {
+                found.push(ClientTargeting::Pick);
+            } else if w == RELAYED_CLEAR {
+                found.push(ClientTargeting::Clear);
+            }
+        }
+    }
+    found
 }
 
 /// The entity a `47 36` frame says left your view.
@@ -126,6 +185,24 @@ mod tests {
         assert_eq!(left_view(&hex("0A473686700A46")), Some(14342));
         assert_eq!(left_view(&hex("0A4736A2370100")), Some(7074));
         assert_eq!(left_view(&hex("0A3538867000")), None);
+    }
+
+    #[test]
+    fn reads_your_clients_picks_and_clears_by_size() {
+        use ClientTargeting::{Clear, Pick};
+        // The recording (2026-12-21): a pick at 23:51:19.679, Esc at 22.095.
+        assert_eq!(client_targeting(&hex("092ABF3FE2D6")), vec![Pick]);
+        assert_eq!(client_targeting(&hex("087AA366EB")), vec![Clear]);
+        // The 11-byte frame it sends every 50 ms, and the 13-byte ping.
+        assert_eq!(client_targeting(&hex("0EFC89506B8001633EC8C3")), vec![]);
+        assert_eq!(client_targeting(&hex("101468C645A57A5CDEF6446117")), vec![]);
+        // Several frames in one segment, in order.
+        assert_eq!(client_targeting(&hex("092ABF3FE2D6087AA366EB0EFC89506B8001633EC8C3")), vec![Pick, Clear]);
+        // Through a relay tunnel.
+        assert_eq!(client_targeting(&hex("052305087AA366EB")), vec![Clear]);
+        assert_eq!(client_targeting(&hex("052306092ABF3FE2D6")), vec![Pick]);
+        // A segment that doesn't walk and has no relayed frame.
+        assert_eq!(client_targeting(&hex("FF0102")), vec![]);
     }
 
     #[test]

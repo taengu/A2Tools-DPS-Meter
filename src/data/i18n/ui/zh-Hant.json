@@ -417,7 +417,11 @@
     "encounter": "對象",
     "fastestKill": "最快擊殺",
     "yourBest": "你的最佳 DPS",
-    "partyBest": "隊伍最佳"
+    "partyBest": "隊伍最佳",
+    "hiddenByFilters": "篩選隱藏了 {n} 場戰鬥",
+    "hiddenByFiltersOne": "篩選隱藏了 1 場戰鬥",
+    "clearFilters": "清除篩選",
+    "emptyFiltered": "沒有符合篩選條件的戰鬥。"
   },
   "settings": {
     "title": "設定",
@@ -1429,7 +1433,11 @@
       "exploration": "探索",
       "normal": "普通",
       "hard": "困難",
-      "level": "第 {n} 階"
+      "level": "第 {n} 階",
+      "raidEasy": "簡單",
+      "raidNormal": "普通",
+      "raidHard": "困難",
+      "raidChallenge": "挑戰"
     }
   },
   "presence": {

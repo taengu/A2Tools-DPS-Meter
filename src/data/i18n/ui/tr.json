@@ -417,7 +417,11 @@
     "encounter": "Karşılaşma",
     "fastestKill": "En hızlı zafer",
     "yourBest": "En iyi DPS’iniz",
-    "partyBest": "Grup rekoru"
+    "partyBest": "Grup rekoru",
+    "hiddenByFilters": "Filtreler {n} savaşı gizliyor",
+    "hiddenByFiltersOne": "Filtreler 1 savaşı gizliyor",
+    "clearFilters": "Filtreleri temizle",
+    "emptyFiltered": "Bu filtrelere uyan savaş yok."
   },
   "settings": {
     "title": "Ayarlar",
@@ -1429,7 +1433,11 @@
       "exploration": "Keşif",
       "normal": "Normal",
       "hard": "Zor",
-      "level": "Seviye {n}"
+      "level": "Seviye {n}",
+      "raidEasy": "Kolay",
+      "raidNormal": "Normal",
+      "raidHard": "Zor",
+      "raidChallenge": "Meydan Okuma"
     }
   },
   "presence": {

@@ -148,6 +148,22 @@
     "name": "Vakron Sky Island",
     "difficulty": "normal"
   },
+  "600081": {
+    "name": "Abyssal Forge: Ludra",
+    "difficulty": "raidEasy"
+  },
+  "600082": {
+    "name": "Abyssal Forge: Ludra",
+    "difficulty": "raidNormal"
+  },
+  "600083": {
+    "name": "Abyssal Forge: Ludra",
+    "difficulty": "raidHard"
+  },
+  "600084": {
+    "name": "Abyssal Forge: Ludra",
+    "difficulty": "raidChallenge"
+  },
   "600091": {
     "name": "Ferocious Horn Den",
     "difficulty": "exploration"

@@ -417,7 +417,11 @@
     "uploadOpen": "Ouvrir le journal de ce combat sur a2tools.app",
     "uploadWorking": "Envoi…",
     "uploadDonePublic": "Envoyé. Lien copié : {url}",
-    "uploadDonePrivate": "Envoyé en privé. Lien copié : {url}"
+    "uploadDonePrivate": "Envoyé en privé. Lien copié : {url}",
+    "hiddenByFilters": "{n} combats masqués par les filtres",
+    "hiddenByFiltersOne": "1 combat masqué par les filtres",
+    "clearFilters": "Effacer les filtres",
+    "emptyFiltered": "Aucun combat ne correspond à ces filtres."
   },
   "settings": {
     "title": "Paramètres",
@@ -1429,7 +1433,11 @@
       "exploration": "Exploration",
       "normal": "Normal",
       "hard": "Difficile",
-      "level": "Niveau {n}"
+      "level": "Niveau {n}",
+      "raidEasy": "Facile",
+      "raidNormal": "Normale",
+      "raidHard": "Difficile",
+      "raidChallenge": "Défi"
     }
   },
   "presence": {

@@ -11072,3 +11072,36 @@ html.detailsWindow .detailsWindowClose svg { width: 16px; height: 16px; }
 /* Details: upload the open fight (a saved dungeon fight only); a link once uploaded. */
 .detailsPanel .detailsHeader .detailsUploadBtn[hidden] { display: none !important; }
 .detailsPanel .detailsHeader .detailsUploadBtn.isUploaded { color: var(--metric-hps, #7ee2a8); }
+
+/* Saved fights the filters leave out, and a way back to all of them. */
+.historyPanel .historyHidden {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--hud-hairline);
+  font-size: 12px;
+  color: var(--hud-sub);
+}
+.historyPanel .historyHidden[hidden],
+.historyPanel.bestsTab .historyHidden {
+  display: none;
+}
+.historyPanel .historyHiddenClear {
+  margin-left: auto;
+  padding: 2px 9px;
+  border: 1px solid var(--hud-hairline);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.86);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.historyPanel .historyHiddenClear:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.historyPanel .historyHiddenClear:focus-visible {
+  outline: 2px solid var(--isUser-fill);
+  outline-offset: 1px;
+}

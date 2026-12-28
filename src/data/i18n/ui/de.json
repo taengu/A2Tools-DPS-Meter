@@ -417,7 +417,11 @@
     "uploadOpen": "Das Log dieses Kampfes auf a2tools.app öffnen",
     "uploadWorking": "Wird hochgeladen…",
     "uploadDonePublic": "Hochgeladen. Link kopiert: {url}",
-    "uploadDonePrivate": "Privat hochgeladen. Link kopiert: {url}"
+    "uploadDonePrivate": "Privat hochgeladen. Link kopiert: {url}",
+    "hiddenByFilters": "{n} Kämpfe durch Filter ausgeblendet",
+    "hiddenByFiltersOne": "1 Kampf durch Filter ausgeblendet",
+    "clearFilters": "Filter zurücksetzen",
+    "emptyFiltered": "Keine Kämpfe passen zu diesen Filtern."
   },
   "settings": {
     "title": "Einstellungen",
@@ -1429,7 +1433,11 @@
       "exploration": "Erkundung",
       "normal": "Normal",
       "hard": "Schwer",
-      "level": "Stufe {n}"
+      "level": "Stufe {n}",
+      "raidEasy": "Einfach",
+      "raidNormal": "Mittel",
+      "raidHard": "Schwer",
+      "raidChallenge": "Herausforderung"
     }
   },
   "presence": {

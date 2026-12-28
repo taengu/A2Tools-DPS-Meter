@@ -148,6 +148,22 @@
     "name": "바크론의 공중섬",
     "difficulty": "normal"
   },
+  "600081": {
+    "name": "심연의 재련 : 루드라",
+    "difficulty": "raidEasy"
+  },
+  "600082": {
+    "name": "심연의 재련 : 루드라",
+    "difficulty": "raidNormal"
+  },
+  "600083": {
+    "name": "심연의 재련 : 루드라",
+    "difficulty": "raidHard"
+  },
+  "600084": {
+    "name": "심연의 재련 : 루드라",
+    "difficulty": "raidChallenge"
+  },
   "600091": {
     "name": "사나운 뿔 암굴",
     "difficulty": "exploration"

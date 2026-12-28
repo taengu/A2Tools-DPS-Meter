@@ -417,7 +417,11 @@
     "uploadOpen": "この戦闘のログを a2tools.app で開く",
     "uploadWorking": "アップロード中…",
     "uploadDonePublic": "アップロードしました。リンクをコピーしました: {url}",
-    "uploadDonePrivate": "非公開でアップロードしました。リンクをコピーしました: {url}"
+    "uploadDonePrivate": "非公開でアップロードしました。リンクをコピーしました: {url}",
+    "hiddenByFilters": "フィルターで{n}件の戦闘が非表示",
+    "hiddenByFiltersOne": "フィルターで1件の戦闘が非表示",
+    "clearFilters": "フィルターを解除",
+    "emptyFiltered": "フィルターに合う戦闘はありません。"
   },
   "settings": {
     "title": "設定",
@@ -1429,7 +1433,11 @@
       "exploration": "探索",
       "normal": "ノーマル",
       "hard": "ハード",
-      "level": "レベル{n}"
+      "level": "レベル{n}",
+      "raidEasy": "簡単",
+      "raidNormal": "普通",
+      "raidHard": "難しい",
+      "raidChallenge": "チャレンジ"
     }
   },
   "presence": {

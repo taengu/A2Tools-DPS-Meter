@@ -5509,6 +5509,9 @@ pub fn run() {
             // Each server's Abyss and Spacetime Rift opponents (a2tools.app).
             #[cfg(feature = "online")]
             crate::pairings::spawn(app.state::<AppState>().http.clone());
+            // The game's own Abyss pairing, to a2tools.app when the list differs.
+            #[cfg(feature = "online")]
+            crate::pairings::spawn_reports(app.handle().clone());
 
             // The parse pools (crate::ranks): the copy on disk at once, then
             // the CDN's at start and every 6 hours.

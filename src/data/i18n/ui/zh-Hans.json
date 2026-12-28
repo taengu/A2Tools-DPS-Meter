@@ -417,7 +417,11 @@
     "encounter": "对象",
     "fastestKill": "最快击杀",
     "yourBest": "你的最佳 DPS",
-    "partyBest": "队伍最佳"
+    "partyBest": "队伍最佳",
+    "hiddenByFilters": "筛选隐藏了 {n} 场战斗",
+    "hiddenByFiltersOne": "筛选隐藏了 1 场战斗",
+    "clearFilters": "清除筛选",
+    "emptyFiltered": "没有符合筛选条件的战斗。"
   },
   "settings": {
     "title": "设置",
@@ -1429,7 +1433,11 @@
       "exploration": "探索",
       "normal": "普通",
       "hard": "困难",
-      "level": "第 {n} 阶"
+      "level": "第 {n} 阶",
+      "raidEasy": "简单",
+      "raidNormal": "普通",
+      "raidHard": "困难",
+      "raidChallenge": "挑战"
     }
   },
   "presence": {

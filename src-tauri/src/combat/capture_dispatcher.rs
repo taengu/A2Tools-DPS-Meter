@@ -471,6 +471,11 @@ impl CaptureDispatcher {
                 if has_ping_now != had_ping_before {
                     self.port_detector.mark_packet_parsed();
                 }
+                // Your client's word that you cleared your target, which the
+                // server doesn't answer (`capture::target::client_targeting`).
+                if cap.dst_port == port && cap.src_port != port && !looks_like_tls(&cap.data) {
+                    self.data_storage.note_client_targeting(&cap.data, cap.captured_at_ms);
+                }
             }
 
             // Only parse server->client (src == locked port)

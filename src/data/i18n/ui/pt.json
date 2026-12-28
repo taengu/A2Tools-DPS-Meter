@@ -417,7 +417,11 @@
     "uploadOpen": "Abrir o registro desta luta em a2tools.app",
     "uploadWorking": "Enviando…",
     "uploadDonePublic": "Enviado. Link copiado: {url}",
-    "uploadDonePrivate": "Enviado como privado. Link copiado: {url}"
+    "uploadDonePrivate": "Enviado como privado. Link copiado: {url}",
+    "hiddenByFilters": "{n} lutas ocultas pelos filtros",
+    "hiddenByFiltersOne": "1 luta oculta pelos filtros",
+    "clearFilters": "Limpar filtros",
+    "emptyFiltered": "Nenhuma luta corresponde a estes filtros."
   },
   "settings": {
     "title": "Configurações",
@@ -1429,7 +1433,11 @@
       "exploration": "Exploração",
       "normal": "Normal",
       "hard": "Difícil",
-      "level": "Nível {n}"
+      "level": "Nível {n}",
+      "raidEasy": "Fácil",
+      "raidNormal": "Médio",
+      "raidHard": "Difícil",
+      "raidChallenge": "Desafio"
     }
   },
   "presence": {

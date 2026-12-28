@@ -63,7 +63,7 @@ fn main() {
             Some(Claim { mob: m.parse().ok()?, dungeon: d.parse().ok()? })
         });
         let derive = match derive_decoded_claiming(&decoded, &tables, claim) {
-            Ok(f) => serde_json::json!({"ok": true, "mob": f.record.mob_code, "by_adds": f.checks.boss_named_by_adds, "by_client": f.checks.boss_named_by_client}),
+            Ok(f) => serde_json::json!({"ok": true, "mob": f.record.mob_code, "by_adds": f.checks.boss_named_by_adds, "by_client": f.checks.boss_named_by_client, "unblinded": f.checks.unblinded_names, "dungeon": f.record.dungeon_id, "actors": f.record.actors.len()}),
             Err(e) => serde_json::json!({"ok": false, "error": e.to_string()}),
         };
 

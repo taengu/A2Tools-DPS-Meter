@@ -417,7 +417,11 @@
     "uploadOpen": "Открыть лог этого боя на a2tools.app",
     "uploadWorking": "Загрузка…",
     "uploadDonePublic": "Загружено. Ссылка скопирована: {url}",
-    "uploadDonePrivate": "Загружено как приватное. Ссылка скопирована: {url}"
+    "uploadDonePrivate": "Загружено как приватное. Ссылка скопирована: {url}",
+    "hiddenByFilters": "Скрыто фильтрами боёв: {n}",
+    "hiddenByFiltersOne": "Скрыт фильтрами 1 бой",
+    "clearFilters": "Сбросить фильтры",
+    "emptyFiltered": "Нет боёв, подходящих под фильтры."
   },
   "settings": {
     "title": "Настройки",
@@ -1429,7 +1433,11 @@
       "exploration": "Исследование",
       "normal": "Обычный",
       "hard": "Сложный",
-      "level": "Уровень {n}"
+      "level": "Уровень {n}",
+      "raidEasy": "Легкий",
+      "raidNormal": "Средний",
+      "raidHard": "Сложный",
+      "raidChallenge": "Испытания"
     }
   },
   "presence": {

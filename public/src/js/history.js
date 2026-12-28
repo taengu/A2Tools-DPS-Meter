@@ -28,6 +28,9 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
   const parseEl = panel.querySelector(".historyFilterParse");
   const sortEl = panel.querySelector(".historyFilterSort");
   const killsOnlyEl = panel.querySelector(".historyKillsOnlyBox");
+  const hiddenEl = panel.querySelector(".historyHidden");
+  const hiddenTextEl = panel.querySelector(".historyHiddenText");
+  const hiddenClearEl = panel.querySelector(".historyHiddenClear");
   const bestsSortEl = panel.querySelector(".historyBestsSort");
   const tabBtns = [...panel.querySelectorAll(".historyTab")];
   const filterPlayerEl = panel.querySelector(".historyFilterPlayer");
@@ -1309,19 +1312,56 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
     panel.classList.toggle("bestsTab", tab === "bests");
   };
 
+  // How many saved fights the filters leave out, with a way back to all of
+  // them: a fight on another character, or a training one with those
+  // hidden, read as never saved (@danielpho, 2026-12-21).
+  const syncHidden = (n) => {
+    if (!hiddenEl) return;
+    hiddenEl.hidden = !(n > 0) || tab === "bests";
+    if (hiddenEl.hidden || !hiddenTextEl) return;
+    hiddenTextEl.textContent = n === 1
+      ? t("history.hiddenByFiltersOne", "1 fight hidden by filters")
+      : t("history.hiddenByFilters", "{n} fights hidden by filters").replace("{n}", n);
+  };
+
+  const clearFilters = () => {
+    search = "";
+    if (searchEl) searchEl.value = "";
+    character = "";
+    if (characterEl) characterEl.value = "";
+    difficulty = "";
+    if (difficultyEl) difficultyEl.value = "";
+    periodDays = 0;
+    if (periodEl) periodEl.value = "0";
+    parseRange = "";
+    if (parseEl) parseEl.value = "";
+    killsOnly = false;
+    if (killsOnlyEl) killsOnlyEl.checked = false;
+    setClassFilter("");
+    if (!showTraining) {
+      showTraining = true;
+      try { localStorage.setItem(STORAGE_KEY, "1"); } catch {}
+      syncTrainToggle();
+    }
+    renderList(allFights);
+  };
+
   const renderList = (fights) => {
     if (!listEl) return;
     listEl.innerHTML = "";
     renderedCount = 0;
     if (emptyEl) emptyEl.textContent = t("history.empty", "No boss fights recorded yet.");
     if (tab === "bests") {
+      syncHidden(0);
       renderBests();
       return;
     }
 
     lastVisible = applyFilters(fights);
+    syncHidden(fights.length - lastVisible.length);
 
     if (!lastVisible || lastVisible.length === 0) {
+      if (emptyEl && fights.length) emptyEl.textContent = t("history.emptyFiltered", "No fights match these filters.");
       if (emptyEl) emptyEl.style.display = "";
       return;
     }
@@ -1445,6 +1485,8 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
       setClassDropdownOpen(false);
     }
   });
+
+  hiddenClearEl?.addEventListener("click", clearFilters);
 
   trainToggleBtn?.addEventListener("click", () => {
     showTraining = !showTraining;

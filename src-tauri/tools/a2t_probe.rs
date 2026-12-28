@@ -74,7 +74,9 @@ fn load(path: &str) -> Vec<Packet> {
     }
 
     let mut out = Vec::new();
-    let mut streams: HashMap<String, PacketAccumulator> = HashMap::new();
+    // A tunnelled connection (a ping reducer's local relay) has the game's
+    // bytes in an envelope: taken out as the meter does (`capture::tunnel`).
+    let mut streams: HashMap<String, (PacketAccumulator, a2tools_dps_meter_lib::capture::tunnel::Unwrapper)> = HashMap::new();
     let caps = match share::read_capture(std::path::Path::new(path)) {
         Ok(c) => c,
         Err(e) => {
@@ -83,11 +85,18 @@ fn load(path: &str) -> Vec<Packet> {
         }
     };
     for cap in caps {
-        let acc = streams
+        let (acc, tunnel) = streams
             .entry(cap.stream.clone())
-            .or_insert_with(PacketAccumulator::new);
+            .or_insert_with(|| (PacketAccumulator::new(), Default::default()));
         acc.append(&cap.bytes);
-        let buf = acc.snapshot().to_vec();
+        let tunnelled = match tunnel.feed(acc.snapshot()) {
+            Some(used) => {
+                acc.discard_bytes(used);
+                true
+            }
+            None => false,
+        };
+        let buf = if tunnelled { tunnel.game().to_vec() } else { acc.snapshot().to_vec() };
         let walk = framing::walk(&buf);
         let mut plain = Vec::new();
         for f in &walk.frames {
@@ -100,7 +109,11 @@ fn load(path: &str) -> Vec<Packet> {
                 }
             }
         }
-        acc.discard_bytes(walk.consumed);
+        if tunnelled {
+            tunnel.consumed(walk.consumed);
+        } else {
+            acc.discard_bytes(walk.consumed);
+        }
         for bytes in plain {
             out.push(Packet {
                 index: out.len(),

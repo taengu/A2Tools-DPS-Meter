@@ -461,7 +461,8 @@ fn fighting(storage: &Arc<DataStorage>, state: &AppState) -> Option<String> {
 
 /// "Urugugu Canyon · Conquest (Normal)", for the instance the party roster
 /// says you are in. Its last digit is the difficulty; dungeons with nine ids
-/// number levels instead, and are named without one.
+/// number levels instead, and are named without one. A raid's modes
+/// (Abyssal Forge: Ludra's Easy to Challenge) are the table's own.
 fn in_dungeon(dungeon_id: i32, dir: Option<&PathBuf>, text: &Texts, lang: &str) -> Option<String> {
     if dungeon_id <= 0 {
         return None;
@@ -471,7 +472,14 @@ fn in_dungeon(dungeon_id: i32, dir: Option<&PathBuf>, text: &Texts, lang: &str) 
     };
     let table = read(lang).or_else(|| read("en"))?;
     let table = table.as_object()?;
-    let name = table.get(&dungeon_id.to_string())?.get("name")?.as_str()?.to_string();
+    let entry = table.get(&dungeon_id.to_string())?;
+    let name = entry.get("name")?.as_str()?.to_string();
+    if let Some(key) = entry.get("difficulty").and_then(|d| d.as_str()).filter(|k| k.starts_with("raid")) {
+        return Some(match text.difficulty.get(key) {
+            Some(tier) => format!("{name} · {tier}"),
+            None => name,
+        });
+    }
     let group = dungeon_id - dungeon_id % 10;
     let ids_in_group = table
         .keys()
@@ -564,6 +572,8 @@ fn english_class(class: JobClass) -> &'static str {
 struct Texts {
     presence: HashMap<String, String>,
     classes: HashMap<String, String>,
+    /// `dungeon.difficulty`: the raid modes' words.
+    difficulty: HashMap<String, String>,
 }
 
 impl Texts {
@@ -573,12 +583,13 @@ impl Texts {
         };
         let doc = read(lang).or_else(|| read("en")).unwrap_or_default();
         let section = |name: &str| -> HashMap<String, String> {
-            doc.get(name)
+            name.split('.')
+                .try_fold(&doc, |v, part| v.get(part))
                 .and_then(|v| v.as_object())
                 .map(|o| o.iter().filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_string()))).collect())
                 .unwrap_or_default()
         };
-        Self { presence: section("presence"), classes: section("classes") }
+        Self { presence: section("presence"), classes: section("classes"), difficulty: section("dungeon.difficulty") }
     }
 
     fn get(&self, key: &str, fallback: &str) -> String {
@@ -600,7 +611,7 @@ mod tests {
     use super::*;
 
     fn texts() -> Texts {
-        Texts { presence: HashMap::new(), classes: HashMap::new() }
+        Texts { presence: HashMap::new(), classes: HashMap::new(), difficulty: HashMap::new() }
     }
 
     #[test]
@@ -618,6 +629,16 @@ mod tests {
         assert_eq!(in_dungeon(600012, Some(&dir), &texts(), "en").as_deref(), Some("Urugugu Canyon · Conquest (Normal)"));
         assert_eq!(in_dungeon(600091, Some(&dir), &texts(), "en").as_deref(), Some("Ferocious Horn Den · Expedition"));
         assert_eq!(in_dungeon(0, Some(&dir), &texts(), "en"), None);
+    }
+
+    #[test]
+    fn a_raid_is_named_with_its_own_mode() {
+        let dir = PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../src/data"));
+        let en = Texts::load(Some(&dir), "en");
+        assert_eq!(in_dungeon(600081, Some(&dir), &en, "en").as_deref(), Some("Abyssal Forge: Ludra · Easy"));
+        assert_eq!(in_dungeon(600084, Some(&dir), &en, "en").as_deref(), Some("Abyssal Forge: Ludra · Challenge"));
+        let ko = Texts::load(Some(&dir), "ko");
+        assert_eq!(in_dungeon(600083, Some(&dir), &ko, "ko").as_deref(), Some("심연의 재련 : 루드라 · 어려움"));
     }
 
     #[test]

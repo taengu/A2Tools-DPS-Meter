@@ -417,7 +417,11 @@
     "encounter": "전투 대상",
     "fastestKill": "최단 처치",
     "yourBest": "내 최고 DPS",
-    "partyBest": "파티 최고"
+    "partyBest": "파티 최고",
+    "hiddenByFilters": "필터로 숨겨진 전투 {n}개",
+    "hiddenByFiltersOne": "필터로 숨겨진 전투 1개",
+    "clearFilters": "필터 해제",
+    "emptyFiltered": "필터에 맞는 전투가 없습니다."
   },
   "settings": {
     "title": "설정",
@@ -1429,7 +1433,11 @@
       "exploration": "탐험",
       "normal": "일반",
       "hard": "매우 어려움",
-      "level": "{n}단계"
+      "level": "{n}단계",
+      "raidEasy": "쉬움",
+      "raidNormal": "보통",
+      "raidHard": "어려움",
+      "raidChallenge": "챌린지"
     }
   },
   "presence": {

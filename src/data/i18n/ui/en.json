@@ -417,7 +417,11 @@
     "encounter": "Encounter",
     "fastestKill": "Fastest kill",
     "yourBest": "Your best DPS",
-    "partyBest": "Party best"
+    "partyBest": "Party best",
+    "hiddenByFilters": "{n} fights hidden by filters",
+    "hiddenByFiltersOne": "1 fight hidden by filters",
+    "clearFilters": "Clear filters",
+    "emptyFiltered": "No fights match these filters."
   },
   "settings": {
     "title": "Settings",
@@ -1429,7 +1433,11 @@
       "exploration": "Exploration",
       "normal": "Normal",
       "hard": "Hard",
-      "level": "Level {n}"
+      "level": "Level {n}",
+      "raidEasy": "Easy",
+      "raidNormal": "Normal",
+      "raidHard": "Hard",
+      "raidChallenge": "Challenge"
     }
   },
   "presence": {
