@@ -344,6 +344,13 @@ fn apply_input_region(window: &tauri::WebviewWindow, ignore: bool, keep: Option<
     let window = window.clone();
     super::dialog::on_gtk_thread(move || {
         let gtk_window = window.gtk_window().ok()?;
+        // Hyprland goes by the window's box, not its input region: told
+        // where the window takes the mouse (`hypr_click`).
+        let tell_hyprland = |wants: super::hypr_click::Wants| {
+            if let Some(title) = gtk_window.title() {
+                super::hypr_click::note(&title, wants);
+            }
+        };
         // On Wayland GTK hands the compositor a new input region with the
         // window's next frame: one that draws nothing new after it (a locked
         // tracker, its rows unchanged) could keep the old region. A redraw
@@ -351,18 +358,25 @@ fn apply_input_region(window: &tauri::WebviewWindow, ignore: bool, keep: Option<
         if !ignore {
             gtk_window.input_shape_combine_region(None);
             gtk_window.queue_draw();
+            tell_hyprland(super::hypr_click::Wants::Everywhere);
             return Some(());
         }
         let surface = gtk_window.window()?;
         let region = cairo::Region::create();
+        let mut parts = Vec::new();
         if let Some((rects, page_scale)) = keep {
             // CSS pixels to GDK's: the page's scale over GDK's own.
             let k = page_scale / f64::from(gtk_window.scale_factor().max(1));
+            let (width, height) = gtk_window.size();
             for (x, y, w, h) in rects {
                 let (left, top) = ((x * k).floor() as i32, (y * k).floor() as i32);
                 let (right, bottom) = (((x + w) * k).ceil() as i32, ((y + h) * k).ceil() as i32);
                 if right > left && bottom > top {
                     let _ = region.union_rectangle(&cairo::RectangleInt::new(left, top, right - left, bottom - top));
+                    if width > 0 && height > 0 {
+                        let (fw, fh) = (f64::from(width), f64::from(height));
+                        parts.push((f64::from(left) / fw, f64::from(top) / fh, f64::from(right - left) / fw, f64::from(bottom - top) / fh));
+                    }
                 }
             }
         }
@@ -371,6 +385,7 @@ fn apply_input_region(window: &tauri::WebviewWindow, ignore: bool, keep: Option<
         }
         surface.input_shape_combine_region(&region, 0, 0);
         gtk_window.queue_draw();
+        tell_hyprland(if parts.is_empty() { super::hypr_click::Wants::Nowhere } else { super::hypr_click::Wants::Only(parts) });
         Some(())
     })
     .flatten()

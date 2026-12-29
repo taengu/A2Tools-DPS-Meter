@@ -251,7 +251,7 @@ To remove it:
 | Class icons | Works (missing in the 2.0.34 package and earlier; fixed in 2.0.35) |
 | Global hotkeys | From 2.0.59, once turned on in Settings → Keybinds, through your desktop's global shortcuts: see [Global hotkeys](#global-hotkeys) |
 | Meter anchor (Top, Centre, Bottom) | Settings → **Meter stays fixed at**. Offered on KDE Plasma Wayland and when the meter runs through XWayland (the default on GNOME). Not offered where it would do nothing: in an X11 session, and on native Wayland outside KDE. Until you choose, the meter grows as before: from its top edge through XWayland, from its centre on KDE Plasma Wayland |
-| Click-through lock | From 2.0.42, when the meter runs through XWayland (`GDK_BACKEND=x11 a2tools-dps-meter`): turn on the lock button in Settings. On native Wayland an app cannot see where the pointer is outside its own window, so the button stays hidden there |
+| Click-through lock | Turn on the lock button in Settings. From 2.0.42 through XWayland (`GDK_BACKEND=x11 a2tools-dps-meter`), and from 2.0.77 on native Wayland too. On Hyprland, clicks go through a locked meter from 2.1.32 (see [Tiling desktops](#tiling-desktops-hyprland-sway-i3)) |
 | Discord activity | From 2.0.42: your class, level and server in your Discord status, through the Discord app on the same computer |
 | Screenshots | Works from 2.0.41, to the clipboard and a folder (`~/Pictures/A2Tools DPS Meter` by default). On Linux the meter pictures itself on a plain background, since Wayland lets no app copy the screen |
 | Auto-hide when the game loses focus | Not yet (the meter stays visible) |
@@ -452,7 +452,7 @@ For a meter that takes no clicks, windows in the wrong place, a flicker, or a wi
 
 ## Tiling desktops (Hyprland, Sway, i3)
 
-A tiling window manager tiles every new window unless told otherwise, which breaks an overlay: the meter is squeezed beside the game, and the tooltips on its damage bars appear in the wrong place. Give the meter's window (class `a2tools-dps-meter`) a rule that makes it float, keeps it on every workspace, and turns off blur and borders.
+A tiling window manager tiles every new window unless told otherwise, which breaks an overlay: the meter is squeezed beside the game, and the tooltips on its damage bars appear in the wrong place. Give the meter's windows (class `a2tools-dps-meter`, or `A2tools-dps-meter` when the meter runs through XWayland) a rule that makes them float, keeps them on every workspace, and turns off blur and borders.
 
 On Hyprland, a player reported this rule works:
 
@@ -460,7 +460,7 @@ On Hyprland, a player reported this rule works:
 hl.window_rule({
     name = "aion-dps-meter",
     match = {
-        class = "^(a2tools\\-dps\\-meter)$",
+        class = "^([Aa]2tools-dps-meter)$",
     },
     float = true,
     pin = true,
@@ -469,7 +469,9 @@ hl.window_rule({
 })
 ```
 
-That is Hyprland's Lua configuration. If you use `hyprland.conf` instead, set the same four things (float, pin, no blur, no border) for that window class in its window-rule syntax. On Sway and i3, the equivalent is `floating enable` and `sticky enable` for `app_id`/`class` `a2tools-dps-meter`.
+That is Hyprland's Lua configuration. `[Aa]` matches both spellings of the class: through XWayland it starts with a capital A, and a rule for `a2tools-dps-meter` alone leaves the meter tiled beside the game. If you use `hyprland.conf` instead, set the same four things (float, pin, no blur, no border) for that window class in its window-rule syntax. On Sway and i3, the equivalent is `floating enable` and `sticky enable` for `app_id` `a2tools-dps-meter` (`class` `A2tools-dps-meter` through XWayland).
+
+Hyprland picks the window under the mouse by its whole rectangle, so before 2.1.32 a locked meter still took the mouse over its see-through parts: the game lost focus as soon as the pointer crossed the meter, and clicks there didn't reach it (on NVIDIA through XWayland, the game could also turn black for a second or two). From 2.1.32 the meter tells Hyprland not to focus its locked windows (`no_focus`), except while the mouse is over the lock button or a plugin icon, so the game keeps its focus and gets the clicks, through XWayland or native Wayland. Don't add `no_focus` to the rule above yourself: the meter could then never be clicked.
 
 ## Troubleshooting
 
