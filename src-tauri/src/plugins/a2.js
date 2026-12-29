@@ -157,6 +157,9 @@
 //                                              [{ id, name, class }], id as the "1b 92" HP packet's
 //                                              member, class "cleric"/"elementalist"/…, null where not
 //                                              known yet; at start and as it changes
+//   a2.on("partyRequests", (rows) => ...)    (permission "events:party-requests") pending applications,
+//                                              on panel start and as they change. characterId is a
+//                                              decimal string. Names are null for folder plugins.
 //   a2.on("ready", (r) => ...)                (permission "events:ready", meter 2.1.23 on) your party's
 //                                              Ready marks, counts only: { party, dungeon, leader, ready,
 //                                              others, othersReady }. party: the roster's key (one party);

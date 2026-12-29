@@ -306,6 +306,7 @@ impl CaptureDispatcher {
                 if !running && is_aion_running {
                     self.port_detector.reset();
                     self.ping_tracker.reset();
+                    self.data_storage.clear_party_requests();
                     assemblers.clear();
                     sig_hits.clear();
                 }
@@ -350,6 +351,7 @@ impl CaptureDispatcher {
                     info!("No packets parsed for {}ms, resetting lock", now - last_parsed);
                     self.port_detector.reset();
                     self.ping_tracker.reset();
+                    self.data_storage.clear_party_requests();
                     assemblers.clear();
                     sig_hits.clear();
                 }
