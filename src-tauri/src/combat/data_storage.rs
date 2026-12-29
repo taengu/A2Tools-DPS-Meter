@@ -1894,6 +1894,20 @@ impl DataStorage {
             inner.odyle_owner = name.clone();
             inner.odyle_awaits_self_record = false;
         }
+        // The game hands entity ids out again (zone loads, character
+        // switches), and the class an id's skills voted for was then its
+        // last holder's. Another player's spawn record clears it; you never
+        // get one for yourself, so a settled vote stayed on your row until
+        // the meter restarted: an alt Chanter shown as a Gladiator
+        // (2026-12-28). The self record comes on every login and zone load:
+        // an id that isn't the one you had, or another character's name,
+        // starts over (and `note_self_profile` names the class).
+        let other_character = inner.local_identity_from_game && inner.local_character_name != name;
+        if inner.local_player_id != Some(id) || other_character {
+            let key = id as i32;
+            inner.class_votes.remove(&key);
+            inner.actor_jobs.remove(&key);
+        }
         set_game_identity(&mut inner, id, name);
         changed
     }
@@ -2205,6 +2219,13 @@ impl DataStorage {
             _ => (None, None),
         };
         inner.self_profile = Some((name.to_string(), class.or(old_class), level.or(old_level)));
+        // The game's word on your class decides your entity's, over what its
+        // skills vote for (a borrowed skill, or a class the id's last holder
+        // left; see `set_local_identity_from_game`).
+        let yours = inner.local_identity_from_game && inner.local_character_name.as_deref() == Some(name);
+        if let (Some(job), Some(id), true) = (class, inner.local_player_id, yours) {
+            settle_class(&mut inner, id as i32, job);
+        }
     }
 
     /// Your gear score as the self record states it (sent on login and on
@@ -5400,6 +5421,12 @@ fn vote_class(inner: &mut Inner, actor: i32, skill: i32) -> Option<Option<JobCla
     Some(inner.class_votes.entry(actor).or_default().vote(skill))
 }
 
+/// `actor` is `job`, settled: no skill it uses changes that (`ClassVotes`).
+fn settle_class(inner: &mut Inner, actor: i32, job: JobClass) {
+    inner.class_votes.insert(actor, ClassVotes { leader: Some(job), settled: true, ..Default::default() });
+    inner.actor_jobs.insert(actor, job);
+}
+
 /// Count one damage record into its target's and actor's aggregates.
 fn apply_damage(inner: &mut Inner, pdp: &ParsedDamagePacket) {
     let skill_code = pdp.skill_code();
@@ -6550,6 +6577,60 @@ mod tests {
         }
         assert_eq!(s.inner.read().actor_jobs.get(&200), Some(&JobClass::Elementalist));
         assert!(!s.inner.read().class_votes.contains_key(&200));
+    }
+
+    /// An id a Gladiator held (settled after eight families) given to you,
+    /// an alt Chanter, at a zone load or character switch. You get no spawn
+    /// record for yourself, so the Gladiator stayed on your row until the
+    /// meter restarted (2026-12-28). The self record starts the id over, and
+    /// its class then decides yours.
+    #[test]
+    fn your_class_is_not_the_last_holder_of_your_id() {
+        let class_of = |s: &DataStorage, id: i32| s.inner.read().actor_jobs.get(&id).copied();
+        let use_skill = |s: &DataStorage, id: i32, code: i32, at: i64| {
+            let mut p = hit(id, 900, at, 100, false);
+            p.set_skill_code(code);
+            s.append_damage(p);
+        };
+        let gladiator_holds = |s: &DataStorage, id: i32| {
+            for f in 1..=8 {
+                use_skill(s, id, 11_000_000 + f * 10_000, f as i64);
+            }
+            assert_eq!(class_of(s, id), Some(JobClass::Gladiator));
+        };
+
+        // A self record without the class: your own skills vote afresh.
+        let s = DataStorage::new();
+        s.set_local_identity_from_game(17, Some("Main".into()));
+        gladiator_holds(&s, 5841);
+        s.set_local_identity_from_game(5841, Some("Alt".into()));
+        assert_eq!(class_of(&s, 5841), None, "the last holder's class goes");
+        use_skill(&s, 5841, 18_010_000, 20);
+        assert_eq!(class_of(&s, 5841), Some(JobClass::Chanter));
+
+        // With the class: yours at once, and a borrowed skill doesn't move it.
+        let s = DataStorage::new();
+        gladiator_holds(&s, 5841);
+        s.set_local_identity_from_game(5841, Some("Alt".into()));
+        s.note_self_profile("Alt", Some(JobClass::Chanter), Some(45));
+        assert_eq!(class_of(&s, 5841), Some(JobClass::Chanter));
+        for f in 1..=3 {
+            use_skill(&s, 5841, 11_000_000 + f * 10_000, 30 + f as i64);
+        }
+        assert_eq!(class_of(&s, 5841), Some(JobClass::Chanter));
+        assert_eq!(s.inner.read().target_combat[&900].actors[&5841].job, Some(JobClass::Chanter), "the row follows");
+
+        // The same character's self record again (a zone load that kept
+        // the id) keeps what your skills said.
+        let s = DataStorage::new();
+        s.set_local_identity_from_game(5841, Some("Alt".into()));
+        use_skill(&s, 5841, 18_010_000, 1);
+        s.set_local_identity_from_game(5841, Some("Alt".into()));
+        assert_eq!(class_of(&s, 5841), Some(JobClass::Chanter));
+
+        // Someone else's profile names no class for you.
+        s.note_self_profile("Other", Some(JobClass::Templar), None);
+        assert_eq!(class_of(&s, 5841), Some(JobClass::Chanter));
     }
 
     #[test]
