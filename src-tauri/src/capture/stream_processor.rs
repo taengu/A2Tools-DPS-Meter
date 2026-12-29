@@ -2736,6 +2736,50 @@ fn login_record_december(packet: &[u8], body: usize) -> Option<(u64, i32)> {
     None
 }
 
+/// The login record since late December 2026 (`BE 8A` on 2026-12-28 and
+/// -29, Global, Windows and Linux), 6 to 110 ms after the login's start: the
+/// option data now leads, and your character's id comes twice at the end,
+/// the second time just before the entity.
+///
+/// ```text
+/// <len> BE 8A <option data: varint length, <size u32> 78 9C ...>
+///       <...> <dbid i64> <8 bytes> <u32> 01 <dbid i64> <entity varint>
+/// ```
+///
+/// Six seen, of two players (1,921 to 2,230 bytes, 388 after the option
+/// data): each entity was the one the self record named 7 s later, and the
+/// id the one that player's pickups (`1F 56`) gained items as (30 of 31; no
+/// other id's did). Unread, the meter learnt no id and counted no drop as
+/// yours, so Shugo's Ledger listed none (a player's report, 2026-12-29). The
+/// opcode moved twice in December (`53 20`, `17 D2`, `BE 8A`), so this is
+/// found by its shape, whatever the opcode: the zlib header at the front, and
+/// the id twice, 21 bytes apart, with a server id (1000 to 2999) in its top
+/// bits.
+fn login_record_by_shape(packet: &[u8], body: usize) -> Option<(u64, i32)> {
+    let b = packet.get(body..)?;
+    let options = read_varint(b, 0);
+    let o_at = usize::try_from(options.length).ok().filter(|&n| n > 0)?;
+    let after = o_at.checked_add(usize::try_from(options.value).ok()?)?;
+    let size = u32::from_le_bytes(b.get(o_at..o_at + 4)?.try_into().ok()?);
+    if b.get(o_at + 4..o_at + 6)? != [0x78, 0x9C] || !(1..=1_000_000).contains(&size) {
+        return None;
+    }
+    for v_len in 1..=3usize {
+        let Some(entity_at) = b.len().checked_sub(v_len) else { break };
+        let id = read_varint(b, entity_at);
+        if id.length != v_len as i32 || !(100..=9_999_999).contains(&id.value) {
+            continue;
+        }
+        let Some(first) = entity_at.checked_sub(29).filter(|&f| f >= after) else { continue };
+        let dbid = u64::from_le_bytes(b.get(entity_at - 8..entity_at)?.try_into().ok()?);
+        let again = u64::from_le_bytes(b.get(first..first + 8)?.try_into().ok()?);
+        if b[entity_at - 9] == 0x01 && dbid == again && (1000..=2999).contains(&(dbid >> 48)) {
+            return Some((dbid, id.value));
+        }
+    }
+    None
+}
+
 fn login_record(packet: &[u8]) -> Option<(u64, i32)> {
     let len = read_varint(packet, 0);
     if len.length <= 0 {
@@ -2744,6 +2788,9 @@ fn login_record(packet: &[u8]) -> Option<(u64, i32)> {
     let mut at = len.length as usize;
     if packet.get(at..at + 2)? == [0x17, 0xD2] {
         return login_record_december(packet, at + 2);
+    }
+    if let Some(found) = login_record_by_shape(packet, at + 2) {
+        return Some(found);
     }
     if packet.get(at..at + 2)? != [0x53, 0x20] {
         return None;
@@ -6024,6 +6071,47 @@ mod tests {
         let mut other = p.clone();
         other[3] = 0xD3;
         assert_eq!(login_record(&other), None, "another opcode");
+    }
+
+    /// A login record shaped like those of 2026-12-28 and -29 (`BE 8A`): the
+    /// option data's 1,527 bytes (a size, then zlib) first, then 388 bytes
+    /// ending with the id twice and entity 8970 (`8a 46`).
+    fn late_december_login_bytes(op: [u8; 2]) -> Vec<u8> {
+        let dbid = 0x0518_0000_0003_9895u64.to_le_bytes();
+        let mut body = op.to_vec();
+        body.extend([0xf7, 0x0b, 0x4a, 0x1e, 0x00, 0x00, 0x78, 0x9c]);
+        body.extend(vec![0x55; 1527 - 6]);
+        body.extend([0x00, 0x01, 0xde, 0x02]);
+        body.extend(vec![0x64; 388 - 4 - 31]);
+        body.extend(dbid);
+        body.extend([0; 8]);
+        body.extend([0xbf, 0x20, 0x00, 0x00, 0x01]);
+        body.extend(dbid);
+        body.extend([0x8a, 0x46]);
+        let len = body.len() as u32 + 4;
+        let mut packet = vec![(len as u8) | 0x80, (len >> 7) as u8];
+        packet.extend(body);
+        packet
+    }
+
+    #[test]
+    fn the_moved_login_record_names_you() {
+        let p = late_december_login_bytes([0xBE, 0x8A]);
+        assert_eq!(p.len(), 1921, "as long as the one captured");
+        assert_eq!(login_record(&p), Some((0x0518_0000_0003_9895, 8970)));
+        // Found by its shape: the opcode may move again.
+        assert_eq!(login_record(&late_december_login_bytes([0x41, 0x97])), Some((0x0518_0000_0003_9895, 8970)));
+
+        assert_eq!(login_record(&p[..p.len() - 1]), None, "cut short");
+        let mut once = p.clone();
+        once[p.len() - 30] ^= 1;
+        assert_eq!(login_record(&once), None, "the two ids differ");
+        let mut unzipped = p.clone();
+        unzipped[10] = 0x79;
+        assert_eq!(login_record(&unzipped), None, "no zlib header up front");
+        let mut no_mark = p.clone();
+        no_mark[p.len() - 11] = 0;
+        assert_eq!(login_record(&no_mark), None, "no 01 before the id");
     }
 
     /// A Dimensional Invasion opening (2026-11-13 20:30 UTC+8): its 3-minute
