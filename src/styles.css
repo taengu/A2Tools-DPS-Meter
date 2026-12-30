@@ -596,13 +596,14 @@ html:not(.detailsWindow):not(.historyWindow):not(.settingsWindow) .meter {
 .header .headerBtns .meterShortcutBtn {
   padding: 0;
   border: 0;
-  background: color-mix(in srgb, var(--theme-accent, #8fc2ff) 15%, transparent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--theme-accent, #8fc2ff) 10%, transparent);
   color: inherit;
 }
 .header .headerBtns .meterShortcutBtn[hidden] { display: none; }
 .header .headerBtns .meterShortcutBtn:focus-visible { outline: 1px solid currentColor; }
-.header .headerBtns .meterShortcutBtn[aria-disabled="true"] { opacity: 0.5; }
+.header .headerBtns .meterShortcutBtn:is(:disabled, [aria-disabled="true"]) { opacity: 0.5; }
+body.layoutEditing .header .headerBtns .editLayoutShortcut {
+  box-shadow: 0 0 0 2px var(--accent, #8fc2ff);
+}
 .header .headerBtns.hasSuspendBtn, .header .headerBtns.hasDockBtn { gap: 6px; }
 .header .headerBtns .suspendBtn { color: rgba(255, 255, 255, 0.68); }
 .header .headerBtns .suspendBtn.isSuspended { color: #ff6b6b; }

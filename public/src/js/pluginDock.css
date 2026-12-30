@@ -19,14 +19,6 @@
 .dockBar .pluginOpacity:is(:hover, :focus-visible) {
   opacity: 1;
 }
-.dockBar > :is(.pluginMeter, .pluginSettings, .dockArrange, .dockLayout) {
-  border-radius: 4px;
-  background-color: rgba(255, 255, 255, 0.05);
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.06);
-}
-.dockBar > :is(.pluginMeter, .pluginSettings, .dockArrange, .dockLayout):is(:hover, :focus-visible, [aria-pressed="true"]) {
-  background-color: rgba(255, 255, 255, 0.11);
-}
 .dockTabs {
   flex: 1 1 auto;
   min-width: 0;
