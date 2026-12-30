@@ -234,10 +234,11 @@ fn show_meter_again(app: &tauri::AppHandle, window: &tauri::WebviewWindow) {
 fn meter_focus_surface(label: &str, tools: bool) -> bool {
     (tools && (TOOL_WINDOWS.contains(&label) || label.starts_with("details-")))
         || label == crate::plugins::dock::LABEL
+        || label == crate::fp_pin::LABEL
 }
 
 /// The windows that hide when AION2 isn't in front: with the meter's "Hide
-/// when AION2 isn't focused", tool windows and the plugin dock.
+/// when AION2 isn't focused", tool windows, the plugin dock, and the flight pin.
 /// A plugin's own focus setting still works with the meter setting off.
 fn hides_with_meter(app: &tauri::AppHandle, label: &str, meter: bool, tools: bool) -> bool {
     (meter && meter_focus_surface(label, tools)) || crate::plugins::hides_unfocused(app, label)
@@ -5816,12 +5817,14 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn meter_focus_hide_covers_tools_and_dock() {
+    fn meter_focus_hide_covers_tools_dock_and_flight_pin() {
         for label in ["settings", "history", "details-2"] {
             assert!(!super::meter_focus_surface(label, false), "{label}");
             assert!(super::meter_focus_surface(label, true), "{label}");
         }
         assert!(super::meter_focus_surface("plugins-dock", false));
+        assert!(super::meter_focus_surface("fp-pin", false));
+        assert!(super::meter_focus_surface("fp-pin", true));
         for label in ["main", "overlay", "damage-numbers", "plugin-example", "pw_example_pin"] {
             assert!(!super::meter_focus_surface(label, true), "{label}");
         }
