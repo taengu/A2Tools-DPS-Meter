@@ -11408,7 +11408,7 @@
     "isBoss": false
   },
   "2300403": {
-    "name": "Saraswati le Prédateur",
+    "name": "Saraswati le prédateur",
     "isBoss": true,
     "category": "Affrontements",
     "tier": "Conquête",
@@ -14901,7 +14901,7 @@
     "isBoss": false
   },
   "2310403": {
-    "name": "Saraswati le Prédateur",
+    "name": "Saraswati le prédateur",
     "isBoss": true,
     "category": "Affrontements",
     "tier": "Exploration",
@@ -15841,7 +15841,7 @@
     "isBoss": false
   },
   "2320403": {
-    "name": "Saraswati le Prédateur",
+    "name": "Saraswati le prédateur",
     "isBoss": true,
     "category": "Dungeon",
     "tier": "Conquest [Hard]",
@@ -17613,7 +17613,7 @@
     "isBoss": false
   },
   "2330403": {
-    "name": "Saraswati le Prédateur",
+    "name": "Saraswati le prédateur",
     "isBoss": true
   },
   "2330404": {
@@ -40136,7 +40136,7 @@
     "isBoss": false
   },
   "2920048": {
-    "name": "Saraswati le Prédateur",
+    "name": "Saraswati le prédateur",
     "isBoss": false
   },
   "2920049": {
