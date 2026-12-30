@@ -135,6 +135,7 @@
       if (event === "stats" && !allowed("events:stats")) return;
       if (event === "party" && !allowed("events:party")) return;
       if (event === "ready" && !allowed("events:ready")) return;
+      if (event === "partyRequests" && !allowed("events:party-requests")) return;
       if (event === "hotkey" && !allowed("hotkeys")) return;
       const msg = { event, data, ...extra };
       if (ready) send(msg);
@@ -378,6 +379,7 @@
       // Your HP (meter 2.1.13 on), null until the meter has read it.
       if ("hp" in hello && allowed("events:character")) out.push(["hp", hello.hp && typeof hello.hp === "object" ? hello.hp : { hp: null, max: null }]);
       if (Array.isArray(hello.party) && allowed("events:party")) out.push(["party", hello.party]);
+      if (Array.isArray(hello.partyRequests) && allowed("events:party-requests")) out.push(["partyRequests", hello.partyRequests]);
       // Your party's Ready marks (meter 2.1.23 on), null outside a party.
       if ("ready" in hello && allowed("events:ready")) out.push(["ready", hello.ready && typeof hello.ready === "object" ? hello.ready : null]);
       // Its window (or dock tab) shown or hidden (meter 2.0.77 on).

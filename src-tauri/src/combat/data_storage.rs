@@ -851,6 +851,7 @@ struct Inner {
     low_id_entities: HashSet<i32>,
     /// Party roster from the `0x9702` packet, keyed by character name.
     party_members: HashMap<String, PartyMember>,
+    party_requests: crate::capture::party_requests::Pending,
     /// Members who have left the roster, as it last had them. A fight is saved
     /// again every 30 s until the next one, and members who leave the party
     /// before its last save would otherwise go out with no level, gear score
@@ -1168,6 +1169,7 @@ impl DataStorage {
                 summon_spawn_ids: HashSet::new(),
                 low_id_entities: HashSet::new(),
                 party_members: HashMap::new(),
+                party_requests: Default::default(),
                 former_party_members: HashMap::new(),
                 joined_only: HashSet::new(),
                 party_roster_at_ms: 0,
@@ -1849,7 +1851,9 @@ impl DataStorage {
     /// names no one.
     pub fn note_login_start(&self) {
         tracing::info!("login started");
-        self.inner.write().login_started = Some(now_ms());
+        let mut inner = self.inner.write();
+        inner.login_started = Some(now_ms());
+        inner.party_requests = Default::default();
     }
 
     pub fn local_character_name(&self) -> Option<String> {
@@ -1906,6 +1910,9 @@ impl DataStorage {
         // an id that isn't the one you had, or another character's name,
         // starts over (and `note_self_profile` names the class).
         let other_character = inner.local_identity_from_game && inner.local_character_name != name;
+        if other_character {
+            inner.party_requests = Default::default();
+        }
         if inner.local_player_id != Some(id) || other_character {
             let key = id as i32;
             inner.class_votes.remove(&key);
@@ -4416,6 +4423,7 @@ impl DataStorage {
     /// only while you are in a party; whoever had their slot has gone.
     pub fn note_party_join(&self, name: String, member: PartyMember) {
         let mut inner = self.inner.write();
+        inner.party_requests.remove(member.dbid);
         if inner.party_members.is_empty() || !inner.self_in_roster {
             return;
         }
@@ -4451,6 +4459,7 @@ impl DataStorage {
         // whose they are; the hook reads this storage, so no lock is held.
         self.run_before_reset();
         let mut inner = self.inner.write();
+        inner.party_requests = Default::default();
         let members = std::mem::take(&mut inner.party_members);
         inner.former_party_members.extend(members);
         inner.joined_only.clear();
@@ -4526,9 +4535,25 @@ impl DataStorage {
         })
     }
 
+    pub(crate) fn note_party_request(&self, update: crate::capture::party_requests::Update, now: u64) {
+        self.inner.write().party_requests.apply(update, now);
+    }
+
+    #[cfg_attr(not(feature = "desktop"), allow(dead_code))]
+    pub(crate) fn clear_party_requests(&self) {
+        self.inner.write().party_requests = Default::default();
+    }
+
+    #[cfg_attr(not(feature = "desktop"), allow(dead_code))]
+    pub(crate) fn party_requests(&self) -> Vec<crate::capture::party_requests::Application> {
+        let now = crate::capture::party_requests::now_ms();
+        self.inner.read().party_requests.snapshot(now)
+    }
+
     pub fn note_party_left(&self) {
         {
-            let inner = self.inner.read();
+            let mut inner = self.inner.write();
+            inner.party_requests = Default::default();
             if now_ms().saturating_sub(inner.party_ended_at_ms) < PARTY_LEFT_AFTER_END_MS {
                 return;
             }

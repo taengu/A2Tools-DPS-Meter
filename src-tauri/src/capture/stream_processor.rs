@@ -119,6 +119,12 @@ impl StreamProcessor {
         crate::clock::set_override(ts);
     }
 
+    #[cfg(feature = "desktop")]
+    pub(crate) fn set_live_capture_timestamp(&mut self, ts: Option<i64>) {
+        self.override_timestamp = ts;
+        crate::clock::set_live_capture_time(ts);
+    }
+
     /// Parse as many complete packets as possible from the buffer.
     /// Returns the number of bytes consumed.
     pub fn consume_stream(&mut self, buffer: &[u8]) -> usize {
@@ -318,6 +324,15 @@ impl StreamProcessor {
         self.parse_party_scope_packet(packet);
         self.parse_party_left_packet(packet);
         self.parse_party_join_packet(packet);
+        let prefix = read_varint(packet, 0).length;
+        if prefix > 0
+            && let Some(update) = packet.get(prefix as usize..).and_then(crate::capture::party_requests::parse)
+        {
+            // Live packet timestamps are pinned PC time. Adjust them to
+            // server time for deadlines, and keep replay timestamps as captured.
+            let now = crate::capture::party_requests::now_ms();
+            self.data_storage.note_party_request(update, now);
+        }
         self.parse_ready_packet(packet);
         self.parse_odyle_energy_packet(packet);
         self.parse_subscription_packet(packet);
@@ -337,6 +352,9 @@ impl StreamProcessor {
         }
         if let Some((dbid, id)) = login_record(packet) {
             self.data_storage.note_login_record(id);
+            if self.data_storage.local_dbid().is_some_and(|previous| previous != dbid) {
+                self.data_storage.clear_party_requests();
+            }
             self.data_storage.note_local_dbid(dbid);
         }
         self.parse_death_packet(packet);
@@ -5932,6 +5950,79 @@ mod tests {
         assert!(storage.get_party_members().is_empty());
         assert!(storage.party_generation() > generation);
         assert!(storage.take_combat_reset_requested());
+    }
+
+    #[test]
+    #[cfg(feature = "desktop")]
+    fn party_requests_accepts_a_live_packet_pinned_to_a_fast_pc_clock() {
+        use crate::capture::party_requests::{Pending, parse, tests::APPLICATION};
+
+        let (_, mut processor) = processor();
+        let deadline = 1_798_569_540_000;
+        // The application has 24.32 s left, but this PC is 60 s fast.
+        let captured_at = deadline - 24_320 + 60_000;
+        processor.set_live_capture_timestamp(Some(captured_at));
+        let raw = crate::clock::now_ms();
+        let adjusted = crate::clock::now_ms_with_offset(-60_000);
+        processor.set_override_timestamp(Some(captured_at));
+        let replay = crate::clock::now_ms_with_offset(-60_000);
+        processor.set_override_timestamp(None);
+
+        assert_eq!(raw, captured_at);
+        assert_eq!(adjusted, deadline - 24_320);
+        assert_eq!(replay, captured_at);
+        let mut pending = Pending::default();
+        pending.apply(parse(APPLICATION).unwrap(), adjusted as u64);
+        assert_eq!(pending.snapshot(adjusted as u64).len(), 1);
+    }
+
+    #[test]
+    fn party_requests_join_and_session_reset_flow_through_packet_dispatch() {
+        use crate::capture::party_requests::tests::APPLICATION;
+
+        let (storage, mut processor) = processor();
+        let now = crate::clock::now_ms();
+        processor.set_override_timestamp(Some(now));
+        let id = (1313_u64 << 48) | 42;
+        let mut application = vec![(APPLICATION.len() + 1) as u8];
+        application.extend_from_slice(APPLICATION);
+        application[7..15].copy_from_slice(&id.to_le_bytes());
+        let deadline_offset = application.len() - 8;
+        application[deadline_offset..].copy_from_slice(&((now as u64) + 60_000).to_le_bytes());
+
+        processor.parse_perfect_packet(&application);
+        assert_eq!(storage.party_requests()[0].character_id, id);
+
+        // A synthetic join record shaped like a roster member. Use a valid
+        // world in the ID because the existing member parser checks it.
+        let mut join = vec![0x35, 0x0b, 0x97, 0x0c, 5];
+        join.extend((id + 1).to_le_bytes());
+        join.extend([7, b'T', b'e', b's', b't', b'M', b'o', b'b']);
+        join.extend([
+            0x21, 0, 0, 0, 45, 0, 0, 0, 0x8f, 6, 0, 0, 1, 0x21, 5, 0x21, 5, 3,
+            0x80, 0x56, 1, 0, 0, 0, 0, 0, 0, 1, 2,
+        ]);
+        assert!(party_join(&join).is_some());
+        processor.parse_perfect_packet(&join);
+        assert_eq!(storage.party_requests()[0].character_id, id);
+        join[5..13].copy_from_slice(&id.to_le_bytes());
+        processor.parse_perfect_packet(&join);
+        assert!(storage.party_requests().is_empty());
+
+        processor.parse_perfect_packet(&application);
+        assert_eq!(storage.party_requests().len(), 1);
+        processor.parse_perfect_packet(&[0x0b, 0x63, 0xe2, 3, 0x3f, 0, 0x53, 0]);
+        assert!(storage.party_requests().is_empty());
+
+        processor.parse_perfect_packet(&application);
+        assert_eq!(storage.party_requests().len(), 1);
+        processor.parse_perfect_packet(&[8, 0x1d, 0x97, 0, 0]);
+        assert!(storage.party_requests().is_empty());
+
+        processor.parse_perfect_packet(&application);
+        assert_eq!(storage.party_requests().len(), 1);
+        storage.clear_party_requests();
+        assert!(storage.party_requests().is_empty());
     }
 
     fn processor() -> (Arc<DataStorage>, StreamProcessor) {

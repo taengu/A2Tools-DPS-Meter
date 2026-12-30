@@ -27,6 +27,7 @@ pub mod framing;
 pub mod packet_accumulator;
 pub mod stream_assembler;
 pub mod stream_processor;
+pub(crate) mod party_requests;
 pub mod servers;
 pub mod tcp_order;
 pub mod tunnel;

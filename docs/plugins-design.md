@@ -129,6 +129,35 @@ A small `a2` object the plugin loads (`plugin://sdk/a2.js`), wrapping postMessag
 
 Everything is asynchronous; nothing blocks the meter. A plugin that floods messages is rate-limited and then paused.
 
+### Party applications (#241)
+
+Subscribe with `a2.on("partyRequests", fn)` and declare `events:party-requests`.
+The event supplies a full snapshot of applications observed by the Meter at startup
+and whenever the pending state changes. An empty array clears the panel. Each row
+has `postId`, `characterId` (a decimal string), `class` (the existing SDK class
+key or null), `level`, `gearScore`, `name`, `serverId`, `combatPower`, and
+`deadline` (Unix epoch milliseconds). Folder plugins receive null names. Names
+are available only to permitted plugins from the reviewed signed catalog.
+The Meter keeps pending requests in memory. A Meter started mid-listing may
+only see subsequent applications.
+
+Protocol offsets include the opcode and exclude the framing length. Integers
+are little-endian.
+
+- `07 97` carries a post ID (u32 at 2), applicant character ID (u64 at 6),
+  class, level and gear score (u32 at 14, 18 and 22), and a byte-length-prefixed
+  UTF-8 name starting at 26. The tail after the name has a server ID (u16 at 0),
+  a reserved zero u32, Combat Power (u32 at 6), another reserved zero u32,
+  a flag observed as 1, and the absolute deadline (u64 at 15).
+- `25 97` withdraws the applicant identified by the u64 at offset 2.
+  The existing `0B 97` party join parser identifies an accepted applicant by
+  the same u64 at offset 4.
+- `09 97` carries no applicant identity and occurs for both acceptance and
+  rejection. A manually rejected request may stay visible until its deadline.
+- A new post ID, confirmed party departure or session reset clears the queue.
+  Regular roster updates preserve it. Immediate recruitment-close detection
+  remains unverified.
+
 ## Decoders: game data without raw packets
 
 A plugin that needs game data describes the packets and fields it wants. The meter runs the decoder; the plugin only ever receives the extracted numbers.

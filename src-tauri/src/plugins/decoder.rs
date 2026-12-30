@@ -50,7 +50,10 @@ const MAX_KEY_BYTES: usize = 1024 * 1024;
 /// into view (`44 36`, `45 36`) and players' movement (`1e`-`20 37`,
 /// `28`-`2a 37`). A plugin may tell you about your game, never that someone
 /// is near.
-const REFUSED_OPCODES: [[u8; 2]; 8] = [
+const REFUSED_OPCODES: [[u8; 2]; 10] = [
+    // Applicant identifiers are exposed only through the permission-gated SDK event.
+    [0x07, 0x97],
+    [0x25, 0x97],
     [0x44, 0x36],
     [0x45, 0x36],
     [0x1e, 0x37],

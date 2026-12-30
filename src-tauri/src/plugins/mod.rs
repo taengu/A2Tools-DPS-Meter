@@ -916,6 +916,7 @@ impl PluginHost {
                 let mut hp_told: Option<Option<(i32, Option<i32>)>> = None;
                 let mut party_told: Option<Value> = None;
                 let mut ready_told: Option<Value> = None;
+                let mut requests_told: Option<Value> = None;
                 let mut boss_told = 0;
                 use crate::logging::watchdog as wd;
                 loop {
@@ -1007,9 +1008,19 @@ impl PluginHost {
                     // classes, to plugins with events:party, as they change.
                     if let Some(party) = party_event(&app) {
                         if party_told.as_ref() != Some(&party) {
-                            host.tell_party(&app, &party);
+                            host.tell_with_reviewed_names(&app, "events:party", "party", &party);
                             party_told = Some(party);
                         }
+                    }
+                    let requests_wanted = !host.on_ids(|l| l.manifest.permissions.iter().any(|p| p == "events:party-requests")).is_empty();
+                    if requests_wanted {
+                        let requests = party_requests_event(&app);
+                        if requests_told.as_ref() != Some(&requests) {
+                            host.tell_with_reviewed_names(&app, "events:party-requests", "partyRequests", &requests);
+                            requests_told = Some(requests);
+                        }
+                    } else {
+                        requests_told = None;
                     }
                     // Your party's Ready marks, counts only, to plugins with
                     // events:ready as they change (#221).
@@ -1414,15 +1425,13 @@ impl PluginHost {
         }
     }
 
-    /// The party (`party_event`) to each plugin with `events:party`: with
-    /// names only to a reviewed plugin (from the signed catalog); one loaded
-    /// from a folder gets ids and classes, its names null.
-    fn tell_party(&self, app: &tauri::AppHandle, party: &Value) {
-        let ids = self.on_ids(|l| l.manifest.permissions.iter().any(|p| p == "events:party"));
+    /// Names go only to reviewed plugins from the signed catalog.
+    fn tell_with_reviewed_names(&self, app: &tauri::AppHandle, permission: &str, event: &str, rows: &Value) {
+        let ids = self.on_ids(|l| l.manifest.permissions.iter().any(|p| p == permission));
         for id in ids {
             let reviewed = self.with(&id, |l| l.reviewed).unwrap_or(false);
-            let data = if reviewed { party.clone() } else { without_names(party) };
-            emit_plugin(app, &id, serde_json::json!({ "plugin": id, "event": "party", "data": data }));
+            let data = names_for_plugin(rows.clone(), reviewed);
+            emit_plugin(app, &id, serde_json::json!({ "plugin": id, "event": event, "data": data }));
         }
     }
 
@@ -1874,6 +1883,7 @@ struct PromptTexts {
     perm_stats: String,
     perm_party: String,
     perm_ready: String,
+    perm_party_requests: String,
     perm_screenshot: String,
     perm_hotkeys: String,
 }
@@ -1951,6 +1961,7 @@ fn prompt_texts(data_dir: Option<&Path>, lang: &str) -> PromptTexts {
         perm_encounter_boss: perm("permEncounterBoss", "See the boss you're fighting: its HP and stagger gauge"),
         perm_stats: perm("permStats", "See your character's stats, such as cooldown reduction"),
         perm_party: perm("permParty", "See your party members' names and classes"),
+        perm_party_requests: perm("permPartyRequests", "See pending applications to your party"),
         perm_ready: perm("permReady", "See how many of your party have marked Ready, not who"),
         perm_screenshot: perm("permScreenshot", "Take screenshots of its own window, to the clipboard and your screenshot folder"),
         perm_hotkeys: perm("permHotkeys", "Use keybinds you set for it in Settings → Keybinds (it is told only of those)"),
@@ -1974,6 +1985,25 @@ fn party_event(app: &tauri::AppHandle) -> Option<Value> {
     ))
 }
 
+fn party_requests_event(app: &tauri::AppHandle) -> Value {
+    let Some(state) = app.try_state::<AppState>() else { return Value::Array(Vec::new()) };
+    Value::Array(state.data_storage.party_requests().into_iter().map(|request| {
+        let class = crate::entity::job_class::JobClass::from_roster_class(request.class_code)
+            .map(crate::combat::death_recap::class_key);
+        serde_json::json!({
+            "postId": request.post_id,
+            "characterId": request.character_id.to_string(),
+            "class": class,
+            "level": request.level,
+            "gearScore": request.gear_score,
+            "name": request.name,
+            "serverId": request.server_id,
+            "combatPower": request.combat_power,
+            "deadline": request.deadline,
+        })
+    }).collect())
+}
+
 /// Your party's Ready marks for `events:ready` (#221): `{ party, dungeon,
 /// leader, ready, others, othersReady }`, `others` the members besides you
 /// and the leader (who has no Ready of their own); null outside a party.
@@ -1990,18 +2020,19 @@ fn ready_event(app: &tauri::AppHandle) -> Value {
     })
 }
 
-/// The party with every name null: for a plugin not from the reviewed
-/// catalog, which may have ids and classes but never names.
-fn without_names(party: &Value) -> Value {
-    let mut out = party.clone();
-    if let Value::Array(members) = &mut out {
+/// Folder plugins may see the other fields, but names are reserved for reviewed plugins.
+fn names_for_plugin(mut rows: Value, reviewed: bool) -> Value {
+    if reviewed {
+        return rows;
+    }
+    if let Value::Array(members) = &mut rows {
         for m in members {
             if let Some(o) = m.as_object_mut() {
                 o.insert("name".into(), Value::Null);
             }
         }
     }
-    out
+    rows
 }
 
 /// A permission, in plain words, as Settings words it.
@@ -2024,6 +2055,7 @@ fn describe_permission(t: &PromptTexts, permission: &str) -> String {
         "events:stats" => t.perm_stats.clone(),
         "events:party" => t.perm_party.clone(),
         "events:ready" => t.perm_ready.clone(),
+        "events:party-requests" => t.perm_party_requests.clone(),
         "events:inventory" => t.perm_inventory.clone(),
         "screenshot" => t.perm_screenshot.clone(),
         "hotkeys" => t.perm_hotkeys.clone(),
@@ -3039,12 +3071,17 @@ pub fn plugin_hello(app: tauri::AppHandle, window: tauri::WebviewWindow, plugin:
         // Your party: each member's id (as `1b 92` names it), name and class
         // (meter 2.1.18 on), with events:party.
         "party": if manifest.permissions.iter().any(|p| p == "events:party") {
-            party_event(&app).map(|p| if reviewed { p } else { without_names(&p) })
+            party_event(&app).map(|p| names_for_plugin(p, reviewed))
         } else {
             None
         },
         // Your party's Ready marks (meter 2.1.23 on), with events:ready.
         "ready": if manifest.permissions.iter().any(|p| p == "events:ready") { ready_event(&app) } else { Value::Null },
+        "partyRequests": if manifest.permissions.iter().any(|p| p == "events:party-requests") {
+            names_for_plugin(party_requests_event(&app), reviewed)
+        } else {
+            Value::Null
+        },
         "ping": app.try_state::<AppState>().and_then(|s| s.ping_tracker.current_ping_ms()),
         "abyssPairing": crate::capture::matchup::latest().map(|m| m.to_json()),
         "supplyBoards": app.try_state::<AppState>()
@@ -3911,9 +3948,22 @@ mod tests {
     fn a_plugin_not_reviewed_gets_the_party_without_names() {
         let party = serde_json::json!([{ "id": 7, "name": "Naicha", "class": "cleric" }, { "id": 9, "name": null, "class": null }]);
         assert_eq!(
-            super::without_names(&party),
+            super::names_for_plugin(party, false),
             serde_json::json!([{ "id": 7, "name": null, "class": "cleric" }, { "id": 9, "name": null, "class": null }])
         );
+    }
+
+    #[test]
+    fn folder_plugins_get_null_names_in_party_request_rows() {
+        let rows = serde_json::json!([{
+            "postId": 42, "characterId": "1311674501514855686", "class": "sorcerer",
+            "level": 45, "gearScore": 150000, "name": "TestMage", "serverId": 1313,
+            "combatPower": 271238, "deadline": 1798569540000_u64,
+        }]);
+        let mut masked = rows.clone();
+        masked[0]["name"] = serde_json::Value::Null;
+        assert_eq!(super::names_for_plugin(rows.clone(), false), masked);
+        assert_eq!(super::names_for_plugin(rows.clone(), true), rows);
     }
 
     fn available(id: &str, from: &str, to: &str, new_permissions: &[&str]) -> PluginAvailable {

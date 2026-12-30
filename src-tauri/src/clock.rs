@@ -21,28 +21,49 @@
 
 use std::cell::Cell;
 
+#[derive(Clone, Copy)]
+enum PinnedTime {
+    Replay(i64),
+    #[cfg(feature = "desktop")]
+    Live(i64),
+}
+
 thread_local! {
-    /// Capture time for this thread, when it is replaying rather than capturing.
-    static OVERRIDE_MS: Cell<Option<i64>> = const { Cell::new(None) };
+    static PINNED_TIME: Cell<Option<PinnedTime>> = const { Cell::new(None) };
 }
 
 /// Pin this thread's clock to a capture timestamp, or `None` to read the wall
 /// clock again. Set it per packet while replaying.
 pub fn set_override(ms: Option<i64>) {
-    OVERRIDE_MS.with(|c| c.set(ms));
+    PINNED_TIME.with(|c| c.set(ms.map(PinnedTime::Replay)));
+}
+
+/// Pin a live capture's PC timestamp for this thread while it parses a packet.
+#[cfg(feature = "desktop")]
+pub(crate) fn set_live_capture_time(ms: Option<i64>) {
+    PINNED_TIME.with(|c| c.set(ms.map(PinnedTime::Live)));
 }
 
 /// Milliseconds since the Unix epoch — the capture timestamp while replaying,
 /// otherwise the wall clock.
 pub fn now_ms() -> i64 {
-    if let Some(ms) = OVERRIDE_MS.with(|c| c.get()) {
-        return ms;
+    now_ms_with_offset(0)
+}
+
+/// Apply the server offset to live wall or capture time, leaving replay intact.
+pub(crate) fn now_ms_with_offset(offset: i64) -> i64 {
+    if let Some(time) = PINNED_TIME.with(|c| c.get()) {
+        return match time {
+            PinnedTime::Replay(ms) => ms,
+            #[cfg(feature = "desktop")]
+            PinnedTime::Live(ms) => ms.saturating_add(offset),
+        };
     }
     #[cfg(debug_assertions)]
     if let Some(ms) = replay_now() {
         return ms;
     }
-    wall_clock_ms()
+    wall_clock_ms().saturating_add(offset)
 }
 
 /// A development build's paced replay (`crate::dev_replay`): every thread's
@@ -97,6 +118,19 @@ fn wall_clock_ms() -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn server_clock_offset_changes_live_time_only() {
+        let live_before = now_ms();
+        let adjusted = now_ms_with_offset(60_000);
+        let live_after = now_ms();
+        assert!((live_before + 60_000..=live_after + 60_000).contains(&adjusted));
+
+        set_override(Some(1_700_000_000_000));
+        let replay = now_ms_with_offset(60_000);
+        set_override(None);
+        assert_eq!(replay, 1_700_000_000_000);
+    }
 
     #[test]
     fn override_pins_the_clock_and_clears() {

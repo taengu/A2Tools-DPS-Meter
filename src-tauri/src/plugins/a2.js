@@ -161,6 +161,13 @@
 //                                              [{ id, name, class }], id as the "1b 92" HP packet's
 //                                              member, class "cleric"/"elementalist"/…, null where not
 //                                              known yet; at start and as it changes
+//   a2.on("partyRequests", (rows) => ...)    (permission "events:party-requests", meter 2.1.33 on):
+//                                              pending applications at start and as they change, each
+//                                              { postId, characterId, class, level, gearScore, name,
+//                                                serverId, combatPower, deadline }. characterId is a
+//                                              decimal string, class may be null, and names are null
+//                                              for folder plugins. deadline is server time in Unix
+//                                              milliseconds: compare it with a2.now().
 //   a2.on("ready", (r) => ...)                (permission "events:ready", meter 2.1.23 on) your party's
 //                                              Ready marks, counts only: { party, dungeon, leader, ready,
 //                                              others, othersReady }. party: the roster's key (one party);
