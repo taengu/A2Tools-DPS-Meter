@@ -4524,8 +4524,8 @@ impl DataStorage {
         })
     }
 
-    pub(crate) fn note_party_request(&self, update: crate::capture::party_requests::Update, now: i64) {
-        self.inner.write().party_requests.apply(update, now.max(0) as u64);
+    pub(crate) fn note_party_request(&self, update: crate::capture::party_requests::Update, now: u64) {
+        self.inner.write().party_requests.apply(update, now);
     }
 
     pub(crate) fn clear_party_requests(&self) {
@@ -4533,7 +4533,8 @@ impl DataStorage {
     }
 
     pub(crate) fn party_requests(&self) -> Vec<crate::capture::party_requests::Application> {
-        self.inner.write().party_requests.snapshot(now_ms().max(0) as u64)
+        let now = crate::capture::party_requests::now_ms();
+        self.inner.read().party_requests.snapshot(now)
     }
 
     pub fn note_party_left(&self) {

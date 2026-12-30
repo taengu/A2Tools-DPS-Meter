@@ -35,6 +35,11 @@ pub fn set_override(ms: Option<i64>) {
 /// Milliseconds since the Unix epoch — the capture timestamp while replaying,
 /// otherwise the wall clock.
 pub fn now_ms() -> i64 {
+    now_ms_with_offset(0)
+}
+
+/// Apply a wall-clock offset only while reading live time.
+pub(crate) fn now_ms_with_offset(offset: i64) -> i64 {
     if let Some(ms) = OVERRIDE_MS.with(|c| c.get()) {
         return ms;
     }
@@ -42,7 +47,7 @@ pub fn now_ms() -> i64 {
     if let Some(ms) = replay_now() {
         return ms;
     }
-    wall_clock_ms()
+    wall_clock_ms().saturating_add(offset)
 }
 
 /// A development build's paced replay (`crate::dev_replay`): every thread's
@@ -97,6 +102,19 @@ fn wall_clock_ms() -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn server_clock_offset_changes_live_time_only() {
+        let live_before = now_ms();
+        let adjusted = now_ms_with_offset(60_000);
+        let live_after = now_ms();
+        assert!((live_before + 60_000..=live_after + 60_000).contains(&adjusted));
+
+        set_override(Some(1_700_000_000_000));
+        let replay = now_ms_with_offset(60_000);
+        set_override(None);
+        assert_eq!(replay, 1_700_000_000_000);
+    }
 
     #[test]
     fn override_pins_the_clock_and_clears() {

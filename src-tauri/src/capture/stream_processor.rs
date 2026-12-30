@@ -322,7 +322,9 @@ impl StreamProcessor {
         if prefix > 0
             && let Some(update) = packet.get(prefix as usize..).and_then(crate::capture::party_requests::parse)
         {
-            let now = self.override_timestamp.unwrap_or_else(crate::clock::now_ms);
+            // The parser's packet timestamp is also set during live capture.
+            // Deadline comparisons use the same live/replay clock as snapshots.
+            let now = crate::capture::party_requests::now_ms();
             self.data_storage.note_party_request(update, now);
         }
         self.parse_ready_packet(packet);

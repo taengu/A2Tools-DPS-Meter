@@ -1012,10 +1012,15 @@ impl PluginHost {
                             party_told = Some(party);
                         }
                     }
-                    let requests = party_requests_event(&app);
-                    if requests_told.as_ref() != Some(&requests) {
-                        host.tell_with_reviewed_names(&app, "events:party-requests", "partyRequests", &requests);
-                        requests_told = Some(requests);
+                    let requests_wanted = !host.on_ids(|l| l.manifest.permissions.iter().any(|p| p == "events:party-requests")).is_empty();
+                    if requests_wanted {
+                        let requests = party_requests_event(&app);
+                        if requests_told.as_ref() != Some(&requests) {
+                            host.tell_with_reviewed_names(&app, "events:party-requests", "partyRequests", &requests);
+                            requests_told = Some(requests);
+                        }
+                    } else {
+                        requests_told = None;
                     }
                     // Your party's Ready marks, counts only, to plugins with
                     // events:ready as they change (#221).

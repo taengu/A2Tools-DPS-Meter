@@ -1,5 +1,14 @@
 use std::collections::BTreeMap;
 
+/// Compare absolute deadlines to server time live and capture time in replay.
+pub(crate) fn now_ms() -> u64 {
+    #[cfg(feature = "desktop")]
+    let offset = crate::server_clock::offset_ms();
+    #[cfg(not(feature = "desktop"))]
+    let offset = 0;
+    crate::clock::now_ms_with_offset(offset).max(0) as u64
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Application {
     pub post_id: u32,
@@ -77,9 +86,8 @@ impl Pending {
         self.applications.retain(|_, application| application.deadline > now);
     }
 
-    pub fn snapshot(&mut self, now: u64) -> Vec<Application> {
-        self.expire(now);
-        self.applications.values().cloned().collect()
+    pub fn snapshot(&self, now: u64) -> Vec<Application> {
+        self.applications.values().filter(|request| request.deadline > now).cloned().collect()
     }
 }
 
@@ -119,6 +127,15 @@ pub(crate) mod tests {
         malformed[27] = 0xff;
         assert!(parse(&malformed).is_none());
         assert!(parse(&WITHDRAWAL[..9]).is_none());
+    }
+
+    #[test]
+    fn snapshot_filters_expired_applications_without_mutating_pending_state() {
+        let mut pending = Pending::default();
+        pending.apply(parse(APPLICATION).unwrap(), DEADLINE - 1);
+        assert_eq!(pending.snapshot(DEADLINE - 1).len(), 1);
+        assert!(pending.snapshot(DEADLINE).is_empty());
+        assert_eq!(pending.applications.len(), 1);
     }
 
     #[test]
