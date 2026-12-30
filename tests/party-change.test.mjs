@@ -8,12 +8,12 @@ const battleTimerSource = readFileSync(new URL("../public/src/js/battleTime.js",
 
 // The meter between fights: it keeps the last fight's rows, but a party
 // change (partyGeneration) replaces them.
-function meter({ useBattleTimer = false } = {}) {
+function meter({ useBattleTimer = false, settings = {} } = {}) {
   const shown = [];
   let resets = 0;
   const context = vm.createContext({
     console: { log() {} },
-    window: { addEventListener() {}, javaBridge: { updateOverlaySize() {} } },
+    window: { addEventListener() {}, javaBridge: { updateOverlaySize() {}, getSetting: (key) => settings[key] ?? null } },
     document: {
       readyState: "loading", addEventListener() {},
       documentElement: { classList: { toggle() {} } }, body: { classList: { toggle() {} } },
@@ -71,6 +71,26 @@ test("the party ending clears the meter instead of keeping the old party", () =>
   // Kept that way while nothing new comes.
   m.send([], 2);
   assert.deepEqual(m.send(["Nullception"], 2), ["Nullception"]);
+});
+
+test("with Clear the meter on Never, leaving the dungeon's party keeps the last fight", () => {
+  const m = meter({ settings: { "dpsMeter.clearOnZone": "never" } });
+  const party = ["Boushii", "Nullception", "Real"];
+  m.send(party, 1, { instanceGeneration: 1 });
+  // Leave Dungeon: out of the party and the dungeon at once, the fights flushed.
+  assert.deepEqual(m.send([], 2, { instanceGeneration: 2 }), party);
+  assert.equal(m.resets(), 0);
+  assert.deepEqual(m.send([], 2, { instanceGeneration: 2 }), party);
+  // A new party's rows still take its place.
+  assert.deepEqual(m.send(["Nullception"], 3, { instanceGeneration: 2 }), ["Nullception"]);
+  assert.equal(m.resets(), 0);
+});
+
+test("by default, leaving the dungeon's party still clears the meter", () => {
+  const m = meter();
+  m.send(["Boushii", "Nullception", "Real"], 1, { instanceGeneration: 1 });
+  assert.deepEqual(m.send([], 2, { instanceGeneration: 2 }), []);
+  assert.equal(m.resets(), 1);
 });
 
 test("the first updated dungeon snapshot after combat resumes restores the party", () => {
