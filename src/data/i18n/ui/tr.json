@@ -830,7 +830,7 @@
       "showMeter": "Kapalıyken yalnızca eklentiler görünür. Sayaç arka planda savaşları okumaya ve yüklemeye devam eder. Sayacı buradan, göster/gizle kısayoluyla veya eklenti penceresindeki sayaç düğmesiyle geri getirebilirsiniz.",
       "clearOnZone": "Bölge değişince son savaşın sayaçtan ne zaman kaldırılacağını belirler. Savaş kayıtları Geçmiş’te kalır.",
       "hideWhenGameClosed": "Oyun çalışmıyorken sayaç gizlenir ve oyun açılınca yeniden görünür.",
-      "hideForGameMenus": "Oyun menüsü, envanter veya harita açıkken sayaç ve tüm oyun üstü arayüzler gizlenir. Menü kapanınca geri gelirler. Fareyi kullanmak ve arayüzleri açık tutmak için Alt tuşuna basılı tutun.",
+      "hideForGameMenus": "Oyun menüsü, envanter veya harita açıkken sayaç ve tüm oyun üstü arayüzler gizlenir. Menü kapanınca geri gelirler. Fareyi kullanmak ve arayüzleri açık tutmak için Alt tuşuna basılı tutun. AION 1 kontrol modunda çalışmaz. Bu modda imleç her zaman görünür ve oyun üstü arayüzler gizli kalır.",
       "closeWithGame": "AION2 kapandıktan yaklaşık 10 saniye sonra sayaç da kapanır. Sayaç oyundan önce açılmışsa oyunun başlamasını bekler.",
       "hidePins": "Yukarıdaki kısayol eklenti pencereleri ve paneliyle birlikte eklenti simgelerini ve sabit göstergelerini gizler. Yeni açılanlar da kısayola yeniden basılana kadar gizli kalır.",
       "hideWhenSolo": "Grupta değilken sayaç gizlenir, gruba katılınca yeniden görünür. Göster/Gizle kısayoluyla sayacı yine açabilirsiniz.",
