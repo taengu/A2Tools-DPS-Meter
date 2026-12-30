@@ -3904,11 +3904,7 @@ impl DataStorage {
     /// Your character's id, from the login record (`53 20`): the id drops
     /// name their owner by.
     pub fn note_local_dbid(&self, dbid: u64) {
-        let mut inner = self.inner.write();
-        if inner.local_dbid.is_some_and(|previous| previous != dbid) {
-            inner.party_requests = Default::default();
-        }
-        inner.local_dbid = Some(dbid);
+        self.inner.write().local_dbid = Some(dbid);
     }
 
     /// Your character's id from the login record, when read this run.
@@ -4528,10 +4524,12 @@ impl DataStorage {
         self.inner.write().party_requests.apply(update, now);
     }
 
+    #[cfg_attr(not(feature = "desktop"), allow(dead_code))]
     pub(crate) fn clear_party_requests(&self) {
         self.inner.write().party_requests = Default::default();
     }
 
+    #[cfg_attr(not(feature = "desktop"), allow(dead_code))]
     pub(crate) fn party_requests(&self) -> Vec<crate::capture::party_requests::Application> {
         let now = crate::capture::party_requests::now_ms();
         self.inner.read().party_requests.snapshot(now)

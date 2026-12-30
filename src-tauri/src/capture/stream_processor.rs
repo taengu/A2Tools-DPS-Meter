@@ -119,6 +119,12 @@ impl StreamProcessor {
         crate::clock::set_override(ts);
     }
 
+    #[cfg(feature = "desktop")]
+    pub(crate) fn set_live_capture_timestamp(&mut self, ts: Option<i64>) {
+        self.override_timestamp = ts;
+        crate::clock::set_live_capture_time(ts);
+    }
+
     /// Parse as many complete packets as possible from the buffer.
     /// Returns the number of bytes consumed.
     pub fn consume_stream(&mut self, buffer: &[u8]) -> usize {
@@ -322,8 +328,8 @@ impl StreamProcessor {
         if prefix > 0
             && let Some(update) = packet.get(prefix as usize..).and_then(crate::capture::party_requests::parse)
         {
-            // The parser's packet timestamp is also set during live capture.
-            // Deadline comparisons use the same live/replay clock as snapshots.
+            // Live packet timestamps are pinned PC time. Adjust them to
+            // server time for deadlines, and keep replay timestamps as captured.
             let now = crate::capture::party_requests::now_ms();
             self.data_storage.note_party_request(update, now);
         }
@@ -346,6 +352,9 @@ impl StreamProcessor {
         }
         if let Some((dbid, id)) = login_record(packet) {
             self.data_storage.note_login_record(id);
+            if self.data_storage.local_dbid().is_some_and(|previous| previous != dbid) {
+                self.data_storage.clear_party_requests();
+            }
             self.data_storage.note_local_dbid(dbid);
         }
         self.parse_death_packet(packet);
@@ -5905,6 +5914,30 @@ mod tests {
         assert!(storage.get_party_members().is_empty());
         assert!(storage.party_generation() > generation);
         assert!(storage.take_combat_reset_requested());
+    }
+
+    #[test]
+    #[cfg(feature = "desktop")]
+    fn party_requests_accepts_a_live_packet_pinned_to_a_fast_pc_clock() {
+        use crate::capture::party_requests::{Pending, parse, tests::APPLICATION};
+
+        let (_, mut processor) = processor();
+        let deadline = 1_798_569_540_000;
+        // The application has 24.32 s left, but this PC is 60 s fast.
+        let captured_at = deadline - 24_320 + 60_000;
+        processor.set_live_capture_timestamp(Some(captured_at));
+        let raw = crate::clock::now_ms();
+        let adjusted = crate::clock::now_ms_with_offset(-60_000);
+        processor.set_override_timestamp(Some(captured_at));
+        let replay = crate::clock::now_ms_with_offset(-60_000);
+        processor.set_override_timestamp(None);
+
+        assert_eq!(raw, captured_at);
+        assert_eq!(adjusted, deadline - 24_320);
+        assert_eq!(replay, captured_at);
+        let mut pending = Pending::default();
+        pending.apply(parse(APPLICATION).unwrap(), adjusted as u64);
+        assert_eq!(pending.snapshot(adjusted as u64).len(), 1);
     }
 
     #[test]

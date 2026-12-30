@@ -86,6 +86,7 @@ impl Pending {
         self.applications.retain(|_, application| application.deadline > now);
     }
 
+    #[cfg_attr(not(feature = "desktop"), allow(dead_code))]
     pub fn snapshot(&self, now: u64) -> Vec<Application> {
         self.applications.values().filter(|request| request.deadline > now).cloned().collect()
     }

@@ -21,15 +21,27 @@
 
 use std::cell::Cell;
 
+#[derive(Clone, Copy)]
+enum PinnedTime {
+    Replay(i64),
+    #[cfg(feature = "desktop")]
+    Live(i64),
+}
+
 thread_local! {
-    /// Capture time for this thread, when it is replaying rather than capturing.
-    static OVERRIDE_MS: Cell<Option<i64>> = const { Cell::new(None) };
+    static PINNED_TIME: Cell<Option<PinnedTime>> = const { Cell::new(None) };
 }
 
 /// Pin this thread's clock to a capture timestamp, or `None` to read the wall
 /// clock again. Set it per packet while replaying.
 pub fn set_override(ms: Option<i64>) {
-    OVERRIDE_MS.with(|c| c.set(ms));
+    PINNED_TIME.with(|c| c.set(ms.map(PinnedTime::Replay)));
+}
+
+/// Pin a live capture's PC timestamp for this thread while it parses a packet.
+#[cfg(feature = "desktop")]
+pub(crate) fn set_live_capture_time(ms: Option<i64>) {
+    PINNED_TIME.with(|c| c.set(ms.map(PinnedTime::Live)));
 }
 
 /// Milliseconds since the Unix epoch — the capture timestamp while replaying,
@@ -38,10 +50,14 @@ pub fn now_ms() -> i64 {
     now_ms_with_offset(0)
 }
 
-/// Apply a wall-clock offset only while reading live time.
+/// Apply the server offset to live wall or capture time, leaving replay intact.
 pub(crate) fn now_ms_with_offset(offset: i64) -> i64 {
-    if let Some(ms) = OVERRIDE_MS.with(|c| c.get()) {
-        return ms;
+    if let Some(time) = PINNED_TIME.with(|c| c.get()) {
+        return match time {
+            PinnedTime::Replay(ms) => ms,
+            #[cfg(feature = "desktop")]
+            PinnedTime::Live(ms) => ms.saturating_add(offset),
+        };
     }
     #[cfg(debug_assertions)]
     if let Some(ms) = replay_now() {

@@ -1430,7 +1430,7 @@ impl PluginHost {
         let ids = self.on_ids(|l| l.manifest.permissions.iter().any(|p| p == permission));
         for id in ids {
             let reviewed = self.with(&id, |l| l.reviewed).unwrap_or(false);
-            let data = if reviewed { rows.clone() } else { without_names(rows) };
+            let data = names_for_plugin(rows.clone(), reviewed);
             emit_plugin(app, &id, serde_json::json!({ "plugin": id, "event": event, "data": data }));
         }
     }
@@ -2020,18 +2020,19 @@ fn ready_event(app: &tauri::AppHandle) -> Value {
     })
 }
 
-/// The party with every name null: for a plugin not from the reviewed
-/// catalog, which may have ids and classes but never names.
-fn without_names(party: &Value) -> Value {
-    let mut out = party.clone();
-    if let Value::Array(members) = &mut out {
+/// Folder plugins may see the other fields, but names are reserved for reviewed plugins.
+fn names_for_plugin(mut rows: Value, reviewed: bool) -> Value {
+    if reviewed {
+        return rows;
+    }
+    if let Value::Array(members) = &mut rows {
         for m in members {
             if let Some(o) = m.as_object_mut() {
                 o.insert("name".into(), Value::Null);
             }
         }
     }
-    out
+    rows
 }
 
 /// A permission, in plain words, as Settings words it.
@@ -3070,15 +3071,14 @@ pub fn plugin_hello(app: tauri::AppHandle, window: tauri::WebviewWindow, plugin:
         // Your party: each member's id (as `1b 92` names it), name and class
         // (meter 2.1.18 on), with events:party.
         "party": if manifest.permissions.iter().any(|p| p == "events:party") {
-            party_event(&app).map(|p| if reviewed { p } else { without_names(&p) })
+            party_event(&app).map(|p| names_for_plugin(p, reviewed))
         } else {
             None
         },
         // Your party's Ready marks (meter 2.1.23 on), with events:ready.
         "ready": if manifest.permissions.iter().any(|p| p == "events:ready") { ready_event(&app) } else { Value::Null },
         "partyRequests": if manifest.permissions.iter().any(|p| p == "events:party-requests") {
-            let requests = party_requests_event(&app);
-            if reviewed { requests } else { without_names(&requests) }
+            names_for_plugin(party_requests_event(&app), reviewed)
         } else {
             Value::Null
         },
@@ -3948,9 +3948,22 @@ mod tests {
     fn a_plugin_not_reviewed_gets_the_party_without_names() {
         let party = serde_json::json!([{ "id": 7, "name": "Naicha", "class": "cleric" }, { "id": 9, "name": null, "class": null }]);
         assert_eq!(
-            super::without_names(&party),
+            super::names_for_plugin(party, false),
             serde_json::json!([{ "id": 7, "name": null, "class": "cleric" }, { "id": 9, "name": null, "class": null }])
         );
+    }
+
+    #[test]
+    fn folder_plugins_get_null_names_in_party_request_rows() {
+        let rows = serde_json::json!([{
+            "postId": 42, "characterId": "1311674501514855686", "class": "sorcerer",
+            "level": 45, "gearScore": 150000, "name": "TestMage", "serverId": 1313,
+            "combatPower": 271238, "deadline": 1798569540000_u64,
+        }]);
+        let mut masked = rows.clone();
+        masked[0]["name"] = serde_json::Value::Null;
+        assert_eq!(super::names_for_plugin(rows.clone(), false), masked);
+        assert_eq!(super::names_for_plugin(rows.clone(), true), rows);
     }
 
     fn available(id: &str, from: &str, to: &str, new_permissions: &[&str]) -> PluginAvailable {
