@@ -207,17 +207,10 @@ mod tests {
     #[test]
     fn the_published_list_is_read() {
         let feed = parse(include_str!("../../feeds/pairings.json")).expect("feeds/pairings.json");
-        // 16 December: Kaisinel and Triniel have each other in the Abyss and
-        // the rift; Ariel (Europe) has Kromede in the rift, no longer
-        // Marchutan (2305, 25 November), which GitHub's copy still said.
-        assert_eq!(feed.servers["1304"], Opponents { abyss: Some(2303), rift: Some(2303) });
-        assert_eq!(feed.servers["2303"], Opponents { abyss: Some(1304), rift: Some(1304) });
-        assert_eq!(feed.servers["1306"].rift, Some(2316));
-        // 16 December (Europe): Ariel has Yustiel (both Elyos) in the Abyss
-        // and Kromede in the rift (Mirin: Event Timers still said Marchutan);
-        // Kromede has Phernos in the Abyss.
-        assert_eq!(feed.servers["1306"], Opponents { abyss: Some(1305), rift: Some(2316) });
-        assert_eq!(feed.servers["2316"], Opponents { abyss: Some(1313), rift: Some(1306) });
+        // 30 December (Europe): Ariel has Tahavatha (both Elyos) in the Abyss
+        // and Baba in the rift; Baba has Phernos in the Abyss.
+        assert_eq!(feed.servers["1306"], Opponents { abyss: Some(1311), rift: Some(2318) });
+        assert_eq!(feed.servers["2318"], Opponents { abyss: Some(1313), rift: Some(1306) });
         // Every pairing goes both ways.
         for (server, o) in &feed.servers {
             for (kind, other) in [("abyss", o.abyss), ("rift", o.rift)] {
@@ -232,17 +225,17 @@ mod tests {
     #[test]
     fn the_games_pairing_is_reported_only_where_the_list_differs() {
         set(parse(include_str!("../../feeds/pairings.json")).unwrap());
-        // 16 December: Kaisinel (1304) against Triniel (2303), as the game says.
-        assert_eq!(report(1304, &[(1304, 1), (2303, 2)], 1), None);
-        assert_eq!(report(2303, &[(1304, 1), (2303, 2)], 1), None, "from either side");
-        // A new round: Kaisinel against Lumiel (2304).
-        let body = report(1304, &[(2304, 2), (1304, 1)], 1_800_000_000).unwrap();
+        // 30 December: Kaisinel (1304) against Lumiel (2304), as the game says.
+        assert_eq!(report(1304, &[(1304, 1), (2304, 2)], 1), None);
+        assert_eq!(report(2304, &[(1304, 1), (2304, 2)], 1), None, "from either side");
+        // A new round: Kaisinel against Triniel (2303).
+        let body = report(1304, &[(2303, 2), (1304, 1)], 1_800_000_000).unwrap();
         assert_eq!(body["server"], 1304);
-        assert_eq!(body["abyss"], 2304);
-        assert_eq!(body["listed"]["abyss"], 2303);
+        assert_eq!(body["abyss"], 2303);
+        assert_eq!(body["listed"]["abyss"], 2304);
         assert_eq!(body["observedAt"], 1_800_000_000);
         // Not this server's pairing, or not a pair: nothing.
-        assert_eq!(report(1305, &[(1304, 1), (2303, 2)], 1), None);
+        assert_eq!(report(1305, &[(1304, 1), (2304, 2)], 1), None);
         assert_eq!(abyss_opponent(1304, &[(1304, 1)]), None);
         assert_eq!(abyss_opponent(1304, &[(1304, 1), (2303, 2), (2304, 2)]), None);
     }
