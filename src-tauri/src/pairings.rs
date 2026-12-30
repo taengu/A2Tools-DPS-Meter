@@ -162,16 +162,24 @@ const RETRY_SECS: [u64; 5] = [15, 30, 60, 120, 300];
 
 /// Read the list now, then every `EVERY`. A failed read keeps the last list
 /// and tries again after `RETRY_SECS`, then hourly.
+///
+/// Each answer's `Date` also says how far this PC's clock is off
+/// (`crate::server_clock`), as the boss feed's do: without it, a meter whose
+/// plugins read no boss feed never knew, and sent boss reports and judged
+/// party applications' deadlines by a clock that may be off.
 #[cfg(feature = "online")]
-pub fn spawn(client: reqwest::Client) {
+pub fn spawn(app: tauri::AppHandle, client: reqwest::Client) {
     tauri::async_runtime::spawn(async move {
         let mut failures = 0usize;
         loop {
             let read = async {
                 for url in URLS {
                     let text = async {
-                        client.get(url).timeout(std::time::Duration::from_secs(30)).send().await.ok()?
-                            .error_for_status().ok()?.text().await.ok()
+                        let (sent, started) = (crate::clock::now_ms(), std::time::Instant::now());
+                        let res = client.get(url).timeout(std::time::Duration::from_secs(30)).send().await.ok()?;
+                        let date = res.headers().get(reqwest::header::DATE).and_then(|d| d.to_str().ok());
+                        crate::server_clock::note_answer(&app, date, sent, crate::clock::now_ms(), started.elapsed());
+                        res.error_for_status().ok()?.text().await.ok()
                     };
                     // A challenge page is HTML, not the list: parse refuses it.
                     if let Some(feed) = text.await.as_deref().and_then(parse) {

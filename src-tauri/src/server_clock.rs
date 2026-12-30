@@ -7,7 +7,9 @@
 //!
 //! No request of its own: the boss timer feed the meter already reads from
 //! cdn.a2tools.app (`plugins::feed_file`) comes with the CDN's `Date` header,
-//! the edge's clock when it answered, cached file or not. A `Date` is whole
+//! the edge's clock when it answered, cached file or not, and so does the
+//! server pairings list (`pairings::spawn`, at start and every 6 hours), so
+//! the offset is known even when no plugin reads a boss feed. A `Date` is whole
 //! seconds, so one answer only says the offset lies in a window a second plus
 //! the round trip wide; the windows of the answers of the last `KEEP`
 //! overlap in a much narrower one, whose middle is the offset.

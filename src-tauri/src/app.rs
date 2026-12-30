@@ -5526,7 +5526,7 @@ pub fn run() {
 
             // Each server's Abyss and Spacetime Rift opponents (a2tools.app).
             #[cfg(feature = "online")]
-            crate::pairings::spawn(app.state::<AppState>().http.clone());
+            crate::pairings::spawn(app.handle().clone(), app.state::<AppState>().http.clone());
             // The game's own Abyss pairing, to a2tools.app when the list differs.
             #[cfg(feature = "online")]
             crate::pairings::spawn_reports(app.handle().clone());
