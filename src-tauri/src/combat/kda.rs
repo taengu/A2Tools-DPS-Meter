@@ -30,9 +30,11 @@ const MAX_TARGETS: usize = 512;
 /// The most Abyss Points one update can be told as earned. A bigger jump is
 /// another character's total at a login, not a gain.
 const MAX_GAIN: u64 = 20_000;
-/// The maps of the Abyss: the first layer (seen in a 2026-11-02 capture) and
-/// the second (from the artifact ids, not seen loaded).
-const ABYSS_MAPS: [i32; 2] = [20, 22];
+/// The maps of the Abyss: Lower Reshanta (seen in a 2026-11-02 capture),
+/// Middle Reshanta (open from 2026-12-30) and Outer Reshanta (map 23,
+/// Abyss_Reshanta_D: entered 2026-12-30, its usage time ticket 13 falling 19 s
+/// for 19 s inside).
+const ABYSS_MAPS: [i32; 3] = [20, 22, 23];
 
 /// Whether a player of `killer` (server) killing one of `victim` (server, if
 /// known) is your side winning, for a player of `own`. `pairing` is the
@@ -99,6 +101,10 @@ pub struct KdaEvent {
     /// Whether the map is the Abyss (`Zone`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub abyss: Option<bool>,
+    /// The Abyss map entered (`Zone`, `abyss` true): 20, 22 or 23, the Lower,
+    /// Middle or Outer Reshanta, whose usage times are tickets 3, 9 and 13.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub map: Option<i32>,
     /// The week's Abyss Points so far and their cap (`Points`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub week: Option<u64>,
@@ -111,7 +117,7 @@ pub struct KdaEvent {
 
 /// An event of `kind` at `at` with nothing more to it.
 fn event(at: i64, kind: Kind) -> KdaEvent {
-    KdaEvent { at, seq: 0, kind, amount: None, abyss: None, week: None, limit: None, victim: None }
+    KdaEvent { at, seq: 0, kind, amount: None, abyss: None, map: None, week: None, limit: None, victim: None }
 }
 
 #[derive(Default)]
@@ -126,6 +132,8 @@ pub struct Kda {
     points: Option<(u64, u64)>,
     /// Whether the last map loaded was the Abyss.
     in_abyss: Option<bool>,
+    /// The Abyss map you are on, if you are.
+    abyss_map: Option<i32>,
 }
 
 impl Kda {
@@ -164,13 +172,13 @@ impl Kda {
         if self.told.len() > MAX_TARGETS {
             self.told.retain(|_, when| *when >= at - SAME_DEATH_MS);
         }
-        self.push_event(KdaEvent { at, seq: 0, kind, amount: None, abyss: None, week: None, limit: None, victim: Some(who) });
+        self.push_event(KdaEvent { victim: Some(who), ..event(at, kind) });
         Some(kind)
     }
 
     /// A player killed you (the death recap has already left out repeats).
     pub fn died(&mut self, at: i64) {
-        self.push_event(KdaEvent { at, seq: 0, kind: Kind::Death, amount: None, abyss: None, week: None, limit: None, victim: None });
+        self.push_event(event(at, Kind::Death));
     }
 
     /// The week's Abyss Points total and cap the game just sent: told when
@@ -186,12 +194,17 @@ impl Kda {
     }
 
     /// A map loaded: told when it is the Abyss and the last was not, or the
-    /// other way round.
+    /// other way round, and when it is another of the Abyss's maps (Lower to
+    /// Middle Reshanta), with the map: a zone's usage time runs only inside
+    /// it, and the game sends it as you leave, not as you come in.
     pub fn map_loaded(&mut self, map_id: i32, at: i64) {
         let abyss = ABYSS_MAPS.contains(&map_id);
         let before = self.in_abyss.replace(abyss);
-        if before != Some(abyss) && (abyss || before.is_some()) {
-            self.push_event(KdaEvent { at, seq: 0, kind: Kind::Zone, amount: None, abyss: Some(abyss), week: None, limit: None, victim: None });
+        let map = abyss.then_some(map_id);
+        let moved = abyss && before == Some(true) && self.abyss_map != map;
+        self.abyss_map = map;
+        if (before != Some(abyss) && (abyss || before.is_some())) || moved {
+            self.push_event(KdaEvent { abyss: Some(abyss), map, ..event(at, Kind::Zone) });
         }
     }
 
@@ -264,7 +277,7 @@ mod tests {
         assert_eq!(kda.player_died(7, true, false, 1_000, who.clone()), Some(Kind::Kill));
         let (seq, events) = kda.since(0).unwrap();
         assert_eq!(seq, 1);
-        assert_eq!(events, vec![KdaEvent { at: 1_000, seq: 1, kind: Kind::Kill, amount: None, abyss: None, week: None, limit: None, victim: Some(who) }]);
+        assert_eq!(events, vec![KdaEvent { seq: 1, victim: Some(who), ..event(1_000, Kind::Kill) }]);
         assert!(kda.since(seq).is_none());
     }
 
@@ -318,7 +331,7 @@ mod tests {
         kda.died(2_000);
         let (seq, events) = kda.since(1).unwrap();
         assert_eq!(seq, 2);
-        assert_eq!(events, vec![KdaEvent { at: 2_000, seq: 2, kind: Kind::Death, amount: None, abyss: None, week: None, limit: None, victim: None }]);
+        assert_eq!(events, vec![KdaEvent { seq: 2, ..event(2_000, Kind::Death) }]);
     }
 
     #[test]
@@ -346,16 +359,26 @@ mod tests {
     }
 
     #[test]
-    fn entering_and_leaving_the_abyss_is_told_once() {
+    fn entering_leaving_and_each_abyss_map_are_told_once() {
         let mut kda = Kda::default();
         kda.map_loaded(1010, 1_000);
         assert!(kda.since(0).is_none());
         kda.map_loaded(20, 2_000);
+        kda.map_loaded(20, 2_500); // a teleport within Lower Reshanta
         kda.map_loaded(22, 3_000);
+        kda.map_loaded(23, 3_500);
         kda.map_loaded(1010, 4_000);
         let (_, events) = kda.since(0).unwrap();
-        let told: Vec<_> = events.iter().map(|e| (e.at, e.abyss)).collect();
-        assert_eq!(told, vec![(2_000, Some(true)), (4_000, Some(false))]);
+        let told: Vec<_> = events.iter().map(|e| (e.at, e.abyss, e.map)).collect();
+        assert_eq!(told, vec![
+            (2_000, Some(true), Some(20)),
+            (3_000, Some(true), Some(22)),
+            (3_500, Some(true), Some(23)),
+            (4_000, Some(false), None),
+        ]);
+        let json = serde_json::to_value(&events[0]).unwrap();
+        assert_eq!((json["kind"].as_str(), json["abyss"].as_bool(), json["map"].as_i64()), (Some("zone"), Some(true), Some(20)));
+        assert!(serde_json::to_value(&events[3]).unwrap().get("map").is_none());
     }
 
     #[test]

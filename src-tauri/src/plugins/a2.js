@@ -112,6 +112,10 @@
 //                                              "points" with `amount`: Abyss Points just gained, and
 //                                              "zone" with `abyss` true/false: the Abyss entered or
 //                                              left (the first map load of a meter started there too).
+//                                              Meter 2.1.32 on: `map`, the Abyss map entered (20 Lower,
+//                                              22 Middle, 23 Outer Reshanta: usage time tickets 3, 9
+//                                              and 13 of contentTimes), told again on moving between
+//                                              them; Outer Reshanta counts as the Abyss from 2.1.32.
 //   a2.on("combatEvent", ({ kind }) => ...)   a hit on you that you blocked ("block", a shield block
 //                                              or perfect block) or that missed you ("evade"), as it
 //                                              comes (permission "events:character", meter 2.1.27 on):
