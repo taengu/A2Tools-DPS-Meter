@@ -2780,6 +2780,39 @@ fn login_record_by_shape(packet: &[u8], body: usize) -> Option<(u64, i32)> {
     None
 }
 
+/// The login record since the game's 30 December 2026 patch (`65 43`,
+/// Global), 127 ms after the login's start: your character's id now leads,
+/// and the option data comes at the end.
+///
+/// ```text
+/// <len> 65 43 <dbid i64> 01 <entity varint> <10 × 00> <dbid i64> 00 00 00 00
+///       <...> <option data: ... 78 9C ...>
+/// ```
+///
+/// Three seen at one player's logins (1,919 to 1,921 bytes): each entity the
+/// one the self record named 7 s later, the id the one their pickups
+/// (`1F 56`) gained items as. Read on every packet, so held to all of it: a
+/// server id (1000 to 2999) in the id's top bits, the ten zero bytes, the id
+/// again, and a packet long enough to carry the zlib option data after them.
+fn login_record_id_first(packet: &[u8], body: usize) -> Option<(u64, i32)> {
+    let b = packet.get(body..)?;
+    let dbid = u64::from_le_bytes(b.get(0..8)?.try_into().ok()?);
+    if !(1000..=2999).contains(&(dbid >> 48)) || *b.get(8)? != 0x01 {
+        return None;
+    }
+    let id = read_varint(b, 9);
+    if !(1..=4).contains(&id.length) || !(100..=9_999_999).contains(&id.value) {
+        return None;
+    }
+    let zeros = 9 + id.length as usize;
+    let again = zeros + 10;
+    if b.get(zeros..again)?.iter().any(|&x| x != 0) || b.get(again..again + 8)? != dbid.to_le_bytes() {
+        return None;
+    }
+    let rest = b.get(again + 8..)?;
+    (rest.len() >= 300 && rest.windows(2).any(|w| w == [0x78, 0x9C])).then_some((dbid, id.value))
+}
+
 fn login_record(packet: &[u8]) -> Option<(u64, i32)> {
     let len = read_varint(packet, 0);
     if len.length <= 0 {
@@ -2788,6 +2821,9 @@ fn login_record(packet: &[u8]) -> Option<(u64, i32)> {
     let mut at = len.length as usize;
     if packet.get(at..at + 2)? == [0x17, 0xD2] {
         return login_record_december(packet, at + 2);
+    }
+    if let Some(found) = login_record_id_first(packet, at + 2) {
+        return Some(found);
     }
     if let Some(found) = login_record_by_shape(packet, at + 2) {
         return Some(found);
@@ -6112,6 +6148,55 @@ mod tests {
         let mut no_mark = p.clone();
         no_mark[p.len() - 11] = 0;
         assert_eq!(login_record(&no_mark), None, "no 01 before the id");
+    }
+
+    /// A login record shaped like the 30 December patch's (`65 43`): the id,
+    /// 01, entity 2340 (`a4 12`), ten zero bytes, the id again, then the rest
+    /// with the zlib option data at byte 395, 1,919 bytes in all.
+    fn id_first_login_bytes(op: [u8; 2]) -> Vec<u8> {
+        let dbid = 0x0518_0000_0003_9895u64.to_le_bytes();
+        let mut body = op.to_vec();
+        body.extend(dbid);
+        body.extend([0x01, 0xa4, 0x12]);
+        body.extend([0; 10]);
+        body.extend(dbid);
+        body.extend([0x00, 0x00, 0x00, 0x00, 0xde, 0x02, 0x0c, 0x64, 0x64]);
+        body.extend(vec![0x64; 347]);
+        body.extend([0xf7, 0x0b, 0x4a, 0x1e, 0x00, 0x00, 0x78, 0x9c]);
+        body.extend(vec![0x55; 1522]);
+        let len = body.len() as u32 + 4;
+        let mut packet = vec![(len as u8) | 0x80, (len >> 7) as u8];
+        packet.extend(body);
+        packet
+    }
+
+    #[test]
+    fn the_login_record_of_the_30_december_patch_names_you() {
+        let p = id_first_login_bytes([0x65, 0x43]);
+        assert_eq!(p.len(), 1919, "as long as the one captured");
+        assert_eq!(login_record(&p), Some((0x0518_0000_0003_9895, 2340)));
+        // Found by its shape: the opcode may move again.
+        assert_eq!(login_record(&id_first_login_bytes([0x41, 0x97])), Some((0x0518_0000_0003_9895, 2340)));
+
+        let mut other = p.clone();
+        other[25] ^= 1;
+        assert_eq!(login_record(&other), None, "the two ids differ");
+        let mut gap = p.clone();
+        gap[17] = 7;
+        assert_eq!(login_record(&gap), None, "not ten zero bytes between them");
+        let mut no_mark = p.clone();
+        no_mark[12] = 0x02;
+        assert_eq!(login_record(&no_mark), None, "no 01 after the id");
+        let mut no_server = p.clone();
+        no_server[10] = 0;
+        no_server[11] = 0;
+        assert_eq!(login_record(&no_server), None, "no server id in the id's top bits");
+        assert_eq!(login_record(&p[..60]), None, "no option data after them");
+        let mut unzipped = p.clone();
+        let z = p.windows(2).position(|w| w == [0x78, 0x9c]).unwrap();
+        assert_eq!(z, 395);
+        unzipped[z] = 0x79;
+        assert_eq!(login_record(&unzipped), None, "no zlib header after them");
     }
 
     /// A Dimensional Invasion opening (2026-11-13 20:30 UTC+8): its 3-minute

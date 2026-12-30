@@ -890,6 +890,8 @@ struct Inner {
     dungeon_run: Option<DungeonRun>,
     /// Your character's id, from the login record (`53 20`).
     local_dbid: Option<u64>,
+    /// Login records read this run (`note_local_dbid`).
+    login_records_read: u32,
     /// Power-scalar values observed per actor in its damage records. A summon
     /// inherits its owner's, so this links the two when no spawn packet (and
     /// therefore no `parent_key`) ever arrives — the case for a Cleric's Divine
@@ -1179,6 +1181,7 @@ impl DataStorage {
                 current_map_id: None,
                 dungeon_run: None,
                 local_dbid: None,
+                login_records_read: 0,
                 actor_power_scalars: HashMap::new(),
                 hostile_target_ids: HashSet::new(),
                 dead_entity_ids: HashSet::new(),
@@ -3895,9 +3898,21 @@ impl DataStorage {
     }
 
     /// Your character's id, from the login record (`53 20`): the id drops
-    /// name their owner by.
+    /// name their owner by. Logged (not the id), as "login record: local
+    /// player" is only when the entity changes: a "login started" with no
+    /// "your character's id read" after it is a login record the game moved.
     pub fn note_local_dbid(&self, dbid: u64) {
-        self.inner.write().local_dbid = Some(dbid);
+        let mut inner = self.inner.write();
+        inner.local_dbid = Some(dbid);
+        inner.login_records_read += 1;
+        tracing::info!("login record: your character's id read");
+    }
+
+    /// Login records read this run, and whether a login has begun with no
+    /// self record since: what a replay checks each login by.
+    pub fn login_progress(&self) -> (u32, bool) {
+        let inner = self.inner.read();
+        (inner.login_records_read, inner.login_started.is_some())
     }
 
     /// Your character's id from the login record, when read this run.
