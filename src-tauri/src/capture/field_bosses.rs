@@ -66,6 +66,14 @@ pub const FIELD_BOSSES: &[(i32, u32)] = &[
     (2600096, 2006), // Executor Tamasa
     (2600097, 2007), // Executor Argo
     (2600098, 2008), // Executor Kaira
+    // Middle Reshanta (map 22, open from 2026-12-30), all on a schedule:
+    // Enraged Guardian Lord Nahma at one of two spawners (M_AR3_AbBoss_01_2
+    // and _3) Friday and Sunday, the other three Thursday and Saturday.
+    (2600479, 2201), // Enraged Guardian Lord Nahma
+    (2600480, 2202), // Enraged Guardian Lord Nahma
+    (2600520, 2203), // Executioner Dramos
+    (2600521, 2204), // Turncoat Ducal
+    (2600522, 2205), // Ravager Marakha
 ];
 
 /// The world-map boss id of a field boss's NPC code, the id a2tools.app
@@ -95,5 +103,6 @@ mod tests {
         assert!(is_field_boss(2100079)); // Bodyguard Teegant
         assert!(!is_field_boss(2100080));
         assert_eq!(world_map_id(2600089), Some(2002)); // Watcher Kaira, the Abyss
+        assert_eq!(world_map_id(2600521), Some(2204)); // Turncoat Ducal, Middle Reshanta
     }
 }
