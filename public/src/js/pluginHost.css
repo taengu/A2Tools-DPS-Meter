@@ -106,7 +106,7 @@ body {
   height: 14px;
   margin: 0;
   accent-color: var(--theme-accent, #8fc2ff);
-  opacity: 0.6;
+  opacity: 0.85;
   cursor: pointer;
 }
 .pluginOpacity:hover,
