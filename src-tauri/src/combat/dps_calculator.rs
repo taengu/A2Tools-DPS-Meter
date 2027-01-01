@@ -603,6 +603,13 @@ impl DpsCalculator {
 
         // Filter and compute DPS
         let party_members = self.data_storage.get_party_members();
+        // Gear score and combat power from the roster a fight's saves take
+        // them from (fight_roster): members who leave the party after the
+        // boss falls keep theirs on the meter as in the saved fight. Three
+        // of a Fire Temple party left 12 s after the kill, and their rows
+        // lost their CP and their parse by CP (2027-01-01). Who is in the
+        // party (a world boss's party and Others) is still `party_members`.
+        let roster = self.data_storage.fight_roster();
         // Yours when no roster names you (solo): your row's by your entity
         // ids or your character's name, never over a roster's.
         let own_cp = self.data_storage.own_combat_power();
@@ -615,7 +622,7 @@ impl DpsCalculator {
             }
             // Combat power joins on the character name: the roster carries an
             // account-level dbid, not the session entity id keyed here.
-            let member = party_members.get(&data.nickname);
+            let member = roster.get(&data.nickname);
             data.combat_power = member.map(|m| m.combat_power).unwrap_or(0);
             let is_self = local_ids.as_ref().is_some_and(|ids| ids.contains(&uid))
                 || own_name.as_deref().is_some_and(|n| !n.trim().is_empty() && n.trim() == data.nickname.trim());
@@ -816,7 +823,8 @@ impl DpsCalculator {
         if roster.is_empty() {
             return;
         }
-        let party = self.data_storage.get_party_members();
+        // Members who have left keep their badge, as their CP (get_dps).
+        let party = self.data_storage.fight_roster();
         let local_server = self.data_storage.fight_server_id();
         for row in dps_data.map.values_mut() {
             let name = row.nickname.trim();
@@ -2224,6 +2232,36 @@ mod tests {
         assert_eq!(with_own_cp(90_000, true, Some(141_421)), 90_000);
         assert_eq!(with_own_cp(0, false, Some(141_421)), 0);
         assert_eq!(with_own_cp(0, true, None), 0);
+    }
+
+    /// Members who leave the party after the boss falls keep their gear
+    /// score and combat power on the meter, as the saved fight keeps them:
+    /// three of a Fire Temple party left 12 s after the kill, and their rows
+    /// lost their CP and their parse by CP (2027-01-01).
+    #[test]
+    fn members_who_leave_after_the_kill_keep_their_combat_power() {
+        use crate::combat::data_storage::PartyMember;
+        let storage = Arc::new(DataStorage::new());
+        storage.set_local_player_id(Some(2259));
+        storage.set_local_character_name(Some("Naicha".into()));
+        storage.append_nickname_authoritative(2259, "Naicha");
+        storage.append_nickname_authoritative(2260, "Faffy");
+        let naicha = || ("Naicha".to_string(), PartyMember { slot: 1, gear_score: 2_472, combat_power: 148_436, ..Default::default() });
+        let oppi = || ("Oppi".to_string(), PartyMember { slot: 3, gear_score: 2_845, combat_power: 137_942, ..Default::default() });
+        let faffy = ("Faffy".to_string(), PartyMember { slot: 2, gear_score: 2_385, combat_power: 96_774, ..Default::default() });
+        storage.set_party_roster(vec![naicha(), faffy, oppi()], true);
+        storage.append_damage(hit(2259, 50_000, 1_000));
+        storage.append_damage(hit(2260, 50_000, 1_100));
+        let mut calc = meter(&storage);
+        calc.set_target_selection_mode("lastHitByMe");
+        assert_eq!(calc.get_dps().map.get(&2260).map(|r| r.combat_power), Some(96_774));
+
+        // Faffy leaves: out of the party, but their row keeps what it had.
+        storage.set_party_roster(vec![naicha(), oppi()], true);
+        assert!(!storage.get_party_members().contains_key("Faffy"));
+        let rows = calc.get_dps();
+        assert_eq!(rows.map.get(&2260).map(|r| (r.combat_power, r.gear_score)), Some((96_774, 2_385)));
+        assert_eq!(rows.map.get(&2259).map(|r| r.combat_power), Some(148_436));
     }
 
     fn hit(actor: i32, target: i32, at: i64) -> ParsedDamagePacket {
