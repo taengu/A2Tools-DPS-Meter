@@ -34,6 +34,20 @@ body {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* Toolbar button surfaces leave the existing button dimensions intact. */
+.pluginBar > button {
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.06);
+}
+/* Only modes of this toolbar get a persistent highlight. */
+.pluginBar > :is(.pluginCompact, .dockLayout, .dockFold)[aria-pressed="true"],
+.pluginBar > button:is(:hover, :focus-visible) {
+  background-color: rgba(255, 255, 255, 0.11);
+}
+.pluginBar > button:active:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.18);
+}
 /* The meter's header icons: 15px line icons, dim until hovered. */
 .pluginMeter,
 .pluginSettings,
@@ -92,7 +106,7 @@ body {
   height: 14px;
   margin: 0;
   accent-color: var(--theme-accent, #8fc2ff);
-  opacity: 0.6;
+  opacity: 0.85;
   cursor: pointer;
 }
 .pluginOpacity:hover,
