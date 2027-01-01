@@ -4561,7 +4561,7 @@ pub fn run() {
             }
         })
         .setup(|app| {
-            // Native message boxes open over Settings or the meter (Windows).
+            // Native message boxes open over Settings or the meter.
             platform::dialog::set_app(app.handle());
             if let Some(main) = app.get_webview_window("main") {
                 platform::window::joined(&main, platform::ProcessGroup::Meter);

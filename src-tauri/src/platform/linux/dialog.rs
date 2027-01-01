@@ -4,7 +4,43 @@
 //! ask from worker threads, so each dialog is handed to that loop and the
 //! caller waits for the answer.
 
+use std::sync::OnceLock;
+
 use gtk::prelude::*;
+use tauri::Manager;
+
+static APP: OnceLock<tauri::AppHandle> = OnceLock::new();
+
+/// The app whose windows the dialogs belong to (set once at startup).
+pub fn set_app(app: &tauri::AppHandle) {
+    let _ = APP.set(app.clone());
+}
+
+/// The window a dialog belongs to: whichever of Settings and the meter the
+/// player is in, else the meter, else Settings, else none (at start, before
+/// either is up). A dialog of no window opened behind a fullscreen game on
+/// KDE: the game stayed in front, GTK's keep-above does nothing on Wayland
+/// and none of the meter's KWin rules names the dialog, so the plugin update
+/// prompt waited unseen behind it, and, being modal, left every window of
+/// the meter's dead to clicks until it was found in the taskbar (Catson,
+/// Bazzite, 2027-01-01). KWin keeps a modal dialog right above the window it
+/// belongs to, whatever their layers (`Workspace::constrainedStackingOrder`),
+/// so above the meter, which its rule puts on the overlay layer, it is above
+/// the game too.
+fn owner() -> Option<tauri::WebviewWindow> {
+    let app = APP.get()?;
+    let on_screen: Vec<_> = ["settings", "main"]
+        .iter()
+        .filter_map(|label| app.get_webview_window(label))
+        .filter(|w| w.is_visible().unwrap_or(false) && !w.is_minimized().unwrap_or(false))
+        .collect();
+    on_screen
+        .iter()
+        .find(|w| w.is_focused().unwrap_or(false))
+        .or_else(|| on_screen.iter().find(|w| w.label() == "main"))
+        .or(on_screen.first())
+        .cloned()
+}
 
 pub(super) fn on_gtk_thread<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> Option<T> {
     let (tx, rx) = std::sync::mpsc::channel();
@@ -17,8 +53,10 @@ pub(super) fn on_gtk_thread<T: Send + 'static>(f: impl FnOnce() -> T + Send + 's
 
 fn run(title: &str, message: &str, kind: gtk::MessageType, buttons: gtk::ButtonsType) -> gtk::ResponseType {
     let (title, message) = (title.to_string(), message.to_string());
+    let owner = owner();
     on_gtk_thread(move || {
-        let dialog = gtk::MessageDialog::new(None::<&gtk::Window>, gtk::DialogFlags::MODAL, kind, buttons, "");
+        let parent = owner.and_then(|window| window.gtk_window().ok());
+        let dialog = gtk::MessageDialog::new(parent.as_ref(), gtk::DialogFlags::MODAL, kind, buttons, "");
         dialog.set_title(&title);
         // The text goes in a scrolled area of capped height: a long message
         // (the plugin-update list) otherwise makes the dialog taller than the
@@ -45,7 +83,8 @@ fn run(title: &str, message: &str, kind: gtk::MessageType, buttons: gtk::Buttons
             area.pack_start(&scroll, true, true, 0);
         }
         scroll.show_all();
-        // The overlay stays on top; the question must not open behind it.
+        // The overlay stays on top; the question must not open behind it
+        // (an X11 window manager's keep-above; on Wayland, `owner`).
         dialog.set_keep_above(true);
         let response = dialog.run();
         dialog.close();
@@ -70,6 +109,3 @@ pub fn show_error(title: &str, message: &str) {
     tracing::error!("{title}: {message}");
     run(title, message, gtk::MessageType::Error, gtk::ButtonsType::Ok);
 }
-
-/// Windows uses the app to give its boxes an owner; nothing to keep here.
-pub fn set_app(_app: &tauri::AppHandle) {}
