@@ -195,7 +195,7 @@ pub fn pick_file(owner: &tauri::WebviewWindow, label: &str, patterns: &[&str]) -
             filter.add_pattern(pattern);
             filter.add_pattern(&pattern.to_uppercase());
         }
-        dialog.add_filter(&filter);
+        dialog.add_filter(filter);
         let chosen = (dialog.run() == gtk::ResponseType::Accept)
             .then(|| dialog.filename())
             .flatten();
