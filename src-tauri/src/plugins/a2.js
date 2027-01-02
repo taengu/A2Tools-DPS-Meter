@@ -129,13 +129,15 @@
 //                                              then each change. null on a map load, a reset, once it dies, or
 //                                              when the meter is on no boss. boss = { encounterId, entityId,
 //                                              npcCode, currentHp, maxHp, hpPercent, staggerPercent,
-//                                              staggerBroken, at }. encounterId is new for each boss spawn (a
+//                                              staggerBroken, staggerLocked, at }. encounterId is new for each boss spawn (a
 //                                              boss at a reused entityId too); HP fields are null until the game
 //                                              sends them, maxHp from the boss's spawn only, hpPercent null
 //                                              unless both are known; staggerPercent how far the gauge is worn
-//                                              down (0 to 100) and staggerBroken whether it is broken, null with
-//                                              no gauge reading since the last reset; at the time of the change
-//                                              (Unix ms)
+//                                              down (0 to 100), staggerBroken whether it is broken and
+//                                              staggerLocked whether it is locked (the boss can't be staggered
+//                                              for now: the gauge takes nothing; meter 2.1.33 on, undefined
+//                                              before), null with no gauge reading since the last reset; at the
+//                                              time of the change (Unix ms)
 //   a2.on("target", (t) => ...)               what you selected, as you select it (permission "events:target",
 //                                              meter 2.1.25 on): t = { entityId, player, name, class, level,
 //                                              gearScore, combatPower, legion, serverId, abyssGrade, side

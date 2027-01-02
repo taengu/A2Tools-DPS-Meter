@@ -631,6 +631,10 @@ pub struct EncounterBossState {
     pub stagger_percent: Option<f64>,
     /// Broken and not yet refilled; `None` without a gauge.
     pub stagger_broken: Option<bool>,
+    /// Locked (the gauge's status `03`): the boss can't be staggered for now,
+    /// and the gauge takes nothing until it opens again (meter 2.1.33 on);
+    /// `None` without a gauge.
+    pub stagger_locked: Option<bool>,
 }
 
 /// A boss entity as plugins see it (`Inner::encounter_bosses`), kept apart
@@ -5127,8 +5131,9 @@ impl DataStorage {
             current_hp,
             max_hp,
             hp_percent,
-            stagger_percent: gauge.and_then(|(max, rest, _)| stagger_percent(max, rest)),
+            stagger_percent: gauge.and_then(|(max, rest, _, _)| stagger_percent(max, rest)),
             stagger_broken: gauge.map(|g| g.2),
+            stagger_locked: gauge.map(|g| g.3),
         })
     }
 
@@ -6237,8 +6242,14 @@ mod tests {
         let id = sample().encounter_id;
         assert_eq!(serde_json::to_value(sample()).unwrap(), serde_json::json!({
             "encounterId": id, "entityId": 501, "npcCode": 2_980_040, "currentHp": 250,
-            "maxHp": 1000, "hpPercent": 25.0, "staggerPercent": 25.0, "staggerBroken": false
+            "maxHp": 1000, "hpPercent": 25.0, "staggerPercent": 25.0, "staggerBroken": false,
+            "staggerLocked": false
         }));
+        // Locked (status 03, Kromede's Desire's fire wall) and open again (02), at the same rest.
+        s.note_stagger_gauge(501, 100, 75, 3);
+        assert_eq!((sample().stagger_percent, sample().stagger_locked), (Some(25.0), Some(true)));
+        s.note_stagger_gauge(501, 100, 75, 2);
+        assert_eq!(sample().stagger_locked, Some(false));
         s.note_stagger_break(501);
         assert_eq!((sample().stagger_percent, sample().stagger_broken), (Some(100.0), Some(true)));
 

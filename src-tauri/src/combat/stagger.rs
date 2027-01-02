@@ -39,8 +39,13 @@
 //! The next hit after an update starts a new batch: a marked hit that took
 //! nothing (the gauge locked, before a mechanic boss's phase) is dropped.
 //!
-//! The status byte is logged but decides nothing beyond when a window
-//! opens: its meaning is read from three monsters only. See `note_gauge`.
+//! The status byte: `02` open, `03` locked. Locked, the gauge takes nothing
+//! however it is hit, until an update with `02` at the same rest (Kromede's
+//! Desire's fire wall: 03 as it puts GroggyPause 568 on itself for 19 s, then
+//! 02 as that ends, twice a fight; Red Spark Ignus for about 4 s from its
+//! Blazing Speed cast; Fire Temple captures, 2027-01-01, no other value in
+//! them). It also opens a window (`note_gauge`), and plugins see the lock
+//! (`encounter_gauge`, `staggerLocked`).
 
 use std::collections::HashMap;
 
@@ -136,6 +141,8 @@ struct Gauge {
     rest: u32,
     /// Broken and not yet refilled.
     broken: bool,
+    /// Its last update's status was `03`: the boss can't be staggered now.
+    locked: bool,
     /// The gauge's value has been seen in full (its spawn, or an update at
     /// `max`), so no deduction before the next one was lost.
     baseline: bool,
@@ -209,7 +216,7 @@ impl StaggerLog {
                 g.encounter = self.encounter;
             }
             None => {
-                self.gauges.insert(entity, Gauge { encounter: self.encounter, max, rest, broken: false, baseline: true, open: None });
+                self.gauges.insert(entity, Gauge { encounter: self.encounter, max, rest, broken: false, locked: false, baseline: true, open: None });
             }
         }
     }
@@ -263,7 +270,7 @@ impl StaggerLog {
         let Some(g) = self.gauges.get_mut(&entity) else {
             // No spawn seen: this sets the starting value. Below full, what
             // was taken before it is lost.
-            let mut g = Gauge { encounter: self.encounter, max, rest, broken: false, baseline: rest >= max, open: None };
+            let mut g = Gauge { encounter: self.encounter, max, rest, broken: false, locked: status == 3, baseline: rest >= max, open: None };
             if active || rest < max {
                 g.open = Some(open_window(entity, max, rest, ms, rest < max));
             }
@@ -271,6 +278,7 @@ impl StaggerLog {
             return;
         };
         g.encounter = self.encounter;
+        g.locked = status == 3;
         if max != g.max {
             g.max = max;
             g.rest = rest;
@@ -354,11 +362,11 @@ impl StaggerLog {
         self.encounter = self.encounter.wrapping_add(1);
     }
 
-    /// The gauge's (max, rest, broken) as seen since the last fight ended,
-    /// for plugins (`DataStorage::encounter_boss_state`).
-    pub fn encounter_gauge(&self, entity: i32) -> Option<(u32, u32, bool)> {
+    /// The gauge's (max, rest, broken, locked) as seen since the last fight
+    /// ended, for plugins (`DataStorage::encounter_boss_state`).
+    pub fn encounter_gauge(&self, entity: i32) -> Option<(u32, u32, bool, bool)> {
         let g = self.gauges.get(&entity)?;
-        (g.encounter == self.encounter).then_some((g.max, g.rest, g.broken))
+        (g.encounter == self.encounter).then_some((g.max, g.rest, g.broken, g.locked))
     }
 
     /// Everything, for a capture from another session.
