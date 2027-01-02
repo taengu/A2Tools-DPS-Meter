@@ -38,7 +38,6 @@ body {
 .pluginBar > button {
   border-radius: 4px;
   background-color: rgba(255, 255, 255, 0.05);
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.06);
 }
 /* Only modes of this toolbar get a persistent highlight. */
 .pluginBar > :is(.pluginCompact, .dockLayout, .dockFold)[aria-pressed="true"],
