@@ -22,3 +22,7 @@ pub fn default_folder() -> Option<PathBuf> {
 pub fn pick_folder(_owner: &tauri::WebviewWindow, _start_in: Option<&str>) -> Option<String> {
     None
 }
+
+pub fn pick_file(_owner: &tauri::WebviewWindow, _label: &str, _patterns: &[&str]) -> Option<String> {
+    None
+}

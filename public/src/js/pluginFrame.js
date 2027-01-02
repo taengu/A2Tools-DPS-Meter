@@ -306,6 +306,9 @@
         toast(String(text));
         return true;
       },
+      // The system's file picker for one file the player chooses
+      // (a2.pickFile): the frame's own file input opens nothing here.
+      pickFile: ([options]) => call("plugin_pick_file", { accept: String(options?.accept ?? "") }),
       // A link clicked in the plugin's page (the SDK passes on https ones): its
       // frame may not open windows, so the browser opens it. Only plain https
       // addresses, and one a second, so a plugin can't open a stream of tabs.

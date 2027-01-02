@@ -158,7 +158,7 @@ const PLUGIN_SURFACE_COMMANDS: &[&str] = &[
     // a plugin's own window is refused there).
     "dock_close", "dock_fold", "dock_hello", "layout_edit_start", "meter_shown", "open_settings_at", "open_settings_window",
     "open_url", "plugin_abyss_siege", "plugin_boss_follow", "plugin_boss_timers", "plugin_character_sheets", "plugin_close",
-    "plugin_fps_admin", "plugin_fps_watch", "plugin_alive", "plugin_hello", "plugin_log", "plugin_screenshot", "plugin_set_docked", "plugin_storage_get",
+    "plugin_fps_admin", "plugin_fps_watch", "plugin_alive", "plugin_hello", "plugin_log", "plugin_pick_file", "plugin_screenshot", "plugin_set_docked", "plugin_storage_get",
     "plugin_storage_set", "plugin_widget_area", "plugin_widget_close", "plugin_widget_drag", "plugin_widget_forget",
     "plugin_widget_hello", "plugin_widget_open", "plugin_widget_place", "plugin_widget_post",
     "plugin_widget_send", "plugin_widget_set_display_name", "plugin_widget_where", "plugin_widgets_lock", "plugin_widgets_locked", "plugin_game_screen",
@@ -3344,6 +3344,82 @@ pub async fn plugin_screenshot(
     .map_err(|e| e.to_string())
 }
 
+/// What `a2.pickFile({ accept })` may ask for: sound files (Shugo's Ledger's
+/// drop alerts, PvP Tracker's own sounds). A plugin frame's own
+/// `<input type="file">` opened nothing in the meter on Windows (2027-01-02),
+/// so the meter asks with the OS's picker instead.
+const PICK_AUDIO: &[&str] = &["*.mp3", "*.ogg", "*.oga", "*.opus", "*.wav", "*.flac", "*.m4a", "*.aac", "*.webm"];
+/// Largest file handed to a plugin (in one message, as base64); a bigger one
+/// comes back with its name and size only (`tooBig`), unread.
+const MAX_PICKED: u64 = 4 * 1024 * 1024;
+/// One file dialog at a time, whichever plugin asks.
+static PICKING: AtomicBool = AtomicBool::new(false);
+
+/// `a2.pickFile({ accept: "audio" })` (meter 2.1.33 on): the OS's file picker,
+/// above the plugin's window, for one file the player chooses. Null when they
+/// cancel; else `{ name, size, data }` (base64) or `{ name, size, tooBig }`.
+/// No permission: nothing is read but the file the player picks, and only
+/// while the plugin's window is on screen. The path stays in the meter.
+#[tauri::command]
+pub async fn plugin_pick_file(window: tauri::WebviewWindow, plugin: Option<String>, accept: String) -> Result<Option<Value>, String> {
+    let id = window_plugin(&window, plugin.as_deref())?;
+    let patterns = pick_patterns(&accept)?;
+    if !window.is_visible().unwrap_or(false) {
+        return Err("a file can be chosen only while the plugin's window is shown".into());
+    }
+    if PICKING.swap(true, Ordering::SeqCst) {
+        return Err("a file dialog is already open".into());
+    }
+    struct Done;
+    impl Drop for Done {
+        fn drop(&mut self) {
+            PICKING.store(false, Ordering::SeqCst);
+        }
+    }
+    let picked = tauri::async_runtime::spawn_blocking(move || {
+        let _done = Done;
+        let path = crate::platform::screenshot::pick_file(&window, "Sound files", patterns)?;
+        Some(picked_file(Path::new(&path), patterns))
+    })
+    .await
+    .map_err(|e| e.to_string())?;
+    match picked {
+        None => Ok(None),
+        Some(Ok(file)) => {
+            tracing::info!("Plugin {id}: a file chosen in the picker");
+            Ok(Some(file))
+        }
+        Some(Err(e)) => Err(e),
+    }
+}
+
+fn pick_patterns(accept: &str) -> Result<&'static [&'static str], String> {
+    match accept {
+        "audio" => Ok(PICK_AUDIO),
+        _ => Err(format!("accept {accept:?}: only \"audio\"")),
+    }
+}
+
+/// The chosen file for the plugin: `{ name, size, data }` (base64), or
+/// `{ name, size, tooBig: true }` past `MAX_PICKED`. Its name is checked
+/// against the patterns again: the dialog lets a player type any name.
+fn picked_file(path: &Path, patterns: &[&str]) -> Result<Value, String> {
+    let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).ok_or("no file name")?;
+    let lower = name.to_lowercase();
+    if !patterns.iter().any(|p| p.strip_prefix('*').is_some_and(|ext| lower.ends_with(ext))) {
+        return Err("not a file of that kind".into());
+    }
+    let size = std::fs::metadata(path).map_err(|e| e.to_string())?.len();
+    if size > MAX_PICKED {
+        return Ok(serde_json::json!({ "name": name, "size": size, "tooBig": true }));
+    }
+    let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
+    if bytes.len() as u64 > MAX_PICKED {
+        return Ok(serde_json::json!({ "name": name, "size": bytes.len(), "tooBig": true }));
+    }
+    Ok(serde_json::json!({ "name": name, "size": bytes.len(), "data": crate::share::base64(&bytes) }))
+}
+
 fn require(app: &tauri::AppHandle, id: &str, permission: &str) -> Result<(), String> {
     let has = host(app)?.with(id, |l| l.manifest.permissions.iter().any(|p| p == permission)).unwrap_or(false);
     if has { Ok(()) } else { Err(format!("the plugin lacks the {permission:?} permission")) }
@@ -3975,6 +4051,32 @@ mod tests {
             new_permissions: new_permissions.iter().map(|p| p.to_string()).collect(),
             changes: Vec::new(),
         }
+    }
+
+    /// `a2.pickFile`: the chosen sound file whole (base64), any case of its
+    /// extension; another kind refused though typed into the dialog; past
+    /// 4 MB, its name and size only, unread.
+    #[test]
+    fn a_picked_file_comes_back_whole_checked_and_capped() {
+        let dir = std::env::temp_dir().join(format!("a2plugin-pick-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let audio = super::pick_patterns("audio").unwrap();
+        let clip = dir.join("Drop Alert.MP3");
+        std::fs::write(&clip, b"foobar").unwrap();
+        let got = super::picked_file(&clip, audio).unwrap();
+        assert_eq!(got, serde_json::json!({ "name": "Drop Alert.MP3", "size": 6, "data": "Zm9vYmFy" }));
+        let notes = dir.join("notes.txt");
+        std::fs::write(&notes, b"hi").unwrap();
+        assert!(super::picked_file(&notes, audio).is_err());
+        let big = dir.join("album.flac");
+        std::fs::File::create(&big).unwrap().set_len(super::MAX_PICKED + 1).unwrap();
+        let got = super::picked_file(&big, audio).unwrap();
+        assert_eq!(got["tooBig"], true);
+        assert_eq!(got["size"], super::MAX_PICKED + 1);
+        assert!(got.get("data").is_none());
+        assert!(super::pick_patterns("image").is_err());
+        assert!(super::PLUGIN_SURFACE_COMMANDS.contains(&"plugin_pick_file"));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     /// Linux plugin pages get the meter's fonts, inside their head, under

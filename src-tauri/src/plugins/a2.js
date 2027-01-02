@@ -256,6 +256,14 @@
 //                                              one line, at most 300 characters, 30 a minute
 //                                              (older meters lack it: call a2.log?.(...))
 //   a2.notify("Text")                          a short message in the plugin's window
+//   await a2.pickFile({ accept: "audio" })     the system's file picker, above the plugin's window, for
+//                                              one sound file the player chooses (meter 2.1.33 on; no
+//                                              permission; only while the window is on screen, one
+//                                              dialog at a time): null when cancelled, else { name, size,
+//                                              bytes } (a Uint8Array), or { name, size, tooBig: true }
+//                                              past 4 MB. A frame's own <input type="file"> opens nothing
+//                                              in the meter on Windows: older meters lack this, so check
+//                                              for a2.pickFile first.
 //   await a2.characterSheets()                 each character the meter has seen: [{ key, name, serverId,
 //                                              class, level, combatPower, gearScore, stats (by EStat id),
 //                                              statsAt, genus, genusAt, seenAt, code }], kept across
@@ -459,6 +467,14 @@
     clockOffset: () => clockOffset,
     now: () => Date.now() + clockOffset,
     notify: (text) => call("notify", [String(text)]),
+    // Meter 2.1.33 on: a file the player chooses in the system's picker.
+    pickFile: (options) => call("pickFile", [{ accept: String(options?.accept ?? "") }]).then((file) => {
+      if (!file || typeof file.data !== "string") return file ?? null;
+      const raw = atob(file.data);
+      const bytes = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+      return { name: String(file.name), size: bytes.length, bytes };
+    }),
     // Meter 2.1.18 on: a line in the meter's debug log (what a report sends).
     log: (message) => call("log", [String(message)]),
     bossTimers: (server) => call("bossTimers", [Number(server)]),

@@ -1,5 +1,5 @@
 //! Screenshots on Windows: GDI screen copy, the clipboard, the Pictures folder
-//! and the shell's folder picker. The rect maths and PNG encoder are shared,
+//! and the shell's folder picker (and its file picker, for plugins). The rect maths and PNG encoder are shared,
 //! in `platform::screenshot`.
 
 use std::path::{Path, PathBuf};
@@ -147,6 +147,45 @@ pub fn pick_folder(owner: &tauri::WebviewWindow, start_in: Option<&str>) -> Opti
         .join()
         .ok()
         .flatten()
+}
+
+/// The standard Windows file picker, for one file of `patterns` ("*.mp3"),
+/// listed as `label`; owned by `owner` and on its own thread, as
+/// `pick_folder`. Blocks until the player chooses or cancels.
+pub fn pick_file(owner: &tauri::WebviewWindow, label: &str, patterns: &[&str]) -> Option<String> {
+    let owner_raw = hwnd_of(owner)?;
+    let (label, spec) = (label.to_string(), patterns.join(";"));
+    std::thread::spawn(move || pick_file_blocking(owner_raw, &label, &spec))
+        .join()
+        .ok()
+        .flatten()
+}
+
+fn pick_file_blocking(owner_raw: isize, label: &str, spec: &str) -> Option<String> {
+    use windows::core::{HSTRING, PCWSTR};
+    use windows::Win32::System::Com::*;
+    use windows::Win32::UI::Shell::Common::COMDLG_FILTERSPEC;
+    use windows::Win32::UI::Shell::*;
+    unsafe {
+        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        let result = (|| -> Option<String> {
+            let dialog: IFileOpenDialog =
+                CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER).ok()?;
+            let options = dialog.GetOptions().ok()?;
+            dialog.SetOptions(options | FOS_FORCEFILESYSTEM | FOS_FILEMUSTEXIST | FOS_PATHMUSTEXIST).ok()?;
+            let (name, spec) = (HSTRING::from(label), HSTRING::from(spec));
+            let types = [COMDLG_FILTERSPEC { pszName: PCWSTR(name.as_ptr()), pszSpec: PCWSTR(spec.as_ptr()) }];
+            dialog.SetFileTypes(&types).ok()?;
+            dialog.Show(Some(HWND(owner_raw as *mut _))).ok()?; // Err when cancelled
+            let item = dialog.GetResult().ok()?;
+            let raw = item.GetDisplayName(SIGDN_FILESYSPATH).ok()?;
+            let path = raw.to_string().ok();
+            CoTaskMemFree(Some(raw.0 as *const _));
+            path
+        })();
+        CoUninitialize();
+        result
+    }
 }
 
 fn pick_folder_blocking(owner_raw: isize, start_in: Option<&str>) -> Option<String> {

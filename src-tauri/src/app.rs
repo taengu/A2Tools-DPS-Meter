@@ -5696,6 +5696,7 @@ pub fn run() {
             crate::plugins::widgets::plugin_widget_place,
             set_meter_shown,
             meter_shown,
+            crate::plugins::plugin_pick_file,
             crate::plugins::plugin_storage_get,
             crate::plugins::plugin_boss_timers,
             crate::plugins::plugin_character_sheets,

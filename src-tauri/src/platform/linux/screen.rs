@@ -177,6 +177,33 @@ pub fn default_folder() -> Option<PathBuf> {
     Some(pictures.join("A2Tools DPS Meter"))
 }
 
+/// The desktop's file picker, for one file of `patterns` ("*.mp3", either
+/// case), listed as `label`. It belongs to `owner` (the window that asked),
+/// so it opens above it and the game (`dialog::owner` tells why). Blocks until
+/// the player chooses or cancels.
+pub fn pick_file(owner: &tauri::WebviewWindow, label: &str, patterns: &[&str]) -> Option<String> {
+    let owner = owner.clone();
+    let label = label.to_string();
+    let patterns: Vec<String> = patterns.iter().map(|p| p.to_string()).collect();
+    on_gtk_thread(move || {
+        let parent = owner.gtk_window().ok();
+        let dialog = gtk::FileChooserNative::new(None, parent.as_ref(), gtk::FileChooserAction::Open, None, None);
+        dialog.set_modal(true);
+        let filter = gtk::FileFilter::new();
+        filter.set_name(Some(&label));
+        for pattern in &patterns {
+            filter.add_pattern(pattern);
+            filter.add_pattern(&pattern.to_uppercase());
+        }
+        dialog.add_filter(&filter);
+        let chosen = (dialog.run() == gtk::ResponseType::Accept)
+            .then(|| dialog.filename())
+            .flatten();
+        chosen.map(|path| path.display().to_string())
+    })
+    .flatten()
+}
+
 /// The desktop's folder picker. Blocks until the player chooses or cancels.
 pub fn pick_folder(_owner: &tauri::WebviewWindow, start_in: Option<&str>) -> Option<String> {
     let start_in = start_in.filter(|s| !s.is_empty()).map(PathBuf::from);

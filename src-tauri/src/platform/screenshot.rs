@@ -86,8 +86,8 @@ fn crc32(data: &[u8]) -> u32 {
     !crc
 }
 
-/// Capture, the default folder and the folder picker are the OS's.
-pub use super::os::screen::{capture, default_folder, pick_folder};
+/// Capture, the default folder and the folder and file pickers are the OS's.
+pub use super::os::screen::{capture, default_folder, pick_file, pick_folder};
 
 #[cfg(test)]
 mod tests {
